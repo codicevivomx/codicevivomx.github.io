@@ -3,7 +3,7 @@
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
 // env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | motores | extras
-//      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
+//      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación) · HASTA=clasificar (el Guíame solo hasta ese paso)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D, los 13 errores con su consecuencia y su conteo,
@@ -160,7 +160,12 @@ if (va("arranque")) {
 
 // ---------------------------------------------------------------- gestos del alumno (con el dedo, donde se ve la pieza)
 const ST = () => S("estado()");
-const C = (js) => evalua(`(() => { const c = __separacion.contenidos(); ${js}; return true; })()`);
+// 24 dic: los contenidos son de la mesa de Ollin. Aquí se pone lo que un paso anterior habría dejado; con «caliente», también el recipiente a esa temperatura
+const PON = (k, { agua = 0, sal = 0, arena = 0, caliente = null } = {}) => evalua(`(() => { const { OL } = __separacion.mesa(), id = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula" }["${k}"], t = ${caliente};
+  OL.poner(id, { agua_g: ${agua}, disuelto_g: { sal: ${agua ? sal : 0} }, solido_g: { arena: ${arena}, sal: ${agua ? 0 : sal} }, ...(t === null ? {} : { temperatura_C: t }) });
+  if (t !== null) { OL.fuente(id, { potencia_W: (t - OL.ver(id).temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente(id, { potencia_W: 0 }); }
+  OL.darPasos(1); return true; })()`);
+const VACIAR = (k) => evalua(`(__separacion.mesa().tirar("${k}"), true)`);
 // la cámara llegó a la pieza del paso: sin viaje y sin moverse en 300 ms (el viaje puede empezar un cuadro después del cambio de paso)
 async function camaraQuieta() {          // con la PC lenta (alta, SwiftShader) un cuadro tarda: se cuentan cuadros, no ms
   const otros = async (n) => { const c0 = await S("cuadros()"); for (let t = 0; t < 100 && (await S("cuadros()")) < c0 + n; t++) await w(50); };
@@ -172,13 +177,15 @@ async function camaraQuieta() {          // con la PC lenta (alta, SwiftShader) 
 const ultimoToque = {};
 async function tocarC(c) { const p = await PC(c); if (!p) return false; Object.assign(ultimoToque, { c, p, gesto: await S("gesto()"), bajo: await S(`bajo(${p.x}, ${p.y})`) }); await toque(p.x, p.y); ultimoToque.soltado = await S("ultimoGesto()"); ultimoToque.rayos1 = await S(`rayos(${p.x}, ${p.y})`); return true; }
 // el dedo del alumno para los gestos reales (llevar e inclinar, apretar, raspar, girar, pellizcar)
-const D = crearDedos({ cdp, S, PC, P, w });
+const D = crearDedos({ cdp, S, PC, P, w, raton: () => !MOVIL });
 // la cuchara: cucharadas del frasco al papel; la última apenas inclinada, y se endereza cuando el fiel sube a la raya
 async function echar(c) {
   for (let k = 0; k < 7 && (await E("papel_g")) < 9.9; k++) {
     const pos = await D.llevar("cuchara", c); if (!pos) { await D.sube(); return false; }
     const falta = 10 - (await E("papel_g"));
-    await D.dosificar("cuchara", pos, { u: falta > 3 ? 0.9 : 0.4, hasta: async () => (await E("papel_g")) >= 9.94 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 });
+    // lo último, apenas inclinada, como dice Guíame: con la PC lenta, a 0.4 pasó de 9.94 a 10.101 en un cuadro (25 dic)
+    const p2 = (await D.dosificar("cuchara", pos, { u: falta > 3 ? 0.9 : 0.4, hasta: async () => (await E("papel_g")) >= 9.4 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 })).pos;
+    await D.dosificar("cuchara", p2, { u: 0.32, hasta: async () => (await E("papel_g")) >= 9.92 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 });
     await D.sube(600);
   }
   return true;
@@ -188,9 +195,18 @@ async function llenar() {
   let pos = await D.llevar("piseta", "piseta"); if (!pos) { await D.sube(); return false; }
   // como dice el Guíame: fuerte hasta cerca de la raya y luego apenas (15 dic: con la mano holograma los cuadros de swiftshader
   // duran más y apretando al 95 % hasta 49.8 se pasaba de 50.5)
-  ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 45, max: 60000, cada: 25 }));
+  ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 35,      // 24 dic: a 6 cuadros por segundo, soltando en 45 llegó a 51.4
+    max: 60000, cada: 25 }));
   await D.dosificar("piseta", pos, { u: 0.4, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
-  await D.sube(500); return true;
+  await D.sube(500);
+  // con la PC lenta un cuadro echa de más (51.5 mL el 25 dic): se corrige como pide Guíame, a la tarja
+  for (let k = 0; k < 3 && (await E("agua_probeta")) > 50.5; k++) {
+    await camaraQuieta(); const p = await D.llevar("probeta", "probeta"); if (!p) { await D.sube(); return false; }
+    await D.dosificar("probeta", p, { u: 0.45, hasta: async () => (await E("agua_probeta")) <= 50.4, max: 20000, cada: 25 }); await D.sube(600);
+    if ((await E("agua_probeta")) < 49.5) { await camaraQuieta(); const q = await D.llevar("piseta", "piseta"); if (!q) { await D.sube(); return false; }   // se fue de más: se rellena, como dice el aviso
+      await D.dosificar("piseta", q, { u: 0.3, hasta: async () => (await E("agua_probeta")) >= 49.7, max: 30000, cada: 25 }); await D.sube(500); }
+  }
+  return true;
 }
 // 14 dic (lista de realismo): el papel de pesar se lleva al vaso y se ladea; el papel filtro se dobla deslizando y se abre en
 // cono con dos dedos; la piseta se aprieta poco sobre el papel; lo demás se lleva arrastrando
@@ -202,6 +218,7 @@ async function vaciarPapel(campo) {
 }
 async function doblarPapel() {
   for (let i = 0; i < 2 && (await E("dobleces")) < 2; i++) { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  if (!MOVIL) { await boton("a-doblar"); return (await E("dobleces")) >= 3; }
   const p = await PC("papel_filtro");
   await D.baja(0, p.x - 12, p.y); await w(60); await D.baja(1, p.x + 12, p.y); await w(60);
   for (let k = 1; k <= 6; k++) { await D.mueven([[0, p.x - 12 - 8 * k, p.y], [1, p.x + 12 + 8 * k, p.y]]); await w(30); }
@@ -307,6 +324,9 @@ async function otroCerillo() {
   if ((await E("llave")) > 0) await llaveA(0, 0);
   await hastaQue(async () => !(await E("huele_a_gas")), 45000); await w(300); await camaraQuieta(); await D.sacar(); await D.raspar("cerillo"); await w(300); return arrastrarA("cerillo", "boca", 16);
 }
+// PC con ratón: no hay dos dedos; las pinzas van por «Controles alternativos», como el alumno
+const boton = async (id) => {
+  const t = await textoPaso(); if (await S("guia()").then((g) => g.activa)) anota(`PC con ratón: el paso dice cómo hacerlo sin dos dedos (${id})`, /Controles alternativos/.test(t), { t }); await evalua(`(document.getElementById("alternativos").open = true, document.getElementById("${id}").click(), 1)`); await w(500); await evalua("(document.getElementById('alternativos').open = false, 1)"); return true; };
 const PAPEL_LLENO = 26;      // mL que ocupa el papel (líquido y arena) al soltar el vaso: lo que sigue cayendo no lo rebasa
 const ACCIONES = [
   ["pesa10", () => pesaA("pesa_10", 10)],
@@ -326,7 +346,6 @@ const ACCIONES = [
   ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
   ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
   ["revisar", async () => { await aContraluz(); return opcion("Transparente"); }],
-  ["predice_gramos", () => escribir("10")],                 // Tlamatini (23 dic)
   ["pesa_cero", () => pesaA("pesa_10", 0)],
   ["capsula_platillo", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
@@ -334,7 +353,7 @@ const ACCIONES = [
   ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
   ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
   ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
-  ["predice_queda", () => opcion("Sal")],
+  ["predice_capsula", () => opcion("Solo sal")],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
@@ -350,50 +369,54 @@ const ACCIONES = [
   ["azul", async () => { for (let k = 0; k < 8 && (await ST()).tipo_de_flama !== "azul"; k++) await D.girarAlrededor("aire", "collarin", 24, { pasos: 6 }); }],   // de a poco, mirando la flama: pasarse de aire la apaga
   ["hervir", () => hastaQue(async () => (await ST()).capsula_mL < 15, 60000)],
   ["bajar", () => llaveA(15, 45)],
-  ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 5, 60000); await llaveA(0, 0); }],
-  ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 30000)],
-  ["compara_queda", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
+  ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 2, 90000); await llaveA(0, 0); }],
+  ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 60000)],
+  ["compara_capsula", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
   ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
-  ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
-  ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
+  ["apretar", async () => { if (!MOVIL) return boton("a-pinzas"); AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
+  ["azulejo", async () => {
+    // con FOTOS, la cápsula llega caliente: si ya se enfrió esperando, «Que se enfríe» se cumple solo y no hay qué ver
+    if (process.env.FOTOS) { await evalua("(() => { const { OL } = __separacion.mesa(); OL.fuente('capsula', { potencia_W: (95 - OL.ver('capsula').temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente('capsula', { potencia_W: 0 }); OL.darPasos(1); return true; })()");
+      await hastaQue(async () => (await ST()).capsula_c > 60, 15000); }   // la página lee la del contenido, que sube después que la pared: sin esperar, seguía subiendo ya en el platillo
+    if (!MOVIL) return boton("a-capsula"); if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
   ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 40, 60000)],
   ["capsula_platillo2", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100c", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10); }],
   ["pesa10c", () => equilibrar()],
   ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
   ["calcular", async () => escribir((await ST()).recuperacion.toFixed(1))],
-  ["compara_gramos", async () => { leido.gramos = await textoPaso(); return seguir(); }],
   ["explicar", () => opcion("La sal está disuelta")],
   // el papel se levanta cuando ya escurrió: si aún gotea (la máquina lenta), el alumno espera y vuelve a intentar
   ["tirar", async () => { for (let k = 0; k < 4; k++) { await w(k ? 2000 : 400); if (!(await arrastrarA("papel_filtro", "bote", 20))) return false; if (await hastaQue(async () => (await E("papel_filtro")) === "bote", 1500)) return true; } return false; }],
 ];
 let AG = null;                 // el pellizco en curso (pasos «apretar» y «azulejo»: un solo gesto)
-const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_gramos", "predice_queda", "compara_queda", "compara_gramos"]);   // pasos de esperar, de escribir o de leer
+const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_capsula", "compara_capsula"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762]].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
   const R = crearRevisor({ cdp, evalua, gancho: "__separacion", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
-  await abrir(AN, AL, true, undefined, 3);
+  await abrir(AN, AL, AN < 1000, undefined, AN < 1000 ? 3 : 1);
   await evalua("__separacion.abrirGuia(true)"); await w(1200);
   const paso = () => S("guia()");
   anotaG("Guíame arranca con la mesa lista y nada pesado", (await paso()).id === "pesa10" && (await E("sal_inicial_g")) === 0, await paso());
   await fotoG("cel-guiame-1.png");
-  // DESDE=tela (solo para depurar): salta a la evaporación con la filtración y la primera pesada hechas
+  // DESDE=tela (la guía a 360 en dos turnos): salta a la evaporación con la filtración y la primera pesada hechas
   if (process.env.DESDE === "tela") {
     const k = ACCIONES.findIndex(([d]) => d === "tela");
     await evalua(`__separacion.irPaso(${k})`);
     await reinicia({ jinete_100: 50, jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo", papel_mojado: true, altura_anillo: 0.18, agitador: "guia", filtrado_ok: true, masa_vacia: 51, capsula: "platillo", en_platillo: "la_capsula" });
-    await C("c.B.agregar(\"agua\", 46); c.B.disuelto.sal = 9.2; c.P.agregar(\"agua\", 4); c.P.solidos.arena = 10");
+    await PON("B", { agua: 46, sal: 9.2 }); await PON("P", { agua: 4, arena: 10 });
   }
   const ids = ACCIONES.map(([d]) => d);
   const pasado = (p, d) => p.id === d || p.id === null || ids.indexOf(p.id) > ids.indexOf(d);
   const vistaMal = [];
   const revisarVista = async (n) => {
     await camaraQuieta();
+    await hastaQue(async () => !(await S("aLaVista()"))?.tapada, 1500);      // el botón «¿Por qué?» se aparta solo
     const v = await S("aLaVista()");
     if (!v) return;
-    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    const ok = v.dentro && v.tocable && v.libre && !v.tapada && v.flecha === true;
     if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
@@ -407,7 +430,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     // cámara viaja a la vista del paso siguiente (VISTA_PASO), que es un encuadre pedido y no «moverse sola». Se anota aparte, a la vista.
     if (mx >= 0.0005 || viajes) { const g = await paso(); (g.id === n ? inquietas : avanzaron).push({ n, movio_m: +mx.toFixed(4), viajes, paso_al_final: g.id, mL: await E("capsula_mL") }); }
   };
-  let todo = true, vistos = 0, quietos = 0; const conFlecha = [];
+  let todo = true, vistos = 0, quietos = 0, cortado = false; const conFlecha = [];
   for (let k = 0; k < ACCIONES.length; k++) {
     const [de, f] = ACCIONES[k], sig = ACCIONES[k + 1]?.[0] ?? null;
     const antes = await paso();
@@ -417,24 +440,42 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     else if (["esperar", "hervir", "secar", "enfriar"].includes(de)) { const v = await S("aLaVista()"); if (v && v.flecha !== null) { conFlecha.push(de); anotaG(`Guíame: en el paso de esperar «${de}» no hay flecha que invite a tocar`, false, v); } }   // 17 dic (M5)
     await camaraQuieta();
     // 13 dic: al apretar las pinzas la cámara se acerca a la cápsula (antes quedaba la vista de toda la mesa y no cabían dos dedos)
-    if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
+    if (de === "apretar") { const [x0, , x1] = (await S("aLaVista()")).pieza, r = (x1 - x0) / 2;      // el ancho de la cápsula: el borde de las pinzas ahora mira a la cámara y sale corto
+      anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
     if (AN === 360) { await quieta5(de); quietos++; }
+    if (de === "tela" && !process.env.DESDE) anotaG("«¿Por qué?»: al cambiar de etapa se quita la pregunta de la anterior", !(await evalua("[...document.querySelectorAll('.zona-conocer button')].some((b) => b.offsetParent && /mojar/.test(b.textContent))")));
+    if (de === "clasificar") { const g = () => evalua("__separacion.contenidos().A.sedimento()"), a = await g(), ok = await hastaQue(async () => (await g()) > 6, 8000); await w(200); anotaG("«Mira el vaso»: la arena baja y se ve en el fondo", ok, { al_llegar_g: a, ahora_g: await g() }); }
+    if (de === "revisar") { const g = await evalua("[__separacion.contenidos().P.solidos.arena || 0, __separacion.contenidos().A.solidos.arena || 0]"); anotaG("al terminar de filtrar, la arena está en el papel y no en el vaso", g[0] > 9 && g[1] < 0.5, { papel_g: g[0], vaso_g: g[1] }); }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
+    if (de === "agua") {                                   // 24 dic: con agua de más el texto pide la probeta y la flecha seguía en la piseta
+      const pon = (mL) => evalua(`(__separacion.E.agua_probeta = ${mL}, __separacion.irPaso(${antes.paso}), 1)`), ctl = async () => (await paso()).control;
+      await pon(56); const conMas = await hastaQue(async () => (await ctl()) === "probeta", 3000); await w(600); await fotoG("cel-agua-de-mas.png");
+      // 25 dic: el paso se cumplía a media tirada (≤ 50.5 mL) y, si seguía saliendo, la probeta quedaba con menos de 49.5: atorado en el siguiente
+      await pon(51.5); await camaraQuieta();
+      { const p = await D.llevar("probeta", "probeta"); if (p) await D.dosificar("probeta", p, { u: 0.45, hasta: async () => (await E("agua_probeta")) <= 50.4, max: 20000, cada: 25 });
+        await w(500); const id = (await paso()).id, donde = await E("probeta"); await D.sube(600); anotaG("agua de más: mientras se tira en la tarja, el paso no se da por cumplido", !!p && donde === "en_tarja" && id === "agua", { id, donde, mL: await E("agua_probeta") }); }
+      await evalua("__separacion.irPaso(" + antes.paso + ")");
+      await pon(0); anotaG("agua de más: la flecha pasa a la probeta y luego regresa a la piseta", conMas && await hastaQue(async () => (await ctl()) === "piseta", 3000)); await w(400); await camaraQuieta();
+    }
+    if (process.env.HASTA === de) { cortado = true; break; }
     const s0 = (await S("sesion()")).pasos;
+    D.sinTomar = null;
     const antesDe = await instante(), hizo = await f(), alAcabar = await instante();
   // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
   // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
     const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, antesDe, alAcabar, a_los_12_s: await instante(), e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
+    // el segundo intento es solo un dato (¿fue pasajero?): el paso ya cuenta como falla
+    if (!ok) { todo = false; const sinTomar = D.sinTomar, st = await ST(), otraVez = sinTomar ? await f() : null; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, sinTomar, otraVez, antesDe, alAcabar, a_los_12_s: await instante(), e: st, aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
+  if (cortado) continue;
   const n = await S("L.guiame.length");
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
-  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
-  anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
-  anotaG("Compara: quedó sal, como predijo, y dice cuántos gramos salieron", /Pasó: Sal\. Tu idea se cumplió/.test(leido.queda) && /Predijiste: 10 g\. Pasó: \d+(\.\d+)? g\./.test(leido.gramos), { ...leido });
+  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= (process.env.DESDE ? 20 : 40) && !inquietas.length, { inquietas, avanzaron });
+  anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === (process.env.DESDE ? n - ids.indexOf(process.env.DESDE) : n) && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
+  anotaG("Compara: quedó solo sal, como predijo", /Predijiste: Solo sal\.\s*Pasó: Solo sal\.\s*Tu idea se cumplió/.test(leido.queda || ""), { ...leido });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
   const r = R.resumen();
@@ -476,7 +517,7 @@ if (va("niveles")) {
     // lo que se ve: agua y arena en el vaso, papel con arena, cápsula con agua sobre la flama y la costra
     await reinicia(FILTRO); await vista("verter"); await w(600); await foto(`cel-nivel-${n}-verter.png`);
     await vista("vaso"); await foto(`cel-nivel-${n}-vaso.png`); await vista("balanza"); await foto(`cel-nivel-${n}-balanza.png`);
-    await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 40)"); await vista("capsula"); await w(900);
+    await reinicia(ENCENDIDO); await PON("C", { agua: 40 }); await vista("capsula"); await w(900);
     const f = await S("mq().flamaMedidas()"); anota(`niveles · ${n}: la flama azul topa con la tela`, f.visible && f.arriba <= f.techo + 1e-6 && f.mezcla >= 0.85, f);
     await foto(`cel-nivel-${n}-capsula.png`);
   }
@@ -501,7 +542,7 @@ if (va("flama")) {
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
   const F = () => S("mq().flamaMedidas()"), AZUL = 50, casi = 23;     // 23°: apenas pasado el límite entre amarilla y azul
   for (const [nombre, llave, collarin] of [["amarilla, llave a la mitad", 49, 0], ["amarilla, llave al máximo", 90, 0], ["azul, llave a la mitad", 49, AZUL], ["azul, llave al máximo", 90, AZUL], ["azul con poco aire", 90, casi], ["amarilla con algo de aire", 90, 21]]) {
-    await reinicia({ ...ENCENDIDO, llave, collarin }); await C("c.C.agregar('agua', 40)"); await vista("capsula"); await w(900);
+    await reinicia({ ...ENCENDIDO, llave, collarin }); await PON("C", { agua: 40 }); await vista("capsula"); await w(900);
     const l = []; for (let i = 0; i < 12; i++) { l.push(await F()); await w(90); }
     const tipo = await E("tipo_de_flama"), azul = nombre.startsWith("azul"), u = l.at(-1);
     anota(`flama ${nombre}: ningún punto pasa de la cara de abajo de la tela`, l.every((f) => f.visible && f.techo > f.boca && f.arriba <= f.techo + 1e-6), { mm_abajo: +((u.techo - Math.max(...l.map((f) => f.arriba))) * 1000).toFixed(2), abre_mm: +(u.abre * 1000).toFixed(1) });
@@ -509,9 +550,9 @@ if (va("flama")) {
     anota(`flama ${nombre}: lo que se ve es lo que se lee`, tipo === (azul ? "azul" : "luminosa") && (azul ? u.mezcla >= 0.85 : u.mezcla <= 0.5), { tipo, mezcla: u.mezcla });
     await foto(`cel-flama-${azul ? "azul" : "amarilla"}-${llave}-${collarin}.png`);
   }
-  await reinicia({ ...ENCENDIDO, llave: 90, collarin: 0 }); await C("c.C.agregar('agua', 40)"); await w(6000);
+  await reinicia({ ...ENCENDIDO, llave: 90, collarin: 0 }); await PON("C", { agua: 40 }); await w(6000);
   anota("con la flama amarilla la tela no llega al rojo", (await F()).tela_c < 525 && (await F()).rojo === 0, await F());
-  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 50)"); await vista("capsula");
+  await reinicia(ENCENDIDO); await PON("C", { agua: 50 }); await vista("capsula");
   anota("con la flama azul la tela se pone al rojo en el centro", await hastaQue(async () => (await F()).rojo > 0.3, 60000), await F());
   await foto("cel-flama-tela-al-rojo.png");
   const antes = await F();
@@ -522,42 +563,46 @@ if (va("flama")) {
 }
 if (va("errores")) {
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  // el aviso dura 7.5 s: se lee y se retrata en cuanto pasa el error, no después de enderezar (con la PC lenta ya se había quitado)
+  let dijo = ""; const pasa = async (id, archivo) => { if (!(await errores(id))) return false; dijo = await aviso(); await foto(archivo); return true; };
   // 1 · sal sin disolver al papel
   await reinicia({ ...FILTRO, sal_suelta_g: 4 }); await vista("verter");
-  await inclinarHasta("A", "vaso_mezcla", async () => (await errores("no_disolvio")) > 0, { ms: 12000 });
-  anota("1 · verter con sal sin disolver: se queda en el papel con la arena, se pierde y se cuenta", (await errores("no_disolvio")) === 1 && (await E("sal_perdida_g")) > 3 && await avisa(/sin disolver/), { aviso: await aviso() });
+  await inclinarHasta("A", "vaso_mezcla", () => pasa("no_disolvio", "cel-error-sin-disolver.png"), { ms: 12000 });
+  anota("1 · verter con sal sin disolver: se queda en el papel con la arena, se pierde y se cuenta", (await errores("no_disolvio")) === 1 && (await E("sal_perdida_g")) > 3 && /sin disolver/.test(dijo), { aviso: dijo });
   // 2 · rebasar el papel
-  await reinicia(FILTRO); await vista("verter");
-  await inclinarHasta("A", "vaso_mezcla", async () => (await errores("rebasar_el_papel")) > 0 || (await ST()).mezcla_mL < 1, { u: 1, ms: 25000 });
-  anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && await avisa(/encima del papel/), { aviso: await aviso() });
-  await foto("cel-error-rebaso.png");
+  await reinicia(FILTRO); await vista("verter"); dijo = "";
+  await inclinarHasta("A", "vaso_mezcla", async () => await pasa("rebasar_el_papel", "cel-error-rebaso.png") || (await ST()).mezcla_mL < 1, { u: 1, ms: 25000 });
+  anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && /encima del papel/.test(dijo), { aviso: dijo });
   // 3 · romper el papel con el agitador
   await reinicia(FILTRO); await vista("verter");
   { const a = await PC("agitador"); await arrastrar(a.x, a.y, 0, 60, 10); }
   anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso() });
   await inclinarHasta("A", "vaso_mezcla", async () => (await ST()).mezcla_mL < 1, { u: 1, ms: 20000 });
   anota("3 · … y el filtrado sale turbio (arena en el vaso de abajo)", await hastaQue(() => E("filtrado_turbio"), 6000));
+  await foto("cel-error-papel-roto.png");
   // 4 · verter sin el agitador de guía
   await reinicia({ ...FILTRO, agitador: "vaso" }); await vista("verter");
   await inclinarHasta("A", "vaso_mezcla", async () => (await errores("salpicar")) > 0, { ms: 12000 });
   anota("4 · verter sin el agitador de guía: salpica (charco en la mesa), se pierde sal y se cuenta", (await errores("salpicar")) === 1 && (await E("sal_perdida_g")) > 0 && await avisa(/salpicó/), { aviso: await aviso() });
   await foto("cel-error-salpico.png");
   // 5 · evaporar un filtrado turbio
-  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 20); c.C.disuelto.sal = 9; c.C.solidos.arena = 1.5"); await vista("capsula");
+  await reinicia(ENCENDIDO); await PON("C", { agua: 20, sal: 9, arena: 1.5 }); await vista("capsula");
   anota("5 · evaporar un filtrado turbio: sale café, pesa de más y se cuenta", await hastaQue(async () => (await errores("evaporar_turbio")) === 1, 30000) && await avisa(/arena/), { aviso: await aviso() });
+  await foto("cel-error-turbio.png");
   // 6 · flama alta al final
-  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 3); c.C.disuelto.sal = 9.5; c.C.temperatura = 100"); await vista("capsula");
+  await reinicia(ENCENDIDO); await PON("C", { agua: 3, sal: 9.5, caliente: 95 }); await vista("capsula");
   anota("6 · flama alta con la cápsula casi seca: la sal brinca fuera, se pierde y se cuenta", await hastaQue(async () => (await errores("flama_alta_al_final")) === 1, 20000) && await hastaQue(async () => (await E("sal_perdida_g")) > 0.01, 5000), { perdida: await E("sal_perdida_g") });
   await foto("cel-error-brinca.png");
   // 7 · la cápsula sin tela
   await reinicia({ capsula: "platillo", en_platillo: "capsula" }); await vista("completa");
   await arrastrarA("capsula", "tela_tripie", 20);
   anota("7 · cápsula al tripié sin la tela: se ladea, se tira y se cuenta", (await errores("sin_tela")) === 1 && (await E("capsula")) === "ladeada" && await avisa(/tela/), { aviso: await aviso(), capsula: await E("capsula") });
+  await foto("cel-error-sin-tela.png");
   await w(1800);
   // 8 · la cápsula caliente con la mano (16 dic: quema desde 49 °C, avisa desde 44 °C)
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("tripie"); await C("c.C.temperatura = 48"); await tocarC("capsula");
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("tripie"); await PON("C", { caliente: 48 }); await tocarC("capsula");
   anota("8 · tocar la cápsula a 48 °C: avisa que sigue caliente, no se rompe y no se cuenta", (await errores("con_la_mano")) === 0 && (await E("capsula")) === "tripie" && await avisa(/Todavía se siente caliente/), { aviso: await aviso(), capsula: await E("capsula") });
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 95"); await vista("tripie");
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 95 }); await vista("tripie");
   await tocarC("capsula");
   anota("8 · tocar la cápsula caliente con la mano: se rompe, la práctica se detiene y se cuenta", (await errores("con_la_mano")) === 1 && (await E("capsula")) === "rota" && await avisa(/Quema/), { aviso: await aviso() });
   await foto("cel-error-rota.png");
@@ -585,20 +630,24 @@ if (va("errores")) {
   anota("9a · pinzas apretadas con poca presión: quedan flojas", (await E("pinzas")) === "en_capsula" && (await E("agarre_flojo")));
   await D.llevarPellizco(ag, await P("azulejo"), { pasos: 16 }); await D.sube(600);
   anota("9b · … al llevarla, la cápsula resbala, se rompe y se cuenta", (await errores("agarre_flojo")) === 1 && (await E("capsula")) === "rota" && await avisa(/resbaló/), { aviso: await aviso() });
+  await foto("cel-error-resbala.png");
   // 10 · llena de más
-  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 62); c.C.disuelto.sal = 9.5; c.C.temperatura = 95"); await vista("capsula");
-  anota("10 · cápsula a más de dos tercios: al hervir se derrama, se pierde sal y se cuenta", await hastaQue(async () => (await errores("llena_de_mas")) === 1, 20000) && (await E("sal_perdida_g")) > 0.5, { perdida: await E("sal_perdida_g") });
+  await reinicia(ENCENDIDO); await PON("C", { agua: 62, sal: 9.5, caliente: 90 }); await vista("capsula");
+  anota("10 · cápsula a más de dos tercios: al hervir se derrama, se pierde sal y se cuenta", await hastaQue(async () => (await errores("llena_de_mas")) === 1, 20000) && await hastaQue(async () => (await E("sal_perdida_g")) > 0.5, 2000), { perdida: await E("sal_perdida_g") });
+  await foto("cel-error-llena.png");
   // 11 · pesar caliente
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 90"); await vista("pinzas");
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 180 }); await vista("pinzas");
   await arrastrarA("pinzas", "borde", 18); await vista("completa");
   ag = await D.pellizcar(await P("centro_capsula"), { d0: 90, d1: 40 }); ag = await D.llevarPellizco(ag, await P("platillo"), { pasos: 20 }); await D.abrir(ag, 110);
   anota("11 · pesar la cápsula caliente: el fiel tiembla, no se queda quieto y se cuenta", (await E("en_platillo")) === "la_capsula" && await hastaQue(async () => (await errores("pesar_caliente")) === 1, 4000) && !(await E("fiel_quieto")), { en: await E("en_platillo"), capsula: await E("capsula") });
+  await foto("cel-error-pesar-caliente.png");
   // 12 · dejar el mechero solo
   await reinicia(ENCENDIDO); await w(300);
   await evalua("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; true");
   anota("12 · salir de la página con el mechero encendido: «nunca solo» y se cuenta", await hastaQue(async () => (await errores("dejar_solo")) === 1, 2000) && await avisa(/solo/), { aviso: await aviso() });
+  await foto("cel-error-solo.png");
   // 13 · la arena al lavabo
-  await reinicia({ ...FILTRO }); await C("c.A.partes = {}; c.A.disuelto = {}; c.A.solidos = {}; c.P.solidos.arena = 10"); await vista("residuos");
+  await reinicia({ ...FILTRO }); await VACIAR("A"); await PON("P", { arena: 10 }); await vista("residuos");
   await arrastrarA("papel_filtro", "tarja", 20);
   anota("13 · tirar el papel con arena en la tarja: se tapa, el agua se estanca y se cuenta", (await errores("arena_al_lavabo")) === 1 && (await E("tarja_tapada")) && await avisa(/lavabo/), { aviso: await aviso(), papel: await E("papel_filtro") });
   await foto("cel-error-tarja.png");
@@ -645,12 +694,12 @@ if (va("realismo")) {
   { const pos = await D.llevar("piseta", "piseta"); if (pos) await D.golpe("piseta", pos); await w(300); await D.sube(500); }
   anota("realismo «mojar»: apretarla de golpe rompe el papel y se cuenta", (await E("papel_roto")) && (await errores("papel_roto")) === 1, { aviso: await aviso() });
   // guia
-  await reinicia({ ...FILTRO, agitador: "vaso" }); await C("c.A.agregar(\"agua\", 50)"); await vista("verter");
+  await reinicia({ ...FILTRO, agitador: "vaso" }); await PON("A", { agua: 50 }); await vista("verter");
   anota("realismo «guia»: un toque al agitador no lo pasa al pico", /Saca el agitador/.test(await toca("agitador")) && (await E("agitador")) === "vaso");
   await arrastrarA("agitador", "punta_guia", 20);
   anota("realismo «guia»: llevar el agitador al pico del vaso lo deja de guía", (await E("agitador")) === "guia");
   // revisar a contraluz
-  await reinicia({ ...FILTRO, filtrado_turbio: true }); await C("c.B.agregar(\"agua\", 40); c.B.solidos.arena = 0.4"); await vista("soporte");
+  await reinicia({ ...FILTRO, filtrado_turbio: true }); await PON("B", { agua: 40, arena: 0.4 }); await vista("soporte");
   { const r = await aContraluz(); anota("realismo «revisar»: levantar el vaso a contraluz deja ver la nube del filtrado turbio", r.contraluz > 0.6 && /nube/.test(r.aviso), r); }
   anota("realismo «revisar»: al soltarlo, el vaso regresa bajo el embudo", (await S("manos().contraluz")) === 0);
   // cápsula al platillo, tela, cápsula a la tela, cápsula fría al platillo
@@ -711,6 +760,16 @@ if (va("ronda2")) {
     anota("paso 6: con la piseta quieta sobre la boca, el aviso dice cómo apretarla", !!pos && /apriétala/i.test(a), { a, m }); }
 }
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
+// 24 dic (aviso de G): «deluxe» guardado en Ajustes abría en alta; el enlace manda sobre lo guardado
+if (va("ajustes")) {
+  // cada página nueva empieza con localStorage vacío (arriba): lo guardado se pone después de ese borrado, antes de que cargue la pieza
+  const id = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("codice-ajustes", '{"v":1,"calidad":"deluxe"}'); } catch {}` })).result.identifier;
+  const elegida = () => evalua("__separacion.tla().eleccion");
+  await abrir(360, 800, true); const g = await elegida();
+  await abrir(360, 800, true, "?captura=1&calidad=ligera"); const e = await elegida();
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
+  anota("ajustes: «deluxe» guardado abre en deluxe, y el enlace manda sobre lo guardado", g === "deluxe" && e === "ligera", { guardado: g, enlace: e });
+}
 if (va("motores")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
   await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__separacion.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
@@ -794,7 +853,7 @@ if (va("manos")) {
   pos = await D.inclinar("piseta", pos, 0.95); await w(500); const mucho = await H();
   anota("mano: se cierra más mientras más fuerte se aprieta y brilla con el agua saliendo", mucho.peso > poco.peso + 0.2 && mucho.meta > poco.meta, { poco: [poco.peso, poco.meta], mucho: [mucho.peso, mucho.meta], agua: await E("agua_probeta") });
   await foto("mano-piseta.png");
-  await D.sube(150); const suelta = await H();
+  await D.sube(0); let suelta = await H(); await hastaQue(async () => (suelta = await H()).fase !== "activa", 2000);   // en el primer cuadro después de soltar (150 ms fijos no alcanzaban con la PC lenta)
   anota("mano: al soltar la piseta se deshace en chispas", suelta.chispas && suelta.fase !== "activa", suelta);
   // Guíame: en el paso del agua la mano aprieta la piseta sola una vez
   await evalua("__separacion.abrirGuia(true)"); await w(1200);
@@ -813,13 +872,13 @@ if (va("manos")) {
   await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("pinzas");
   { const p = await PC("pinzas"); await D.baja(0, p.x, p.y); await w(40); for (let k = 1; k <= 6; k++) { await D.mueve(0, p.x, p.y - 6 * k); await w(40); } await w(350);
     const h = await H(); anota("mano: las pinzas para crisol se toman con los dedos en los aros (pose «aros»)", h.visible && h.pose === "aros", h); await foto("mano-pinzas.png"); await D.sube(400); }
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 95"); await vista("tripie");
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 95 }); await vista("tripie");
   { await tocarC("capsula"); const h = await H(); anota("mano: tocar la cápsula caliente la pone roja", h.peligro && (await E("capsula")) === "rota", h); await foto("mano-roja.png"); }
   await w(1600); await reinicia({}); await vista("mechero");
   anota("cerillo: guardado en su cajón, la caja en la mesa", (await E("cerillo")) === "guardado" && !(await ST()).cerillo_afuera);
   await D.sacar();
   { const h = await H(), i = await HI();
-    anota("cerillo: jalarlo lo saca del cajón; la izquierda sostiene la caja y la derecha lo toma (pose «cerillo»)", (await ST()).cerillo_afuera && (await E("cerillo")) === "guardado" && i.visible && i.pose === "apretar" && h.pose === "cerillo", { h: { visible: h.visible, pose: h.pose }, i: { visible: i.visible, pose: i.pose }, r: await S("raspar()") });
+    anota("cerillo: jalarlo lo saca del cajón; la izquierda sostiene la caja y la derecha lo toma (pose «cerillo»)", (await ST()).cerillo_afuera && (await E("cerillo")) === "guardado" && i.visible && i.pose === "cerillo" && h.pose === "cerillo", { h: { visible: h.visible, pose: h.pose }, i: { visible: i.visible, pose: i.pose }, r: await S("raspar()") });
     anota("cerillo: ya afuera, la cámara se acerca a la lija", (await S("vista()")) === "raspar", { vista: await S("vista()") }); }
   await foto("cerillo-afuera.png");
   await D.raspar("cerillo", { ms: 1100, pasos: 22 });

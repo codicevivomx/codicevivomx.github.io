@@ -87,7 +87,7 @@ python3 -m http.server $PUERTO --bind 127.0.0.1
 
 // ---------------------------------------------------------------- LEEME (5 líneas, para el maestro)
 writeFileSync(join(SALIDA, "LEEME.txt"), [
-  "Microscopio interactivo (Códice Vivo) - funciona sin internet.",
+  "Microscopio interactivo (Amoxtli) - funciona sin internet.",
   "1. Copia esta carpeta completa a la computadora o úsala desde la USB.",
   "2. Abre «microscopio-demo/index.html» con Google Chrome (doble clic o arrastrándolo a Chrome).",
   "3. Si aparece un aviso de que no carga por seguridad del navegador, abre «Abrir microscopio (Windows).bat» (Mac/Linux: «abrir-mac-linux.command»): inicia un servidor local y abre Chrome solo.",

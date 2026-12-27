@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Peso y masa · Amoxtli</title>
+<meta name="description" content="Dos cilindros miden lo mismo. Adivina hasta dónde bajará el resorte y descubre por qué uno pesa el triple.">
+<meta name="theme-color" content="#0a1220">
+<link rel="preload" href="../../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../kit/interfaz.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/ajustes-pantalla.css">
+<link rel="stylesheet" href="../kit/pieza/practica.css">
+<link rel="stylesheet" href="dinamometro-molde.css">
+<script src="../kit/arranque.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<!-- armado:inicio entrada="dinamometro-molde.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/dinamometro-molde.js">
+<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
+<link rel="modulepreload" href="armado/parte-XZVT5Z34.js">
+<link rel="modulepreload" href="armado/parte-UJ5ZL7AM.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./dinamometro-molde.js" : "./armado/dinamometro-molde.js");</script>
+<!-- armado:fin -->
+</head>
+<body>
+<main id="app" class="ax" data-tema="oscuro">
+  <div id="lienzo" role="img" aria-label="Un dinamómetro colgado de un soporte, dos cilindros del mismo tamaño y una balanza de tres brazos"></div>
+  <svg id="dibujo" aria-hidden="true"></svg>
+  <div id="mano2" class="agarre" role="button" tabindex="0" hidden></div>
+  <div id="mano" class="agarre" role="button" tabindex="0" hidden></div>
+  <div id="tuerca" class="agarre" role="group" tabindex="0" hidden></div>
+  <div id="pesita" class="agarre" role="group" tabindex="0" hidden></div>
+  <section id="dice" aria-live="polite"><h1 id="titulo">Miden lo mismo. ¿Pesan lo mismo?</h1><p id="texto"></p></section>
+  <p id="ficha0" class="ficha" hidden></p>
+  <div id="opciones" role="group" aria-label="Tu predicción" hidden></div>
+  <div id="botones"><button id="sigue2" type="button" hidden></button><button id="sigue" type="button" hidden></button></div>
+  <div id="barra"></div>
+  <p id="aviso" role="status"></p>
+  <p id="cargando" aria-hidden="true">Preparando la mesa</p>
+</main>
+</body>
+</html>

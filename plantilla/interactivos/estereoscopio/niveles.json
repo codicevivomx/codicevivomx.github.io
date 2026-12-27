@@ -1,0 +1,44 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): tres niveles de pintura sobre la misma forma. El esqueleto lo escribe «node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir estereoscopio».",
+  "niveles": {
+    "ligera": {
+      "archivo": "estereoscopio.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "estereoscopio.glb",
+      "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "estereoscopio.glb",
+      "pintura": "deluxe"
+    }
+  },
+  "esqueleto": {
+    "de": "estereoscopio.glb",
+    "prefijo": "estereo",
+    "nodos": [
+      { "n": "estereoscopio", "p": null },
+      { "n": "estereo_base", "p": "estereoscopio" },
+      { "n": "estereo_columna", "p": "estereo_base", "t": [ 0, 0.042, -0.072 ] },
+      { "n": "estereo_soporte", "p": "estereo_columna", "t": [ 0, 0.126, 0.01 ] },
+      { "n": "estereo_cabezal", "p": "estereo_soporte", "t": [ 0, -0.04, 0.082 ] },
+      { "n": "estereo_cabeza", "p": "estereo_cabezal" },
+      { "n": "estereo_selector", "p": "estereo_cabeza", "t": [ 0, -0.012, 0 ] },
+      { "n": "estereo_tubo_der", "p": "estereo_cabeza", "t": [ 0.011, 0.05, -0.006 ] },
+      { "n": "estereo_ocular_der", "p": "estereo_tubo_der", "t": [ 0.0165, 0.037012, 0.067012 ] },
+      { "n": "estereo_tubo_izq", "p": "estereo_cabeza", "t": [ -0.011, 0.05, -0.006 ] },
+      { "n": "estereo_ocular_izq", "p": "estereo_tubo_izq", "t": [ -0.0165, 0.037012, 0.067012 ] },
+      { "n": "estereo_anillo_dioptrias", "p": "estereo_ocular_izq", "t": [ 0, 0.003182, 0.003182 ] },
+      { "n": "estereo_luz_arriba", "p": "estereo_cabezal", "t": [ 0, -0.016, 0.048 ] },
+      { "n": "estereo_perilla_der", "p": "estereo_soporte", "t": [ 0.0311, -0.006, 0.02 ] },
+      { "n": "estereo_perilla_izq", "p": "estereo_soporte", "t": [ -0.0311, -0.006, 0.02 ] },
+      { "n": "estereo_interruptor_abajo", "p": "estereo_base", "t": [ -0.038, 0.021, 0.1016 ] },
+      { "n": "estereo_interruptor_arriba", "p": "estereo_base", "t": [ 0.038, 0.021, 0.1016 ] },
+      { "n": "estereo_luz_abajo", "p": "estereo_base", "t": [ 0, 0.042, 0.02 ] },
+      { "n": "estereo_pinza_der", "p": "estereo_base", "t": [ 0.042, 0.042, -0.004 ] },
+      { "n": "estereo_pinza_izq", "p": "estereo_base", "t": [ -0.042, 0.042, -0.004 ] },
+      { "n": "estereo_platina", "p": "estereo_base", "t": [ 0, 0.042, 0.02 ] }
+    ]
+  }
+}

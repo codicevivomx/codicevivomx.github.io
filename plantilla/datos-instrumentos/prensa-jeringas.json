@@ -502,5 +502,34 @@
     "decisiones_del_modelo": ["El agua de la manguera es un nodo aparte (agua_manguera), hijo de la manguera, para poder teñirla u ocultarla.", "Los números de las escalas van derechos (se leen con la jeringa de pie); en una jeringa real van girados.", "La boquilla de la jeringa de 20 mL va centrada; la Luer slip real de esa marca la tiene excéntrica.", "Las dos jeringas arrancan con 5 mL: la chica llena y la grande con 5 de 20."],
     "pendientes": ["Medir las jeringas de la escuela (casi siempre de 3 piezas y de otra marca): de ahí salen las áreas reales.", "Fricción del émbolo: solo hay un dato de resumen (≈ 5.5 N, sin tamaño). Con 100 g la fricción pesa más que la carga; para SENTIR la multiplicación quizá convenga 500 g o 1 kg. Medirlo.", "Graduación de las jeringas (0.2 mL y 1 mL) y forma de las aletas: estimadas.", "Jeringa de 50 mL: diámetros leídos; largos estimados (verificar). Ya está modelada, como la de 10 mL.", "Manguera: la página la dibuja como tubo flexible (zafada, doblada y la punta suelta); la del .glb queda para Conocer.", "El aire que se aplasta (ley de Boyle) lo calcula la página; la columna de agua se escala.", "No se encontró la práctica de dos jeringas en un libro o guía de secundaria de México (SEP, Conaliteg): revisarlo a mano.", "Masa del platillo y fotos reales del montaje."],
     "decisiones_de_la_pagina": ["11 dic: las jeringas de 10 y 50 mL se modelaron (no se escaló la de 20): cada una lleva su escala impresa de verdad (escalar la de 20 dejaría los números de 20 mL en una jeringa de 50). Los largos de la de 50 mL son estimados: verificar.", "La abrazadera de la grande es nodo aparte: la página la ajusta al ancho de la de 10 o de 50 mL (la abrazadera real sería otra o de otra medida).", "La manguera la dibuja la página como tubo flexible (su punta suelta va a la mesa, al vaso o a la boquilla; se dobla). El nodo rígido del .glb se usa solo para «Conocer».", "El llenado y la purga siguen la ficha de la Universitat de València (DEMO 113): aspirar del vaso con la manguera; el aire que trae la manguera se saca vaciando y volviendo a llenar con la punta en el agua.", "Arquímedes se hace en la misma mesa con el dinamómetro de «Peso y masa» colgado de la pinza del soporte (dinamometro.json tenía la práctica sin página).", "«Jeringas sin aguja» no es paso: las jeringas del modelo no traen aguja; queda en Seguridad.", "La carga sigue siendo la pesa de 100 g con el platillo (110 g): con la fricción de 5.5 N (verificar) se siente poco la multiplicación; si en la escuela se usa 500 g o 1 kg, basta cambiar MASA_CARGA en la página.", "El vaso con agua azul queda adelante a la izquierda (no encima del trapo); la pinza del soporte arranca arriba (0.46 m) para que el cilindro cuelgue fuera del agua.", "Pregunta abierta de la portada y procesos SEP de fis-6 (p. 67) copiados sin cambios; no se citan artículos (las fuentes son fichas y un libro abierto, todos leídos), así que no hay DOI que abrir."]
+  },
+  "coleccion": [
+    { "id": "fuerza_por_camino", "nombre": "Gana fuerza, pierde camino", "pista": "Mide los dos sellos antes y después de empujar" },
+    { "id": "aire_se_aplasta", "nombre": "El aire se aplasta; el agua, casi nada", "pista": "Empuja con un poco de aire en la jeringa" },
+    { "id": "agua_empuja", "nombre": "El agua empuja hacia arriba", "pista": "Pesa el cilindro en el aire y dentro del agua" }
+  ],
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿De dónde sale esa fuerza?",
+      "texto": "Con un dedo empujas poquito una jeringa chica y la grande levanta una pesa. ¿De dónde sale esa fuerza, y qué se pierde a cambio?"
+    },
+    "predicciones": [
+      { "id": "recorrido", "antes_de": "empujar", "compara_tras": "comparar",
+        "pregunta": "El émbolo chico va a bajar unos 41 mm. ¿Cuánto subirá el grande, con la pesa encima?",
+        "opciones": [
+          { "texto": "Más de 41 mm", "si": "subio_grande_mm > 43" },
+          { "texto": "Lo mismo: 41 mm", "si": "subio_grande_mm entre 39 y 43" },
+          { "texto": "Menos de 41 mm", "si": "subio_grande_mm < 39" }
+        ],
+        "porque": "La misma agua ocupa menos altura en la jeringa ancha. Empuja con más fuerza, pero recorre menos." },
+      { "id": "en_el_agua", "antes_de": "sumergir", "compara_tras": "peso_agua",
+        "pregunta": "Vas a meter el cilindro en el agua, sin soltarlo del gancho. ¿Qué marcará el dinamómetro?",
+        "opciones": [
+          { "texto": "Más que en el aire", "si": "lectura_N > 0.7" },
+          { "texto": "Lo mismo", "si": "lectura_N entre 0.6 y 0.7" },
+          { "texto": "Menos que en el aire", "si": "lectura_N < 0.6" }
+        ],
+        "porque": "El agua lo empuja hacia arriba y carga una parte de su peso. El cilindro tiene la misma masa que antes." }
+    ]
   }
 }

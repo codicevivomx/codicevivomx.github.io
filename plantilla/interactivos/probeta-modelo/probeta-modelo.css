@@ -1,0 +1,89 @@
+/* La probeta: el agua ocupa la pantalla y la interfaz flota encima sin taparla. Colores y tamaños, de la Interfaz 1.0 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
+#app { position: fixed; inset: 0; font-family: Inter, system-ui, sans-serif; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; }
+#agua, #traste, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#marcas { pointer-events: none; }
+/* mientras la tarjeta prepara el dibujo: el texto, la escala y la liga ya sirven, sobre una probeta de líneas; el agua entra suave */
+#agua { transition: opacity .6s; }
+#app:not([data-agua]) #agua { opacity: 0; }
+#marcas .boceto { stroke: #7fa6c4; }
+#marcas .boceto-agua { fill: #2b7fa8; opacity: .55; }
+#marcas .boceto-cosa { fill: #5d6b7d; }
+#espera { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 999px; background: #0a1220e8; white-space: nowrap; font-size: calc(17px * var(--e)); font-weight: 600; color: #7fe3ff; opacity: 0; pointer-events: none; animation: espera 1.6s .6s ease-in-out infinite alternate; }
+@keyframes espera { from { opacity: .8; } to { opacity: 1; } }
+#app[data-agua] #espera { display: none; }
+#marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; }
+#marcas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#marcas .raya { stroke: #fff; stroke-linecap: butt; }
+#marcas .banda, #marcas .falta { stroke: #ff9f1c; }      /* la liga es naranja de verdad */
+#marcas .sombra { stroke: #050a14; opacity: .45; }
+#marcas .medida, #marcas .antes { stroke: #7fe3ff; }
+#marcas .cuanto { fill: #c9f4ff; }
+/* la mirada: punteada; a la altura del agua, continua y verde. Medidas de docs/interfaz.md */
+#marcas .mira { stroke: #fff; } #marcas .mira.ras { stroke: #5fe3ab; } #marcas .mira-fondo { stroke: #0a1220; opacity: .55; }
+#marcas .gota { opacity: .92; }
+/* el vaso, el gotero y el chorro van detrás de la escala. Su vidrio es una foto (vierte.js) */
+#traste { pointer-events: none; }
+#traste .chorro { fill: #6fbfe0; fill-opacity: .5; stroke: #c9efff; stroke-opacity: .75; stroke-linejoin: round; } #traste .chorro-filo { fill: none; stroke: #f4fcff; opacity: .55; stroke-linecap: round; }
+#traste .nivel { fill-opacity: .85; stroke: #c9f1ff; stroke-width: 1; stroke-opacity: .8; }
+.agarre { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; border-radius: 24px; }
+.agarre:active { cursor: grabbing; }
+.agarre:focus { outline: none; }
+.agarre:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+#ayudan { position: absolute; inset: 0; pointer-events: none; transition: opacity .7s; } #ayudan > * { pointer-events: auto; cursor: grab; }
+html[data-movimiento-reducido="si"] .ayudante .va { animation: none; }
+[hidden] { display: none !important; }
+
+/* arriba a la izquierda, Regresar; el título y el texto empiezan junto a él, todos los renglones en la misma orilla */
+#regresar { position: absolute; left: 12px; top: calc(env(safe-area-inset-top) + 12px); transition: opacity .7s, scale var(--largo) var(--resorte); }
+#lado { display: contents; }
+#dice { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 16px) calc(var(--toque) + 20px) 24px calc(var(--toque) + 24px); background: linear-gradient(#0a1220 78%, #0a122000); pointer-events: none; transition: opacity .7s; }
+#titulo { margin: 0; font-size: var(--t-titulo); line-height: 1.14; letter-spacing: -.02em; font-weight: 750; text-wrap: balance; }
+#texto { margin: var(--s2) 0 0; font-size: calc(17px * var(--e)); line-height: 1.38; color: #d5deec; text-wrap: pretty; }
+#botones { position: absolute; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; gap: var(--s2); pointer-events: none; transition: opacity .7s; }
+#botones .boton { pointer-events: auto; flex: 1; min-height: calc(56px * var(--e)); font-weight: 700; } #botones #sigue2 { flex: .55; }
+#botones:has(.resp):not([data-fila]) { flex-direction: column; } #botones:not([data-fila]) .resp { flex: none; } #botones[data-fila] .resp { padding: var(--s2); }
+#botones .resp:disabled { text-decoration: line-through; }
+#botones #sigue:disabled { background: #0c3a2a; color: #5fe3ab; box-shadow: none; }
+.ficha { position: absolute; margin: 0; padding: calc(6px * var(--e)) calc(9px * var(--e)); border-radius: calc(14px * var(--e)); background: #0a1220e8; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; color: #f4f8ff; white-space: nowrap; pointer-events: none; }
+.ficha b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }
+#aviso { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px * var(--e)); transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 40px); margin: 0; padding: 10px 18px; border-radius: 16px; background: #f4f8ff; color: #0d1015; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .25s, transform .25s, visibility .25s; pointer-events: none; }
+#aviso[data-ver] { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#sin3d { position: absolute; inset: auto 20px 40%; text-align: center; font-size: 18px; }
+
+/* Mi cuaderno y Ajustes: uno bajo el otro, solo con ícono; su nombre lo dice el lector de pantalla */
+#barra { position: absolute; right: 12px; top: calc(env(safe-area-inset-top) + 12px); display: flex; flex-direction: column; gap: var(--s2); transition: opacity .7s; }
+#barra .boton { width: var(--toque); height: var(--toque); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra); }
+#barra .cv-aj-boton { order: 2; }
+
+/* algo se guardó: el cuaderno se pone verde un momento y su dibujo crece; el botón no, porque se acercaría a Ajustes */
+#barra .cv-amatl-boton { transition: background-color .3s, color .3s, scale var(--largo) var(--resorte); }
+#barra .cv-amatl-boton[data-guardo] { background: #5fe3ab; color: #0d1015; }
+#barra .cv-amatl-boton[data-guardo] .ic { animation: guardo .5s ease-out; }
+@keyframes guardo { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { #barra .cv-amatl-boton[data-guardo] .ic { animation: none; } }
+:root[data-movimiento-reducido="si"] #barra .cv-amatl-boton[data-guardo] .ic { animation: none; }
+
+/* la calma antes de la sorpresa: la interfaz se aparta; lo que se toca sigue ahí, y Regresar también */
+#app[data-calma] :is(#lado, #dice, #barra, #botones, #ayudan) { opacity: 0; }
+/* mientras el dedo mueve algo, las orillas se apagan y regresan al mismo lugar */
+#app[data-toma]:not([data-calma]) :is(#barra, #botones) { opacity: .35; transition: opacity .25s .15s; }
+
+@media (min-width: 900px) {
+  /* PC y proyector: texto y botones en una sola columna, a la izquierda */
+  #lado { position: absolute; left: calc(5vw - 30px * var(--e)); top: 50%; width: calc(31vw + 60px * var(--e)); display: flex; flex-direction: column; gap: calc(22px * var(--e)); padding: calc(30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; transform: translateY(-50%); pointer-events: none; transition: opacity .7s; }
+  #dice, #botones { position: static; } #dice { padding: 0; background: none; }
+  #botones:not(:has(> :not([hidden]))) { display: none; }
+  #titulo { font-size: calc(36px * var(--e)); }
+  #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); }
+  #barra, #regresar { top: 20px; } #barra { right: 20px; } #regresar { left: 20px; }
+  #aviso { left: 5vw; transform: translate(0, 12px); bottom: 8vh; max-width: 34vw; }
+  #aviso[data-ver] { transform: none; }
+}
+@media (min-width: 1600px) { #titulo { font-size: 54px; } }
+@media (min-width: 900px) { #espera { left: 59.5vw; } }
+html[data-movimiento-reducido="si"] #espera { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #espera { animation: none; opacity: 1; } #agua { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #lado, #dice, #barra, #botones, #regresar, #ayudan, #aviso { transition: none !important; } }
+html[data-movimiento-reducido="si"] :is(#lado, #dice, #barra, #botones, #regresar, #ayudan, #aviso) { transition: none !important; }

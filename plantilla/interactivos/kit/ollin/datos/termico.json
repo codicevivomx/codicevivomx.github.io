@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "fecha": "2026-12-24",
   "nota": "Tabla del módulo térmico de Ollin. Cada valor trae su fuente (claves en «fuentes», las mismas de docs/motor.md §1.4). Un dato sin fuente abierta va con «verificar»: si además no tiene valor (null), la mesa que lo necesite no se arma. Unidades SI salvo que el nombre diga otra cosa.",
   "fuentes": {
@@ -15,6 +15,9 @@
   "sustancias": {
     "agua": {
       "c_liquido": { "valor": 4186, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" },
+      "c_solido": { "valor": 2090, "unidad": "J/(kg·K)", "fuente": "O t. 1.3 (hielo)" },
+      "calor_fusion": { "valor": 334000, "unidad": "J/kg", "fuente": "O t. 1.4 (a 0.00 °C)" },
+      "densidad_solido_kg_m3": { "valor": 917, "unidad": "kg/m³", "fuente": "O1 t. 14.2 (hielo a 0 °C)" },
       "c_vapor": { "valor": 2020, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" },
       "calor_vaporizacion": { "valor": 2256000, "unidad": "J/kg", "fuente": "O t. 1.4" },
       "ebullicion_normal_K": { "valor": 373.15, "unidad": "K", "fuente": "O t. 1.4 (100.0 °C)" },

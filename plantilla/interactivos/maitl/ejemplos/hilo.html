@@ -33,7 +33,7 @@ function cuadro(t) {
   for (let i = 0; i < 4; i++) { vola += (-900 * ola - 6 * vola) * dt / 4; ola += vola * dt / 4; }
   const x = H.x * 100, y = -H.y * 100, m = H.mano, n = -NIVEL * 100, o = Math.max(-0.5, Math.min(0.5, ola));
   $("piedra").setAttribute("transform", `translate(${x} ${y}) rotate(${-H.giro * 57.3})`); $("piedra").setAttribute("aria-valuenow", String(Math.round(H.y * 100)));
-  $("hilo").setAttribute("d", `M${m.x * 100} ${-m.y * 100}Q${m.x * 100 + 3 * H.flojo} ${(y - 2 - m.y * 100) / 2} ${x} ${y - 2}`);
+  $("hilo").setAttribute("d", `M${m.x * 100} -40V${-m.y * 100}Q${m.x * 100 + 3 * H.flojo} ${(y - 2 - m.y * 100) / 2} ${x} ${y - 2}`);
   $("agua").setAttribute("d", `M-1.32 ${n - o}Q0 ${n + 2 * o} 1.32 ${n - o}V0H-1.32Z`);
   if (vivo || Math.abs(ola) > 2e-3 || Math.abs(vola) > 0.05) requestAnimationFrame(cuadro); else vivo = false;
 }

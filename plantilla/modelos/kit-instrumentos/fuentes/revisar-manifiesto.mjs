@@ -83,6 +83,9 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("revisar-manifiesto.mjs")) {
   const piezas = i > 0 ? [process.argv[i + 1]] : readdirSync(RAIZ).filter((d) => existsSync(join(RAIZ, d, "niveles.json")));
   let fallas = 0;
   for (const p of piezas) {
+    // una pieza que dibuja sin modelos (el agua de la probeta) no tiene esqueleto; solo se acepta si tampoco nombra un .glb
+    const crudo = readFileSync(join(RAIZ, p, "niveles.json"), "utf8");
+    if (!JSON.parse(crudo).esqueleto && !crudo.includes(".glb")) { console.log(`${p}: sin modelos, nada que comparar`); continue; }
     const r = revisar(join(RAIZ, p), { escribir: i > 0 });
     console.log(`${p}: ${r.nodos} nodos en el esqueleto · ` + Object.entries(r.medidas).map(([n, m]) => `${n} ${m.archivo} ${m.kb} KB ${m.triangulos} triángulos`).join(" · "));
     for (const a of r.avisos) console.log("  AVISO " + a);

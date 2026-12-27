@@ -63,6 +63,12 @@ console.log("== 2 · muescas");
   ok(C.valor("pesas") === 10, `en lista, soltado entre dos cae en la más cercana (${C.valor("pesas")})`);
 }
 
+console.log("== 2b · muesca con alcance (pedido de E: el ojo de la probeta, de −12 a 30)");
+{
+  const ojo = (alcance) => { const ev = [], C = crearControles([{ id: "ojo", tipo: "desliza", min: -12, max: 30, topes: "duros", friccion: 1, muescas: { en: [0], ...(alcance ? { alcance } : {}) } }], { alMuesca: (id, p) => ev.push(p) }); return { C, ev }; }, suelta = (C, v) => { C.poner("ojo", v); C.tomar("ojo"); C.soltar("ojo"); correr(C, 2); return C.valor("ojo"); };
+  ok(suelta(ojo().C, 26) === 0, "sin alcance, lo jala desde lejos, como siempre"); const { C, ev } = ojo(3); ok(suelta(C, 26) === 26 && Math.abs(suelta(C, 3.2) - 3.2) < 1e-9 && suelta(C, -8) === -8, "con alcance 3, lejos se queda donde lo dejaron"); ok(suelta(C, 2.5) === 0 && suelta(C, -2.5) === 0, "y a menos de 3 encaja");
+  C.poner("ojo", 10); ev.length = 0; C.tomar("ojo"); let antes = C.valor("ojo"), salto = 0; for (let i = 0; i < 200; i++) { C.empujar("ojo", -0.1); C.paso(1 / 60); salto = Math.max(salto, Math.abs(C.valor("ojo") - antes)); antes = C.valor("ojo"); } ok(ev.join() === "0" && salto < 0.25, `al pasar da un solo clic y no brinca (${salto.toFixed(2)})`);
+}
 console.log("== 3 · topes");
 { let { C, ev } = mesa();
   arrastrar(C, "micro", 14, 0.4);

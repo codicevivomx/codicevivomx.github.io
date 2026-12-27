@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="dinamometro.glb" crossorigin>
-<link rel="preload" as="fetch" href="balanza.glb" crossorigin>
-<link rel="preload" as="fetch" href="soporte.glb" crossorigin>
+<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="peso-y-masa.json" crossorigin>
-<title>Peso y masa · demo · Códice Vivo</title>
+<title>Peso y masa · demo · Amoxtli</title>
 <meta name="description" content="Cuelga objetos del dinamómetro, lee su peso en newtons y compáralo con su masa en la balanza: cada 100 g pesan casi 1 N.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la práctica -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -25,8 +23,9 @@
 </script>
 <!-- armado:inicio entrada="dinamometro.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/dinamometro.js">
+<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
 <link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
-<link rel="modulepreload" href="armado/parte-GE6O5ZWJ.js">
+<link rel="modulepreload" href="armado/parte-WKBJEERR.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./dinamometro.js" : "./armado/dinamometro.js");</script>
 <!-- armado:fin -->
 </head>
@@ -37,7 +36,7 @@
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Dinamómetro de tubo transparente con su resorte, su disco rojo y su gancho, y un cilindro de metal" width="720" height="900">
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo</p>
+      <p class="sobre">Amoxtli · demo</p>
       <h1>Peso y masa</h1>
       <p>Cuelga objetos del dinamómetro y lee su peso en newtons. Luego pésalos en la balanza: ¿pesar y medir la masa es lo mismo?</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>

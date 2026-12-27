@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "pieza": "dinamometro",
+  "nota": "Tacto del dinamómetro (docs/maitl-tacto.md). «cero» en mm que se corre el indicador (la tuerca), con un diente cada 0.2; «jalon» en newtons que hace la mano; las tres pesitas de la balanza en gramos. Topes y muescas son los de las variables de peso-y-masa.json. Fricción 1: todo se queda donde se suelta (el jalón regresa a 0 porque la mano suelta el gancho).",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "cero", "tipo": "giro", "min": -4, "max": 4, "topes": "duros", "muescas": { "cada": 0.2 }, "friccion": 1 },
+    { "id": "jalon", "tipo": "desliza", "min": 0, "max": 6, "topes": "duros", "friccion": 1 },
+    { "id": "jinete_500", "tipo": "desliza", "min": 0, "max": 500, "topes": "duros", "muescas": { "cada": 100 }, "friccion": 1 },
+    { "id": "jinete_100", "tipo": "desliza", "min": 0, "max": 100, "topes": "duros", "muescas": { "cada": 10 }, "friccion": 1 },
+    { "id": "jinete_10", "tipo": "desliza", "min": 0, "max": 10, "topes": "duros", "muescas": { "cada": 0.1 }, "friccion": 1 }
+  ]
+}

@@ -3,6 +3,9 @@
 
 /* lectura de cerca: los tres brazos dibujados de frente (no es un campo redondo) */
 .b-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: var(--r-tarjeta); background: var(--hoja); }
+/* en el cel crece a lo alto (nunca menos que 16:11): la pesa roja y su flecha caben sin tapar la escala */
+@media (max-aspect-ratio: 1/1) { .b-campo { aspect-ratio: auto; height: min(94vw, max(calc(min(94vw, calc((58vh - 120px) * 1.45)) * .6875), calc(58vh - 176px))); } }
+@media (prefers-reduced-motion: no-preference) { .b-lectura { animation: b-entra .28s ease-out; } @keyframes b-entra { from { opacity: 0; } } }
 .b-campo canvas { touch-action: none; cursor: ew-resize; }
 .b-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
 .b-consola { justify-content: center; gap: 22px; }
@@ -26,7 +29,7 @@
   color: var(--tinta); font: 700 26px var(--ui); font-variant-numeric: tabular-nums; }
 .b-campo-num input:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
 
-/* «lectura real»: por ahora el dibujo con una lectura real (falta la foto de la escuela) */
+/* «lectura real»: el dibujo con una lectura real */
 .b-real canvas { display: block; width: 100%; height: auto; border-radius: var(--r-chico); }
 
 @media (orientation: landscape) and (min-width: 820px) {
@@ -45,7 +48,7 @@
 @media (max-aspect-ratio: 1/1) { 
   /* ocupa la zona de abajo completa, arriba de su botón y de «Volver»: antes salía por arriba y las pesas de 100 y 500 g no se alcanzaban */
   .b-lectura .alternativos[open] { position: static; }
-  .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; }
+  .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; gap: 6px; padding-top: 10px; }   /* apretado: a 360 px caben enteros «Pesas a cero» y «Pasar el paño» */
   .b-lectura .o-zona-mandos:has(.alternativos[open]) { justify-content: flex-end; }
 }
 .b-lectura .alternativos summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-control);
@@ -59,10 +62,25 @@
 
 /* al nivel del mechero (16 dic): selector de práctica y «Calidad» (manos holograma), iguales a los del mechero */
 .practica-sel { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; font-size: var(--t-chica); }
-.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 12.5em; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
+.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 16em; text-overflow: ellipsis; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
 .m-calidad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
 .b-dos { display: flex; gap: 8px; }
 .b-dos .boton { flex: 1 1 0; min-width: 0; }
 .m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
 .m-calidad input { width: 20px; height: 20px; accent-color: #fff; }
 .m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
+
+/* Maitl (24 dic): «Soltar» va en el renglón de la pista, que se esconde mientras hay algo en la mano */
+.balanza .maitl-soltar { --soltar-abajo: calc(var(--abajo) + 138px); min-height: 48px; }
+.escena:has(.maitl-soltar:not([hidden])) #pista { visibility: hidden; }
+@media (min-aspect-ratio: 1/1) { .balanza .maitl-soltar { --soltar-abajo: 20px; left: calc(50% - 170px); } }
+@media (min-width: 1600px) { .balanza .maitl-soltar { left: calc(50% - 230px); min-height: 56px; } }
+/* 24 dic: el aviso va a todo lo ancho en el cel (menos renglones): caía sobre las pesas y se quedaba con el dedo */
+@media (max-aspect-ratio: 1/1) {
+  .escena .aviso { right: 16px; }
+  .b-lectura .o-zona-campo { padding-top: calc(var(--arriba) + 50px); }      /* Ajustes no queda sobre la escala del fiel */
+  .barra-fila { margin-right: -48px; } .barra-fila .laminilla-btn { flex: none; }      /* «Muestra» salía cortado: el renglón llega a la orilla, debajo de Ajustes, y encoge la lista */
+}
+@media (max-width: 599px) { .balanza .escena:has(#pasos[hidden]) .aviso { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 60px)); } }      /* con el estado en dos renglones tapaba las vistas */
+.balanza .pista { width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; margin-inline: auto; padding: 6px 10px; border-radius: var(--r-chico); color: var(--tinta-2); background: var(--v-denso); }      /* se encimaba en la balanza y no se leía */
+#resumen-cuaderno { margin-bottom: 8px; }

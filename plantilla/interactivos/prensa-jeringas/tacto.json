@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "pieza": "prensa-jeringas",
+  "nota": "Tacto de la prensa (docs/maitl-tacto.md). Los émbolos en mL de su jeringa y la pinza en metros sobre la mesa. Los topes de los émbolos cambian con la práctica (jeringa puesta, manguera conectada o doblada): la página los dice con CT.limites. Fricción 1: un émbolo y una pinza apretada se quedan donde se sueltan.",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "embolo_chico", "tipo": "desliza", "min": 0, "max": 8.13, "topes": "duros", "friccion": 1 },
+    { "id": "embolo_salida", "tipo": "desliza", "min": 0, "max": 64.73, "topes": "duros", "friccion": 1 },
+    { "id": "pinza", "tipo": "desliza", "min": 0.24, "max": 0.46, "topes": "duros", "friccion": 1 }
+  ]
+}

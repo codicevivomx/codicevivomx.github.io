@@ -20,7 +20,6 @@
 // ([S21] mide hasta 0.5 % de metilcelulosa y en otra especie; la del salón es más espesa).
 // SIMPLIFICACIÓN (verificar): la metilcelulosa que ya llegó a un lugar se queda ahí aunque después corra otra agua.
 // Claves de las fuentes: docs/sub-simuladores.md.
-import { PARAM as AGUA, crearPorta as portaBase, echarGota as gotaBase, pasoPorta, concentracionEn, N_TIRAS } from "../sub-celula-vegetal/comun/osmosis.js";
 
 export const PARAM = {
   largo: 240, ancho: 64,        // µm ([PC]: 200–300 lo usual; el ancho sale de las fotos: verificar)
@@ -42,37 +41,8 @@ export function azar(semilla) {                          // mulberry32
   return () => { a = (a + 0x6d2b79f5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 }
 
-// ---------------------------------------------------------------- el agua bajo el cubreobjetos (la misma de la célula) y la levadura
-export const LIQUIDOS = { metil: { c: PARAM.cCharco, lev: 0, met: 1 }, levadura: { c: PARAM.cCharco, lev: 1, met: 0 }, sal: { c: PARAM.cSal, lev: 0, met: 0 }, destilada: { c: PARAM.cDestilada, lev: 0, met: 0 } };
-export function crearPorta() {
-  const p = portaBase();
-  p.c.fill(PARAM.cCharco); p.cCharco = PARAM.cCharco;
-  p.lev = new Float32Array(N_TIRAS); p.levCharco = 0;     // levadura teñida: 0 nada · 1 como sale del frasco
-  p.met = new Float32Array(N_TIRAS); p.metCharco = 0;     // metilcelulosa: 0 nada · 1 como sale del frasco
-  return p;
-}
-export function echarGota(p, tipo) {
-  const L = LIQUIDOS[tipo], v = AGUA.gota;
-  p.levCharco = (p.levCharco * p.charco + L.lev * v) / (p.charco + v);
-  p.metCharco = (p.metCharco * p.charco + L.met * v) / (p.charco + v);
-  gotaBase(p, L.c);
-}
-export function pasoAgua(p, dt) {
-  const q = pasoPorta(p, dt);
-  if (q > 0) {                                            // la levadura va con el agua
-    const f = Math.min(1, q * dt), l = p.lev;
-    for (let i = l.length - 1; i > 0; i--) l[i] += f * (l[i - 1] - l[i]);
-    l[0] += f * (p.levCharco - l[0]);
-    const m = p.met;                                      // la metilcelulosa también, pero la que ya llegó se queda (simplificación)
-    for (let i = m.length - 1; i > 0; i--) m[i] = Math.max(m[i], m[i] + f * (m[i - 1] - m[i]));
-    m[0] = Math.max(m[0], m[0] + f * (p.metCharco - m[0]));
-  }
-  return q;
-}
-const tira = (xUm) => AGUA.anchoMm / 2 + xUm / 1000;     // µm desde el centro del cubreobjetos → mm desde su orilla izquierda
-export const salEn = (p, xUm) => concentracionEn(p, tira(xUm));
-export function metilEn(p, xUm) { const i = Math.max(0, Math.min(N_TIRAS - 1, Math.floor(tira(xUm) / AGUA.tiraMm))); return p.met[i]; }
-export function levaduraEn(p, xUm) { const i = Math.max(0, Math.min(N_TIRAS - 1, Math.floor(tira(xUm) / AGUA.tiraMm))); return p.lev[i]; }
+// ---------------------------------------------------------------- los frascos: cómo se llama cada uno en la laminilla de Ollin
+export const LIQUIDOS = { metil: "metilcelulosa", levadura: "levadura", sal: "pizca_de_sal", destilada: "destilada" };
 
 // ---------------------------------------------------------------- un paramecio
 export function crearParamecio(r, x, y) {
@@ -87,14 +57,15 @@ export function crearParamecio(r, x, y) {
 }
 
 // dt en s; c: solutos del agua junto a él; lev: levadura junto a él (0‥1); met: metilcelulosa junto a él (0‥1).
-// Regresa true si la vacuola de adelante latió.
-export function pasoParamecio(p, c, lev, dt, r, met = 0) {
+// Regresa true si la vacuola de adelante latió. deOllin: el agua que entra y las vacuolas ya las llevó el módulo de ósmosis de Ollin
+// (la práctica las copia en p.vac); aquí solo quedan la comida y el nado.
+export function pasoParamecio(p, c, lev, dt, r, met = 0, deOllin = false) {
   p.t += dt;
   p.frenado = Math.min(1, met / PARAM.metilFrena);        // 0 nada libre · 1 frenado del todo
   const rapidez = p.v * (PARAM.rapidezLibre + (PARAM.rapidez - PARAM.rapidezLibre) * p.frenado);
   let latio = false;
   const J = Math.max(0, K * (PARAM.n - c));               // agua que entra por segundo, medida en «vacuolas llenas» de cada una
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 && !deOllin; i++) {
     const v = p.vac[i];
     if (v.sistole > 0) { v.sistole = Math.max(0, v.sistole - dt / PARAM.sistole); if (v.sistole === 0) v.lleno = 0; continue; }
     v.lleno += J * dt;

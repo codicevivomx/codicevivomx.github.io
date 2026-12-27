@@ -18,7 +18,8 @@
 //    frena solo en `libre_s` segundos (con fricción f, en libre_s × (1 − f)²). El frenado se resuelve exacto: da lo mismo a 30 que a 120 cuadros.
 //  · Muescas: cerca de cada muesca el valor se queda pegado a ella hasta que el dedo la vence (banda_muesca). Al llegar
 //    a una muesca distinta de la última hay UN aviso alMuesca, también si el dedo pasó varias de un jalón (una por
-//    muesca, en orden). Al soltarlo, la muesca más cercana lo jala.
+//    muesca, en orden). Al soltarlo, la muesca más cercana lo jala, esté donde esté: así es un revólver. Para «encaja solo si está cerca»,
+//    `alcance` (en las unidades del control): muescas: { en: [0], alcance: 3 }. Más lejos no se pega ni jala.
 //  · Topes duros: el valor se frena en el tope y `cede` dice cuánto se dobla el control contra él (−1…1; la página lo
 //    pinta, p. ej. 2°). Hay un solo alTope por llegada; no se repite hasta alejarse (histeresis_tope) y entonces llega
 //    alDejarTope (siempre en pareja: nunca dos alTope seguidos ni un alDejarTope sin su alTope; el reinicio no avisa y
@@ -66,7 +67,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     const cada = mu && fin(mu.cada) && mu.cada > 0 ? mu.cada : null;
     const inicio = fin(d.valor) ? d.valor : conLimites ? limitar(0, d.min, d.max) : 0;
     K.set(d.id, { id: d.id, tipo: d.tipo, min: conLimites ? d.min : -Infinity, max: conLimites ? d.max : Infinity, rango: conLimites ? d.max - d.min : cada ?? 1,
-      topes, cada, en: en && en.length ? en : null, friccion: fin(d.friccion) ? limitar(d.friccion, 0, 1) : 1, seguro: d.seguro ?? null, paso_mm: fin(d.rosca?.paso_mm) ? d.rosca.paso_mm : null, forzar: fin(d.forzado) && d.forzado > 0 ? d.forzado : null,
+      topes, cada, en: en && en.length ? en : null, alcance: mu && fin(mu.alcance) && mu.alcance > 0 ? mu.alcance : Infinity, friccion: fin(d.friccion) ? limitar(d.friccion, 0, 1) : 1, seguro: d.seguro ?? null, paso_mm: fin(d.rosca?.paso_mm) ? d.rosca.paso_mm : null, forzar: fin(d.forzado) && d.forzado > 0 ? d.forzado : null,
       crudo: inicio, valor: inicio, rapidez: 0, tomado: false, tope: 0, cede: 0, empuje: 0, forzado: false, ultima: /** @type {number | null} */ (null), acum: 0, rapidezDedo: 0, suelto: 0, avisado: false, avisoTrabado: false });
   }
   for (const k of K.values()) {
@@ -77,12 +78,12 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   // ---- muescas
   /** la muesca más cercana a v y el espacio hacia cada lado: { p, izq, der } o null. @param {any} k @param {number} v */
   function vecina(k, v) {
-    if (k.cada) { const p = Math.round(v / k.cada) * k.cada; return { p, izq: k.cada, der: k.cada }; }
+    const tope = 2 * k.alcance; if (k.cada) { const p = Math.round(v / k.cada) * k.cada, s = Math.min(k.cada, tope); return { p, izq: s, der: s }; }
     if (!k.en) return null;
     let i = 0; for (let j = 1; j < k.en.length; j++) if (Math.abs(k.en[j] - v) < Math.abs(k.en[i] - v)) i = j;
     const p = k.en[i], a = i > 0 ? p - k.en[i - 1] : null, b = i < k.en.length - 1 ? k.en[i + 1] - p : null;
     const sola = k.rango * 0.5;
-    return { p, izq: a ?? b ?? sola, der: b ?? a ?? sola };
+    return { p, izq: Math.min(a ?? b ?? sola, tope), der: Math.min(b ?? a ?? sola, tope) };
   }
   /** el valor que se ve con el dedo en `crudo`: pegado a la muesca dentro de su banda. @param {any} k @param {number} crudo */
   function asentar(k, crudo) {
@@ -100,6 +101,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   /** avisa cada muesca a la que se llegó al ir de `a` a `b`, en orden. @param {any} k @param {number} a @param {number} b @param {boolean} callado */
   function clics(k, a, b, callado) {
     if (!k.cada && !k.en) return;
+    if (k.ultima !== null && Math.abs(a - k.ultima) > k.alcance) k.ultima = null;      // ya había salido de su alcance: al volver, suena otra vez
     const sube = b >= a, lista = [];
     if (k.cada) {
       const n0 = Math.round(a / k.cada), n1 = Math.round(b / k.cada), paso = sube ? 1 : -1;
@@ -204,7 +206,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
         }
         if (k.rapidez === 0) {
           // en reposo: el tope blando regresa a su límite y la muesca más cercana jala
-          const m = vecina(k, k.crudo), meta = k.crudo > k.max ? k.max : k.crudo < k.min ? k.min : m ? limitar(m.p, k.min, k.max) : k.crudo;
+          const m = vecina(k, k.crudo), meta = k.crudo > k.max ? k.max : k.crudo < k.min ? k.min : m && Math.abs(k.crudo - m.p) <= k.alcance ? limitar(m.p, k.min, k.max) : k.crudo;
           if (meta !== k.crudo) { const falta = meta - k.crudo; mover(k, Math.abs(falta) < k.rango * 1e-5 ? falta : falta * (1 - Math.exp(-dt / S.atrapa_s))); }
         }
       }

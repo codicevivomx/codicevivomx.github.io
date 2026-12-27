@@ -15,19 +15,23 @@
 //   T.cuadro(t)                                en cada cuadro: cambios pendientes y la transición (true = hay que dibujar)
 //   T.poner("ligera" | "alta", razón)          cambia de nivel sin recargar (lo llama la calidad automática)
 //   T.elegir("auto" | "ligera" | "alta")      el selector visible de la pieza
-//   T.tinta("#3A2716")                         la tinta del contorno, en vivo
+//   T.tinta("#1B2433")                         la tinta del contorno, en vivo
 //
 // El manifiesto (un solo archivo por pieza) dice qué baja cada nivel: cambiar un paquete por otro es cambiar su renglón.
+// El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
+// exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil } from "./npr.js";
+import { MARCO, TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
+import { materialNPR, contornoTinta, marcoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
 import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
 export { TLAHCUILO as VERSION } from "./versiones.js";      // cambios: docs/tlahcuilo-cambios.md
 
-// La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
-export const TINTA = "#3A2716";
+// La tinta del contorno (decisión de Gato, 25 dic): gris azulado muy oscuro, no negra. Reemplaza al sepia del 20 dic.
+// CAMBIARLA ES UNA LÍNEA, en kit/pintura.js, junto al blanco frío del cuerpo: también la usan los contornos que no pasan por aquí.
+export const TINTA = TINTA_FRIA;
 
 // Cómo pinta cada nivel (docs/tlahcuilo.md §2 y §3). La geometría de cada uno la dice el manifiesto de la pieza.
 export const PINTURAS = {
@@ -41,6 +45,7 @@ export const PINTURAS = {
 export const NIVELES_T = ["ligera", "alta", "deluxe"];
 // Subida sola a deluxe (§4): el equipo debe pasar el filtro y, ya en alta, sobrarle tiempo en cada cuadro 2 s seguidos.
 // En deluxe, si la mediana de 2 s no llega a 50 cuadros por segundo, baja a alta y recuerda el techo.
+const SOBRA_TOPE_MS = 22;                             // pantalla de 144: con el tope de 60 los cuadros caen a 14 y 21 ms, y va bien
 const SOBRA_MS = 18.5, SOBRA_SEGUIDOS_MS = 2000, DELUXE_MS = 20, PAUSA_MS = 250;
 const TRANSICION_MS = 300, TECHO_DIAS = 7, CLAVE_TECHO = "cv-tlahcuilo-techo", TOLERANCIA = 1e-4;
 
@@ -72,7 +77,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, pedirCuadro?: () => void,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, piso?: number, rayasFinas?: boolean, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -99,7 +104,7 @@ export function crearTlahcuilo(op) {
     /** @type {{ t: number, que: string, nivel?: string, razon?: string, ms?: number }[]} */
     historia: [],
     eleccion: "auto",
-    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, luz,
+    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, pintarZona, luz,
     /** coloca el cono de luz de deluxe según el estado de la luz (lo hace solo T.dibujar; la hoja dibuja con sus cámaras) */
     cono() { if (vestidos.deluxe?.cono) ponerCono(vestidos.deluxe); },
     /** vuelve a dibujar la sombra de la mesa con otro renderer (la hoja comparativa, antes de cada cuadro) */
@@ -142,7 +147,7 @@ export function crearTlahcuilo(op) {
   function faltan(nivel) { return vestidos[nivel]?.faltan ?? manifiesto.niveles[nivel]?.faltan ?? []; }
   const perfilDe = (nivel) => {
     const p = manifiesto.niveles[nivel].pintura || nivel;
-    return { id: "tla-" + nivel, ...(PINTURAS[p] || PINTURAS.ligera), tinta, vela: { value: new THREE.Vector2(1, 1) } };
+    return { id: "tla-" + nivel, instrumento: true, ...(PINTURAS[p] || PINTURAS.ligera), tinta, vela: { value: new THREE.Vector2(1, 1) } };
   };
   // Solo este nivel a la vista mientras corre fn (juntar y compilar trabajan con lo visible); después, todo como estaba
   function conSolo(V, fn) {
@@ -186,14 +191,15 @@ export function crearTlahcuilo(op) {
     // materiales y contornos: los decide Tlahcuilo con los extras cv_* del modelo, no la pieza
     for (const p of [...V.perchas.values()]) p.traverse((o) => { if (o.isMesh && !o.userData.cvContorno) V.mallas.push(o); });
     const nodoDe = (o) => { for (let p = o; p; p = p.parent) if (p.name && nodos[p.name] === p) return p.name; return ""; };
+    V.perfil.conCrema = V.mallas.some((o) => o.material.name === "crema_toon");
     for (const o of V.mallas) {
-      o.material = materialNPR(o.material, V.perfil);
+      o.material = materialNPR(enSuLugar(nodoDe(o), o.material), V.perfil);
       const tipo = o.material.userData.tipo, velo = !!o.material.userData.velo, opaco = o.material.isShaderMaterial && (!o.material.transparent || velo);
       // la tinta: silueta de lo pintado. El moleteado y los grabados van sin tinta (si no, se vuelven una mancha)
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
       if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
         // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
-        const casco = contornoTinta(o, velo ? g * 2 : g, V.perfil);
+        const casco = conMarco(o) ? marcoTinta(o, MARCO[o.material.name], V.perfil) : contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
         if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
       }
@@ -218,6 +224,7 @@ export function crearTlahcuilo(op) {
     // el reflejo de ventana se mide desde el origen de la parte (el del objeto en Blender): así las franjas cruzan igual
     // el vidrio de la laminilla, su cubreobjetos y la muestra; sin parte, desde el centro de la malla
     const alCentro = (_r, _e, _c, _g, mat) => {
+      vidrioSobreVacio(mat, _r);
       if (!mat.uniforms?.uCentro) return;                               // la silueta de la sombra usa otro material
       if (nodo) mat.uniforms.uCentro.value.setFromMatrixPosition(nodo.matrixWorld);
       else mat.uniforms.uCentro.value.copy(o.geometry.boundingBox.getCenter(centroV).applyMatrix4(o.matrixWorld));
@@ -242,9 +249,10 @@ export function crearTlahcuilo(op) {
   }
   // las calcas pintadas (no planas) no se funden con lo demás de su cuerpo: su material deja de escribir profundidad
   const calcaSuelta = (o) => !!o.userData.cvCalca && o.material?.userData?.tipo !== "plano";
+  const conMarco = (/** @type {any} */ o) => !!MARCO[o.material?.name];      // kit/pintura.js: placas pegadas a otra pieza
   function juntarTodo(V) {
     if (op.juntar === false) return;
-    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
     recogerJuntas(V); V.juntas = r;
   }
   async function juntarPorPartes(V, vivo) {
@@ -253,7 +261,7 @@ export function crearTlahcuilo(op) {
     for (const c of cuerpos) {
       await cuadroLibre(vivo);
       if (!vivo()) return;
-      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
       recogerJuntas(V);
       total.antes += r.antes; total.despues += r.despues; total.ms += r.ms;
     }
@@ -277,6 +285,10 @@ export function crearTlahcuilo(op) {
       // se dibujaba encima y la teñía (cuadro 26, «Mejilla azul de metileno» sobre papel verdoso)
       else if (o.isMesh && calcaSuelta(o) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 0.5);
     });
+    // ligera: las rayas delgadas de las escalas llevan una línea para no perderse entre pixeles (kit/npr.js, rayasFinas, que deja fuera
+    // lo que no es marca de escala: los brillos a lo largo del vidrio y los trazos sueltos). Apagado si la pieza no lo pide con rayasFinas: true:
+    // en el microscopio dejaba a la vista un trazo de la pinza que no se debe ver, y en las demás no se notaba mejora (25 dic)
+    if (V.nivel === "ligera" && op.rayasFinas) { const planos = []; for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial && o.material.visible !== false && (o.userData.cvJunta || o.material.userData?.tipo === "plano")) planos.push(o); }); for (const o of planos) rayasFinas(o); }
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
     // la sombra sobre la mesa (kit/sombra.js): la proyecta lo que se ve del instrumento, no sus contornos ni sus luces
@@ -288,7 +300,7 @@ export function crearTlahcuilo(op) {
       if (!sombraMesa && V.mallas.length) {
         raiz.updateMatrixWorld(true);
         const caja = new THREE.Box3(); for (const o of V.mallas) caja.expandByObject(o);
-        sombraMesa = crearSombra({ sol: op.sol, caja }); escena.add(sombraMesa.malla);
+        sombraMesa = crearSombra({ sol: op.sol, caja, piso: op.piso }); escena.add(sombraMesa.malla);
       }
       sombraPendiente = true;
     }
@@ -309,7 +321,7 @@ export function crearTlahcuilo(op) {
 
   // ------------------------------------------------------------ dibujar (la pieza llama a esto en vez de renderer.render)
   /** @type {any} */
-  let pintor = null;
+  let pintor = null, pintorZona = /** @type {any} */ (null);
   /** @type {Record<string, any>} */
   const ajustesTinta = { ...TINTAS[TINTA_DELUXE] };      // la variante elegida: una letra en kit/tinta.js
   const estadoLuz = { prendida: false, intensidad: 1, abertura: 1 };
@@ -326,17 +338,24 @@ export function crearTlahcuilo(op) {
   }
   let tAntes = 0, rachaDesde = 0, largos = 0, ventana = /** @type {number[]} */ ([]);
   const bajarDeDeluxe = (/** @type {number} */ m) => { bajoDeDeluxe = true; guardarTecho("alta"); poner("alta", `deluxe lento (${m.toFixed(1)} ms por cuadro)`); };
+  // Con la calidad del kit, ella mide y dice cuándo: primero la nitidez y luego esto. También si deluxe se eligió a mano (lo elegido
+  // sigue guardado; el techo solo se recuerda en automático).
+  if (calidad?.aflojar) calidad.antesDeBajar = (/** @type {string} */ razon) => {
+    if (T.nivel !== "deluxe") return false;
+    bajoDeDeluxe = true; if (T.eleccion === "auto") guardarTecho("alta");
+    poner("alta", razon).catch(() => {}); return true;
+  };
   function vigilar(t) {
     const dt = t - tAntes; tAntes = t;
     // Un cuadro larguísimo suelto es una pausa (pestaña escondida, un tirón). Tres seguidos en deluxe ya no son pausa:
     // el equipo no puede con deluxe y sin esto nunca bajaría (la mediana solo cuenta cuadros de menos de PAUSA_MS).
-    if (dt > PAUSA_MS && !T.cambiando && T.nivel === "deluxe" && T.eleccion === "auto" && !document.hidden) { if (++largos >= 3) { largos = 0; rachaDesde = t; ventana = []; bajarDeDeluxe(dt); return; } }
+    if (!calidad?.aflojar && dt > PAUSA_MS && !T.cambiando && T.nivel === "deluxe" && T.eleccion === "auto" && !document.hidden) { if (++largos >= 3) { largos = 0; rachaDesde = t; ventana = []; bajarDeDeluxe(dt); return; } }
     else largos = 0;
     if (!(dt > 0) || dt > PAUSA_MS || T.cambiando) { rachaDesde = t; ventana = []; return; }      // pausa o cambio: se empieza a contar de nuevo
-    if (T.nivel === "alta" && !sobraMedido && T.eleccion === "auto" && !calidad?.forzada && !bajoDeDeluxe && equipoDeluxe()) {
-      if (dt > SOBRA_MS) rachaDesde = t;
+    if (T.nivel === "alta" && !sobraMedido && T.eleccion === "auto" && !calidad?.forzada && !bajoDeDeluxe && !calidad?.bajo && equipoDeluxe()) {
+      if (dt > (globalThis.__ritmo?.tope ? SOBRA_TOPE_MS : SOBRA_MS)) rachaDesde = t;
       else if (t - rachaDesde >= SOBRA_SEGUIDOS_MS) { sobraMedido = true; anota("le sobra", { nivel: "alta" }); subirSola(); }
-    } else if (T.nivel === "deluxe" && T.eleccion === "auto") {
+    } else if (!calidad?.aflojar && T.nivel === "deluxe" && T.eleccion === "auto") {
       ventana.push(dt);
       if (t - rachaDesde >= SOBRA_SEGUIDOS_MS) {
         const m = ventana.sort((a, b) => a - b)[ventana.length >> 1]; ventana = []; rachaDesde = t;
@@ -376,6 +395,11 @@ export function crearTlahcuilo(op) {
     if (conTinta) (pintor ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true })).dibujar(esc, cam);
     else renderer.render(esc, cam);
     vigilar(ahora());
+  }
+  /** Otra cámara sobre el mismo lienzo, en el cuadro y con el recorte que ya puso quien llama (kit/pieza/detalle.js): ni borra ni vuelve a hacer la sombra. */
+  function pintarZona(/** @type {any} */ cam, /** @type {number} */ lado) {
+    const D = vestidos.deluxe, conTinta = !!D?.perfil.tintaPantalla && (T.nivel === "deluxe" || transicion?.sale === D);
+    if (conTinta) (pintorZona ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: false })).dibujar(escena, cam, lado); else renderer.render(escena, cam);
   }
   /** Prepara un nivel sin mostrarlo. deUnJalon: todo en este momento (el arranque); si no, por partes y sin estorbar. */
   function preparar(nivel, deUnJalon = false) {
@@ -514,13 +538,13 @@ export function crearTlahcuilo(op) {
   function soltar(nivel) {
     const V = vestidos[nivel];
     if (!V || T.nivel === nivel) return false;
-    for (const p of V.perchas.values()) { p.traverse((o) => { if (o.isMesh && o.userData.cvJunta) { o.geometry.dispose(); o.material.dispose?.(); } else if (o.isMesh) o.geometry?.dispose(); }); p.parent?.remove(p); }
+    for (const p of V.perchas.values()) { p.traverse((o) => { if (o.isMesh && o.userData.cvJunta) { o.geometry.dispose(); o.material.dispose?.(); } else if (o.isMesh) o.geometry?.dispose(); else if (o.userData.cvRayas) { o.geometry.dispose(); o.material.dispose(); } }); p.parent?.remove(p); }
     soltarPerfil(V.perfil.id);
     delete vestidos[nivel];
     anota("soltó", { nivel });
     return true;
   }
-  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
+  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; pintorZona?.soltar(); pintorZona = null; };
   globalThis.__tlahcuilo = T;                    // para las pruebas (probar-tlahcuilo.mjs)
   return T;
 }

@@ -22,7 +22,7 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
 const lanza = (fn, re) => { try { fn(); } catch (e) { return re.test(e.message); } return false; };
 const calib = (din = {}, bal = {}) => { const c = structuredClone(CAL); Object.assign(c.mecanica.dinamometro, din); Object.assign(c.mecanica.balanza, bal); return c; };
 const mundo = (c = CAL, op = {}) => crearMundo({ modulos: [mecanica], calibracion: c, depurar: true, ...op });
-const HUELLA_TERMICO = "aec9d1cebe2d41f7";          // docs/ollin-cambios.md, térmico 1.4.0: este encargo no la puede mover
+const HUELLA_TERMICO = "6351b26e7b7e8dd7";          // docs/ollin-cambios.md, térmico 1.7.0: este encargo no la puede mover
 
 console.log("1. El oscilador de libro (docs/motor.md §8.2: m = 0.100 kg, k = 10 N/m, b = 0.2 kg/s)");
 {

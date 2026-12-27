@@ -124,14 +124,14 @@
       "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
       "ruta": "plantilla/interactivos/balanza/", "miniatura": "plantilla/interactivos/balanza/portada.webp" },
     { "id": "probeta", "titulo": "Probeta", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
-      "descripcion": "Llénala con el vaso y el gotero, lee el menisco a la altura de los ojos y mide el volumen de una piedra.",
+      "descripcion": "Mete una piedra al agua y predice cuánto subirá, descubre cuál es de oro y mide 37 mililitros con vaso y gotero.",
       "datos": [
-        { "valor": "13", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de revisarla a dejarla de pie y protegida." },
-        { "valor": "3", "unidad": "retos", "texto": "Mide 37 mL exactos, el volumen de una piedra y el de una canica." },
-        { "valor": "11", "unidad": "errores con consecuencia", "texto": "Leer de lado o en la orilla del menisco, soltar el sólido de golpe o dejarla en la orilla de la mesa, entre otros." }
+        { "valor": "2", "unidad": "predicciones", "texto": "Una liga marca hasta dónde crees que subirá el agua; después se compara con lo que pasó." },
+        { "valor": "3", "unidad": "retos", "texto": "Cuánto ocupa una llave, cuál moneda puede ser de oro y medir 54 mL sin ayuda." },
+        { "valor": "37", "unidad": "mililitros", "texto": "Se vierten con la mano, se corrigen con el gotero y se leen a la altura del agua." }
       ],
       "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
-      "ruta": "plantilla/interactivos/probeta/", "miniatura": "plantilla/interactivos/probeta/portada.webp" },
+      "ruta": "plantilla/interactivos/probeta-modelo/", "miniatura": "plantilla/interactivos/probeta-modelo/portada.webp" },
     { "id": "indicador-ph", "titulo": "Indicador y tiras de pH", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
       "descripcion": "Mide el pH de cinco sustancias de casa con tiras, léelo en la carta y neutraliza el vinagre gota a gota.",
       "datos": [

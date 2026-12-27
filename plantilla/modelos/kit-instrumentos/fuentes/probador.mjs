@@ -32,10 +32,11 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
   }
   if (!ws) { ch.kill(); srv.close(); throw new Error("Chrome no abrió su puerto de control en 60 s"); }
   if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
-  let id = 0; const pend = new Map(); const consola = [];
+  let id = 0; const pend = new Map(); const consola = []; /** @type {any} */ let oyente = null;
   ws.addEventListener("message", (e) => {
     const m = JSON.parse(e.data);
     if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method) oyente?.(m);
     if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
     if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
     if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
@@ -59,7 +60,7 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
   // «sinFijar»: solo para probar-toques-navegar.mjs, que busca qué ajuste («media», «dedos») le quita el dedo a la página.
   if (!sinFijar.includes("media")) await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   let MOVIL = true;
-  const A = { w, cdp, evalua, consola,
+  const A = { w, cdp, evalua, consola, /** oír lo que Chrome avisa, p. ej. los cuadros de un video */ escuchar(f) { oyente = f; },
     async foto(a) { const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(salida, a), Buffer.from(r.result.data, "base64")); console.log("captura", join(salida, a)); },
     async abrir(url, { ancho = 412, alto = 915, movil = true, listo = "true", dpr } = {}) {
       MOVIL = movil;

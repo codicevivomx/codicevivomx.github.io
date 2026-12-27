@@ -49,7 +49,7 @@ export const conMinijuegos = (archivos) => (/** @type {any} */ P) => {
     if (!m || !traer) { reportar(new Error(`no hay minijuego «${id}»`), "abrir un minijuego"); return { termino: false }; }
     if (abierto) return { termino: false };
     const quieto = movimientoReducido(), d = document.createElement("dialog"), r = desde?.getBoundingClientRect?.();
-    d.className = "cv-mini"; d.setAttribute("aria-label", m.invita); d.innerHTML = '<div class="cv-mini-caja"></div><button type="button" class="cv-mini-volver">Volver</button>';
+    d.className = "cv-mini"; d.setAttribute("aria-label", m.invita); d.innerHTML = '<div class="cv-mini-caja"></div><button type="button" class="cv-mini-volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 5.5 6 12l6.5 6.5"/><circle cx="17.5" cy="12" r="1.55" fill="currentColor" stroke="none"/></svg><span>Volver</span></button>';
     const caja = /** @type {HTMLElement} */ (d.firstElementChild), volver = /** @type {HTMLButtonElement} */ (d.lastElementChild);
     d.style.setProperty("--mx", `${r ? r.x + r.width / 2 : innerWidth / 2}px`); d.style.setProperty("--my", `${r ? r.y + r.height / 2 : innerHeight / 2}px`); d.classList.toggle("crece", !quieto);
     /** @type {any} */ let juego = null, resuelve = (/** @type {any} */ _r) => {}, termino = false, fin = false;
@@ -85,7 +85,7 @@ export const conMinijuegos = (archivos) => (/** @type {any} */ P) => {
       const { montar } = await traer(); if (fin) return promesa;       // salió antes de que bajara
       juego = await montar(caja, { terminar, quieto, calidad: P.motores.Tlahcuilo?.CAL?.nivel ?? "ligera", momento });
       if (fin) juego?.cerrar?.();
-    } catch (e) { caja.textContent = "No se pudo abrir. Toca «Volver» y sigue donde ibas."; reportar(/** @type {any} */ (e), "abrir un minijuego"); }
+    } catch (e) { volver.classList.add("listo"); caja.textContent = "No se pudo abrir. Toca «Volver» y sigue donde ibas."; reportar(/** @type {any} */ (e), "abrir un minijuego"); }
     return promesa;
   }
 

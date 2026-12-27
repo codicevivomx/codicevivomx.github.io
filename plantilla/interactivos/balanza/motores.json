@@ -1,0 +1,15 @@
+{
+  "que_hace": {
+    "Tlahcuilo": "Dibuja la balanza en tres niveles que se cambian sin recargar y sin perder lo que se está pesando.",
+    "Ollin": "Mueve el brazo y el fiel según lo que hay en el platillo y dónde están las pesas, y enfría el crisol.",
+    "Maitl": "Lleva las muestras y da el tacto de las tres pesas y la perilla del cero: tope, muesca y aviso.",
+    "Caquiztli": "Da los sonidos de las pesas, el fiel, las muestras y la base.",
+    "Tlamatini": "Abre con el misterio de los diez pesos, pide la predicción y la compara con lo que se pesó.",
+    "Amatl": "Guarda en el cuaderno la primera masa medida, la de un polvo y la del crisol frío."
+  },
+  "supuestos": {
+    "nota": "Se usan para calcular y no se le dicen al alumno. Verificar.",
+    "crisol": "Superficie de 55 cm². Empieza a 600 °C.",
+    "fiel": "Sensibilidad, inercia y freno son los de prueba de Ollin mecánica."
+  }
+}

@@ -77,7 +77,10 @@ for (const f of archivos(INTER)) { const t = readFileSync(f, "utf8"); if (t.incl
 const CONECTOR = join(INTER, "kit", "pieza", "caquiztli.js");
 for (const f of archivos(INTER)) {
   if (f === CONECTOR) continue;
-  const t = readFileSync(f, "utf8");
+  let t = readFileSync(f, "utf8");
+  // una pieza del molde: su nombre es el de crearPieza y sus sonidos están en sus datos (revisar:piezas ve que existan)
+  const delMolde = /pieza\/caquiztli\.js/.test(t) && /crearPieza\(\{\s*id:\s*"([^"]+)"/.exec(t)?.[1];
+  if (delMolde) t += `\ncrearSonido({ pieza: "${delMolde}" });\n` + readFileSync(join(dirname(f), `${delMolde}.json`), "utf8");
   const suyas = [...(deCarpeta[dirname(f)] || [])], ajeno = !/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t);      // lo importa (el panel de motores solo lo nombra)
   if (ajeno && (suyas.length !== 1 || !/\bS\.(suena|mueve|seguir)\(/.test(t))) continue;
   const piezas = ajeno ? suyas : [...t.matchAll(RE_PIEZA)].map((m) => m[1]);

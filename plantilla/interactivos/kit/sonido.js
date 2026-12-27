@@ -33,7 +33,7 @@ export const sonidoActivo = () => activo;
 function comoAjustes() {
   const quiere = tocada && volumen > 0;
   if (quiere) crearSalida();
-  if (quiere && ctx?.state === "suspended") ctx.resume();
+  if (quiere && ctx && ctx.state !== "running") ctx.resume();      // en el iPhone, tras una llamada o al cambiar de app, dice «interrupted»
   if (quiere === activo || (quiere && !ctx)) return activo;
   activo = quiere;
   if (activo) pedirMuestras();
@@ -72,6 +72,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
     tocada = true; comoAjustes();
   };
   for (const e of EV) window.addEventListener(e, alTocar, { capture: true, passive: true });
+  // dentro de un marco que dejó de verse (kit/arranque.js, punto 5): también se calla
+  window.addEventListener("vista", (/** @type {any} */ ev) => { if (!ev.detail.seVe) ctx?.suspend(); else if (activo) ctx?.resume(); });
 }
 
 // ---- sonidos reales (muestras)

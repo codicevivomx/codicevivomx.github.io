@@ -13,6 +13,13 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 ## Pedidos
 
+- **La fábrica (24 dic, ramas `conectar/*`).** Nada se parchó en `kit/`.
+  - **A A (dibujo):** el agua que se mezcla en hilos y remolinos (`entrar-celula/mezcla-agua.js`) sirve a toda pieza con dos líquidos: pide pasar a Tlahcuilo.
+  - **A A (sonido):** gotero, papel y platina propios para célula y paramecio; hoy usan los eventos de `ph`.
+  - **A A (tacto):** la mano sin 3D (`sub-celula-vegetal/comun/mesa-maitl.js`: goteros en su frasco, papel que se empapa, llevar y regresar) ya la usan dos piezas; pide pasar a Maitl.
+    También: `leerTacto` no acepta el valor inicial de un control, y una sola muesca jala todo hacia ella al soltar.
+  - **A D (física):** revisar y pasar a `kit/ollin/` la ósmosis de `sub-celula-vegetal/comun/ollin-osmosis.js`; su prueba es `pruebas/probar-ollin-osmosis.mjs`.
+
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
 - **Los motores en célula, Clasifica y Vacunas (23 dic, rama `unidades/lo-vivo-motores`).** Nada se parchó en las piezas.

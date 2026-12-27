@@ -63,7 +63,8 @@ export function instalarAvisos(nombre = "") {
   addEventListener("unhandledrejection", (e) => reportar(e.reason, "promesa"));
   // la vista 3D se apaga (el cel le quita la memoria de video): si no vuelve sola en 4 s, se avisa
   let apagada = 0;
-  addEventListener("webglcontextlost", () => { clearTimeout(apagada); apagada = setTimeout(() => reportar("la vista 3D se apagó y no volvió (contexto WebGL perdido)", "3D"), 4000); }, true);
+  const siSigueApagada = () => { if (document.hidden) { apagada = +setTimeout(siSigueApagada, 4000); return; } reportar("la vista 3D se apagó y no volvió (contexto WebGL perdido)", "3D"); };   // en el iPhone se apaga al cambiar de app: se cuenta a la vista
+  addEventListener("webglcontextlost", () => { clearTimeout(apagada); apagada = +setTimeout(siSigueApagada, 4000); }, true);
   addEventListener("webglcontextrestored", () => clearTimeout(apagada), true);
 }
 

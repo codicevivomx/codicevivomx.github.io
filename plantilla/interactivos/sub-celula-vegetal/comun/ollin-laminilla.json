@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-24",
+  "nota": "Tabla del módulo de la laminilla de Ollin: el agua bajo el cubreobjetos. Volúmenes en µL (1 µL = 1 mm³); concentraciones relativas, como en la ósmosis. Lo marcado «verificar» nunca se le muestra al alumno como dato.",
+  "fuentes": {
+    "GOTA": "Medida convencional: 20 gotas por mililitro, 0.05 mL cada una. Una gota real cambia con el gotero y el líquido (de 15 a 25 por mL). Wikipedia, «Drop (unit)». Leído: solo el resultado del buscador",
+    "CDC": "CDC, «Preparing a Wet Mount»: una gota de 10 µL bajo el cubreobjetos. https://reach.cdc.gov/sites/default/files/job-aids-resources/Preparing-a-Wet-Mount_508.pdf. Leído: solo el resultado del buscador",
+    "cuenta": "Sale de multiplicar: lado × lado × grosor",
+    "verificar": "Escala de prueba, sin fuente todavía"
+  },
+  "sustancias": {
+    "solutos": { "se_queda": false },
+    "levadura": { "se_queda": false },
+    "metilcelulosa": { "se_queda": true, "fuente": "verificar", "nota": "la que ya llegó a un lugar ahí sigue, aunque después corra otra agua" }
+  },
+  "gota_ul": { "valor": 50, "fuente": "GOTA" },
+  "montajes": {
+    "cebolla": { "lado_mm": { "valor": 22, "fuente": "verificar", "nota": "con el material de la escuela" }, "grosor_mm": { "valor": 0.1, "fuente": "verificar", "nota": "la piel de cebolla levanta el vidrio. Sin nada debajo, 10 µL [CDC] dan 0.02 mm (cuenta)" } },
+    "charco": { "lado_mm": { "valor": 22, "fuente": "verificar" }, "grosor_mm": { "valor": 0.1, "fuente": "verificar", "nota": "los paramecios nadan libres; se apoya en la fibra o en la arenilla del charco" } }
+  },
+  "corre_mm_s": { "valor": 1, "fuente": "verificar", "nota": "qué tan rápido avanza el agua mientras el papel jala; acelerado" },
+  "papel_ul": { "valor": 77, "fuente": "verificar", "nota": "lo que bebe una tira antes de mojarse toda" },
+  "difusion_mm2_s": { "valor": 0.005, "fuente": "verificar", "nota": "acelerada" },
+  "liquidos": {
+    "llave": { "solutos": 0.05, "fuente": "verificar" },
+    "sal": { "solutos": 1.2, "fuente": "verificar" },
+    "charco": { "solutos": 0.2, "fuente": "verificar" },
+    "pizca_de_sal": { "solutos": 0.38, "fuente": "verificar", "nota": "sigue más diluida que el paramecio" },
+    "destilada": { "solutos": 0, "fuente": "verificar" },
+    "levadura": { "solutos": 0.2, "levadura": 1, "fuente": "verificar" },
+    "metilcelulosa": { "solutos": 0.2, "metilcelulosa": 1, "fuente": "verificar" }
+  }
+}

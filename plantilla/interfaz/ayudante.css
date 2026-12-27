@@ -1,0 +1,16 @@
+/* INTERFAZ DE AMOXTLI 1.2.1 · AYUDANTES: la señal de vidrio que se arrastra o se toca sobre la escena. Va después de fundamentos.css y piezas.css.
+   Su HTML sale de ayudantes.js. Es siempre oscuro (lleva su data-tema), también en escena clara; solo su flecha cambia con la escena.
+     data-estado="quieto" | "mueve" (se asoma la flecha) | "logrado"      data-hacia="abajo" | "arriba" | "izquierda" | "derecha"
+   Quien lo usa lo pone en su lugar: position: absolute y translate. Se crea una vez y luego solo se mueve; rehacerlo en cada cuadro suelta el dedo. */
+.ax .ayudante { width: calc(56px * var(--e)); height: calc(56px * var(--e)); min-height: 0; touch-action: none; --ic: calc(32px * var(--e)); }
+.ax .ayudante[data-tema] { --v-flecha: inherit; --v-halo: inherit; }      /* la flecha va sobre la escena, no sobre el botón: toma el tema de afuera */
+.ax .ayudante[data-estado="logrado"] { color: #86f3c6; box-shadow: var(--v-sombra), 0 0 0 calc(2px * var(--e)) #5fe3ab, 0 0 calc(20px * var(--e)) #5fe3ab73; }
+.ayudante .va { position: absolute; left: 50%; top: 100%; translate: -50% 2px; width: calc(24px * var(--e)); height: calc(24px * var(--e)); fill: none; stroke: var(--v-flecha); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px var(--v-halo)) drop-shadow(0 1px 3px var(--v-halo)); opacity: 0; pointer-events: none; }
+.ayudante[data-hacia="arriba"] .va { top: auto; bottom: 100%; translate: -50% -2px; rotate: 180deg; }
+.ayudante[data-hacia="izquierda"] .va { left: auto; right: 100%; top: 50%; translate: -2px -50%; rotate: 90deg; }
+.ayudante[data-hacia="derecha"] .va { left: 100%; top: 50%; translate: 2px -50%; rotate: -90deg; }
+/* se mece cinco veces hacia donde apunta y se queda quieta. Con «menos movimiento», quieta desde el inicio (piezas.css) */
+.ayudante[data-estado="mueve"] .va { opacity: 1; animation: ayudante-va 1s 5 ease-in-out; } @keyframes ayudante-va { 50% { transform: translateY(5px); } }
+/* el asa de la liga lleva su número: es la predicción del alumno, no una respuesta. Nunca se pone verde */
+.ax .ayudante.asa { width: auto; min-width: calc(76px * var(--e)); padding: 0 calc(16px * var(--e)) 0 calc(12px * var(--e)); border-radius: 999px; gap: calc(8px * var(--e)); font-size: calc(21px * var(--e)); font-weight: 750; --ic: calc(20px * var(--e)); }
+.ax .ayudante.asa[data-estado="logrado"] { color: #fff; box-shadow: var(--v-sombra), 0 0 0 calc(2px * var(--e)) #fff; }

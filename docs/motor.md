@@ -1993,7 +1993,7 @@ de C o esperan a que una pieza use el motor.
    sin prender el mechero, todavía no). `M.ver("mechero").gas_inflamable` dice si prender ahora daría llamarada.
    Desde el 24 dic (térmico 1.5.0) no hay tope arriba: con más de 9.5 % (límite superior) el centro de la nube no arde, pero su orilla sí.
 4. **Todavía no se simula** (declarado en `limites` del módulo): hervor violento (§2.7), hollín, daño por temperatura,
-   capa del fondo, hielo, `suspendido`. `M.ver()` regresa `hollin_mg: null` y `daño: "ninguno"`.
+   capa del fondo, `suspendido`. El hielo ya se simula desde el térmico 1.7.0 (docs/ollin-cambios.md). `M.ver()` regresa `hollin_mg: null` y `daño: "ninguno"`.
 5. **Solubilidad de la sal: solo el punto con fuente** (36.0 g por 100 g a 25 °C), constante con la temperatura. El de
    agua hirviendo (40.1, «verificar») está en la tabla como pendiente y no se usa.
 6. **Presión de vapor del agua:** Antoine del NIST por tramos (344 a 373 K para hervir; Stull para evaporar en frío).

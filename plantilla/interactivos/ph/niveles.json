@@ -1,0 +1,76 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel de la mesa del pH. Los paquetes, el esqueleto y las huellas los escribe «node plantilla/modelos/tiras-ph/fuentes/armar-paquetes.mjs».",
+  "niveles": {
+    "ligera": {
+      "archivo": "mesa-ligera.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "mesa-alta.glb",
+      "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "mesa-deluxe.glb",
+      "pintura": "deluxe"
+    }
+  },
+  "topes": {
+    "ligera": {
+      "kb": 300,
+      "triangulos": 60000
+    },
+    "alta": {
+      "kb": 400,
+      "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
+    }
+  },
+  "huellas": {
+    "ligera": "1f14228024d9d567",
+    "alta": "1f14228024d9d567",
+    "deluxe": "1f14228024d9d567"
+  },
+  "esqueleto": {
+    "de": "mesa-deluxe.glb",
+    "prefijo": "(tiras_ph|frasco)",
+    "nodos": [
+      { "n": "tiras_ph", "p": null },
+      { "n": "tiras_ph_carta", "p": "tiras_ph", "t": [ 0, 0, -0.02 ] },
+      { "n": "tiras_ph_tira", "p": "tiras_ph", "t": [ -0.035, 0, 0.03 ] },
+      { "n": "tiras_ph_zona", "p": "tiras_ph_tira" },
+      { "n": "frasco_vinagre", "p": null },
+      { "n": "frasco_vinagre_frasco", "p": "frasco_vinagre" },
+      { "n": "frasco_vinagre_liquido", "p": "frasco_vinagre", "t": [ 0, 0.0025, 0 ] },
+      { "n": "frasco_vinagre_tapa", "p": "frasco_vinagre", "t": [ 0, 0.065, 0 ] },
+      { "n": "frasco_vinagre_bulbo", "p": "frasco_vinagre_tapa", "t": [ 0, 0.0174, 0 ] },
+      { "n": "frasco_vinagre_gota", "p": "frasco_vinagre_tapa", "t": [ 0, -0.0545, 0 ] },
+      { "n": "frasco_limon", "p": null },
+      { "n": "frasco_limon_frasco", "p": "frasco_limon" },
+      { "n": "frasco_limon_liquido", "p": "frasco_limon", "t": [ 0, 0.0025, 0 ] },
+      { "n": "frasco_limon_tapa", "p": "frasco_limon", "t": [ 0, 0.065, 0 ] },
+      { "n": "frasco_limon_bulbo", "p": "frasco_limon_tapa", "t": [ 0, 0.0174, 0 ] },
+      { "n": "frasco_limon_gota", "p": "frasco_limon_tapa", "t": [ 0, -0.0545, 0 ] },
+      { "n": "frasco_agua", "p": null },
+      { "n": "frasco_agua_frasco", "p": "frasco_agua" },
+      { "n": "frasco_agua_liquido", "p": "frasco_agua", "t": [ 0, 0.0025, 0 ] },
+      { "n": "frasco_agua_tapa", "p": "frasco_agua", "t": [ 0, 0.065, 0 ] },
+      { "n": "frasco_agua_bulbo", "p": "frasco_agua_tapa", "t": [ 0, 0.0174, 0 ] },
+      { "n": "frasco_agua_gota", "p": "frasco_agua_tapa", "t": [ 0, -0.0545, 0 ] },
+      { "n": "frasco_agua_jabonosa", "p": null },
+      { "n": "frasco_agua_jabonosa_frasco", "p": "frasco_agua_jabonosa" },
+      { "n": "frasco_agua_jabonosa_liquido", "p": "frasco_agua_jabonosa", "t": [ 0, 0.0025, 0 ] },
+      { "n": "frasco_agua_jabonosa_tapa", "p": "frasco_agua_jabonosa", "t": [ 0, 0.065, 0 ] },
+      { "n": "frasco_agua_jabonosa_bulbo", "p": "frasco_agua_jabonosa_tapa", "t": [ 0, 0.0174, 0 ] },
+      { "n": "frasco_agua_jabonosa_gota", "p": "frasco_agua_jabonosa_tapa", "t": [ 0, -0.0545, 0 ] },
+      { "n": "frasco_bicarbonato", "p": null },
+      { "n": "frasco_bicarbonato_frasco", "p": "frasco_bicarbonato" },
+      { "n": "frasco_bicarbonato_liquido", "p": "frasco_bicarbonato", "t": [ 0, 0.0025, 0 ] },
+      { "n": "frasco_bicarbonato_tapa", "p": "frasco_bicarbonato", "t": [ 0, 0.065, 0 ] },
+      { "n": "frasco_bicarbonato_bulbo", "p": "frasco_bicarbonato_tapa", "t": [ 0, 0.0174, 0 ] },
+      { "n": "frasco_bicarbonato_gota", "p": "frasco_bicarbonato_tapa", "t": [ 0, -0.0545, 0 ] }
+    ]
+  }
+}

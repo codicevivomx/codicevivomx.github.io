@@ -7,14 +7,15 @@
 //   const pos = await D.llevar("A", "vaso_mezcla");            // deja el dedo abajo, ya en el sitio
 //   await D.dosificar("A", pos, { u: 0.6, hasta: async () => … });   // inclina, espera y endereza
 //   await D.sube();
-export function crearDedos({ cdp, S, PC, P, w }) {
-  const abajo = new Map();
+// raton(): en PC, un solo dedo es el ratón
+export function crearDedos({ cdp, S, PC, P, w, raton = () => false }) {
+  const abajo = new Map(); let ultimo = { x: 0, y: 0 };
   // ts (s): la hora del dedo, puesta aquí y no por Chrome: con la PC cargada los toques llegan amontonados y, con la hora de
   // llegada, un dedo lento parecería «de golpe». Los gestos rápidos (raspar, de golpe) mandan la suya: CDP tarda más que un dedo
-  const enviar = (type, ts) => cdp("Input.dispatchTouchEvent", { timestamp: ts || Date.now() / 1000, type, touchPoints: type === "touchEnd" ? [] : [...abajo].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
+  const enviar = (type, ts) => (ultimo = abajo.get(0) || ultimo, raton()) ? cdp("Input.dispatchMouseEvent", { timestamp: ts || Date.now() / 1000, type: { touchStart: "mousePressed", touchMove: "mouseMoved", touchEnd: "mouseReleased" }[type], ...ultimo, button: "left", buttons: type === "touchEnd" ? 0 : 1, clickCount: 1 }) : cdp("Input.dispatchTouchEvent", { timestamp: ts || Date.now() / 1000, type, touchPoints: type === "touchEnd" ? [] : [...abajo].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
   const EJE = { piseta: "y" };
   const D = {
-    abajo,
+    abajo, sinTomar: null,
     async baja(id, x, y) { abajo.set(id, { x, y }); await enviar("touchStart"); },
     async mueve(id, x, y, ts) { abajo.set(id, { x, y }); await enviar("touchMove", ts); },
     async mueven(pts) { for (const [id, x, y] of pts) abajo.set(id, { x, y }); await enviar("touchMove"); },
@@ -40,7 +41,10 @@ export function crearDedos({ cdp, S, PC, P, w }) {
       pos = { x: p.x + 8 * (c0.a.x - c0.de.x) / d0, y: p.y + 8 * (c0.a.y - c0.de.y) / d0 };
       await D.mueve(0, pos.x, pos.y); await w(60);
       let cam = await S(`camino("${m}")`);
-      if (!cam.fase) return null;                      // la página no lo dejó tomar (avisó por qué)
+      if (!cam.fase) {                                 // la página no lo dejó tomar (avisó por qué): queda anotado para el reporte
+        D.sinTomar = { m, p, pos, c0, cam, gesto: await S("gesto()"), ultimo: await S("ultimoGesto()"), bajo: await S(`bajo(${p.x}, ${p.y})`) };
+        return null;
+      }
       const vx = cam.a.x - cam.de.x, vy = cam.a.y - cam.de.y, largo = Math.max(40, Math.hypot(vx, vy)), n = Math.ceil(largo * 1.15 / 9);
       for (let k = 1; k <= n && cam.fase === "llevar"; k++) {
         pos = { x: pos.x + vx / Math.hypot(vx, vy) * 9, y: pos.y + vy / Math.hypot(vx, vy) * 9 };

@@ -15,6 +15,7 @@
 import { transicion } from "./mecanica.js";
 import { potenciaPropia } from "./mates.js";
 import termo from "./datos/termico.json" with { type: "json" };
+import { capacidad, sensible } from "./termico.js";
 import mec from "./datos/mecanica.json" with { type: "json" };
 
 const G = mec.constantes.g_m_s2.valor, T_REF = 273.15, PI = 3.141592653589793, GRADO = PI / 180;
@@ -91,7 +92,7 @@ export const materia = {
   armar(ctx) {
     const N = ctx.N, ents = ctx.entidades;
     /** @type {Record<string, any>} */
-    const m = ctx.mio = { de: /** @type {any[]} */ (new Array(N).fill(null)), todos: /** @type {number[]} */ ([]), P: new Float64Array(4), casM: new Int32Array(NS * 3), casE: 0, rho: new Float64Array(NS), cl: new Float64Array(NS), cs: new Float64Array(NS), vis: new Float64Array(NK) };
+    const m = ctx.mio = { de: /** @type {any[]} */ (new Array(N).fill(null)), todos: /** @type {number[]} */ ([]), P: new Float64Array(4), casM: new Int32Array(NS * 3), casE: 0, Lf: termo.sustancias.agua.calor_fusion.valor, rho: new Float64Array(NS), cl: new Float64Array(NS), cs: new Float64Array(NS), vis: new Float64Array(NK) };
     for (let s = 0; s < NS; s++) {
       const d = /** @type {any} */ (termo.sustancias)[SUST[s]];
       m.rho[s] = d.densidad_kg_m3?.valor ?? NaN; m.cl[s] = d.c_liquido?.valor ?? NaN; m.cs[s] = d.c_solido?.valor ?? NaN;
@@ -275,6 +276,7 @@ export const materia = {
           const p = PARTES_G.indexOf(k); if (p < 0) throw new Error(`Ollin: pasar no entiende «${k}»`);
           for (const [sust, g] of Object.entries(q[k] || {})) {
             const s = SUST.indexOf(sust); if (s < 0) throw new Error(`Ollin: «${sust}» no está en la tabla de sustancias: esta mezcla no se simula`);
+            if (sust === "agua" && p === SOL) throw new Error("Ollin: el hielo no se pasa de un recipiente a otro: se funde donde está (o sale con derramar)");
             if (num(g, `${k}.${sust}`) < 0) throw new Error(`Ollin: ${k}.${sust} no puede ser negativo (llegó ${g})`);
             if (g > 0 && !fin(p === LIQ ? m.cl[s] : m.cs[s])) throw new Error(`Ollin: falta un dato: ${sust}.${p === LIQ ? "c_liquido" : "c_solido"} (no se puede pasar como ${k})`);
             v[2 + s * 3 + p] += g * 1e-3;
@@ -285,9 +287,8 @@ export const materia = {
       aplicar(ctx, e, v) {
         // la temperatura sale de la energía que el contenido tiene AHORA (como en verter): con varias órdenes en un paso, el campo de
         // temperatura va atrasado y dejaba energía sin masa (el mono de la prueba lo encontró)
-        const m = ctx.mio, a = v[0], cu = m.cuPas.get(a * ctx.N + v[1]); let cap = 0, q = 0;
-        for (let s = 0; s < NS; s++) { const ml = e[m.casM[s * 3] + a]; if (ml !== 0) cap += ml * m.cl[s]; const ms = e[m.casM[s * 3 + 1] + a] + e[m.casM[s * 3 + 2] + a]; if (ms !== 0) cap += ms * m.cs[s]; }
-        const dT = cap > 0 ? e[m.casE + a] / cap : 0;
+        const m = ctx.mio, a = v[0], cu = m.cuPas.get(a * ctx.N + v[1]), cap = capacidad(m, e, a); let q = 0;
+        const dT = cap > 0 ? sensible(m, e, a) / cap : 0;
         for (let k = 0; k < NS * 3; k++) { const kg = v[2 + k]; if (kg > 0) { ctx.mover(cu[k], kg); q += ctx.movido[0] * (k % 3 === LIQ ? m.cl[(k / 3) | 0] : m.cs[(k / 3) | 0]) * dT; } }
         ctx.mover(cu[NS * 3], q);
       },

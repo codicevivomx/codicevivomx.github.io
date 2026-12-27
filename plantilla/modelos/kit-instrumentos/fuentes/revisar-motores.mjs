@@ -2,6 +2,8 @@
 // Por cada página de plantilla/interactivos/ sigue los import desde su entrada (sin entrar al kit) y mira dos cosas por motor:
 //   usa      la página importa la puerta del motor (crearTlahcuilo, crearControles/crearMano, kit/ollin/, crearTlamatini, …)
 //   declara  la página trae los datos que ese motor pide (niveles.json, tacto.json, la mesa, "tlamatini", eventos, coleccion)
+// Tlahcuilo tiene dos puertas: kit/tlahcuilo.js, para piezas con three, y crearAguaRecipiente de kit/agua-recipiente.js, que no carga three:
+// así una pieza de pura agua y vidrio abre rápido en un celular. Las dos piden niveles.json.
 // conectado = usa y declara · a medias = solo una de las dos · falta = ninguna.
 // no aplica = la pieza lo declara con su razón en <pieza>/motores.json: { "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }.
 // Sin razón (menos de 10 letras) sigue contando como falta; si el código sí usa el motor, manda el código.
@@ -9,7 +11,7 @@
 // No pone en rojo: es un tablero. En GitHub escribe la tabla en el resumen de la corrida (GITHUB_STEP_SUMMARY).
 // Autoprueba al final: si el mechero deja de salir con Tlahcuilo, Ollin y Caquiztli conectados (o el microscopio con Maitl), el revisor está roto y falla.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
@@ -30,10 +32,14 @@ function leerPagina(dir) {
   const html = lee(join(dir, "index.html"));
   const entradas = [...html.matchAll(/entrada="([^"]+\.js)"|<script[^>]+type="module"[^>]+src="([^"]+\.js)"/g)].map((m) => m[1] || m[2]).filter((e) => !/^https?:/.test(e));
   const vistos = new Set(), cola = entradas.map((e) => resolve(dir, e)), kit = [];
+  const casa = join(RAIZ, relative(RAIZ, dir).split(sep)[0]);
   let codigo = "";
   const mira = (/** @type {string} */ s, /** @type {string} */ desde) => {
     codigo += "\n" + s;
-    for (const m of s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g)) {
+    // los que se piden al tocar algo, import("./x.js"): también son código de la página. Los de los comentarios (tipos) no cuentan,
+    // ni los de otra pieza: separación pide la flama del mechero y no por eso está conectada a su motor
+    const alTocar = [...s.replace(/\/\*[^]*?\*\//g, "").matchAll(/(\{[^{}]*\}\s*=\s*await\s+)?\bimport\(\s*["'](\.[^"']+)["']\s*\)([^;\n]{0,120})/g)].map((m) => ["", `${m[1] || ""} ${m[3]}`, m[2]]).filter((m) => [KIT, casa].some((c) => resolve(desde, m[2]).startsWith(c + sep)));
+    for (const m of [...s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g), ...alTocar]) {
       const dest = resolve(desde, m[2]);
       if (dest.startsWith(KIT)) { const archivo = relative(KIT, dest).replace(/\\/g, "/"); kit.push({ archivo, nombres: m[1] || "" }); if (/^pieza\/|^pieza\.js$/.test(archivo)) cola.push(dest); }      // el molde: sus conectores se siguen por dentro
       else if (/\.js$/.test(dest)) cola.push(dest);
@@ -53,7 +59,7 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
   const r = {
     Maitl: [usaKit(/^maitl(-controles)?\.js$/, /crearControles|crearMano/), existsSync(join(dir, "tacto.json"))],
     Ollin: [usaKit(/^ollin\//), /crearMundo\(/.test(P.codigo)],
-    Tlahcuilo: [usaKit(/^tlahcuilo\.js$/), existsSync(join(dir, "niveles.json"))],
+    Tlahcuilo: [usaKit(/^tlahcuilo\.js$/) || usaKit(/^agua-recipiente\.js$/, /crearAguaRecipiente/), existsSync(join(dir, "niveles.json"))],
     Tlamatini: [usaKit(/^guiame\.js$/, /crearTlamatini/), /["']?tlamatini["']?\s*:/.test(P.datos + P.codigo)],
     Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
     Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],

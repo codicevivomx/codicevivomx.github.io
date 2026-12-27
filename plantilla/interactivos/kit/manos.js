@@ -34,6 +34,7 @@
 //   MANO.dedo(clientX, clientY | null)     // nunca tapa el punto donde está el dedo: ahí se vuelve transparente
 //   MANO.hayQueVer([{ x, y, z, radio }], camara)      // la mano se hace transparente sola si tapa eso (kit/mano-clara.js); null la apaga.
 //                                          // También una función, o una escala: { de: [x, y, z], a: [x, y, z], radio, lee: true }
+//   MANO.abrir(0.01)                      // los dedos se abren 1 cm por lado sobre el eje de la postura (las pinzas que se abren). Solo con esqueleto
 //   crearManos({ …, vestir })             // con aspecto "propio": vestir(malla, U) → el material de esa malla (la mano de los personajes, de C).
 //                                          // En U: uVida, uAparece, uDedo, uHueco, uRojo y uClara (0 sólida · 1 transparente, ya suavizado)
 //   MANO.soltar()                          // se deshace en partículas
@@ -158,7 +159,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? escala : -escala, escala, escala);   // la malla es una izquierda: la derecha va en espejo (three voltea las caras solo)
   const ESPEJO = lado === "izq" ? 1 : -1;                // lo que viene en el sistema de la malla y depende del lado (ejes de postura, el lado del pulgar) se refleja en x
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, modelo: () => Object.keys(MODELOS).find((k) => MODELOS[k] === D), cargar, mostrar, pose, colocar, intensidad,
-    destello, parpadeo, dedo, hayQueVer, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
+    destello, parpadeo, dedo, hayQueVer, soltar, demo, cortarDemo, paso, encender, agarre, abrir, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
     // para pruebas: lo que se ve de la mano; puntos(n): vértices de la piel en el mundo, en la pose actual (uno de cada n)
     puntos: (n = 25) => { if (!malla) return []; malla.updateMatrixWorld(true); const p = malla.geometry.attributes.position, l = [];
@@ -226,9 +227,14 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
   function esqueleto(escenaG, poses) {
     escenaG.updateMatrixWorld(true);   // todavía no cuelga de raiz: el mundo es el sistema de la mano
     const prof = (o) => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
-    const huesos = [...malla.skeleton.bones].sort((a, b) => prof(a) - prof(b)).map((b) => ({ b, nombre: b.name, reposo: b.getWorldQuaternion(new THREE.Quaternion()),
+    /** @type {any[]} */ const huesos = [...malla.skeleton.bones].sort((a, b) => prof(a) - prof(b)).map((b) => ({ b, nombre: b.name, reposo: b.getWorldQuaternion(new THREE.Quaternion()),
       padreW: b.parent.getWorldQuaternion(new THREE.Quaternion()), w: new THREE.Quaternion(), padre: null }));
     for (const h of huesos) h.padre = huesos.find((o) => o.b === h.b.parent) || null;
+    // para abrir(): de cada dedo, su raíz, hacia dónde apunta cada hueso (en el sistema del hueso) y su largo en metros
+    const pos = (/** @type {any} */ o) => o.getWorldPosition(new THREE.Vector3());
+    for (const h of huesos) { const m = /^(pulgar|indice|medio|anular|menique)(\d)/.exec(h.nombre); if (!m) continue; h.dedo = m[1]; h.raizDedo = huesos.find((o) => o.nombre.startsWith(m[1]) && /1/.test(o.nombre)) || h;
+      const hijo = h.b.children.find((/** @type {any} */ q) => q.isBone); h.dir = hijo ? pos(hijo).sub(pos(h.b)).applyQuaternion(h.reposo.clone().invert()) : null; h.pos0 = pos(h.b); }
+    for (const h of huesos) if (h.dedo && h.raizDedo === h) { const suyos = huesos.filter((o) => o.dedo === h.dedo && o.dir); h.largo = suyos.reduce((s, o) => s + o.dir.length(), 0) + (suyos.at(-1)?.dir.length() || 0) * 0.5; h.giroAbre = new THREE.Quaternion(); }
     const tabla = {};
     for (const [n, t] of Object.entries(poses)) { tabla[n] = {}; for (const [h, q] of Object.entries(t)) tabla[n][h] = new THREE.Quaternion(...q); pesos[n] = 0; metas[n] = 0; }
     esq = { huesos, tabla };
@@ -269,7 +275,10 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     };
     return c;
   }
-  const qM = new THREE.Quaternion();
+  const qM = new THREE.Quaternion(), vAb = new THREE.Vector3(), vAc = new THREE.Vector3(), vBr = new THREE.Vector3(); let abreMeta = 0, abreAct = 0;
+  // abrir(m): los dedos siguen a un objeto que se abre (las pinzas de crisol: cada aro se aleja m metros del centro, sobre el eje de la
+  // postura cv_<pose>_eje). Solo la mano con esqueleto (mano2); la de ligera (mano.glb) no cambia. 0 la deja como la postura.
+  function abrir(m = 0) { abreMeta = Math.max(0, Math.min(0.03, +m || 0)); }
   function posarEsqueleto() {
     for (const h of esq.huesos) {
       let x = 0, y = 0, z = 0, w = 0, suma = 0;
@@ -280,8 +289,21 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
       w += Math.max(0, 1 - suma);
       qM.set(x, y, z, w).normalize();
       h.w.copy(qM).multiply(h.reposo);
-      h.b.quaternion.copy(h.padre ? h.padre.w : h.padreW).invert().multiply(h.w);
     }
+    if (abreAct > 1e-5) {                                  // abrir(): el pulgar hacia un lado del eje de la postura y los otros cuatro hacia el otro
+      const e = ejesPose[M.poseActual], medio = esq.huesos.find((o) => o.nombre.startsWith("medio")), pulgar = esq.huesos.find((o) => o.nombre.startsWith("pulgar"));
+      if (e && medio && pulgar) for (const r of esq.huesos) {
+        if (!r.dedo || r.raizDedo !== r || !r.dir) continue;
+        const suyos = esq.huesos.filter((o) => o.raizDedo === r), lado = (vAb.copy(pulgar.pos0).sub(medio.pos0).dot(e) >= 0 ? 1 : -1) * (r.dedo === "pulgar" ? 1 : -1);
+        vBr.set(0, 0, 0); for (const o of suyos) if (o.dir) vBr.add(vAb.copy(o.dir).applyQuaternion(o.w));   // de la raíz a la última falange, como quedó en la postura
+        vAb.copy(r.dir).applyQuaternion(r.w).normalize(); vAc.copy(vAb).cross(e); const sen = vAc.length(); if (sen < 1e-3) continue;
+        vAc.multiplyScalar(1 / sen); const brazo = Math.abs(vAb.copy(vAc).cross(vBr).dot(e));              // cuánto avanza la punta sobre el eje por radián
+        if (brazo < 0.01) continue;
+        r.giroAbre.setFromAxisAngle(vAc, lado * Math.min(0.6, abreAct * (pesos[M.poseActual] || 0) / brazo));
+        for (const o of suyos) o.w.premultiply(r.giroAbre);
+      }
+    }
+    for (const h of esq.huesos) h.b.quaternion.copy(h.padre ? h.padre.w : h.padreW).invert().multiply(h.w);
   }
   function pose(nombre, peso = 1) {
     nombre = D.posturas?.[nombre] || nombre;           // postura de Maitl (o pose de siempre) → pose de este modelo
@@ -453,7 +475,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     if (malla) {
       const inf = malla.morphTargetInfluences, dic = malla.morphTargetDictionary;
       for (const n of Object.keys(metas)) { pesos[n] += (metas[n] - pesos[n]) * Math.min(1, dt * 12); if (inf && n in dic) inf[dic[n]] = pesos[n]; }
-      if (esq) posarEsqueleto();
+      abreAct += (abreMeta - abreAct) * Math.min(1, dt * 12); if (esq) posarEsqueleto();
       // el escáner y el frente que dibuja van en el sistema de la mano (no en el de la malla cuantizada)
       raiz.updateMatrixWorld(true);
       U.uMano.value.copy(raiz.matrixWorld).invert().multiply(malla.matrixWorld);

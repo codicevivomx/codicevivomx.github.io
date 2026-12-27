@@ -1,0 +1,1191 @@
+{
+  "esquema": 1,
+  "id": "probeta-modelo",
+  "nombre": "Probeta",
+  "tipo": "instrumento",
+  "impresion": "impecable",
+  "receta": {
+    "gancho": "Una piedra cuelga de un hilo sobre una probeta con agua hasta 50.",
+    "sorpresa": "El tornillo pesa más que la piedra y sube menos el agua.",
+    "vida_real": "Así se distingue el oro de la pirita, «el oro de los tontos»."
+  },
+  "variables": [
+    {
+      "id": "escena",
+      "nombre": "Qué hay en la mesa",
+      "inicial": "una"
+    },
+    {
+      "id": "eleccion",
+      "nombre": "Cuál dice el alumno que es de oro",
+      "inicial": "nada"
+    },
+    {
+      "id": "liga_t1",
+      "nombre": "La liga de la piedra",
+      "unidad": "mL",
+      "min": 45,
+      "max": 80,
+      "inicial": 52
+    },
+    {
+      "id": "liga_t2",
+      "nombre": "La liga del tornillo",
+      "unidad": "mL",
+      "min": 45,
+      "max": 80,
+      "inicial": 52
+    },
+    {
+      "id": "hilo_t1",
+      "nombre": "Altura de la piedra",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t2",
+      "nombre": "Altura del tornillo",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t3",
+      "nombre": "Altura de la pirita",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t4",
+      "nombre": "Altura del oro",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "ojos",
+      "nombre": "Cuánto más arriba del agua están los ojos",
+      "unidad": "cm",
+      "min": -12,
+      "max": 30,
+      "inicial": 0
+    },
+    {
+      "id": "hilo_t5",
+      "nombre": "Sin uso: en la probeta donde se vierte no cuelga nada",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "agua",
+      "nombre": "Agua que el alumno puso en la probeta",
+      "unidad": "mL",
+      "min": 0,
+      "max": 100,
+      "inicial": 0
+    },
+    {
+      "id": "primera",
+      "nombre": "Cuánta agua había cuando dijo «ya son 37» por primera vez",
+      "unidad": "mL",
+      "min": 0,
+      "max": 100,
+      "inicial": 0
+    },
+    {
+      "id": "hilo_t6",
+      "nombre": "Altura de la llave",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t7",
+      "nombre": "Altura de la moneda de oro",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t8",
+      "nombre": "Altura de la moneda de cobre",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "dif_t1",
+      "formula": "abs(piso(liga_t1 + 0.5) - piso(nivel_t1 + 0.5))"
+    },
+    {
+      "id": "arriba_t1",
+      "formula": "liga_t1 > nivel_t1"
+    },
+    {
+      "id": "parece",
+      "formula": "nivel_t1 + ojos * 0.10904",
+      "nota": "paralaje: la escala está 1.46 cm más cerca que el centro del agua y los ojos, a 70 cm; 1 mL son 0.1913 cm de altura"
+    },
+    {
+      "id": "ve",
+      "formula": "agua + ojos * 0.10904",
+      "nota": "lo que el alumno ve desde donde está su ojo; la misma paralaje de «parece»"
+    }
+  ],
+  "escenas": {
+    "una": [
+      "t1"
+    ],
+    "dos": [
+      "t1",
+      "t2"
+    ],
+    "oro": [
+      "t3",
+      "t4"
+    ],
+    "vierte": [
+      "t5"
+    ],
+    "llave": [
+      "t6"
+    ],
+    "monedas": [
+      "t7",
+      "t8"
+    ]
+  },
+  "mesa": {
+    "cosas": [
+      {
+        "id": "t1",
+        "tipo": "sumergible",
+        "figura": "piedra",
+        "nombre": "la piedra",
+        "volumen_mL": 9,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.75,
+          "masa_g": 24,
+          "perfil": [
+            [0, 0],
+            [0.32, 0.131],
+            [0.64, 0.585],
+            [0.96, 1.297],
+            [1.28, 2.208],
+            [1.6, 3.239],
+            [1.92, 4.33],
+            [2.24, 5.4],
+            [2.56, 6.407],
+            [2.88, 7.3],
+            [3.2, 8.04],
+            [3.52, 8.603],
+            [3.84, 8.943],
+            [4.04, 9.001]
+          ]
+        },
+        "abajo_cm": -2,
+        "arriba_cm": 2.04
+      },
+      {
+        "id": "t2",
+        "tipo": "sumergible",
+        "figura": "tornillo",
+        "nombre": "el tornillo",
+        "volumen_mL": 3.98,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.19,
+          "masa_g": 31,
+          "perfil": [
+            [0, 0],
+            [0.4, 0.222],
+            [0.8, 0.468],
+            [1.2, 0.713],
+            [1.6, 0.96],
+            [2, 1.206],
+            [2.4, 1.452],
+            [2.8, 1.698],
+            [3.2, 1.944],
+            [3.6, 2.19],
+            [4, 2.449],
+            [4.4, 2.71],
+            [4.8, 3.346],
+            [5.12, 3.979]
+          ]
+        },
+        "abajo_cm": -2.56,
+        "arriba_cm": 2.56
+      },
+      {
+        "id": "t3",
+        "tipo": "sumergible",
+        "figura": "pirita",
+        "nombre": "la primera",
+        "volumen_mL": 8,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 44,
+          "base_cm": 22.75,
+          "masa_g": 40,
+          "perfil": [
+            [0, 0],
+            [0.36, 0.358],
+            [0.72, 1.089],
+            [1.08, 1.799],
+            [1.44, 2.539],
+            [1.8, 3.295],
+            [2.16, 4.071],
+            [2.52, 4.812],
+            [2.88, 5.553],
+            [3.24, 6.229],
+            [3.6, 6.836],
+            [3.96, 7.467],
+            [4.32, 7.882],
+            [4.68, 8.001]
+          ]
+        },
+        "abajo_cm": -2,
+        "arriba_cm": 2.68
+      },
+      {
+        "id": "t4",
+        "tipo": "sumergible",
+        "figura": "oro",
+        "nombre": "la segunda",
+        "volumen_mL": 2.07,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 56,
+          "base_cm": 23.59,
+          "masa_g": 40,
+          "perfil": [
+            [0, 0],
+            [0.16, 0.039],
+            [0.32, 0.159],
+            [0.48, 0.333],
+            [0.64, 0.537],
+            [0.8, 0.749],
+            [0.96, 0.956],
+            [1.12, 1.152],
+            [1.28, 1.334],
+            [1.44, 1.513],
+            [1.6, 1.692],
+            [1.76, 1.858],
+            [1.92, 1.984],
+            [2.08, 2.051],
+            [2.2, 2.069]
+          ]
+        },
+        "abajo_cm": -1.16,
+        "arriba_cm": 1.04
+      },
+      {
+        "id": "t5",
+        "tipo": "sumergible",
+        "figura": "nada",
+        "nombre": "el agua",
+        "volumen_mL": 0.1,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 0,
+          "base_cm": 60,
+          "masa_g": 1,
+          "perfil": [
+            [0, 0],
+            [1, 0.1]
+          ]
+        },
+        "abajo_cm": -1,
+        "arriba_cm": 1
+      },
+      {
+        "id": "t6",
+        "tipo": "sumergible",
+        "figura": "llave",
+        "nombre": "la llave",
+        "volumen_mL": 3,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 25,
+          "perfil": [
+            [0, 0],
+            [0.4, 0.27],
+            [0.8, 0.515],
+            [1.2, 0.742],
+            [1.6, 0.946],
+            [2, 1.149],
+            [2.4, 1.352],
+            [2.8, 1.554],
+            [3.2, 1.758],
+            [3.6, 2.052],
+            [4, 2.324],
+            [4.4, 2.516],
+            [4.8, 2.733],
+            [5.2, 2.984],
+            [5.28, 2.999]
+          ]
+        },
+        "abajo_cm": -2.56,
+        "arriba_cm": 2.72
+      },
+      {
+        "id": "t7",
+        "tipo": "sumergible",
+        "figura": "moneda_oro",
+        "nombre": "la moneda de la izquierda",
+        "volumen_mL": 0.98,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 19,
+          "perfil": [
+            [0, 0],
+            [0.16, 0.042],
+            [0.32, 0.101],
+            [0.48, 0.169],
+            [0.64, 0.245],
+            [0.8, 0.329],
+            [0.96, 0.419],
+            [1.12, 0.511],
+            [1.28, 0.603],
+            [1.44, 0.69],
+            [1.6, 0.769],
+            [1.76, 0.841],
+            [1.92, 0.906],
+            [2.08, 0.959],
+            [2.16, 0.976]
+          ]
+        },
+        "abajo_cm": -1.08,
+        "arriba_cm": 1.08
+      },
+      {
+        "id": "t8",
+        "tipo": "sumergible",
+        "figura": "moneda_cobre",
+        "nombre": "la moneda de la derecha",
+        "volumen_mL": 2.13,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 19,
+          "perfil": [
+            [0, 0],
+            [0.16, 0.086],
+            [0.32, 0.214],
+            [0.48, 0.366],
+            [0.64, 0.536],
+            [0.8, 0.72],
+            [0.96, 0.915],
+            [1.12, 1.113],
+            [1.28, 1.31],
+            [1.44, 1.501],
+            [1.6, 1.678],
+            [1.76, 1.839],
+            [1.92, 1.98],
+            [2.08, 2.093],
+            [2.16, 2.127]
+          ]
+        },
+        "abajo_cm": -1.08,
+        "arriba_cm": 1.08
+      }
+    ],
+    "mano": [
+      {
+        "cosa": "t1",
+        "pon": {
+          "base_cm": "hilo_t1 - 2"
+        }
+      },
+      {
+        "cosa": "t2",
+        "pon": {
+          "base_cm": "hilo_t2 - 2.56"
+        }
+      },
+      {
+        "cosa": "t3",
+        "pon": {
+          "base_cm": "hilo_t3 - 2"
+        }
+      },
+      {
+        "cosa": "t4",
+        "pon": {
+          "base_cm": "hilo_t4 - 1.16"
+        }
+      },
+      {
+        "cosa": "t5",
+        "pon": {
+          "agua_mL": "agua"
+        }
+      },
+      {
+        "cosa": "t6",
+        "pon": {
+          "base_cm": "hilo_t6 - 2.56"
+        }
+      },
+      {
+        "cosa": "t7",
+        "pon": {
+          "base_cm": "hilo_t7 - 1.08"
+        }
+      },
+      {
+        "cosa": "t8",
+        "pon": {
+          "base_cm": "hilo_t8 - 1.08"
+        }
+      }
+    ],
+    "lee": {
+      "nivel_t1": "t1.nivel_mL",
+      "cubierto_t1": "t1.cubierto",
+      "nivel_t2": "t2.nivel_mL",
+      "cubierto_t2": "t2.cubierto",
+      "nivel_t3": "t3.nivel_mL",
+      "cubierto_t3": "t3.cubierto",
+      "nivel_t4": "t4.nivel_mL",
+      "cubierto_t4": "t4.cubierto",
+      "nivel_t5": "t5.nivel_mL",
+      "cubierto_t5": "t5.cubierto",
+      "nivel_t6": "t6.nivel_mL",
+      "cubierto_t6": "t6.cubierto",
+      "nivel_t7": "t7.nivel_mL",
+      "cubierto_t7": "t7.cubierto",
+      "nivel_t8": "t8.nivel_mL",
+      "cubierto_t8": "t8.cubierto"
+    }
+  },
+  "momentos": {
+    "entra_al_agua": {
+      "suena": "solido.entra",
+      "vibra": 14,
+      "fuerte": 24
+    },
+    "sale_del_agua": {
+      "suena": "gota.cae",
+      "fuerza": 0.3
+    },
+    "toca_vidrio": {
+      "suena": "vidrio.toca",
+      "vibra": 6
+    },
+    "toca_agua": {
+      "suena": "gota.cae"
+    },
+    "topa": {
+      "suena": "solido.resbala",
+      "vibra": 8
+    },
+    "gota_cae": {
+      "suena": "gota.cae"
+    }
+  },
+  "sonidos": {
+    "muesca": {
+      "liga_t1": "liga.brinca",
+      "liga_t2": "liga.brinca"
+    },
+    "hechos": [
+      {
+        "cuando": "abs(ojos) < 0.6",
+        "suena": "ojos.encajan"
+      }
+    ]
+  },
+  "guia": [
+    {
+      "id": "baja_t1",
+      "titulo": "Ahora baja la piedra",
+      "texto": "Arrástrala hasta que quede toda bajo el agua.",
+      "se_cumple": "cubierto_t1 y calmado_t1",
+      "reposo_ms": 500,
+      "jala": [
+        "t1"
+      ],
+      "flecha": "t1",
+      "al_entra_al_agua": {
+        "ojos": 26
+      },
+      "mira_bien": [
+        "escala",
+        "nivel",
+        "liga"
+      ]
+    },
+    {
+      "id": "lee_t1",
+      "titulo": "¿En qué número quedó?",
+      "texto": "La estás viendo desde arriba. Desde aquí parece {parece:0}. Baja el ojo hasta la altura del agua.",
+      "se_cumple": "abs(ojos) < 0.6",
+      "reposo_ms": 650,
+      "textos": [
+        {
+          "si": "abs(ojos) < 0.6",
+          "texto": "Ahí. Desde aquí se lee {parece:0}."
+        },
+        {
+          "si": "ojos < -0.6",
+          "texto": "Te pasaste: ahora la ves desde abajo y parece {parece:0}. Sube el ojo a la altura del agua."
+        }
+      ],
+      "jala": [
+        "t1"
+      ],
+      "ojo": true,
+      "cerca": true,
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "son_t1",
+      "titulo": "El agua no se movió. Te moviste tú",
+      "texto": "Desde arriba parecía 62, pero son 59. Por eso se lee con los ojos a la altura del agua.",
+      "jala": [
+        "t1"
+      ],
+      "cerca": true,
+      "boton": "¿Y cuánto ocupa la piedra?",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "baja_t2",
+      "titulo": "Baja el tornillo",
+      "texto": "Arrástralo hasta que quede todo bajo el agua.",
+      "se_cumple": "cubierto_t2 y calmado_t2",
+      "reposo_ms": 900,
+      "jala": [
+        "t1",
+        "t2"
+      ],
+      "flecha": "t2",
+      "calma": true,
+      "mira_bien": [
+        "escala",
+        "nivel",
+        "liga"
+      ]
+    },
+    {
+      "id": "oro_mete",
+      "titulo": "Una es de oro. ¿Cuál?",
+      "texto": "La otra es pirita, «el oro de los tontos». Las dos marcan 40 gramos en la balanza. Mételas al agua.",
+      "se_cumple": "cubierto_t3 y cubierto_t4 y calmado_t3 y calmado_t4",
+      "reposo_ms": 600,
+      "al_empezar": {
+        "escena": "oro",
+        "ojos": 0
+      },
+      "jala": [
+        "t3",
+        "t4"
+      ],
+      "flecha": "t3",
+      "antes": true,
+      "fichas": {
+        "t3": [
+          "40 g",
+          "Agua en 44"
+        ],
+        "t4": [
+          "40 g",
+          "Agua en 56"
+        ]
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "oro_elige",
+      "titulo": "Toca la que es de oro",
+      "texto": "Fíjate cuánto subió el agua en cada una. Las rayas azules marcan dónde estaba.",
+      "se_cumple": "eleccion != nada",
+      "jala": [
+        "t3",
+        "t4"
+      ],
+      "cerca": true,
+      "antes": true,
+      "elige": true,
+      "fichas": {
+        "t3": [
+          "40 g",
+          "Estaba en 44"
+        ],
+        "t4": [
+          "40 g",
+          "Estaba en 56"
+        ]
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "oro_fin",
+      "titulo": "Esa es: pesa lo mismo en menos lugar",
+      "texto": "El oro ocupa 2 mililitros; la pirita, 8. Tener más masa en menos espacio se llama ser más denso.",
+      "textos": [
+        {
+          "si": "eleccion == t3",
+          "titulo": "Esa es la pirita: ocupa más lugar",
+          "texto": "Pesan igual, pero la pirita ocupa 8 mililitros y el oro, 2. Tener más masa en menos espacio se llama ser más denso."
+        }
+      ],
+      "jala": [
+        "t3",
+        "t4"
+      ],
+      "cerca": true,
+      "antes": true,
+      "medida": [
+        "t3",
+        "t4"
+      ],
+      "fichas": {
+        "t3": [
+          "8 mL",
+          "Pirita, 40 g"
+        ],
+        "t4": [
+          "2 mL",
+          "Oro, 40 g"
+        ]
+      },
+      "boton": "Ahora, mide tú",
+      "boton_2": "Terminar",
+      "boton_2_hace": "fin",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "vierte_37",
+      "titulo": "Pon 37 mililitros de agua",
+      "texto": "Jala el vaso hacia abajo para verter. Suéltalo para parar.",
+      "al_empezar": {
+        "escena": "vierte",
+        "agua": 0,
+        "primera": 0,
+        "ojos": 26
+      },
+      "sirve": "vaso",
+      "mira": [-1.1, 28.6],
+      "ojo": "callado",
+      "boton": "Ya son 37",
+      "boton_2": "De nuevo",
+      "boton_2_hace": "repite",
+      "no": [
+        {
+          "si": "agua < 0.5",
+          "texto": "La probeta está vacía. Jala el vaso hacia abajo para verter."
+        },
+        {
+          "si": "ve < 34",
+          "texto": "Todavía falta. Busca la raya del 37 entre el 30 y el 40."
+        },
+        {
+          "si": "ve > 40",
+          "texto": "Te pasaste por mucho. Toca «De nuevo» y vierte más despacio al final."
+        }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "mira_37",
+      "titulo": "¿Seguro? Míralo a la altura del agua",
+      "texto": "Lo estabas viendo desde arriba. Baja el ojo hasta la altura del agua.",
+      "al_empezar": {
+        "primera": "=agua"
+      },
+      "mira": [4.2, 10.2],
+      "ojo": true,
+      "se_cumple": "abs(ojos) < 0.6",
+      "reposo_ms": 1100,
+      "textos": [
+        {
+          "si": "abs(ojos) < 0.6 y abs(agua - 37) <= 0.4",
+          "titulo": "Sí: desde aquí también son 37",
+          "texto": "Mediste con los ojos a la altura del agua."
+        },
+        {
+          "si": "abs(ojos) < 0.6",
+          "titulo": "Desde aquí se ve otra cosa",
+          "texto": "El agua no cambió. Cambió desde dónde la miras."
+        }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "ajusta_37",
+      "titulo": "Déjala justo en 37",
+      "texto": "Lee lo más bajo de la curva. Toca el gotero para soltar gotas, o bájalo al agua para sacar.",
+      "mira": [4.2, 10.2],
+      "sirve": "gotero",
+      "boton": "Ya son 37",
+      "al_empezar": {
+        "ojos": 0
+      },
+      "no": [
+        {
+          "si": "agua > 37.4",
+          "texto": "Se pasó un poco. Baja el gotero hasta el agua para sacar."
+        },
+        {
+          "si": "agua < 35.2",
+          "texto": "Le falta agua. Deja el dedo en el gotero para soltar gotas."
+        },
+        {
+          "si": "agua < 36.6",
+          "texto": "Casi. En la orilla el agua se trepa por el vidrio: mira el centro de la curva."
+        }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "son_37",
+      "titulo": "Ahora sí hay 37 mililitros",
+      "texto": "La primera vez habías puesto {primera:0}. Vista desde arriba, el agua parece más alta de lo que está.",
+      "textos": [
+        {
+          "si": "abs(primera - 37) <= 0.5",
+          "titulo": "Son 37, y le atinaste a la primera",
+          "texto": "Bajaste los ojos antes de decidir. Desde arriba, el agua parece más alta de lo que está."
+        }
+      ],
+      "mira": [4.2, 10.2],
+      "boton": "Ponme a prueba",
+      "boton_2": "Terminar",
+      "boton_2_hace": "fin",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "prueba_llave",
+      "titulo": "¿Cuánto ocupa la llave?",
+      "texto": "El agua estaba en 50, en la raya azul. Con la llave llegó a 53.",
+      "al_empezar": {
+        "escena": "llave",
+        "ojos": 0
+      },
+      "baja": [
+        "t6"
+      ],
+      "antes": true,
+      "mira": [5.2, 12.2],
+      "opciones": [
+        "53 mililitros",
+        "3 mililitros",
+        "103 mililitros"
+      ],
+      "correcta": 1,
+      "pistas": [
+        "53 es toda el agua con la llave adentro. ¿Cuánto había antes?",
+        "",
+        "La llave no se suma dos veces. ¿Cuánto subió el agua?"
+      ],
+      "bien": {
+        "titulo": "Sí: 3 mililitros",
+        "texto": "Lo que subió el agua es lo que ocupa la llave: de 50 a 53 hay 3."
+      },
+      "boton": "Siguiente",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "prueba_monedas",
+      "titulo": "Una moneda es de oro. ¿Cuál?",
+      "texto": "Las dos pesan 19 gramos. La otra es de cobre, pintada de dorado. La raya azul marca dónde estaba el agua.",
+      "al_empezar": {
+        "escena": "monedas",
+        "ojos": 0
+      },
+      "baja": [
+        "t7",
+        "t8"
+      ],
+      "antes": true,
+      "mira": [6.2, 11.8],
+      "fichas": {
+        "t7": [
+          "19 g",
+          "Estaba en 50"
+        ],
+        "t8": [
+          "19 g",
+          "Estaba en 50"
+        ]
+      },
+      "opciones": [
+        "La de la izquierda",
+        "La de la derecha",
+        "No se puede saber: pesan igual"
+      ],
+      "correcta": 0,
+      "pistas": [
+        "",
+        "Esa ocupa más lugar. ¿Cómo era el oro junto a la pirita?",
+        "Pesan igual, pero no ocupan lo mismo. Fíjate en el agua."
+      ],
+      "bien": {
+        "titulo": "Sí: la que ocupa menos",
+        "texto": "La de oro ocupa 1 mililitro y la de cobre, 2. El oro junta más masa en menos lugar."
+      },
+      "boton": "Una más, con la mano",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "prueba_54",
+      "titulo": "Pon 54 mililitros, ya sin ayuda",
+      "texto": "Mide como aprendiste y di cuándo ya son.",
+      "al_empezar": {
+        "escena": "vierte",
+        "agua": 0,
+        "ojos": 26
+      },
+      "sirve": "vaso",
+      "mira": [-1.1, 28.6],
+      "ojo": "callado",
+      "boton": "Ya son 54",
+      "boton_2": "De nuevo",
+      "boton_2_hace": "repite",
+      "no": [
+        {
+          "si": "abs(ojos) >= 0.6",
+          "texto": "Antes de decidir: ¿desde dónde la estás viendo?"
+        },
+        {
+          "si": "agua < 53",
+          "texto": "Todavía le falta."
+        },
+        {
+          "si": "agua > 55",
+          "texto": "Te pasaste. Toca «De nuevo» y vierte más despacio al final."
+        }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "prueba_fin",
+      "titulo": "Ya sabes medir agua",
+      "texto": "Pusiste 54 mililitros y los leíste a la altura del agua. Así se lee cualquier probeta.",
+      "mira": [7.4, 13.4],
+      "al_empezar": {
+        "ojos": 0
+      },
+      "boton": "Terminar",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    },
+    {
+      "id": "fin",
+      "titulo": "Pruébalo en tu casa",
+      "texto": "Marca hasta dónde llega el agua de un vaso. Mete el puño y marca otra vez. Lo que subió es lo que ocupa tu mano.",
+      "baja": [
+        "t3",
+        "t4"
+      ],
+      "jala": [
+        "t3",
+        "t4"
+      ],
+      "cerca": true,
+      "antes": true,
+      "fichas": {
+        "t3": [
+          "8 mL",
+          "Pirita, 40 g"
+        ],
+        "t4": [
+          "2 mL",
+          "Oro, 40 g"
+        ]
+      },
+      "boton": "Guardar en mi cuaderno",
+      "boton_hace": "guardar",
+      "boton_2": "Otra vez",
+      "al_empezar": {
+        "escena": "oro",
+        "ojos": 0
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
+    }
+  ],
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cuánto espacio ocupa una piedra?",
+      "texto": "Está chueca por todos lados: con una regla no se puede. ¿Y con agua?"
+    },
+    "predicciones": [
+      {
+        "id": "nivel_piedra",
+        "antes_de": "baja_t1",
+        "compara_tras": "son_t1",
+        "pregunta": "¿Hasta dónde subirá el agua?",
+        "resultado": "nivel_t1",
+        "unidad": "mL",
+        "tolerancia": 1,
+        "porque": "La piedra le quita su lugar al agua, y el agua sube.",
+        "marca": "liga_t1",
+        "predice": {
+          "titulo": "¿Hasta dónde subirá el agua?",
+          "texto": "Vas a meter esta piedra. Arrastra la liga hasta donde creas que llegará.",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
+        },
+        "compara": {
+          "titulo": "Subió 9: la piedra ocupa 9 mililitros",
+          "texto": "Estaba en 50 y llegó a 59. Tu liga quedó {dif_t1:0} más abajo.",
+          "textos": [
+            {
+              "si": "dif_t1 == 0",
+              "texto": "Estaba en 50 y llegó a 59. Tu liga quedó justo ahí."
+            },
+            {
+              "si": "arriba_t1",
+              "texto": "Estaba en 50 y llegó a 59. Tu liga quedó {dif_t1:0} más arriba."
+            }
+          ],
+          "jala": [
+            "t1"
+          ],
+          "cerca": true,
+          "medida": [
+            "t1"
+          ],
+          "distancia": "t1",
+          "boton": "Ahora, un tornillo",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
+        }
+      },
+      {
+        "id": "nivel_tornillo",
+        "antes_de": "baja_t2",
+        "compara_tras": "baja_t2",
+        "pregunta": "El tornillo pesa más que la piedra. ¿Subirá más el agua?",
+        "resultado": "nivel_t2",
+        "unidad": "mL",
+        "tolerancia": 1,
+        "porque": "El agua no sabe cuánto pesa lo que metes. Solo se hace a un lado para dejarle lugar.",
+        "marca": "liga_t2",
+        "predice": {
+          "titulo": "El tornillo pesa más. ¿Subirá más?",
+          "texto": "La balanza marcó 24 gramos con la piedra y 31 con el tornillo. Mueve la liga hasta donde creas.",
+          "al_empezar": {
+            "escena": "dos",
+            "ojos": 0
+          },
+          "jala": [
+            "t1"
+          ],
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
+        },
+        "compara": {
+          "titulo": "Pesa más y subió menos",
+          "texto": "El agua no sabe cuánto pesa lo que metes. Solo se hace a un lado para dejarle lugar, y el tornillo ocupa menos.",
+          "textos": [
+            {
+              "si": "liga_t2 < 59",
+              "titulo": "Lo viste venir: subió menos"
+            }
+          ],
+          "jala": [
+            "t1",
+            "t2"
+          ],
+          "cerca": true,
+          "medida": [
+            "t1",
+            "t2"
+          ],
+          "fichas": {
+            "t1": [
+              "9 mL",
+              "Piedra, 24 g"
+            ],
+            "t2": [
+              "4 mL",
+              "Tornillo, 31 g"
+            ]
+          },
+          "boton": "¿Y eso para qué sirve?",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
+        }
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "ojos_a_nivel",
+      "nombre": "Se lee con los ojos a la altura del agua",
+      "pista": "Mira el agua desde arriba y luego baja los ojos",
+      "cuando": "leido",
+      "datos": [
+        [
+          "Desde arriba",
+          "62 mL"
+        ],
+        [
+          "A la altura del agua",
+          "59 mL"
+        ]
+      ]
+    },
+    {
+      "id": "pesa_mas_sube_menos",
+      "nombre": "Pesa más y sube menos",
+      "pista": "Mete algo más pesado que la piedra",
+      "cuando": "cubierto_t1 y cubierto_t2",
+      "datos": [
+        [
+          "Piedra, 24 g",
+          "9 mL"
+        ],
+        [
+          "Tornillo, 31 g",
+          "4 mL"
+        ]
+      ]
+    },
+    {
+      "id": "oro_de_verdad",
+      "nombre": "Oro de verdad",
+      "pista": "Distingue el oro de la pirita solo con agua",
+      "cuando": "eleccion != nada",
+      "datos": [
+        [
+          "Oro, 40 g",
+          "2 mL"
+        ],
+        [
+          "Pirita, 40 g",
+          "8 mL"
+        ]
+      ]
+    },
+    {
+      "id": "mide_37",
+      "nombre": "37 mililitros justos",
+      "pista": "Mide agua con el vaso y el gotero",
+      "cuando": "primera > 0 y abs(agua - 37) <= 0.4 y abs(ojos) < 0.6",
+      "datos": [
+        [
+          "Se lee",
+          "En lo más bajo de la curva"
+        ],
+        [
+          "Los ojos",
+          "A la altura del agua"
+        ]
+      ]
+    }
+  ],
+  "fuentes": [
+    {
+      "dato": "Lo que se hunde desplaza un volumen de agua igual al suyo",
+      "fuente": "OpenStax, Física universitaria vol. 1, 14.4 Principio de Arquímedes",
+      "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-4-principio-de-arquimedes-y-flotabilidad"
+    },
+    {
+      "dato": "Una roca de 24 g y 9 mL (2.7 g/mL), un tornillo de acero de 31 g y 4 mL (7.8 g/mL) y oro puro de 40 g y 2.07 mL (19.3 g/mL). No son objetos medidos: son ejemplos con densidades de tabla",
+      "fuente": "OpenStax, Física universitaria vol. 1, 14.1, tabla de densidades",
+      "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-1-fluidos-densidad-y-presion"
+    },
+    {
+      "dato": "La pirita pesa de 4.9 a 5.02 veces lo que el agua: 40 g ocupan 8 mL",
+      "fuente": "University of California, Berkeley, EPS 2, Pyrite",
+      "url": "https://nature.berkeley.edu/classes/eps2/wisc/pyrite.html"
+    },
+    {
+      "dato": "El volumen se lee en lo más bajo de la curva y con los ojos a esa altura",
+      "fuente": "University of Wisconsin–Madison, Reading a Graduated Cylinder",
+      "url": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/gradcyl/gradread.htm"
+    },
+    {
+      "dato": "El dibujo desvía la luz con índices 1.333 (agua) y 1.50 (vidrio)",
+      "fuente": "OpenStax, University Physics vol. 3, capítulo 1",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/1-problems"
+    },
+    {
+      "dato": "Una raya cada mililitro y 1.913 mm entre rayas: diámetro interior de 25.8 mm",
+      "fuente": "Ficha de la probeta PYREX 3022-100 (Corning), en plantilla/modelos/probeta/datos.json"
+    },
+    {
+      "dato": "Dos monedas de 19 g: la de oro (19.3 g/mL) ocupa 0.98 mL y la de cobre (8.9 g/mL), 2.13. La llave de latón ocupa 3 mL. No son objetos medidos: son ejemplos con densidades de tabla",
+      "fuente": "OpenStax, Física universitaria vol. 1, 14.1, tabla de densidades",
+      "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-1-fluidos-densidad-y-presion"
+    }
+  ]
+}

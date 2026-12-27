@@ -46,6 +46,7 @@ const CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas
 const platina = T.nodos.micro_platina, CERO = platina.position.y;
 const mover = () => { platina.position.y = CERO + Number($("platina").value); };
 $("platina").addEventListener("input", mover); mover();
+if (T.nodos.micro_funda) T.nodos.micro_funda.visible = false;   // puesta, la funda transparente se ve como un halo blanco; el microscopio también la guarda
 
 // 4 · el selector
 function pintar() {

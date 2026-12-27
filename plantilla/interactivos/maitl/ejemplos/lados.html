@@ -20,7 +20,7 @@
 <script type="module">
 // Las dos manos del kit, lado a lado (docs/maitl-cambios.md 2.0.0): crearManos({ lado: "izq" }) y crearManos({ lado: "der" }).
 // Con el dorso a la vista y los dedos arriba, el pulgar de la derecha queda a la izquierda. Lo comprueba probar-manos-lado.mjs.
-// ?calidad=alta|ligera  ?mano=holograma|solida
+// ?calidad=alta|ligera  ?mano=holograma|solida  ?pose=aros&abre=10 (con «Cerrar»: los dedos de las pinzas, abiertos 10 mm por lado)
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -29,10 +29,10 @@ const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.
 document.body.prepend(renderer.domElement); escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.set(-0.6, 1, 0.8); escena.add(sol);
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), opciones = { escena, renderer, cargador, calidad: Q.get("calidad") === "ligera" ? "ligera" : "alta", modelo: Q.get("mano") || "holograma" };
 const IZQ = crearManos({ ...opciones, lado: "izq" }), DER = crearManos({ ...opciones });          // sin lado es la derecha
-const SEP = 0.075, ABAJO = new THREE.Vector3(0, -1, 0), pI = new THREE.Vector3(-SEP, 0.02, 0), pD = new THREE.Vector3(SEP, 0.02, 0); let giro = 0, puno = 0; const centro = new THREE.Vector3(0, 0.11, 0); let lejos = 0.62;
+const SEP = 0.075, ABAJO = new THREE.Vector3(0, -1, 0), pI = new THREE.Vector3(-SEP, 0.02, 0), pD = new THREE.Vector3(SEP, 0.02, 0); let giro = 0, puno = 0; const POSE = Q.get("pose") || "apretar", ABRE = +(Q.get("abre") || 0) / 1000; const centro = new THREE.Vector3(0, 0.11, 0); let lejos = 0.62;
 function medida() { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; camara.position.set(centro.x, centro.y, centro.z + lejos); camara.lookAt(centro); camara.updateProjectionMatrix(); camara.updateMatrixWorld(); } medida(); addEventListener("resize", medida);
 const pon = () => { for (const [id, si] of [["dorso", giro === 0], ["palma", giro !== 0], ["puno", !!puno]]) $(id).setAttribute("aria-pressed", String(si)); $("puno").textContent = puno ? "Abrir" : "Cerrar";
-  $("dice").textContent = giro ? "Ahora por la palma: los pulgares cambian de lado." : "Tus manos, vistas por el dorso. ¿De qué lado queda cada pulgar?"; IZQ.mostrar("apretar", puno); DER.mostrar("apretar", puno); };      // con peso 0 es la mano abierta
+  $("dice").textContent = giro ? "Ahora por la palma: los pulgares cambian de lado." : "Tus manos, vistas por el dorso. ¿De qué lado queda cada pulgar?"; IZQ.mostrar(POSE, puno); DER.mostrar(POSE, puno); IZQ.abrir(puno ? ABRE : 0); DER.abrir(puno ? ABRE : 0); };      // con peso 0 es la mano abierta
 $("dorso").onclick = () => { giro = 0; pon(); }; $("palma").onclick = () => { giro = Math.PI; pon(); }; $("puno").onclick = () => { puno = puno ? 0 : 1; pon(); };
 await Promise.all([IZQ.cargar(), DER.cargar()]); pon(); let t0 = 0;
 renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
@@ -50,7 +50,7 @@ function mide(M) {
   let a = 0, b = 0, zs = 0; for (const p of P) { zs += p.z; if (p.y > y0 + (y1 - y0) * 0.15 && p.y < y0 + (y1 - y0) * 0.6) { a = Math.max(a, cx - p.x); b = Math.max(b, p.x - cx); } }      // a media altura, lo que más sale de lado es el pulgar
   return { pulgar: b > a ? 1 : -1, sale: +(Math.max(a, b) / Math.max(1e-9, Math.min(a, b))).toFixed(2), fondo: +((zs / P.length - zM) * 1000).toFixed(1), n: P.length, ...(({ lista, visible, pose }) => ({ lista, visible, pose }))(M.estado()) };
 }
-/** @type {any} */ (window).__lados = { IZQ, DER, mide: () => ({ izq: mide(IZQ), der: mide(DER) }), giro: () => giro };
+/** @type {any} */ (window).__lados = { IZQ, DER, encuadra, mide: () => ({ izq: mide(IZQ), der: mide(DER) }), giro: () => giro };
 </script>
 </body>
 </html>

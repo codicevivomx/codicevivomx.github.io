@@ -210,7 +210,7 @@ export function leerTacto(d) {
     if (!TOPES.includes(topes)) mal(`controles.${c.id}.topes debe ser ${TOPES.join(" | ")}`);
     if (topes !== "sin" && !(fin(c.min) && fin(c.max) && c.min < c.max)) mal(`controles.${c.id}: con topes hacen falta min y max (min < max)`);
     const mu = c.muescas ?? null;
-    if (mu !== null && !(esObjeto(mu) && ((fin(mu.cada) && mu.cada > 0) || (Array.isArray(mu.en) && mu.en.length > 0 && mu.en.every(fin))))) mal(`controles.${c.id}.muescas debe ser { cada: n } o { en: [valores] }`);
+    if (mu !== null && !(esObjeto(mu) && ((fin(mu.cada) && mu.cada > 0) || (Array.isArray(mu.en) && mu.en.length > 0 && mu.en.every(fin))) && (mu.alcance === undefined || (fin(mu.alcance) && mu.alcance > 0)))) mal(`controles.${c.id}.muescas debe ser { cada: n } o { en: [valores] }, con alcance opcional mayor que cero`);
     if (c.forzado !== undefined && !(fin(c.forzado) && c.forzado > 0)) mal(`controles.${c.id}.forzado debe ser cuánto hay que empujar contra el tope para forzarlo, en las unidades del control (llegó ${c.forzado})`);
     T.controles[c.id] = { id: c.id, tipo: c.tipo, min: fin(c.min) ? c.min : null, max: fin(c.max) ? c.max : null, topes, muescas: mu, friccion: c.friccion, seguro: c.seguro ?? null, rosca: c.rosca ?? null, forzado: c.forzado ?? null };
   }
