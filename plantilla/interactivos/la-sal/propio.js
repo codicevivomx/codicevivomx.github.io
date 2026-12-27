@@ -128,7 +128,7 @@ export default (/** @type {any} */ P) => {
     const { apuntar, mover, desapuntar } = nucleo, r3 = (/** @type {any} */ r) => new THREE.Ray(new V3(...r.o), new V3(...r.d).normalize()), enPx = (/** @type {any} */ r) => TL().px(r.o[0] + r.d[0], r.o[1] + r.d[1], r.o[2] + r.d[2]);
     nucleo.apuntar = (/** @type {any} */ r) => {
       const ya = apuntar(r), con = lleva(); if (!ya) return ya;
-      if (con === "agitador") tomaVarilla(r3(r)); else if (con === "cucharadita") { const o = nucleo.objeto(con), q = TL().px(o.x, o.y, o.z), [x, y] = enPx(r); viaje = { x, y, dx: q[0] - x, dy: q[1] - y }; }      // conserva su distancia al dedo: no brinca
+      if (con === "agitador") tomaVarilla(r3(r)); else if (con === "cucharadita" && !viaje) { const o = nucleo.objeto(con), q = TL().px(o.x, o.y, o.z), [x, y] = enPx(r); viaje = { x, y, dx: q[0] - x, dy: q[1] - y }; }      // conserva su distancia al dedo: no brinca. Maitl apunta otra vez cuando el dedo arranca: se mide solo la primera, o se quedaba 35 mm atrás
       return ya;
     };
     nucleo.mover = (/** @type {any} */ r) => { const con = lleva(); if (con === "agitador" && dedo) { R.mueve(.../** @type {[number, number]} */ (enRadios(corta(r3(r), plano)))); return true; } if (con === "cucharadita" && viaje) { [viaje.x, viaje.y] = enPx(r); alDedo(); return true; } return mover(r); };
@@ -171,10 +171,11 @@ export default (/** @type {any} */ P) => {
   }
   /** su marca, de pie sobre la regla, con el número arriba. shortcut: kit/pieza/marca.js solo sabe escalas paradas; de ella quedan el número y el dedo, y su raya y sus flechas se esconden (la-sal.css). Se quita cuando sepa las acostadas (pedido a D, 27 dic) */
   function marca(/** @type {number} */ E, /** @type {number} */ late) {
-    const asa = app.querySelector(".pz-zona")?.previousElementSibling?.querySelector("rect.asa"), q = asa && enEscala("marca_masa", P.E.marca_masa); if (!q) return ""; const [x, y] = q.der, abajo = q.izq[1], a = Number(asa.getAttribute("x")), b = a + Number(asa.getAttribute("width")), s = P.estado().salio_masa;
+    const asa = app.querySelector(".pz-marcas:has(+ .pz-zona) rect.asa"), q = asa && enEscala("marca_masa", P.E.marca_masa); if (!q) return "";
+    const [x, y] = q.der, abajo = q.izq[1], ancho = Number(asa.getAttribute("width")), a = limita(x - ancho / 2, 8, innerWidth - 8 - ancho), b = a + ancho, s = P.estado().salio_masa; asa.ownerSVGElement.style.transform = `translateX(${f1(a - Number(asa.getAttribute("x")))}px)`;      // el número, centrado en su raya
     let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/>`;
-    if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(x - (u + 5) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
-    else if (TM().id === "compara_masa" && s !== undefined) { const [fin] = enEscala("marca_masa", s).der, n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : x - 7 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(abajo - 26 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
+    if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(a - (u + 3) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
+    else if (TM().id === "compara_masa" && s !== undefined) { const [fin] = enEscala("marca_masa", s).der, n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(abajo - 26 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
     return h;
   }
   /** abajo, las rayitas de la regla fina; arriba, donde cabe el número sin tapar las pesitas */
@@ -182,7 +183,8 @@ export default (/** @type {any} */ P) => {
   // shortcut: en celular, «La aguja, de cerca» caía sobre el vaso, donde cae la sal; aquí va en dos renglones, arriba de su círculo. Se quita cuando lo haga kit/pieza/balanza.js (pedido a D, 27 dic)
   function rotulo(/** @type {number} */ E) {
     if (innerWidth >= 900) return; const t = [...app.querySelectorAll(".pz-marcas text")].find((x) => x.textContent === "La aguja, de cerca"), c = t?.parentElement?.querySelector("circle.lente"); if (!t || !c || t.firstElementChild) return;
-    const x = c.getAttribute("cx"), y = Number(c.getAttribute("cy")) - Number(c.getAttribute("r")); t.setAttribute("text-anchor", "middle"); t.innerHTML = `<tspan x="${x}" y="${f1(y - 32 * E)}">La aguja,</tspan><tspan x="${x}" y="${f1(y - 13 * E)}"> de cerca</tspan>`;
+    const x = c.getAttribute("cx"), cy = Number(c.getAttribute("cy")), R = Number(c.getAttribute("r")), y = cy - R; t.setAttribute("text-anchor", "middle");
+    if (y - 50 * E < P.$("barra").getBoundingClientRect().bottom) { t.setAttribute("x", String(Math.min(Number(x), innerWidth - 74 * E))); t.setAttribute("y", f1(cy + R + 20 * E)); return; }      // en una pantalla baja arriba están los botones: va abajo, en un renglón t.innerHTML = `<tspan x="${x}" y="${f1(y - 32 * E)}">La aguja,</tspan><tspan x="${x}" y="${f1(y - 13 * E)}"> de cerca</tspan>`;
   }
 
   return {
