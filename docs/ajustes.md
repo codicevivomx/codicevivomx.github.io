@@ -48,7 +48,7 @@ Tres grupos, en este orden: lo que más se cambia, arriba.
 
 | Ajuste | Valores | Por omisión | Qué cambia |
 |---|---|---|---|
-| **Mano** | Azul · Holograma | azul | qué mano toma las cosas. Solo sale en las piezas donde se puede elegir (hoy, el molde) |
+| **Mano** | Azul · Holograma | azul | qué mano toma las cosas. Solo sale en las piezas que piden la azul |
 | **Estilo de mano** | Pintada · Contorno · Holograma · Solo un punto | pintada | cómo se dibuja la mano de Maitl. «Solo un punto» quita la mano y deja el punto de agarre (útil en proyector, donde la mano tapa) |
 | **Mano con la que agarras** | Derecha · Izquierda | derecha | refleja la mano y el lado de los paneles de herramientas |
 | **Volumen** | 0 a 100 % | 60 %; con 0, silencio | el sonido obedece solo a esto (Gato, 23 dic): suena desde el primer toque y ya no hay botón de prender y apagar |

@@ -11,7 +11,8 @@
 //             "ve": [{ "de": [x, y, z], "a": [x, y, z], "radio": 0.01, "lee": true }],      lo que se lee: si la mano lo tapa, se hace transparente.
 //                                                     También { "nodo": "x_aguja", "radio": 0.01 }, que se mueve con el modelo
 //             "dice": { "ocupado": "Ahí ya hay algo." },      qué se avisa si no se puede (los motivos de kit/maitl-nucleo.js)
-//             "modelo": "solida" }                    otra mano registrada; sin él, la de Ajustes: la de los personajes, en azul, o la holograma. ?mano=<id> manda en las pruebas
+//             "modelo": "solida" }                    otra mano registrada; sin él, la holograma. ?mano=<id> manda en las pruebas
+//             "modelo": "personaje"                   la de los personajes, en azul: sale SOLO donde la pieza la pide así (Gato, 27 dic). Ahí Ajustes deja cambiarla por la holograma
 // La de los personajes (kit/pieza/mano-personaje.js) solo aclara lo que estorba: lo que se lee («ve»), su lugar, lo que lleva y lo que queda bajo el dedo.
 // Se aclara completa si el paso es de leer («lee») o si tapa casi todo.
 // Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general. Con "lleva" (kit/pieza/lleva.js) y sin
@@ -52,8 +53,8 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
   const D = P.datos.mano; if (!D) return null;
   const T = leerTacto(datosTacto), IDS = Object.keys(D.objetos || {}), problemas = /** @type {string[]} */ ([]);
   registrarMano("personaje", MANO_PERSONAJE); for (const [id, m] of Object.entries(manos)) registrarMano(id, m);
-  const pedida = new URLSearchParams(location.search).get("mano"), elegida = manoElegida(), fija = pedida === elegida ? elegida : D.modelo, cual = () => fija || leerAjuste("mano");
-  let modelo = cual(); if (!fija) document.documentElement.dataset.manos = "elige";      // Ajustes enseña el renglón «Mano» solo donde cambia algo
+  const pedida = new URLSearchParams(location.search).get("mano"), elegida = manoElegida(), elige = pedida !== elegida && D.modelo === "personaje", fija = pedida === elegida ? elegida : elige ? null : D.modelo || "holograma", cual = () => fija || leerAjuste("mano");
+  let modelo = cual(); if (elige) document.documentElement.dataset.manos = "elige";      // Ajustes enseña el renglón «Mano» solo donde cambia algo
   const TL = () => P.motores.Tlahcuilo, paso = () => P.motores.Tlamatini?.v || {}, nodo = (/** @type {string} */ n) => TL().TLA.nodos[n], v3 = new THREE.Vector3();
   // la cámara es de Tlahcuilo: Maitl mira con una copia. Su «zoom» dice cuánto mide de verdad un pixel, porque el molde encuadra en un hueco de la pantalla
   const ojos = new THREE.PerspectiveCamera(), sinGirar = { target: new THREE.Vector3(), dispatchEvent() {} };

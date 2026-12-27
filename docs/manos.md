@@ -31,7 +31,7 @@ Si el modelo no carga, sale la mano de siempre y la consola dice por qué.
 
 ## La mano de las prácticas: la de los personajes, en azul (27 dic)
 
-Por ahora solo en el molde (`kit/pieza/mano.js`). Balanza, mechero y separación siguen con la holograma hasta que Gato la apruebe en su celular.
+Gato la aprobó el 27 dic. Sale **solo donde una pieza la pide**, con `"modelo": "personaje"` dentro de `"mano"` (`kit/pieza/mano.js`); sin eso sale la holograma. Hoy solo la pide el ejemplo `maitl/ejemplos/mano-molde.html`.
 
 | Qué | Dónde |
 |---|---|
