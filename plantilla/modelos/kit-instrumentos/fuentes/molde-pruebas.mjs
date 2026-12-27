@@ -89,7 +89,14 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
       const alto = async (/** @type {number} */ h) => { await A.cdp("Emulation.setDeviceMetricsOverride", { width: PANTALLAS[0].ancho, height: h, deviceScaleFactor: 1, mobile: true }); await A.w(500); };
       const cuenta = async (/** @type {string} */ que) => { const v = await js("({ vacios: __vigia.vacios, cambios: __vigia.cambios })"); ok(v.cambios > 0 && v.vacios === 0, `${que}, ningún cuadro vacío`, `${v.vacios} vacíos, ${v.cambios} cambios de tamaño`); };
       await js("__calidad.forzada = false; __calidad.poner('alta', 'prueba'); 0"); await A.w(500);
-      ok(await js("__vigia.empezar()"), "encuentra el lienzo 3D"); await js("__vigia.lento()"); await A.w(700); await cuenta("al bajar la calidad sola");
+      ok(await js("__vigia.empezar()"), "encuentra el lienzo 3D");
+      // baja paso por paso hasta ligera, como en un celular lento. No todos cambian el lienzo (de deluxe a alta, no): se cuentan los cuadros de todo el camino
+      const paso = () => js("[__pieza.motores.Tlahcuilo.TLA.nivel, __calidad.nivel, __calidad.escala].join(' ')"), camino = [await paso()];
+      for (let k = 0; k < 6 && !/ ligera /.test(camino[k]); k++) {
+        await js("__vigia.lento()"); let ya = camino[k]; for (let t = 0; t < 5000 && (ya === camino[k] || await js("!!__pieza.motores.Tlahcuilo.TLA.cambiando")); t += 100) { await A.w(100); ya = await paso(); }
+        if (ya === camino[k]) break; await A.w(700); camino.push(await paso());
+      }
+      ok(/^ligera ligera /.test(camino[camino.length - 1]), "la calidad baja sola hasta ligera", camino.join(" → ")); await cuenta("al bajar la calidad sola");
       await js("__vigia.empezar()"); await alto(PANTALLAS[0].alto - 56); await cuenta("al cambiar el alto");
       await js("__pieza.pausar(); __vigia.empezar()"); await alto(PANTALLAS[0].alto); await cuenta("en pausa, al cambiar el alto"); await js("__pieza.seguir(); 0");
       await A.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: guion });

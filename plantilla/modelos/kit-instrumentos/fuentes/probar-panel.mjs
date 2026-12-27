@@ -33,7 +33,9 @@ try {
   // ---- apagado
   await A.abrir(PI + "microscopio-demo/index.html?captura=frio", { ...CEL, listo: "!!window.__demo?.pantallaControl('diafragma')" });
   ok(await A.evalua(`!window.__panel && !document.getElementById("panel-motores") && !${pedidos}.some((n) => n.includes("/panel/"))`), "apagado: ni se descarga ni existe");
-  ok(await A.evalua(`/native code/.test(requestAnimationFrame + "") && /native code/.test(EventTarget.prototype.addEventListener + "") && !document.querySelector('script[type=importmap]:not(:first-of-type)')?.textContent.includes("panel")`), "apagado: la página corre con las funciones de siempre");
+  // «requestAnimationFrame» ya no es la del navegador: la pone kit/arranque.js (el tope de 60). Tiene que ser esa, tal cual; las demás, las del navegador
+  const cuadro = await A.evalua(`requestAnimationFrame + ""`), delKit = readFileSync(join(RAIZ, PI, "kit/arranque.js"), "utf8").includes("window.requestAnimationFrame = " + cuadro + ";");
+  ok(delKit && await A.evalua(`[setTimeout, setInterval, EventTarget.prototype.addEventListener, EventTarget.prototype.removeEventListener].every((f) => /native code/.test(f + "")) && !document.querySelector('script[type=importmap]:not(:first-of-type)')?.textContent.includes("panel")`), "apagado: la página corre con las funciones de siempre");
   const antes = await A.evalua(guardado);
 
   // ---- microscopio
@@ -84,7 +86,9 @@ try {
   // ---- Tlamatini y Amatl
   await usar("clasifica/index.html?panel", "Tlamatini", "Amatl");
   ok(!!e.motores[3].version && e.motores[3].version === suya("guiame.js") && e.motores[5].version === suya("cuaderno.js"), "Tlamatini y Amatl en Clasifica: " + e.motores[3].version + " y " + e.motores[5].version);
-  await usar("sub-celula-vegetal/c/index.html?panel&calidad=ligera", "Tlamatini", "Caquiztli", "Amatl"); ok(conectados(e) === "Tlamatini, Caquiztli, Amatl", "célula final (arranca dentro del HTML): " + conectados(e));
+  // la célula conecta todos los motores, menos los que su motores.json dice que no aplican
+  const noVan = Object.keys(JSON.parse(readFileSync(join(RAIZ, PI, "sub-celula-vegetal/motores.json"), "utf8")).no_aplica || {}), van = e.motores.map((m) => m.motor).filter((m) => !noVan.includes(m));
+  await usar("sub-celula-vegetal/c/index.html?panel&calidad=ligera", ...van); ok(conectados(e) === van.join(", "), `célula final (arranca dentro del HTML): ${conectados(e)}; le tocan ${van.join(", ")}`);
   // ---- páginas sin portada: la unidad y la prensa hidráulica; lo que no aplica sale con su razón
   for (const [url, listo, si] of [["unidad-lo-vivo-de-cerca/index.html?panel", "document.querySelector('#paso')?.textContent.trim().length > 5", ["Tlamatini", "Amatl"]], ["prensa-hidraulica/index.html?panel", "document.querySelector('#titulo')?.textContent.length > 3", []]]) for (const v of [CEL, { ancho: 1280, alto: 720, movil: false }]) {
     const n = url.split("/")[0] + " a " + v.ancho; await A.abrir(PI + url, { ...v, listo }); await A.w(1500);

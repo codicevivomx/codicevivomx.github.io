@@ -17,6 +17,15 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
+## Encargo de Gato del 26 dic
+- **Parte 1, hecha:** tres pruebas corregidas, sin tocar piezas ni `kit/`. `molde-pruebas` baja la calidad paso por paso hasta ligera; `probar-panel` exige el `requestAnimationFrame` de `kit/arranque.js` y los motores que `motores.json` no descarta; `captura-dinamometro` busca el disco rojo por su color y pide que la flecha llegue a su altura. Pasan completas y fallan al romper lo que cuidan.
+- **Parte 2, solo cuando Gato escriba «abierta»; entrega el 2 ene** (si no alcanza, avisar el 30 dic qué parte sí). Subir al molde, para la práctica de G:
+  - Llevar cosas a su lugar: se quedan en la mano hasta tocar el botón «Soltar». El dinamómetro aprobado no cambia.
+  - Equilibrar la balanza, también moviendo solo la pesita fina.
+  - La sal con la balanza en Ollin, con dos velocidades: agua quieta y revuelta. Opcional, con prueba de que separación, mechero y termómetro quedan igual.
+  - La mano 3D: conectar `kit/pieza/mano.js`, de A, cuando Gato la apruebe. Si no está el 30 dic, seguir sin ella.
+- No editar `docs/estandar-instrumentos.md`: lo divide B.
+
 ## Qué se probó, ya todo junto (PC, Chrome con turno, 26 dic)
 - **Molde:** práctica completa a 360 y 433. «La aguja, de cerca», ya unida, a 433 en ligera, alta y deluxe.
 - **Balanza:** sal a 360, 433 y 1366; brazos a 360 y 433; Guíame a 360.
@@ -27,13 +36,13 @@ Nada a medio unir.
 **Sin ver ya junto:** celular real, Safari, sonido con oído, deluxe a 360 y su costo en un celular lento, Deluxe elegido desde Ajustes, prácticas completas de mechero y estereoscopio con el blanco frío, y computadora y proyector (salvo la sal). Gato no ha jugado la balanza y la probeta ya unidas.
 
 ## Falta para abrir la fábrica (31 dic; margen, 3 ene)
-1. Que el coordinador corra en la nube la tanda completa sobre lo último de ronda-4 y salga en verde.
+1. Que el coordinador repita en la nube `probar-molde`, `probar-panel` y `captura-dinamometro` sobre lo último de ronda-4. La tanda sobre `6cddc3f6` ya corrió: el molde pasó 344 de 344 y la aguja 188 de 188.
 2. Que Gato diga «abierta». Entonces G arma su primera práctica completa solo con el molde.
 
 **Siguiente paso exacto:** pedirle al coordinador ese resultado. Si algo falla, arreglar solo eso y repetir solo esa prueba.
 
 ## Después de abrir, en este orden
-- **Informe a Gato el 2 ene y entrega el 6 ene:** subir al molde llevar cosas a su lugar, equilibrar la balanza y la sal con la balanza en Ollin, para «La sal que ya no se ve» de G. Si no alcanza, avisar antes. La parte de escribir es de E.
+- **Primero, la parte 2 del encargo (arriba),** para «La sal que ya no se ve» de G. La parte de escribir es de E.
 - Pestañas del kit: «Ver todo» y la tocada se ven elegidas a la vez; solo una. Guíame trae letra de 11 px.
 - Balanza: contorno punteado en ligera (ya estaba) y sus pesitas aún algo cremas (color de A, en `kit/pintura.js`).
 - `probador.mjs`: densidad real como opción de `arrancar()` (lo pidió F, por sus bordes finos).

@@ -292,19 +292,28 @@ async function revisarPaso0(n, ancho, idp) {
   const conFlecha = g.control != null;
   // 10 dic (estándar §3): la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
-  const vis = conFlecha ? await T("aLaVista()") : null;
-  const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
+  // al leer no se toca nada: ahí se revisa el disco, no el punto donde el dedo toma el tubo (de cerca queda bajo los botones)
+  const lee = idp === "leer_peso" || idp === "peso_laton", vis = lee ? await flechaDeLado(ancho, idp) : conFlecha ? await T("aLaVista()") : null;
+  const aLaVista = !vis || (lee ? vis.bien : vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
   const mal = await encimados();
   const ok = mal.length === 0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
-  if (idp === "leer_peso" || idp === "peso_laton") await flechaDeLado(ancho, idp);
+  anota(`${ancho}: paso ${n} «${idp}» — ${lee ? "el disco a la vista y la flecha junto a él" : conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
 // 25 dic (aprobado por Gato): al leer, la flecha entra de lado y no toca el tubo, donde están el disco, los números y las rayas. Se mide durante todo su brinco
+// el disco rojo se busca por su color en la imagen del 3D, sin preguntarle a la pieza ni a la flecha dónde está
+const discoEnImagen = async () => JSON.parse(await evalua(`(() => { __dinamometro.sonda3d(); const c = document.querySelector("#lienzo canvas"), r = c.getBoundingClientRect(), d = document.createElement("canvas"), W = d.width = Math.round(r.width), H = d.height = Math.round(r.height), g = d.getContext("2d", { willReadFrequently: true });
+  g.drawImage(c, 0, 0, W, H); const p = g.getImageData(0, 0, W, H).data; let n = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = 4 * (y * W + x); if (p[i + 3] > 200 && p[i] > 110 && p[i] > 1.5 * p[i + 1] && p[i] > 1.4 * p[i + 2]) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const libre = n > 0 && [0.1, 0.5, 0.9].every((k) => document.elementFromPoint(r.left + x0 + (x1 - x0) * k, r.top + (y0 + y1) / 2) === c);
+  return JSON.stringify({ n, izq: Math.round(r.left + x0), der: Math.round(r.left + x1), arr: Math.round(r.top + y0), aba: Math.round(r.top + y1), libre }); })()`));
 async function flechaDeLado(ancho, idp) {
   const borde = await T("bordeTubo()"), m = JSON.parse(await evalua(`(async () => { let der = -1e9, izq = 1e9, arr = 1e9, aba = -1e9; const g = document.querySelector(".kit-senal"); for (let k = 0; k < 24; k++) { const r = g.querySelector("path").getBoundingClientRect(); der = Math.max(der, r.right); izq = Math.min(izq, r.left); arr = Math.min(arr, r.top); aba = Math.max(aba, r.bottom); await new Promise((s) => setTimeout(s, 50)); } return JSON.stringify({ izq: Math.round(izq), der: Math.round(der), arr: Math.round(arr), aba: Math.round(aba), giro: g.style.getPropertyValue("--giro") }); })()`));
   anota(`${ancho}: «${idp}»: la flecha entra de lado y no tapa el disco, los números ni las rayas`, m.giro === "-90deg" && m.der <= borde && m.izq >= 0, { ...m, tubo: borde });
+  const d = await discoEnImagen(), alto = (m.arr + m.aba) / 2, bien = d.n > 200 && d.libre && alto >= d.arr && alto <= d.aba && m.der <= borde && borde - m.der <= 40;
+  anota(`${ancho}: «${idp}»: el disco se ve, nada lo tapa y la flecha llega a su altura, junto al tubo`, bien, { disco: d, flecha: Math.round(alto), al_tubo: borde - m.der });
   if (ancho < 500) { const px = await T("pxPorN()"); anota(`${ancho}: «${idp}»: las rayitas de la escala se distinguen (9 px o más cada una, como en la prensa)`, px / 10 >= 9, { px_por_rayita: +(px / 10).toFixed(1) }); }      // con 6.5 no se distinguían el 3 y el 4 (26 dic)
+  return { bien, disco: d, flecha: Math.round(alto) };
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {
