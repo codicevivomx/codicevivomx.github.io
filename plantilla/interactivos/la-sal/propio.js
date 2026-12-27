@@ -21,6 +21,8 @@ export function alArmar(V) {
   for (const [n, k, hex] of /** @type {[string, number, string][]} */ ([["vaso_cuerpo", 0.14, ""], ["agitador_varilla", 0.72, "D3E9F6"]])) V.percha(n).traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material.userData.cv_tipo !== "vidrio") return; o.material = o.material.clone(); o.material.name = n + "_vidrio"; o.material.userData.cv_opacidad = k; if (hex) o.material.userData.cv_hex = hex; });
   // la cara del platillo es plana, pero sus normales van un poco inclinadas y de cerca la sombra salía en picos
   V.percha("balanza_platillo").traverse((/** @type {any} */ o) => { const n = o.isMesh && o.geometry.attributes.normal; if (!n) return; o.geometry = o.geometry.clone(); const g = o.geometry.attributes.normal; for (let i = 0; i < g.count; i++) if (g.getY(i) > 0.9) g.setXYZ(i, 0, 1, 0); });
+  // en deluxe la tinta rodeaba cada grano del frasco y la sal parecía con pimienta: ahí van pintados, sin relieve
+  if (V.nivel === "deluxe") for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material.name !== "balanza_sal_grano") return; o.material = o.material.clone(); o.material.userData.cv_tipo = "plano"; });
   /** @type {any[]} */ const fuera = []; V.percha("vaso_liquido").traverse((/** @type {any} */ o) => { if (o.isMesh) fuera.push(o); }); for (const o of fuera) o.removeFromParent();
 }
 
@@ -175,7 +177,7 @@ export default (/** @type {any} */ P) => {
     const [x, y] = q.der, abajo = q.izq[1], ancho = Number(asa.getAttribute("width")), a = limita(x - ancho / 2, 8, innerWidth - 8 - ancho), b = a + ancho, s = P.estado().salio_masa; asa.ownerSVGElement.style.transform = `translateX(${f1(a - Number(asa.getAttribute("x")))}px)`;      // el número, centrado en su raya
     let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/>`;      // empieza donde acaba su número
     if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(a - (u + 3) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
-    else if (TM().id === "compara_masa" && s !== undefined) { const [fin, pesita] = P.motores.balanza.enRegla("jinete_10", s, 0.01), n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(pesita - 2 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
+    else if (TM().id === "compara_masa" && s !== undefined) { const [fin, pesita] = P.motores.balanza.enRegla("jinete_10", s, 0.0055), n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(pesita - 2 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
     return h;
   }
   /** abajo, las rayitas de la regla fina; arriba, donde cabe el número sin tapar las pesitas */

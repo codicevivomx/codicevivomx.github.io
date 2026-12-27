@@ -698,7 +698,7 @@
       "id": "lee_sal",
       "usa": "balanza",
       "titulo": "¿Cuánta sal echaste?",
-      "texto": "La flecha de la pesita señala los gramos. Cada rayita vale 0.1 g.",
+      "texto": "La flecha de la pesita señala los gramos. Cada rayita vale 0.1 g.",
       "vista": "fina",
       "lee": {
         "control": "leo_g",
@@ -736,7 +736,7 @@
         },
         {
           "si": "en_mano == 1",
-          "texto": "Mientras revuelves, el tiempo corre 15 veces más rápido."
+          "texto": "Mientras revuelves, el tiempo corre 15 veces más rápido."
         }
       ]
     },
@@ -752,7 +752,7 @@
         {
           "si": "aguja_quieta",
           "titulo": "¿Dónde quedó la aguja?",
-          "texto": "Con una rayita de más o de menos, 0.1 g, no estaría en el centro."
+          "texto": "Con una rayita de más o de menos, 0.1 g, no estaría en el centro."
         }
       ],
       "toma": []
