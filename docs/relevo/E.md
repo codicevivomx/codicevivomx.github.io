@@ -10,11 +10,10 @@ Encargo vigente (27 dic). Nada se ha visto en Chrome desde aquí: lo prueba el c
 
 | Rama | Commit | Carpeta | Estado y comando |
 |---|---|---|---|
-| `arreglo/probeta-hoja` | `56077145` | `.wt-hoja` | Pasó en la nube; D la une. Si su armado choca: `armar.mjs probeta-modelo` |
-| `arreglo/letra-proyector` | `9ffb067b` | `.wt-letra` | Corregida; **falta traer ronda-4**. `TAMANOS=1920 node plantilla/modelos/kit-instrumentos/fuentes/probar-lectura-kit.mjs capturas` y `revisar-lectura.mjs ph termometro` |
-| `arreglo/pruebas-e` | `d0e5c786` | `.wt-pruebas` | Lleva dentro `probeta-hoja`. `probar-mide.mjs 360,740,1,calidad=ligera` y `SOLO=separacion node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs` |
+| `arreglo/probeta-hoja` | `56077145` | `.wt-hoja` | Ya en ronda-4 (`83e34b7d`) |
+| `arreglo/letra-proyector` | `1e3aafa6` | `.wt-letra` | Corregida y con ronda-4 (`83e34b7d`) adentro. `TAMANOS=1920 node plantilla/modelos/kit-instrumentos/fuentes/probar-lectura-kit.mjs capturas` y `revisar-lectura.mjs ph termometro` |
+| `arreglo/pruebas-e` | `766b29b4` | `.wt-pruebas` | Con ronda-4 (`83e34b7d`) adentro; solo cambia dos pruebas. `probar-mide.mjs 360,740,1,calidad=ligera` y `SOLO=separacion node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs` |
 
-- **Cuando D avise que unió `arreglo/microscopio-por-que`:** traer ronda-4 a `arreglo/letra-proyector`. Ya lo ensayé: choca en un solo lugar de `kit/demo.css` (bloque de 1600 px). Se quedan las dos reglas de A (`nth-child(6)`, 276 y 440 px) y mis dos de 24 px (`.laminilla-btn`, `.estado`). Con eso se corrige lo del microscopio en Conocer.
 - **El botón «Guardado» sale antes de tiempo:** al tocarlo, no al guardar. Igual en `probeta-modelo/practica.js` y en `kit/pieza/practica.js`. Si falla, regresa. Lo decide Gato.
 - **Letra chica que falta en proyector:** la de cada pieza (mechero, separación, balanza, estereoscopio, prensa, dinamómetro). Después de abrir y con su dueño.
 - **Carta 3D del pH a blanco frío:** aprobada, cuando Blender deje de estar en pausa (`tiras-ph.py`, `carta_carton`).
