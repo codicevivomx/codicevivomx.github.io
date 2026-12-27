@@ -1,12 +1,12 @@
 # Relevo F: muestra, interfaz, laboratorio y personajes
 
-26 dic 2026, 04:00. La historia completa está en `archivo/F.md` (no se lee al empezar).
+27 dic 2026, 00:40. La historia completa está en `archivo/F.md` (no se lee al empezar).
 
 ## Dónde se trabaja
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-muestra` | `diseno/muestra` | `0c32a20d` | **La vigente**: muestra, portada 3D e interfaz |
+| `biblioteca-f-muestra` | `diseno/muestra` | `ce32eef1` | **La vigente**: muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
 
@@ -16,14 +16,14 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 - Muestra: portada 3D, tlacuache, «Cómo funciona» jugable, Laboratorio y «Para maestros». Sin «En camino»; la maqueta dice «Muy pronto».
 - Vidrio de la probeta en la portada (`plantilla/pagina/graduacion.js`, `VIDRIO`).
-- Interfaz 1.3.0 (`9a8c5a6c`). C y E ya tienen el commit.
+- Interfaz 1.3.1 (`ce32eef1`): botón apagado con la luz del salón prendida, botón cargando y avisos. Todo en `luz.css`. Falta avisar el commit a C y E, que tienen el de la 1.3.0 (`9a8c5a6c`).
 - `docs/interfaz.md`: la guía de diseño, única que manda.
 
-**A medias:** nada. **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
+**A medias:** nada. **Espero a Gato:** su sí a la portada de Probeta (`guia-direccion-de-arte.md`, A8; sigue como PROPUESTA). **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
 
-## Siguiente, solo después de abrir la fábrica
+## Siguiente (la fábrica ya está abierta, 26 dic)
 
-1. Probeta, Célula y Canal con el estilo de Flama (sin orilla dibujada, su escena como entrada). Primero **una sola, en imagen**, y esperar el sí de Gato. Modelo a seguir: `plantilla/laboratorio/umbral.js`. No regrabar sus clips de 540 × 1080.
+1. Con el sí de Gato: Probeta con el estilo de Flama (sin orilla dibujada, su escena como entrada), **una sola imagen a 433**, y esperar su respuesta. Números y luz: `guia-diseno-codigo.md`. Célula y Canal, después. Modelo a seguir: `plantilla/laboratorio/umbral.js`. No regrabar sus clips de 540 × 1080.
 2. Flama: el cerillo se ve borroso un instante al entrar, y «Volver» va a la izquierda (`plantilla/interactivos/sub-flama`; si toca a C o a D, avisarles).
 3. Borde de luz en los botones dentro de las hojas: siguiente versión de la interfaz (anotado en la guía).
 4. Pedestal con el dibujo definitivo.
@@ -31,6 +31,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 ## Probado
 
 - **Chrome en PC, 26 dic:** vidrio, paso Laboratorio → «Para maestros» y «Muy pronto», a 360, 433, 1366 y 1920. `probar-escondidos` completo y `toques`, a 433: todo bien. Portada: 86 llamadas y 97,018 triángulos (107,770 en PC), igual que antes.
+- **Interfaz 1.3.1, 27 dic:** `probar-lugar` completa, 79 revisiones, todo bien, a 360, 433, PC y proyector; con la 1.3.0 falla, como debe. No se corrió `probar-interfaz` (solo cambiaron sombras y contornos). Capturas: `amoxtli-reunion/muestra-video/interfaz-1.3.1/`.
 - **Node:** `probar-mantas`, `probar-contraste` (118 pares), `armar --revisar`: bien.
 - **Celular:** solo la portada de Flama, vista por Gato.
 - **Sin ver:** el resto en celular real, Safari, proyector y salón reales, sonido, 10 minutos de memoria, 144 Hz completo.
@@ -38,7 +39,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 ## Decisiones de Gato vigentes
 
-- La 1.3.0 está **congelada**: no tocar `plantilla/interfaz/` ni meterla en piezas antes de abrir la fábrica (meta: 31 dic).
+- La 1.3 está **congelada**: solo arreglos. F no la mete en ninguna pieza.
 - Nada nuevo en la muestra. Las ideas se anotan, no se construyen.
 - En pausa hasta el 26 feb: personajes, laboratorios oscuros, mechero nuevo y casa. Blender, hasta que él avise.
 - Nadie borra archivos sin uso: D junta una sola lista. Los míos, en `diseno/muestra`:
@@ -52,7 +53,8 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 ## Errores que costaron tiempo
 
 - La sesión regresa sola a otra carpeta: empezar cada comando con `cd /c/Users/…/Documents/biblioteca-f-muestra`.
-- El turno siempre termina con código 0: leer la línea `SALIDA n`.
+- El turno siempre termina con código 0: leer la línea `SALIDA n`. Si el guion corre varias pruebas, `SALIDA 0` tampoco basta: poner `echo CODIGO $?` tras cada una y buscar su «todo bien».
+- En `window`, un `resize` llega en el orden en que se registró cada quien, aunque se pida `capture`: el que deba frenar a otro se registra antes (`Page.addScriptToEvaluateOnNewDocument`).
 - No editar un guion ya formado: hacer otro. Una ficha por chat. No usar `--foco` ni `--integracion`.
 - Probar sobre una copia (`foto-arbol.sh`), no sobre el árbol que se está editando. La copia no lleva las carpetas de sonidos: sus 404 no son fallas.
 - Las capturas de celular simulan la densidad: una orilla de 1.5 px sale de 1.
