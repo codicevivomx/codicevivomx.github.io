@@ -26,10 +26,17 @@ import { crearMano } from "../maitl.js";
 import { crearManos, manoElegida, registrarMano, seguirMaitl } from "../manos.js";
 import { leerTacto } from "../tacto.js";
 
-const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01, CUADRO_S = 1 / 60;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado · un cuadro
+const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01, CUADRO_S = 1 / 60, RADIO_M = 0.02;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado · un cuadro
 const CSS = `
 .pz-mano { position: absolute; inset: 0; pointer-events: none; --papel: #f4f8ff; --anil: #1b2942; }
-.pz-mano-suelta { background: #ff9f1c !important; color: #0d1015 !important; }
+/* «Soltar»: de vidrio mientras se lleva algo; azul, sobre su lugar. El único azul a la vista: con algo en la mano, los demás botones van oscuros */
+.pz-mano-suelta { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .03) 52%, rgb(255 255 255 / .09)), rgb(44 62 96 / .72) !important; color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(206 224 255 / .62), inset 0 1.5px 0 1px rgb(255 255 255 / .3), 0 6px 20px rgb(4 9 20 / .34); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transition: background-color .22s ease-out, box-shadow .22s ease-out; }
+.pz-mano-suelta[data-lista] { background: var(--acento, #2f4bff) !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28), 0 6px 20px rgb(4 9 20 / .34); }
+#app[data-lleva-algo] :is(#sigue, #sigue2, #opciones button) { background: var(--pz-boton2, #1b2942); }
+@media (prefers-reduced-motion: reduce) { .pz-mano-suelta { transition: none; } }
+html[data-movimiento-reducido="si"] .pz-mano-suelta { transition: none; }
+html[data-alto-contraste="si"] .pz-mano-suelta:not([data-lista]) { background: #101b2e !important; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .pz-mano-suelta:not([data-lista]) { background: #101b2e !important; } }
 .pz-mano-suelta[data-vacia] { visibility: hidden; }
 .pz-mano > .pz-mano-suelta { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); min-height: 56px; padding: 0 28px; border: 0; border-radius: 18px; font: 700 18px/1.15 Inter, system-ui, sans-serif; pointer-events: auto; }
 .pz-mano-toma { position: absolute; left: 20px; bottom: 96px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 16px; background: #1b2942; color: #f4f8ff; font: 700 17px/1.2 Inter, system-ui, sans-serif; opacity: 0; }
@@ -105,14 +112,20 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     ensayada = true; const E = TL().escena, todo = [...E.children, ...(E.getObjectByName("maitl_ayudas")?.children || [])].filter((/** @type {any} */ x) => !x.visible); for (const x of todo) x.visible = true;
     try { TL().TLA.dibujar(); } finally { for (const x of todo) x.visible = false; TL().TLA.dibujar(); }
   }
+  /** el lugar que tiene debajo lo que se lleva, si ahí se puede dejar. Con "lleva" en el paso, solo cuenta el suyo */
+  function sobre() {
+    const id = M?.sostiene(), o = id && M.nucleo.objeto(id), l = paso().lleva; if (!o) return null;
+    return superficies().find((/** @type {any} */ s) => (!l || (l.que === id && l.a === s.id)) && Math.hypot(o.x - s.x, o.z - s.z) < (s.radio || RADIO_M) && (s.varios || !IDS.some((q) => q !== id && M.nucleo.objeto(q).estado === "quieto" && M.nucleo.objeto(q).sobre === s.id))) || null;
+  }
   function pintarBoton() {
     const vacia = !M.sostiene(); if (suelta.hidden !== (vacia && !IDS.some(toma))) suelta.hidden = !suelta.hidden;
-    if (("vacia" in suelta.dataset) !== vacia) { if (vacia) suelta.dataset.vacia = ""; else delete suelta.dataset.vacia; }
+    if (("vacia" in suelta.dataset) !== vacia) { if (vacia) suelta.dataset.vacia = ""; else delete suelta.dataset.vacia; if (vacia) delete P.$("app").dataset.llevaAlgo; else P.$("app").dataset.llevaAlgo = ""; }
+    const lista = !vacia && !!sobre(); if (("lista" in suelta.dataset) !== lista) { if (lista) suelta.dataset.lista = ""; else delete suelta.dataset.lista; }
     TECLAS.forEach((b, k) => { const no = !vacia || !toma(IDS[k]); if (b.hidden !== no) b.hidden = no; });
   }
 
   return {
-    nombre: "mano", soltar, get preparada() { return ensayada; }, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
+    nombre: "mano", soltar, sobre, get preparada() { return ensayada; }, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
     conectar() { if (TL()) listo = TL().listo.then(armar); else problemas.push("hace falta el dibujo (Tlahcuilo)"); }, get listo() { return listo; },
     abre() { if (MANO) setTimeout(() => MANO.cargar(), 800); },      // después del arranque: no pesa en él
     estado() {
@@ -131,6 +144,8 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
       if (!ensayada && !o && MANO.lista && !MANO.visible && reposo > 300) ensayar();
       seguir(); if (MANO.paso(dt) || movio) TL().pedir();
     },
+    /** el platillo ya se movió en este cuadro: lo que tiene encima va con él antes de que Tlahcuilo dibuje */
+    dibujar() { if (M?.acompanar()) TL().pedir(); },
     alPaso() { M?.cerrarGesto(); if (M) pintarBoton(); },                                    // la cámara viaja: el dedo ya no arrastra, lo tomado sigue en la mano. «Soltar» sale o se va antes de que Tlahcuilo mida el hueco
     pausa(/** @type {boolean} */ si) { if (si) { M?.cerrarGesto(); dedos.clear(); par = null; } },
     reinicio() {
