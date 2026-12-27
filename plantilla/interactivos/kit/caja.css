@@ -35,6 +35,7 @@ body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda butt
 body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
 body.ax .aviso-x { width: var(--toque); height: var(--toque); right: 2px; color: var(--tinta); opacity: 1; }
 body.ax :is(.alternativos, .preparar) > summary { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
+body.ax .escena > :is(.alternativos, .preparar) { border-radius: var(--r-control); }
 body.ax :is(.cerrar, .aviso-x, .pasos-min) { font-size: calc(22px * var(--e)); }
 /* lo elegido va en tinta, nunca en azul */
 body.ax :is(.boton, .o-btn)[aria-pressed="true"]:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *), body.ax .acciones .alternativos.alt-mesa[open] > summary { background: var(--tinta); color: var(--tinta-reves); box-shadow: 4px 10px 22px -14px color-mix(in srgb, var(--tema-sombra) 80%, #0000); }
@@ -64,7 +65,7 @@ body.ax:has(.kit-reto-campo, .reto-campo:not([hidden])) #app .acciones > .boton.
 
 /* 4 · pestañas: el vidrio es del grupo; la elegida, en tinta */
 body.ax .vistas { border: 0; border-radius: calc(18px * var(--e)); background: var(--hoja-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; --vistas-fondo: var(--hoja-2); }
-body.ax .vistas button { min-height: var(--toque); border-radius: var(--r-control); color: var(--tinta); font-weight: 600; transition: scale var(--largo) var(--resorte), background-color var(--rapido); }
+body.ax .vistas button { min-height: var(--toque); min-width: var(--toque); border-radius: var(--r-control); color: var(--tinta); font-weight: 600; transition: scale var(--largo) var(--resorte), background-color var(--rapido); }
 body.ax .vistas button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); box-shadow: none; font-weight: 700; }
 
 /* 5 · lo que se lee va en una hoja lisa */
@@ -81,7 +82,7 @@ body.ax .pasos-riel { background: var(--hoja-3); }
 body.ax :is(.pasos .cerrar, .cajon-panel > .cerrar, .ficha .cerrar, .pasos-min) { width: var(--toque); height: var(--toque); border-radius: 50%; padding: 0; }
 body.ax .cajon-panel > h2 { min-height: var(--toque); padding-right: calc(var(--toque) + 8px); display: flex; align-items: center; }
 body.ax .laminilla-tarjeta .laminilla:not(.boton) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-body.ax .laminilla[aria-pressed: inset 0 0 0 2.5px var(--tinta); }
+body.ax .laminilla[aria-pressed="true"]:not(.boton) { box-shadow: inset 0 0 0 2.5px var(--tinta); }
 body.ax .laminilla[aria-pressed="true"]:not(.boton)::before { display: none; }
 /* la × no toca «Siguiente»: el número va en su renglón y los dos botones debajo */
 body.ax .escena .ficha { padding-right: calc(var(--toque) + 18px); }
@@ -135,6 +136,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .pasos:not(.minimizada) { padding-right: 116px; }
   body.ax .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: calc(100% + 104px); }
   body.ax .pasos-min { right: 60px; }
+  body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
   body.ax .escena .aviso { max-height: none; }
   body.ax .pasos-barra { min-height: var(--toque); }
@@ -148,6 +150,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .ficha .recorrido { grid-template-columns: 1fr 1fr; }
   body.ax .ficha .rec-num { grid-column: 1 / -1; order: -1; min-height: 32px; text-align: left; }
 }
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { body.ax .escena .aviso { right: 662px; } }
 /* proyector: todo crece 1.65, también lo que se toca */
 @media (min-width: 1600px) {
   body.ax .acciones { gap: 13px; }
