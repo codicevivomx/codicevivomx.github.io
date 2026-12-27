@@ -1,6 +1,6 @@
 # Adoptar la interfaz 1.3
 
-Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.** La 1.3.0 no se mete en ninguna pieza antes de abrir la fábrica. Cómo se ve todo: `plantilla/interfaz/index.html`. Las reglas: [interfaz.md](interfaz.md).
+Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.** Entra en una pieza solo cuando el encargo de esa pieza lo diga. Toma la 1.3.1 o una posterior. Cómo se ve todo: `plantilla/interfaz/index.html`. Las reglas: [interfaz.md](interfaz.md).
 
 ## 1. Qué enlazar
 

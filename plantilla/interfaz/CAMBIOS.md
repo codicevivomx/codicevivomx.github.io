@@ -1,6 +1,6 @@
 # Interfaz de Amoxtli · registro de cambios
 
-**Versión vigente: 1.3.0.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css`, `ayudante.css` y `luz.css`.
+**Versión vigente: 1.3.1.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css`, `ayudante.css` y `luz.css`.
 
 Está congelada: un nombre de variable, de clase o de pieza no cambia ni desaparece dentro de la 1.
 
@@ -9,6 +9,15 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 - **2.0.0**, algo se renombra o se quita. Solo con el visto bueno de Gato y con su tabla de cambio.
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
+
+## 1.3.1 · 26 dic 2026
+
+Tres arreglos, todos en `luz.css`. Nada se renombra y no hay que tocar nada en las piezas.
+
+- **Botón apagado con la luz del salón prendida:** se veía igual que uno normal. Ahora su orilla va cortada.
+- **Botón cargando:** se quedaba sin orilla, porque la rueda usa su lugar. Ya la conserva, en vidrio y en azul. El que lleva `data-estado` se queda con la suya.
+- **Avisos en escena clara:** traían por dentro la sombra de los botones y parecían oprimibles. Ahora son una hoja lisa.
+- `probar-lugar.mjs` revisa además un botón apagado y dos cargando, con la luz del salón apagada y prendida.
 
 ## 1.3.0 · 26 dic 2026
 

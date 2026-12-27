@@ -1,6 +1,6 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.3.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y el 26, claro y oscuro en todo el proyecto, con la orilla media. **La 1.3.0 está congelada:** no entra en ninguna pieza antes de abrir la fábrica.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.3.1.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y el 26, claro y oscuro en todo el proyecto, con la orilla media. **La 1.3 está congelada:** solo recibe arreglos, y entra en una pieza cuando el encargo de esa pieza lo diga.
 El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`.
 
 | Archivo | Qué tiene |
@@ -96,7 +96,8 @@ El cuerpo no es a gusto: con 64 % en claro y 78 % en oscuro, el texto llega a 4.
 | Normal | Vidrio con su orilla | |
 | Tocado | Se encoge. En lo oscuro el dedo deja luz; en lo claro, sombra | Movimiento |
 | Elegido | Lleno: tinta en lo claro, blanco en lo oscuro | Sin orilla |
-| Apagado | Plano, sin luz ni sombra | Al lado dice qué falta |
+| Apagado | Plano, sin luz ni sombra. Con la luz del salón prendida, orilla cortada | Al lado dice qué falta |
+| Cargando | Conserva su orilla | Una rueda que gira y otra palabra: «Abriendo…» |
 | Logrado | Aro verde | Palomita |
 | Cuidado | `#ff9f1c` con letra de tinta | Triángulo |
 | Peligro | `#a80d27` con letra blanca | Octágono |

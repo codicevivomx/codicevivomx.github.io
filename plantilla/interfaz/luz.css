@@ -1,4 +1,4 @@
-/* INTERFAZ DE AMOXTLI 1.3.0 · LUZ. Va después de ayudante.css. Quien no la enlaza se queda como en la 1.2.1.
+/* INTERFAZ DE AMOXTLI 1.3.1 · LUZ. Va después de ayudante.css. Quien no la enlaza se queda como en la 1.2.1.
    En lo oscuro el vidrio se dibuja con luz; en lo claro, con sombra. La luz viene de arriba a la izquierda, igual que en --v-luz oscuro y --acento-luz. */
 
 /* 1 · escena clara. Cada pieza da sus dos colores (--tema-sombra y --tema-velo) en el mismo elemento que lleva .ax; si no los da, quedan estos */
@@ -42,3 +42,12 @@
 
 /* 6 · al cambiar de lugar, el vidrio cambia dentro del fundido de la escena. Al oprimir manda la respuesta rápida de piezas.css, y la transición que ponga cada pieza gana siempre */
 .ax :where(.sobre:not(:active, .es-presionada)) { transition: scale var(--largo) var(--resorte), opacity var(--rapido), background-color var(--normal), color var(--normal), box-shadow var(--normal); }
+
+/* 7 · arreglos de la 1.3.1 */
+/* con la luz del salón prendida, «apagado» se veía igual que «normal»: ahora su orilla va cortada, que se entiende sin gris */
+.ax[data-luz="prendida"] .boton:disabled:not([data-estado]) { box-shadow: none; outline: calc(2px * var(--e)) dashed var(--tinta); outline-offset: calc(-2px * var(--e)); }
+/* mientras carga, el ::before es la rueda y el botón se quedaba sin orilla. El que lleva data-estado ya trae la suya y la conserva */
+.ax:not([data-luz="prendida"]) .sobre[aria-busy="true"]:not([data-estado]) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-tinta) 55%, #0000), var(--v-sombra); }
+.ax:not([data-luz="prendida"]) .principal[aria-busy="true"]:not([data-estado]) { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
+/* un aviso se lee, no se oprime: es una hoja, sin el grueso del vidrio por dentro */
+.ax:not([data-tema="oscuro"]) .aviso { --v-sombra: 0 0 0 1px color-mix(in srgb, var(--tema-sombra) 14%, #0000), 1px 1px 2px color-mix(in srgb, var(--tema-sombra) 18%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
