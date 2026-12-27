@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "pieza": "la-sal",
+  "nota": "SUPUESTOS: la cucharadita (12 g) y la forma con que se toma. El agitador es el de la mesa: vidrio de 6 mm por 20 cm, 12.6 g. La casa de cada cosa es la boca de donde vive: el frasco y el vaso.",
+  "mesa": { "x": [-0.24, 0.26], "z": [-0.12, 0.2] },
+  "controles": [
+    { "id": "jinete_500", "tipo": "desliza", "min": 0, "max": 500, "topes": "duros", "muescas": { "cada": 100 }, "friccion": 1 },
+    { "id": "jinete_100", "tipo": "desliza", "min": 0, "max": 100, "topes": "duros", "muescas": { "cada": 10 }, "friccion": 1 },
+    { "id": "jinete_10", "tipo": "desliza", "min": 0, "max": 10, "topes": "duros", "muescas": { "cada": 0.1 }, "friccion": 1 },
+    { "id": "leo_g", "tipo": "desliza", "min": 0, "max": 10, "topes": "duros", "muescas": { "cada": 0.1 }, "friccion": 1 },
+    { "id": "marca_masa", "tipo": "desliza", "min": 0, "max": 10, "topes": "blandos", "muescas": { "cada": 0.1 }, "friccion": 1 }
+  ],
+  "inventario": [{ "id": "cucharadita", "zona": "trabajo", "casa": [-0.1, 0.075, 0.125] }, { "id": "agitador", "zona": "trabajo", "casa": [-0.14, 0.2525, 0] }],
+  "objetos": {
+    "cucharadita": { "material": "metal", "masa_g": 12, "forma": { "tipo": "cilindro", "radio": 0.0142, "alto": 0.0145 }, "agarres": [{ "id": "mango", "en": [0, 0.014, 0], "postura": "pellizco" }] },
+    "agitador": { "material": "vidrio", "masa_g": 12.6, "forma": { "tipo": "cilindro", "radio": 0.003, "alto": 0.1 }, "agarres": [{ "id": "arriba", "en": [0, 0.07, 0], "postura": "pellizco" }] }
+  },
+  "fijos": []
+}

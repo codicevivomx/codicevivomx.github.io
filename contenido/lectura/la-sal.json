@@ -1,0 +1,1 @@
+{ "parametros": "lectura=1", "listo": "window.__pieza?.abierta === true", "vistas": { "al_abrir": {} } }
