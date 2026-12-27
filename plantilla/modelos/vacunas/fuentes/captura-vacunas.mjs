@@ -238,7 +238,7 @@ if (va("balanza")) {
   await cel();
   await tocar('#vistas button[data-vista=balanza]'); await w(400);
   await foto("cel-balanza.png");
-  anota("8 tarjetas, cada una con su fuente, y en pantalla una a la vez", (await evalua("__vacunas.L.datos.tarjetas_balanza.filter((x) => /^(Secretaría de Salud|OMS)/.test(x.fuente)).length")) === 8 && (await evalua("document.querySelectorAll('.tarjeta').length === 1 && /Fuente: /.test(document.querySelector('.tarjeta small').textContent)")));
+  anota("8 tarjetas, cada una con su fuente ya comprobada, y en pantalla una a la vez", (await evalua("__vacunas.L.datos.tarjetas_balanza.filter((x) => /^(Secretaría de Salud|OMS|OPS|MedlinePlus)/.test(x.fuente) && !x.verificar).length")) === 8 && (await evalua("document.querySelectorAll('.tarjeta').length === 1 && /Fuente: /.test(document.querySelector('.tarjeta small').textContent)")));
   const id1 = await evalua("document.querySelector('.tarjeta').dataset.id"), lado1 = await T(`ladoDe(${JSON.stringify(id1)})`);
   await tocar(lado1 === "beneficio" ? "#p-riesgo" : "#p-beneficio");
   anota("error «tarjeta_lado»: la tarjeta se queda para leerla otra vez, con su consecuencia", (await errores("tarjeta_lado")) === 1 && (await evalua(`!!document.querySelector('.tarjeta[data-id="${id1}"]')`)));
