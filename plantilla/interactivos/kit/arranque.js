@@ -131,6 +131,8 @@
     var m = /[?&]medir(=0)?(&|$)/.exec(location.search); if (m) { if (m[1]) sessionStorage.removeItem("cv-medir"); else sessionStorage.setItem("cv-medir", "1"); }
     if (sessionStorage.getItem("cv-medir")) { var g = document.createElement("script"); g.src = aqui.src.replace(/arranque\.js.*$/, "medir.js"); document.head.appendChild(g); }
   } catch (e) { /* sin almacén: no se mide */ }
+  // Yollotl en el molde, a prueba: solo con «?yollotl» (kit/yollotl-molde.js). Sin eso no se pide ni un byte de él. Va antes que la pieza: cuida sus relojes.
+  if (/[?&]yollotl\b/.test(location.search)) document.write("<script src=\"" + aqui.src.replace(/arranque\.js.*$/, "yollotl-molde.js") + "\"></script>");
   // Panel de motores (modo técnico, docs/panel-motores.md): solo con «?panel» en la dirección. Sin eso no se pide ni un byte de él.
   // Va con el código fuente («?fuente»), que es donde se puede poner el cronómetro en la puerta de cada motor.
   if (/[?&]panel\b/.test(location.search)) {
