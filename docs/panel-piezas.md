@@ -3,7 +3,7 @@
 Lo escribe `npm run panel:piezas` leyendo el código. **No se edita a mano:** se vuelve a correr.
 Dice qué hay en el código. No dice si se ve bien, y «aprobada» solo sale de `docs/aprobadas-por-gato.json`.
 
-18 piezas · sin nada pendiente en esta tabla: 1 · aprobadas por Gato: 2
+19 piezas · sin nada pendiente en esta tabla: 1 · aprobadas por Gato: 2
 
 | Pieza | Motores | Interfaz | Mano | «Soltar» | Regresar | Cuaderno | «¿Por qué?» | Letra en proyector | Metros (ancho × alto × fondo) | Aprobada por Gato |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Dice qué hay en el código. No dice si se ve bien, y «aprobada» solo sale de 
 | `dinamometro-molde` | 6 de 6 | nueva | no se ve | no lleva nada con Maitl | falta | sí, dice «Guardando…» | al comparar | crece · con lista para medirla | 0.44 × 0.61 × 0.23 | no |
 | `entrar-celula` | 5 de 5 | nueva | no se ve | no lleva nada con Maitl | falta | sí | al comparar | crece · sin lista para medirla | 0.51 × 0.37 × 0.64 | sí (2026-12-26) |
 | `estereoscopio` | 6 de 6 | anterior | no se ve | no lleva nada con Maitl | falta | sí | al comparar | crece; quedan de 16 y 18 px · sin lista para medirla | 0.16 × 0.26 × 0.22 | no |
+| `la-sal` | 6 de 6 | nueva | se ve | de vidrio y azul | falta | sí, dice «Guardando…» | al comparar | crece · con lista para medirla | 0.44 × 0.21 × 0.19 | no |
 | `mechero` | 6 de 6 | a medias | se ve | no lleva nada con Maitl | falta | sí | botón | crece; quedan de 20 px · sin lista para medirla | 0.29 × 0.29 × 0.35 | no |
 | `microscopio-demo` | 6 de 6 | anterior | no se ve | propio | falta | sí | falta | crece · sin lista para medirla | 0.51 × 0.37 × 0.64 | no |
 | `ph` | 6 de 6 | anterior | no se ve | no lleva nada con Maitl | falta | sí | al comparar | crece · con lista para medirla | 0.15 × 0.11 × 0.08 | no |
@@ -34,6 +35,7 @@ Dice qué hay en el código. No dice si se ve bien, y «aprobada» solo sale de 
 - `dinamometro-molde`: botón Regresar que salga de la pieza.
 - `entrar-celula`: botón Regresar que salga de la pieza · decir qué debe leerse (contenido/lectura).
 - `estereoscopio`: interfaz nueva · botón Regresar que salga de la pieza · subir a 24 px la letra de 16 y 18 px en proyector · decir qué debe leerse (contenido/lectura).
+- `la-sal`: botón Regresar que salga de la pieza.
 - `mechero`: terminar el cambio a la interfaz nueva · botón Regresar que salga de la pieza · subir a 24 px la letra de 20 px en proyector · decir qué debe leerse (contenido/lectura).
 - `microscopio-demo`: interfaz nueva · botón Regresar que salga de la pieza · «¿Por qué?» · decir qué debe leerse (contenido/lectura).
 - `ph`: interfaz nueva · botón Regresar que salga de la pieza.
