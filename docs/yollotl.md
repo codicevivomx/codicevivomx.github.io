@@ -134,6 +134,25 @@ Lo midió cada chat en Chrome de PC, algunas veces con el procesador frenado 6 v
 | D | El límite trae un aviso antes de cada cuadro (`__ritmo.antes(f)`) | Se conserva: por ahí entra el ciclo único |
 | F, muestra con un juego abierto y el procesador frenado | Nada escondido dibuja. Portada 29–36, salón 30–35, laboratorio 51–61, prácticas 58–60 cuadros por segundo | Es la vara: Yollotl no puede salir peor |
 
+## En el molde, a prueba (27 dic)
+
+Solo con `?yollotl` en la dirección (`=callado`, sin letrero; `=mide`, solo cuenta). Sin eso no baja ningún archivo suyo. Código: `kit/yollotl-molde.js` y dos líneas en `kit/arranque.js`. No está en ninguna pieza.
+
+Medido en Chrome de PC, a 433 px, con `probar-yollotl-molde.mjs` (17 bien, 0 mal). **Nada en un celular real.**
+
+| Pieza | Sin Yollotl | Con Yollotl |
+|---|---|---|
+| Quieta, código por segundo | 13.4 ms | 5.7 ms |
+| Algo opaco la cubre, dibujos por segundo | 59.9 | 0 |
+| Algo opaco la cubre, código por segundo | 46.1 ms | 14.1 ms |
+| En movimiento, dibujos por segundo | 59.7 | 58.8 |
+| En movimiento, código por segundo | 60.7 ms | 64.3 ms |
+
+- En movimiento no ahorra: cuesta 3.6 ms más por segundo. Lo que gana está en lo quieto y lo tapado.
+- Tapada (detenida por completo): 0 dibujos, 0 ms y sus dos relojes parados. Sigue donde iba. Un toque la despierta en unos 10 ms.
+- Con Ajustes abierto sigue dibujando, porque arriba queda a la vista una franja de la pieza.
+- La calidad la baja `kit/calidad.js`, como hoy; Yollotl dice por qué. Forzada a ser lenta (la dibuja el procesador): «9 cuadros por segundo; lo que más tardó: Tlahcuilo, 90 ms de 16». Quedó en ligera y subió a 25: ahí no llega a 60.
+
 ## Relación con la fábrica
 
 La fábrica abre el 31 dic (margen al 3 ene) **sin esperar a Yollotl**: usa los límites de D. Yollotl entra después, pieza por pieza, y no cambia lo que las piezas ya llaman.
