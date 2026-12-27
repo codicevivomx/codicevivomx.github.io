@@ -23,6 +23,7 @@ const TAMANOS = {
   pc: { ancho: 1366, alto: 768, dpr: 1, movil: false, letra: 14, raya: 1, paso: 4 },
   proyector: { ancho: 1920, alto: 1080, dpr: 1, movil: false, letra: 24, raya: 2, paso: 6 },
 };
+// a la letra se le perdonan 0.2 px, por los redondeos del navegador
 const CIFRA = 0.73, TEXTO = 4.5, TRAZO = 3, VISIBLE = 0.85;      // VISIBLE: fracción de la marca que debe verse; menos es que algo la tapa
 const cuales = (process.env.TAMANOS || Object.keys(TAMANOS).join()).split(",");
 
@@ -72,7 +73,8 @@ const ESPIA = `(() => {
       // cortado por la orilla de la pantalla y sin manera de deslizar: no se puede leer
       const sale = !oculto && rs.some((r) => r.right > 2 && r.left < innerWidth - 2 && r.bottom > 2 && r.top < innerHeight - 2 && ((!enX && (r.left < -2 || r.right > innerWidth + 2)) || (!enY && (r.top < -2 || r.bottom > innerHeight + 2))));
       const ve = rs.filter((r) => r.left >= v.l - 1 && r.right <= v.r + 1 && r.top >= v.t - 2 && r.bottom <= v.b + 2); if (!ve.length && sale) ve.push(...rs); if (oculto || !ve.length) continue;
-      const q = e.getBoundingClientRect(), escala = e.offsetHeight && getComputedStyle(e).display !== "inline" ? q.height / e.offsetHeight : 1, peor = ve.map((r) => encima(e, r)).sort((a, b) => b.tapa - a.tapa)[0];
+      const q = e.getBoundingClientRect(), escala = e.offsetHeight && getComputedStyle(e).display !== "inline" && Math.abs(q.height - e.offsetHeight) > 0.5 ? q.height / e.offsetHeight : 1,      /* offsetHeight viene redondeado: medio punto no es que esté achicado (los títulos de la tabla del pH, de 24, daban 23.7) */
+        peor = ve.map((r) => encima(e, r)).sort((a, b) => b.tapa - a.tapa)[0];
       out.push({ t: t.slice(0, 60), en: nombre(e), letra: parseFloat(getComputedStyle(e).fontSize) * escala, cajas: ve.map((r) => [r.left, r.top, r.width, r.height]), sale, ...peor }); }
     return out; };
   // solo lo del último dibujo de cada canvas: lo anterior ya se borró
@@ -137,7 +139,7 @@ export async function medir({ A, T, vista = "", debe = [], quieta = 1200, foto }
     if (x.sale) por.push("cortado por la orilla de la pantalla");
     if (x.tapa > 0.12) por.push(`tapado al ${Math.round(x.tapa * 100)} % por ${x.quien}`);
     if (contraste < pide - 0.05) por.push(`contraste ${red(contraste)} (pide ${pide})`);
-    if (!simbolo && x.letra < T.letra - 0.05) por.push(`letra de ${red(x.letra)} px (pide ${T.letra})`);
+    if (!simbolo && x.letra < T.letra - 0.2) por.push(`letra de ${red(x.letra)} px (pide ${T.letra})`);
     res.push({ vista, tipo, que: x.t, en: x.en, contraste: red(contraste, 2), px: red(x.letra), cajas: x.cajas, por, ok: !por.length }); };
   for (const x of dom) juzga(x, "texto", tinta(Con, Sin, x.cajas.flatMap((c) => deCaja(c, dpr)), 0.1).contraste);
   for (const x of canvas) juzga(x, "dibujo", x.contraste);
