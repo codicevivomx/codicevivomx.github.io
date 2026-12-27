@@ -36,6 +36,7 @@ $("credito").textContent = FOTO.credito;
 let completo = false, bajo = false;                              // completo: ya vio salir y regresar el agua · bajo: el ojo ya cruzó la pared
 let etapa = "portada";                                          // portada · viaje · campo · entra · dentro · sale
 let nivel = "alta", W = 1, H = 1, tan = 0.2, base = 0.2, D0 = 1000, sube = 0;      // sube: px que se sube la imagen para que el texto de abajo no la tape
+let listo = false;                                             // el 3D ya cargó completo: antes de eso, o si falló, nadie lo toca
 let R, S1, S2, plano, U, celula = null, elegida = "A", mueve = /** @type {any} */ (null), volviendo = 0;
 let p = 0, pMeta = 0, e = 0, eMeta = 0, foco = 9, focoMeta = 9, nitido = false, soltado = true;
 const vista = { x: 0, y: 0, z: 1 }, CAE = 1.25, GOTA = 10;             // lo que tarda en caer la gota (s) y su tamaño (µm: dibujada mucho más chica de lo que es)
@@ -77,22 +78,28 @@ function cerrarConPepino() {
 new ResizeObserver(() => { const a = document.querySelector(".abajo"); if (a.querySelector(":scope > :not([hidden])")) a.style.setProperty("--alto", `${a.offsetHeight}px`); }).observe(document.querySelector(".abajo"));
 
 // ---------------------------------------------------------------- arranque: el 3D se pide al tocar «Empezar»
-const Q = crearCalidad({ alCambiar: () => { if (R) { if (Q.nivel === "ligera") nivel = "ligera"; ajustar(); } } });
+const Q = crearCalidad({ alCambiar: () => { if (listo) { if (Q.nivel === "ligera") nivel = "ligera"; ajustar(); } } });
 nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** @type {string} */ (Q_URL.get("calidad")) : Q.nivel === "ligera" ? "ligera" : "alta";
 const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
 
+/** un archivo que no llegó, con su nombre: la portada lo distingue de un aparato sin 3D @template T @param {string} archivo @param {Promise<T>} promesa @returns {Promise<T>} */
+const trae = (archivo, promesa) => promesa.catch((err) => {
+  // three rechaza la foto con un Event; el modelo, con la respuesta del servidor (404) o con el error de red de cada navegador
+  if (!(err instanceof Event) && !err?.response && !(err instanceof TypeError && /fetch|load|network|stream/i.test(err.message))) throw err;
+  throw Object.assign(new Error(`no cargó ${archivo}${err.message ? ` (${err.message})` : ""}`), { falta: archivo });
+});
 export async function empezar() {
   if (!sonidoActivo() && leer("volumen") > 0) alternarSonido();      // el navegador solo deja sonar después de un toque: este
-  R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", alpha: true, powerPreference: "high-performance" });
+  R ||= new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", alpha: true, powerPreference: "high-performance" });
   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1; R.autoClear = true;
-  const foto = await new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href);
-  U = crearCampo(foto); S1 = await crearAparato(R, U, { nivel });
+  const foto = await trae(FOTO.archivos[nivel].split("/").pop(), new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href));
+  U = crearCampo(foto); S1 = await trae("microscopio-ligera.glb", crearAparato(R, U, { nivel }));
   S2 = new THREE.Scene(); plano = crearPlano(U); S2.add(plano.malla);
   await respiro(); levantar("A", true); ajustar(); await respiro();
   // los sombreadores se compilan aparte y se espera a que estén: si se pinta antes, el navegador se queda trabado hasta que acaban
   await Promise.all([R.compileAsync(S1.escena, cam1), R.compileAsync(S2, cam2), mezclaAgua.compila()]);
   probarMezcla(); await respiro(); calentar(); await respiro();
-  poner("viaje"); requestAnimationFrame(ciclo);
+  listo = true; verCalidad(); poner("viaje"); requestAnimationFrame(ciclo);
   $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
 /** deja que la página pinte y atienda el dedo entre un trabajo y otro */
@@ -251,7 +258,7 @@ const hold = Q_URL.has("captura");                               // las pruebas 
 let cerrada = false, guardando = /** @type {Promise<any>} */ (Promise.resolve(true));
 SALIDA.conecta({ callar: () => { callar(true); cerrada = true; }, alCerrar: async () => (await guardando) !== null });
 function ciclo(ms) { if (cerrada) return; const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && listo && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
 
 /** @param {number} dt @param {boolean} [mudo] sin dibujar (pruebas) */
 function paso(dt, mudo = false) {
@@ -380,9 +387,12 @@ $("b-regresar").addEventListener("click", regresar);
 const A = crearAjustes({}); $("b-ajustes").addEventListener("click", () => A.abrir());
 const dlg = $("d-datos"); $("b-datos").addEventListener("click", () => dlg.showModal()); $("b-cerrar").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
 function marcarNivel() { for (const b of $("calidad").children) b.setAttribute("aria-checked", String(b.dataset.nivel === nivel)); } marcarNivel();
+/** la calidad se elige cuando hay dibujo: mientras carga, o si no cargó, no se ofrece */
+function verCalidad() { for (const id of ["t-calidad", "calidad"]) $(id).style.display = listo ? "" : "none"; } verCalidad();
 $("calidad").addEventListener("click", (ev) => {
+  if (!listo) return;
   const n = ev.target.closest("[data-nivel]")?.dataset.nivel; if (!n || n === nivel) return; nivel = n; marcarNivel();
-  if (R) { levantar(elegida); ajustar(); }
+  levantar(elegida); ajustar();
 });
 $("b-datos").hidden = $("b-ajustes").hidden = false;
 
