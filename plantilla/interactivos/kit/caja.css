@@ -147,6 +147,8 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax #app .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: 100%; }
   body.ax #app .pasos .paso-acciones .boton { padding-inline: 12px; }
   body.ax .pasos-min { right: 60px; }
+  /* con una pregunta en la tarjeta, el aviso necesita ese lugar: sin él tapaba las respuestas. «Controles alternativos» regresa en cuanto el aviso se va */
+  body.ax .escena:has(.aviso:not([hidden])):has(#pasos[data-tlamatini]:not([hidden])) > .alternativos { visibility: hidden; }
   body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
   body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
   body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
