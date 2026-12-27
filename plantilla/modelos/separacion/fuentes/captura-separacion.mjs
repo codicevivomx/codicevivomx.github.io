@@ -580,8 +580,9 @@ if (va("errores")) {
   anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && /encima del papel/.test(dijo), { aviso: dijo });
   // 3 · romper el papel con el agitador
   await reinicia(FILTRO); await vista("verter");
-  { const a = await PC("agitador"); await arrastrar(a.x, a.y, 0, 60, 10); }
-  anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso() });
+  const agi = await PC("agitador"); agi.x -= 10; agi.y += 25;      // más abajo: a 433 la punta queda detrás de «Controles alternativos» (27 dic)
+  const bajoAg = await evalua(`(() => { const e = document.elementFromPoint(${agi.x}, ${agi.y}); return (e?.id || e?.className || e?.tagName) + " · " + JSON.stringify(__separacion.bajo?.(${agi.x}, ${agi.y})); })()`); await foto("cel-agitador.png"); await arrastrar(agi.x, agi.y, 0, 60, 10);
+  anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso(), agi, bajoAg });
   await inclinarHasta("A", "vaso_mezcla", async () => (await ST()).mezcla_mL < 1, { u: 1, ms: 20000 });
   anota("3 · … y el filtrado sale turbio (arena en el vaso de abajo)", await hastaQue(() => E("filtrado_turbio"), 6000));
   await foto("cel-error-papel-roto.png");

@@ -1053,7 +1053,7 @@ function empezarDe(arr) {
   }
   pz.charco.visible = false;
   CERILLO?.reiniciar(); MQ?.reiniciar(E); sincronizarMechero();
-  ERRORES?.reiniciar(); PQ?.limpiar();
+  ERRORES?.reiniciar(); PQ?.limpiar(); limpiarAvisos();      // el aviso del intento anterior no se queda: tapaba el agitador y su × se comía el toque (27 dic)
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 function prepararKit() {
