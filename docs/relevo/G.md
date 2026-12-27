@@ -25,6 +25,7 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 
 ## A medias
 1. **«La sal que ya no se ve»**, meta 6 ene: construida y jugable de principio a fin. **Falta que Gato la juegue y apruebe los textos** (`docs/propuestas/la-sal/textos-para-gato.md`, en su rama). Tiempos, líneas y pedidos al molde: «Registro de la fábrica», en `docs/propuestas/practica-con-el-molde.md`.
+   - **Con la mano nueva de A se ve mal** (visto por D en `prueba/todo-junto`, `62b7946a`, a 433; comparado por G): no pinza la cucharadita ni la varilla, y el brazo cruza el frasco, el platillo y el vaso. Mis pruebas no lo notan. Todo lo que probé fue con la mano anterior. Causa probable, sin confirmar: `mano-personaje.js` toma todo cilindro por su eje, y aquí la cucharadita se toma del mango y la varilla de arriba (`manoPegada`, en `propio.js`). Sin arreglar: espera a Gato. Comparación: `T\sal\mano-nueva\antes-y-nueva.png`.
 2. **Después de la fábrica:** los gramos cortados del lado derecho del dinamómetro a 360.
 3. **Prensa:** la flecha de los pasos 9 y 15 ya señala el sello, en `arreglo/prensa-noche`, sin unir. Dos dedos sí acercan, probado en los pasos 9 y 15; no probé empezar el gesto justo sobre una pieza.
 4. **En espera:** vuelo y pulir Templo Mayor. Lista de archivos sin uso, en el archivo.
