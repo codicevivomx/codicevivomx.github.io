@@ -35,7 +35,7 @@ Nada a medio unir.
 - **Pruebas de E, unidas (`d0e5c786`, 27 dic):** `probar-por-que` ya acepta el botón en cualquiera de las dos orillas, y `probar-mide` espera a que la hoja llegue al cuaderno.
 - **Guardar, en el molde (27 dic):** «Guardando…» y solo «Guardado» cuando la hoja llegó al cuaderno; si falla, lo dice y queda «Volver a guardar» (`kit/pieza/practica.js`; `docs/molde.md`). En la probeta lo hace E. Pruebas: `probar-practica.mjs` y `probar-guardar-molde.mjs`.
 - **Visto en Chrome ya junto (27 dic):** ejemplo de la balanza (360, 433, 1366, 1920 y a 6 cuadros por segundo), mano, aguja a 433, balanza (arranque, toques y física), célula a 390 y en proyector, probeta a 433, mesas de Maitl y «¿Por qué?».
-- **Fallas que ya estaban y siguen:** estereoscopio, Guíame a 360 × 800 y 390 × 844: «Seguir» queda fuera de la pantalla en los oculares (lo dice `069c5287`). Mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
+- **Falla que ya estaba y sigue:** mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
 - **Tercera tanda, unida la noche del 27 dic con el sí de Gato (`0bfa04f5`):** `766b29b4` pruebas-e · `896afabb` letra-proyector · `93f21104` probeta-guardando · `9402f77a` estereoscopio-celular · `a01beeb9` clasifica-mouse · `056f6243` balanza-dos-avisos. Sin choques.
 - **Tabla de piezas:** `npm run panel:piezas` lee el código y escribe `docs/panel-piezas.md`; con `-- --revisar` falla si ya no está al día. Los motores salen de `revisar-motores.mjs --json`.
 - **Pedidos de G al molde, sin hacer (no estaban en el encargo de esa noche; los decide Gato):**
@@ -44,6 +44,12 @@ Nada a medio unir.
   3. `conMarca`: la flecha «distancia» en escalas acostadas.
   4. `conBalanza`: aceptar más de una `vista`.
   5. `conMano`: por dónde se toma y a qué altura viaja cada objeto, quitar la sombra y la línea de Maitl, y un conector para `kit/escribe.js`.
+  6. Los que llegaron después están en `historia/estilos-3d`, `docs/propuestas/practica-con-el-molde.md`, «Registro de la fábrica».
+- **Visto en Chrome ya junto (`0bfa04f5`):** estereoscopio Guíame en cinco tamaños de celular, clasifica (arranque, grupos y errores), probeta a 433, balanza (arranque, errores y prueba), célula en proyector, y la letra del kit a 1920 en diez piezas y a 360 en cuatro. Todo en verde.
+- **Rama `prueba/todo-junto` (`62b7946a`): NADA de ahí pasa a ronda-4 sin el sí de Gato.** Trae ronda-4, `motores/mano-personaje` (`d00b7fb7`) y `piezas/la-sal` (`05881062`). 12 revisiones en verde; en Chrome, mano, ejemplo de la balanza a 433 y la sal completa a 433 y 360.
+  - **Falla que solo se ve ahí:** en la sal, la mano azul no pinza la cucharadita ni la varilla y tapa el vaso. Las pruebas no lo notan. Causa probable, según A y sin comprobar: a la azul solo se le midió el agarre «cilindro», y la sal pide «pellizco». Salida reversible, sin probar: `"modelo": "holograma"` dentro de `"mano"` en los datos de la sal.
+  - **Fuera:** `interfaz/caja-comun` (`4dc49291`). E cambió la tarjeta a las 06:48 y le faltaba volver a probarla. Se ensayó antes la unión con una versión anterior y no chocó.
+- **Guardado con dos textos:** al fallar, el molde dice «Tu hoja no se guardó» y «Volver a guardar»; la probeta, «La hoja no se guardó» y «Guardar en mi cuaderno».
 - **No unir:** `arreglo/fallas-conocidas`.
 - No editar `docs/estandar-instrumentos.md` (lo divide B) ni el bloque de proyector de `kit/demo.css`: E trae ronda-4 y lo resuelve en su rama.
 
@@ -56,7 +62,7 @@ Nada a medio unir.
 
 **Sin ver ya junto:** celular real, Safari, sonido con oído, deluxe a 360 y su costo en un celular lento, Deluxe elegido desde Ajustes, prácticas completas de mechero y estereoscopio con el blanco frío, y computadora y proyector (salvo la sal). Gato no ha jugado la balanza y la probeta ya unidas.
 
-**Siguiente paso exacto:** G arma «La sal que ya no se ve» con esto. Lo que le falte al molde lo pide aquí.
+**Siguiente paso exacto:** Gato decide sobre la mano azul en la sal y los pedidos de G. Con el EN VERDE de E, sumar la caja común a `prueba/todo-junto`.
 
 ## Después de abrir, en este orden
 - Pestañas del kit: «Ver todo» y la tocada se ven elegidas a la vez; solo una. Guíame trae letra de 11 px.
