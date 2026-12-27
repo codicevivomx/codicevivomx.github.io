@@ -1,12 +1,12 @@
 # Relevo F: muestra, interfaz, laboratorio y personajes
 
-27 dic 2026, 00:40. La historia completa está en `archivo/F.md` (no se lee al empezar).
+27 dic 2026, 03:05. La historia completa está en `archivo/F.md` (no se lee al empezar).
 
 ## Dónde se trabaja
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-muestra` | `diseno/muestra` | `ce32eef1` | **La vigente**: muestra, portada 3D e interfaz |
+| `biblioteca-f-muestra` | `diseno/muestra` | el de «PROPUESTA: foto de la portada de Probeta» | **La vigente**: muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
 
@@ -19,11 +19,12 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 - Interfaz 1.3.1 (`ce32eef1`): botón apagado con la luz del salón prendida, botón cargando y avisos. Todo en `luz.css`. Falta avisar el commit a C y E, que tienen el de la 1.3.0 (`9a8c5a6c`).
 - `docs/interfaz.md`: la guía de diseño, única que manda.
 
-**A medias:** nada. **Espero a Gato:** su sí a la portada de Probeta (`guia-direccion-de-arte.md`, A8; sigue como PROPUESTA). **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
+**A medias:** la portada de Probeta. Gato dijo SÍ a la idea (A8) el 27 dic; está hecha UNA imagen a 433 y **espero su respuesta a la imagen**: `amoxtli-reunion/muestra-video/portada-probeta/`. No está en la muestra: el guion la monta solo para la foto (`plantilla/laboratorio/tomas/foto-probeta-umbral.mjs`; lee la piedra y el agua de E de su commit `f71ead25`, medio minuto de turno). **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
 
 ## Siguiente (la fábrica ya está abierta, 26 dic)
 
-1. Con el sí de Gato: Probeta con el estilo de Flama (sin orilla dibujada, su escena como entrada), **una sola imagen a 433**, y esperar su respuesta. Números y luz: `guia-diseno-codigo.md`. Célula y Canal, después. Modelo a seguir: `plantilla/laboratorio/umbral.js`. No regrabar sus clips de 540 × 1080.
+1. **Solo si Gato aprueba la imagen de Probeta:** el dedo que gira la piedra, la entrada por el agua, 360, PC y proyector, y pasar a la tabla de `docs/interfaz.md` «La piedra gira» y «Medir con agua» (hoy dice «se mece» y «Meter la piedra»). Números: `guia-diseno-codigo.md`. Modelo: `plantilla/laboratorio/umbral.js`. Célula y Canal, después. No regrabar sus clips de 540 × 1080.
+   **Aviso de Gato, 27 dic:** el salón será la base de un laboratorio 3D y la cartelera por temas quedará como la entrada «Rápido». Lo diseña Diseño: **no construir nada de eso todavía**.
 2. Flama: el cerillo se ve borroso un instante al entrar, y «Volver» va a la izquierda (`plantilla/interactivos/sub-flama`; si toca a C o a D, avisarles).
 3. Borde de luz en los botones dentro de las hojas: siguiente versión de la interfaz (anotado en la guía).
 4. Pedestal con el dibujo definitivo.
@@ -32,6 +33,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 - **Chrome en PC, 26 dic:** vidrio, paso Laboratorio → «Para maestros» y «Muy pronto», a 360, 433, 1366 y 1920. `probar-escondidos` completo y `toques`, a 433: todo bien. Portada: 86 llamadas y 97,018 triángulos (107,770 en PC), igual que antes.
 - **Interfaz 1.3.1, 27 dic:** `probar-lugar` completa, 79 revisiones, todo bien, a 360, 433, PC y proyector; con la 1.3.0 falla, como debe. No se corrió `probar-interfaz` (solo cambiaron sombras y contornos). Capturas: `amoxtli-reunion/muestra-video/interfaz-1.3.1/`.
+- **Imagen de Probeta, 27 dic:** botones en su lugar, nada tapa la piedra ni el agua, y la pregunta se lee a 13.2 a 1. Solo a 433 y quieta.
 - **Node:** `probar-mantas`, `probar-contraste` (118 pares), `armar --revisar`: bien.
 - **Celular:** solo la portada de Flama, vista por Gato.
 - **Sin ver:** el resto en celular real, Safari, proyector y salón reales, sonido, 10 minutos de memoria, 144 Hz completo.
@@ -47,7 +49,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
   - `muestra/fuentes/`: `graba-probeta.mjs`, `anima-tlacuache.mjs`. `interactivos/entrar-celula/armado/parte-AAIVBOSP.js`.
   - La muestra ya no usa `flama-v.mp4`, `flama-h.mp4` y `vacunas-*` de `laboratorio/clips/`, ni `tenochtitlan-*` de `laboratorio/cuatro/clips/`, pero `laboratorio.js` sí: no borrarlos.
 - Nada escondido trabaja, un solo marco de práctica, tope de 60 cuadros (adornos 30), ningún corte duro, y si parece que se toca, se toca.
-- D pasa primero en la fila. Turnos de menos de 4 minutos. Si C: baja de 20 GB: parar, guardar, subir y avisar.
+- En la fila, F va después de D, A y G (27 dic). Turnos de menos de 4 minutos. Si C: baja de 20 GB: parar, guardar, subir y avisar.
 - Las decisiones se piden al final, bajo «DECISIÓN PARA GATO», con recomendación. «Terminado» solo lo dice él.
 
 ## Errores que costaron tiempo
@@ -55,6 +57,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 - La sesión regresa sola a otra carpeta: empezar cada comando con `cd /c/Users/…/Documents/biblioteca-f-muestra`.
 - El turno siempre termina con código 0: leer la línea `SALIDA n`. Si el guion corre varias pruebas, `SALIDA 0` tampoco basta: poner `echo CODIGO $?` tras cada una y buscar su «todo bien».
 - En `window`, un `resize` llega en el orden en que se registró cada quien, aunque se pida `capture`: el que deba frenar a otro se registra antes (`Page.addScriptToEvaluateOnNewDocument`).
+- No esperar a que la fila quede vacía: D se vuelve a formar en cuanto acaba y se fue media hora sin entrar. Formarse detrás de quien ya está.
 - No editar un guion ya formado: hacer otro. Una ficha por chat. No usar `--foco` ni `--integracion`.
 - Probar sobre una copia (`foto-arbol.sh`), no sobre el árbol que se está editando. La copia no lleva las carpetas de sonidos: sus 404 no son fallas.
 - Las capturas de celular simulan la densidad: una orilla de 1.5 px sale de 1.
