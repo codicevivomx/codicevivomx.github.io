@@ -3,7 +3,7 @@
 Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no hace falta leerlo.
 
 ## Dónde
-- **Rama:** `integracion/ronda-4`, la única a la que sube D. Lo último que se unió: siete ramas el 27 dic (abajo).
+- **Rama:** `integracion/ronda-4`, la única a la que sube D. Lo último que se unió: la tercera tanda del 27 dic (abajo).
 - **Carpeta:** `%LOCALAPPDATA%\Temp\claude\s\973568055865\scratchpad\antes`, sin rama puesta y con node_modules. Si ya no está: `git worktree add --detach <carpeta nueva> origin/integracion/ronda-4` y `npm ci`.
 - No se trabaja en `biblioteca-infografias` ni en carpetas de otros chats. Las otras carpetas de D en ese scratchpad son copias viejas: lo útil ya está en ronda-4. No se borran sin permiso.
 
@@ -36,7 +36,15 @@ Nada a medio unir.
 - **Guardar, en el molde (27 dic):** «Guardando…» y solo «Guardado» cuando la hoja llegó al cuaderno; si falla, lo dice y queda «Volver a guardar» (`kit/pieza/practica.js`; `docs/molde.md`). En la probeta lo hace E. Pruebas: `probar-practica.mjs` y `probar-guardar-molde.mjs`.
 - **Visto en Chrome ya junto (27 dic):** ejemplo de la balanza (360, 433, 1366, 1920 y a 6 cuadros por segundo), mano, aguja a 433, balanza (arranque, toques y física), célula a 390 y en proyector, probeta a 433, mesas de Maitl y «¿Por qué?».
 - **Fallas que ya estaban y siguen:** estereoscopio, Guíame a 360 × 800 y 390 × 844: «Seguir» queda fuera de la pantalla en los oculares (lo dice `069c5287`). Mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
-- **No unir:** `arreglo/letra-proyector` ni `arreglo/fallas-conocidas`.
+- **Tercera tanda, unida la noche del 27 dic con el sí de Gato (`0bfa04f5`):** `766b29b4` pruebas-e · `896afabb` letra-proyector · `93f21104` probeta-guardando · `9402f77a` estereoscopio-celular · `a01beeb9` clasifica-mouse · `056f6243` balanza-dos-avisos. Sin choques.
+- **Tabla de piezas:** `npm run panel:piezas` lee el código y escribe `docs/panel-piezas.md`; con `-- --revisar` falla si ya no está al día. Los motores salen de `revisar-motores.mjs --json`.
+- **Pedidos de G al molde, sin hacer (no estaban en el encargo de esa noche; los decide Gato):**
+  1. «La aguja, de cerca» (`kit/pieza/balanza.js`): en celular el rótulo sale a la izquierda y tapa el vaso donde cae la sal. Debe ir arriba o abajo del círculo si a la izquierda no hay lugar. Es el único que le estorba.
+  2. `conTlahcuilo`: decir en los datos qué nodos no se juntan (el agua del vaso).
+  3. `conMarca`: la flecha «distancia» en escalas acostadas.
+  4. `conBalanza`: aceptar más de una `vista`.
+  5. `conMano`: por dónde se toma y a qué altura viaja cada objeto, quitar la sombra y la línea de Maitl, y un conector para `kit/escribe.js`.
+- **No unir:** `arreglo/fallas-conocidas`.
 - No editar `docs/estandar-instrumentos.md` (lo divide B) ni el bloque de proyector de `kit/demo.css`: E trae ronda-4 y lo resuelve en su rama.
 
 ## Qué se probó, ya todo junto (PC, Chrome con turno, 26 dic)

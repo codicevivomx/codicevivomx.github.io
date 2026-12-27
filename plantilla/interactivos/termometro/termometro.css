@@ -90,10 +90,9 @@
 }
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
-  /* 25 y no 24, lo que pide contenido/lectura: con 24 la medida da 23.9 */
-  .o-fila .o-btn span, .escena .t-alternativos > summary, .t-lectura .alternativos summary, .mandos .boton, .t-altura span, .b-paso span, .b-paso small, .t-lectura .mandos .ocular-nota { font-size: 25px; }
+  .o-fila .o-btn span, .escena .t-alternativos > summary, .t-lectura .alternativos summary, .mandos .boton, .t-altura span, .b-paso span, .b-paso small, .t-lectura .mandos .ocular-nota { font-size: 24px; }
   .t-lectura .o-fila { width: min(100%, 680px); }
-  .t-alternativos[open] .mandos { width: 430px; }
+  .t-alternativos[open] .mandos { width: 420px; }
   .t-altura span { max-width: 260px; }
   .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
   .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }

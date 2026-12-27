@@ -267,7 +267,7 @@ addEventListener("pointermove", (ev) => {
   const dx = ev.clientX - a.x0, dy = ev.clientY - a.y0;
   if (!a.movio) {
     if (Math.hypot(dx, dy) < 10) return;
-    if (a.el.closest(".sueltas") && Math.abs(dx) > Math.abs(dy)) { arrastre = null; return; }   // recorre la fila
+    if (ev.pointerType !== "mouse" && a.el.closest(".sueltas") && Math.abs(dx) > Math.abs(dy)) { arrastre = null; return; }   // con el dedo, de lado recorre la fila; el mouse no la recorre: la tarjeta va con él
     a.movio = true; selCarta = a.id;
     a.fantasma = a.el.cloneNode(true); a.fantasma.classList.add("fantasma"); document.body.append(a.fantasma);
     try { a.el.setPointerCapture(ev.pointerId); } catch { /* sintéticos */ }

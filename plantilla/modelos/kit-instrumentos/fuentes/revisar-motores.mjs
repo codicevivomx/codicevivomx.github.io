@@ -8,12 +8,13 @@
 // no aplica = la pieza lo declara con su razón en <pieza>/motores.json: { "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }.
 // Sin razón (menos de 10 letras) sigue contando como falta; si el código sí usa el motor, manda el código.
 // «Aprobada por Gato» sale de docs/aprobadas-por-gato.json, y pide fecha y sus palabras: conectada o en verde no quiere decir aprobada.
+// Con --json da lo mismo en datos, con los archivos que lee cada página: lo usa panel-piezas.mjs (docs/panel-piezas.md).
 // No pone en rojo: es un tablero. En GitHub escribe la tabla en el resumen de la corrida (GITHUB_STEP_SUMMARY).
 // Autoprueba al final: si el mechero deja de salir con Tlahcuilo, Ollin y Caquiztli conectados (o el microscopio con Maitl), el revisor está roto y falla.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
+const OTRA = process.argv.slice(2).find((a) => !a.startsWith("--")), RAIZ = OTRA || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
 const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes", "tlahcuilo"];   // páginas de prueba de los motores, no piezas
 // la página que se usa, cuando no es <pieza>/index.html (pedido 13 de B): en la célula, index.html es el prototipo viejo
@@ -51,7 +52,7 @@ function leerPagina(dir) {
     const f = /** @type {string} */ (cola.pop()); if (vistos.has(f) || !existsSync(f)) continue; vistos.add(f);
     mira(lee(f), dirname(f));
   }
-  return { html, entradas, codigo, kit, datos: readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => lee(join(dir, n))).join("\n") };
+  return { html, entradas, codigo, kit, archivos: [...vistos], datos: readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => lee(join(dir, n))).join("\n") };
 }
 function motoresDe(dir, pieza) {          // dir: la carpeta de la página; pieza: donde vive motores.json
   const P = leerPagina(dir), usaKit = (re, nombre) => P.kit.some((k) => re.test(k.archivo) && (!nombre || nombre.test(k.nombres)));
@@ -71,9 +72,10 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
     else if (r[m][0] || r[m][1]) avisos.push(`- \`${relative(RAIZ, pieza)}\` · ${m}: declara «no aplica» pero el código lo usa; se muestra lo del código`);
   }
   const noAplica = (m) => !r[m][0] && !r[m][1] && String(na[m] || "").trim().length >= 10 ? String(na[m]).trim() : "";
-  return { entradas: P.entradas, razones: Object.fromEntries(MOTORES.map((m) => [m, noAplica(m)]).filter(([, t]) => t)), motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, noAplica(m) ? "no aplica" : usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
+  return { dir, kit: P.kit, archivos: P.archivos, entradas: P.entradas, razones: Object.fromEntries(MOTORES.map((m) => [m, noAplica(m)]).filter(([, t]) => t)), motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, noAplica(m) ? "no aplica" : usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
 }
 const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && !LAMINAS.includes(d.name) && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name, PAGINA[d.name] || ""), join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
+if (process.argv.includes("--json")) { console.log(JSON.stringify(paginas.filter((p) => !EJEMPLOS.includes(p.id)).map((p) => ({ ...p, aprobada: aprobada(p.id) })))); process.exit(0); }
 const corto = (e) => (e === "conectado" || e === "falta" || e === "no aplica" ? e : "a medias");
 const aplican = (p) => MOTORES.filter((m) => p.motores[m] !== "no aplica").length;
 const tabla = (lista, conVisto = false) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |${conVisto ? " Aprobada por Gato |" : ""}`, `|---|${MOTORES.map(() => "---|").join("")}---|${conVisto ? "---|" : ""}`,
@@ -89,7 +91,7 @@ const texto = [`## Piezas por motores`, ``, `${piezas.length} piezas · con todo
 console.log(texto);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto + "\n");
 // autoprueba (solo con el repo de verdad): lo que se sabe conectado debe salir conectado
-if (!process.argv[2]) {
+if (!OTRA) {
   const de = (id) => paginas.find((p) => p.id === id)?.motores || {};
   const mal = [["mechero", "Tlahcuilo"], ["microscopio-demo", "Maitl"], ["mechero", "Ollin"], ["mechero", "Caquiztli"], ["microscopio-demo", "Tlahcuilo"], ["amatl", "Amatl"], ["amatl", "Tlamatini"], ["sub-celula-vegetal", "Tlamatini"], ["sub-celula-vegetal", "Amatl"], ["sub-celula-vegetal", "Caquiztli"]].filter(([p, m]) => de(p)[m] !== "conectado");
   if (mal.length) { console.error("revisar-motores: el revisor no reconoce lo que se sabe conectado: " + mal.map((x) => x.join(" · ")).join(", ")); process.exit(1); }
