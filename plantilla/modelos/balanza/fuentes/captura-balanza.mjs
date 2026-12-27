@@ -36,7 +36,7 @@ const srv = createServer((q, r) => {
   const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina|biblioteca)\//.test(u) ? join(SITIO, "..", u) : /^\/(contenido|plantilla)\//.test(u) ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
+setTimeout(() => { console.error("tiempo agotado: la suite no acabó en 25 min"); process.exit(1); }, 1500000);   // 26 dic: por stderr, que es lo que guarda el resumen; 25 min, como las demás (antes 15)
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
