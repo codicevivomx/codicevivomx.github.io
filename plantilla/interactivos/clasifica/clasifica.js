@@ -351,7 +351,7 @@ function pintarArbol() {
     if (ul.childElementCount) { const d = document.createElement("details"); d.append(Object.assign(document.createElement("summary"), { textContent: "Ver en qué cambia" }), ul); c.append(d); }
   }
   $("arbol-fuente").hidden = !E.comparado;
-  $("arbol-fuente").textContent = `Árbol de consulta simplificado de: ${L.datos.fuentes.arbol.map((t) => t.split(".")[0] + t.match(/\(\d{4}\)/)?.[0]).join("; ")}.`;
+  $("arbol-fuente").textContent = `Árbol de consulta simplificado de: ${L.datos.fuentes.arbol.map((t) => { const quien = t.split(" (")[0], [primero] = quien.split(","); return `${primero}${quien.includes(",") ? " y otros" : ""} ${t.match(/\(\d{4}\)/)?.[0] ?? ""}`; }).join("; ")}.`;
 }
 function unir() {
   if (selArbol.length !== 2) return;
