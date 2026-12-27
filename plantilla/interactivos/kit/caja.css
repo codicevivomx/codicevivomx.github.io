@@ -152,8 +152,8 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .pasos { padding-right: 70px; }
   body.ax .escena .zona-conocer { top: 194px; }
   body.ax #app:has(.laminilla-btn) .pasos { top: max(166px, calc(var(--barra-abajo, 0px) + 10px)); }
-  body.ax .escena:has(#pasos) > .alternativos { top: 194px; }
-  body.ax .escena:has(#pasos:not([hidden])) > .m-alternativos { top: auto; bottom: 212px; }
+  body.ax .escena:has(#pasos[hidden]) > .alternativos, body.ax .escena:has(#pasos) > .t-alternativos, body.ax.prensa .escena:has(#pasos) > .alternativos { top: 194px; bottom: auto; }      /* con Guíame, mechero y separación lo bajan ellos */
+  body.ax .escena > .alternativos { right: 20px; }
   body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 250px; }
   body.ax .escena .ficha { max-height: calc(100vh - 410px); }
   body.ax .ficha .recorrido { grid-template-columns: 1fr 1fr; }
@@ -163,11 +163,13 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
 /* proyector: todo crece 1.65, también lo que se toca */
 @media (min-width: 1600px) {
   body.ax .acciones { gap: 13px; }
-  body.ax .escena .zona-conocer, body.ax .escena:has(#pasos) > .alternativos { top: 292px; }
+  body.ax .escena .zona-conocer, body.ax .escena:has(#pasos[hidden]) > .alternativos, body.ax .escena:has(#pasos) > .t-alternativos, body.ax.prensa .escena:has(#pasos) > .alternativos { top: 292px; }
+  body.ax:not(.prensa) .escena:has(#pasos:not([hidden])) > .m-alternativos { bottom: 206px; }
   body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 376px; }
   body.ax .escena .ficha { max-height: calc(100vh - 480px); }
   body.ax .cajon-panel.bajado::before { height: 96px; margin-bottom: -78px; }
   body.ax .sonido-btn { height: var(--toque); }
+  body.ax .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos) .cv-porque { margin-top: 93px; }
   body.ax .pasos { padding-right: 104px; }
   body.ax #app:has(.laminilla-btn) .pasos { top: max(214px, calc(var(--barra-abajo, 0px) + 13px)); }
   body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido) { gap: 13.5px; }
