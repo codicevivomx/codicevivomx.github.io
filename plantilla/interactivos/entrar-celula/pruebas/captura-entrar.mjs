@@ -22,6 +22,7 @@ for (const n of CUALES) {
   const [ancho, alto, dpr, movil] = T[n];
   await A.abrir(`interactivos/entrar-celula/index.html?fuente&captura=1&calidad=${CALIDAD}`, { ancho, alto, dpr, movil, listo: "!!window.__entrar" });
   await A.evalua("__entrar.empezar().then(() => true)");
+  for (let i = 0; i < 100 && !(await A.evalua(`getComputedStyle(document.getElementById("lienzo")).opacity === "1" && document.getElementById("fija").hidden`)); i++) await A.w(50);      // el microscopio aparece con un fundido: la foto espera a que termine
   for (const [k, o] of Object.entries(M)) {
     if (SOLO && !SOLO.some((s) => k.startsWith(s))) continue;
     await A.evalua(`(()=>{const o=${JSON.stringify({ V: 1, modo: "", flujo: 0, e: 0, ...o, mira: { yaw: 0, pitch: 0, avance: 0.17, avanceMeta: 0.17, ...(o.mira || {}) } })};__entrar.poner(o);__entrar.paso(0);return true})()`);
