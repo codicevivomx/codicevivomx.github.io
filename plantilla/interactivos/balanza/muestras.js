@@ -2,14 +2,14 @@
 // La masa, el nombre y la fuente de cada una vienen del archivo de datos (resultado.muestras y resultado.recipiente);
 // aquí solo va su forma. Medidas en metros. El grosor de las monedas (2 mm) y las formas son estimados: no pesan.
 import * as THREE from "three";
-import { materialNPR, contorno } from "../kit/npr.js";
+import { materialNPR, contorno, uSolVista, uAtenuar } from "../kit/npr.js";
 import { crearSal, granosDeMonton, granosRegados, montoncito } from "../kit/sal.js";
 
 const mat = (nombre, cv_tipo, cv_hex, cv_gris = 0) => materialNPR({ name: `muestra_${nombre}`, userData: { cv_tipo, cv_hex, cv_gris } });
 const M = {
   oro: () => mat("oro", "toon", "D8B25C"), plata: () => mat("plata", "toon", "C9CBD0"), piedra: () => mat("piedra", "toon", "8D8A84"),
   porcelana: () => mat("porcelana", "toon", "F3F1EA"), brasa: () => mat("brasa", "coral", "D9694F"),
-  vidrio: () => mat("vidrio", "vidrio", "D6EAF7"), agua: () => mat("agua", "toon", "9CC8E8"), tapa: () => mat("tapa", "toon", "2F6FB0"),
+  vidrio: () => mat("vidrio", "vidrio", "D6EAF7"),
 };
 function malla(geo, material, borde = 0.0006) {
   const m = new THREE.Mesh(geo, material);
@@ -94,12 +94,106 @@ function crisol() {                                 // crisol de porcelana reci�
   g.add(f);
   return g;
 }
-function botella() {                                // botella de 1 L llena
-  const g = new THREE.Group();
-  g.add(malla(torno([[0, 0], [0.038, 0], [0.04, 0.004], [0.04, 0.17], [0.034, 0.2], [0.015, 0.226], [0.014, 0.24], [0, 0.24]], 36), M.agua()));
-  const t = malla(new THREE.CylinderGeometry(0.0158, 0.0158, 0.016, 24), M.tapa());
-  t.position.y = 0.246;
-  g.add(t);
+// Botella de 1 L llena. Forma y medidas de una comercial de PET transparente con ficha pública: 80 mm de diámetro, 259 mm de alto, 35 g,
+// boca PCO 1810 (petainer.com, «1L Water Bottle · 28mm PCO 1810 Straight»). Los canales, el hombro y los 8 lóbulos de la base se midieron en la foto
+// de esa ficha. Tapa de 30.2 × 18.8 mm (berryglobal.com, 28mm Compact Flip PCO 1810). ESTIMADOS, sin fuente: las estrías de la tapa, el grosor de la
+// pared y la rosca, que con la tapa puesta no se ve y no se dibuja. [radio, alto] en mm; el cuello acaba donde lo cubre la tapa.
+// La tercera marca, 1: renglón que en ligera se quita (no cambia a la vista)
+const BOTELLA = [[0, 7], [9, 6, 1], [18, 2.2], [26, 0], [31, 0.8], [34.6, 3.1], [37.2, 6.7], [39.1, 11.6], [40, 18], [40, 34.5], [38.9, 36], [38.9, 37], [40, 38.5], [40, 194.5], [38.9, 196], [38.9, 197], [40, 198.5], [40, 203],
+  [39, 207], [36.4, 210.5], [17, 228.5], [14.2, 231.5], [13.3, 235, 1], [13.3, 238], [16.5, 238.6], [16.5, 240], [12.7, 240.6]];
+const TAPA = [[14.9, 241.4], [14.9, 244.2, 1], [13.8, 244.6], [15.1, 245.3], [15.1, 257.6], [14.8, 259], [13.6, 260], [0, 260]];
+const LOBULOS = 8, PARED = 0.5;
+const subeBase = (r, y) => (y < 18 && r > 9 ? 3.2 * Math.sin(Math.PI * Math.min(1, (r - 9) / 31)) * (1 - y / 18) : 0);      // cuánto se levanta, en promedio, el fondo entre dos lóbulos
+/** Superficie de revolución sin costura; sube(r, y, ángulo): mm que se levanta ese punto. Todo en mm; sale en metros. */
+function girar(perfil, seg, sube = (_r, _y, _t) => 0) {
+  const pos = [], cara = [];
+  perfil.forEach(([r, y], i) => {
+    for (let j = 0; j < seg; j++) {
+      const t = j / seg * Math.PI * 2, a = i * seg + j, b = i * seg + (j + 1) % seg;
+      pos.push(r * Math.sin(t) / 1000, (y + sube(r, y, t)) / 1000, r * Math.cos(t) / 1000);
+      if (i + 1 < perfil.length) { if (r > 0) cara.push(a, b, a + seg); if (perfil[i + 1][0] > 0) cara.push(b, b + seg, a + seg); }
+    }
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(cara); g.computeVertexNormals();
+  return g;
+}
+/** Hasta dónde llega el agua: el alto (mm) en que el interior de la botella junta esos mililitros. @param {number} ml */
+export function nivelDeAgua(ml) {
+  let v = 0;
+  for (let i = 4; i < BOTELLA.length; i++) {
+    const [r0, y0] = BOTELLA[i - 1], [r1, y1] = BOTELLA[i], n = 40;
+    if (i === 4) for (let r = 0; r < r0; r += 0.5) { let k = 1; while (BOTELLA[k][0] < r) k++; const [a, h] = BOTELLA[k - 1], [b, j] = BOTELLA[k], y = h + (j - h) * (r - a) / (b - a); v -= 2 * Math.PI * r * 0.5 * (y + subeBase(r, y)) / 1000; }      // el fondo levantado quita lugar
+    for (let k = 0; k < n; k++) {
+      const r = r0 + (r1 - r0) * (k + 0.5) / n - 0.3, y = y0 + (y1 - y0) * (k + 1) / n;
+      v += Math.PI * r * r * (y1 - y0) / n / 1000; if (v >= ml) return y;
+    }
+  }
+  return 0;
+}
+// Plástico y agua: transparentes de verdad (se ve lo de atrás), con la orilla más densa y el reflejo de dos ventanas. Ninguno usa los tres tonos del
+// taller, que en algo transparente se leen como plastilina. La luz viene del mismo sol que lo demás. El agua es la misma malla del envase, metida lo que
+// mide la pared y cortada en su nivel; las estrías de la tapa van en el material.
+const VS_CLARO = "uniform float uMete; varying vec3 vN, vV, vP; void main() { vP = position * 1000.0; vec4 p = modelViewMatrix * vec4(position - normal * uMete, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }";
+const FS_CLARO = /* glsl */ `
+uniform vec3 uCentro, uOrilla, uSol; uniform vec2 uAlfa; uniform float uBrillo, uFoco, uAtenuar, uNivel; varying vec3 vN, vV, vP;
+#ifdef ESTRIAS
+uniform mat3 normalMatrix;
+#endif
+void main() {
+  if (vP.y > uNivel) discard;
+  vec3 n = normalize(vN), v = normalize(vV);
+  float surco = 0.0;
+  #ifdef ESTRIAS
+  vec2 d = normalize(vP.xz); float t = atan(d.x, d.y) * 60.0;      // 60 estrías; de lejos, cuando ya no caben en los pixeles, se apagan
+  float hay = smoothstep(245.8, 246.6, vP.y) * (1.0 - smoothstep(257.2, 257.8, vP.y)) * (1.0 - smoothstep(1.2, 2.6, 60.0 * length(fwidth(d))));
+  surco = hay * (0.5 - 0.5 * cos(t)); n = normalize(n + normalMatrix * vec3(d.y, 0.0, -d.x) * sin(t) * 0.22 * hay);
+  #endif
+  if (dot(n, v) < 0.0) n = -n;      // no con gl_FrontFacing: three lo voltea en las caras de atrás
+  float f = min(dot(n, v), 1.0), canto = pow(1.0 - f, 2.2), l = dot(n, uSol) * 0.5 + 0.5;
+  vec3 c = mix(uCentro, uOrilla, canto) * mix(0.86, 1.06, smoothstep(0.2, 0.8, l)) * (1.0 - 0.3 * surco);
+  #ifdef ESTRIAS
+  c *= 1.0 - 0.65 * (1.0 - smoothstep(0.25, 0.55, abs(vP.y - 244.7))) - 0.16 * step(259.5, vP.y) * (1.0 - smoothstep(10.7, 11.0, length(vP.xz)));      // la ranura del anillo de seguridad y el centro hundido
+  #endif
+  float a = mix(uAlfa.x, uAlfa.y, canto);
+  float foco = uFoco * smoothstep(0.12, 0.45, n.x) * (1.0 - smoothstep(0.5, 0.86, n.x));      // el agua junta la luz del lado contrario al sol
+  c = mix(c, vec3(0.93, 0.985, 1.0), foco); a *= 1.0 - 0.35 * foco;
+  float ventana = smoothstep(-0.70, -0.64, n.x) * (1.0 - smoothstep(-0.47, -0.41, n.x)) + 0.55 * smoothstep(0.70, 0.74, n.x) * (1.0 - smoothstep(0.80, 0.84, n.x));
+  float b = uBrillo * ventana * (1.0 - smoothstep(0.55, 0.85, abs(n.y))) * 0.75;
+  c = mix(c, vec3(1.0), b); a = max(a, b);
+  c = mix(c, mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), vec3(0.42), 0.4), uAtenuar * 0.8);
+  gl_FragColor = vec4(c, a);
+  #include <colorspace_fragment>
+}`;
+/** @param {string} centro @param {string} orilla @param {number[]} alfa de frente y en la orilla @param {{ brillo?: number, foco?: number, lado?: any, tapa?: boolean, mete?: number, nivel?: number }} [op] mete y nivel, en mm */
+function claro(centro, orilla, alfa, { brillo = 0, foco = 0, lado = THREE.FrontSide, tapa = false, mete = 0, nivel = 1e3 } = {}) {
+  const m = new THREE.ShaderMaterial({ vertexShader: VS_CLARO, fragmentShader: FS_CLARO, transparent: true, depthWrite: tapa, side: lado, defines: tapa ? { ESTRIAS: 1 } : {}, uniforms: {
+    uCentro: { value: new THREE.Color(centro) }, uOrilla: { value: new THREE.Color(orilla) }, uAlfa: { value: new THREE.Vector2(...alfa) },
+    uBrillo: { value: brillo }, uFoco: { value: foco }, uMete: { value: mete / 1000 }, uNivel: { value: nivel }, uSol: uSolVista, uAtenuar } });
+  m.userData.tipo = "vidrio"; return m;
+}
+// La profundidad del envase, sin color: de ella sale su contorno. En deluxe la tinta se dibuja donde la profundidad se quiebra y marcaba cada cara del
+// cilindro como una rayita: ahí (uPlano), del anillo de la boca para abajo, se guarda la de una lámina lisa que toca el frente del envase y se mete con el hombro, y solo queda la silueta.
+const VS_FONDO = `uniform float uPlano; void main() {
+  vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 eje = normalize(modelViewMatrix[1].xyz), n = vec3(0.0, 0.0, 1.0) - eje * eje.z;
+  if (uPlano > 0.5 && position.y < 0.2383 && length(n) > 0.3) { n = normalize(n); p.xyz *= dot(modelViewMatrix[3].xyz + n * mix(0.04, 0.010, smoothstep(0.2105, 0.231, position.y)), n) / dot(p.xyz, n); }
+  gl_Position = projectionMatrix * p; }`;
+function botella(nivel = "ligera") {
+  const g = new THREE.Group(), fina = nivel !== "ligera", seg = fina ? 64 : 48, sube = nivelDeAgua(1000);
+  const pon = (geo, material, orden, toca = false) => { const m = new THREE.Mesh(geo, material); m.renderOrder = orden; if (!toca) m.raycast = () => {}; g.add(m); return m; };
+  const cuerpo = girar(BOTELLA.filter((p) => fina || !p[2]), seg, (r, y, t) => subeBase(r, y) * (1 - Math.cos(LOBULOS * t)));
+  // la cara del agua, con la orilla que sube un poco al tocar el plástico
+  const k = BOTELLA.findIndex(([, y], i) => i > 3 && y > sube), [r0, y0] = BOTELLA[k - 1], [r1, y1] = BOTELLA[k], rn = r0 + (r1 - r0) * (sube - y0) / (y1 - y0) - PARED;
+  const cara = girar([[rn, sube + 0.9], [rn - 1.6, sube], [0, sube]], seg);
+  if (fina) pon(cuerpo, claro("#DCE6EE", "#7F93A6", [0.10, 0.55], { lado: THREE.BackSide }), 5);      // la pared de atrás, en el cuello y el hombro
+  pon(cara, claro("#E3F4FC", "#8FC3E2", [0.80, 0.95], { lado: THREE.DoubleSide }), 6);
+  pon(cuerpo, claro("#B5DDF3", "#3F8FC4", [0.46, 0.86], { foco: 0.8, mete: PARED, nivel: sube }), 7);
+  const pared = pon(cuerpo, claro("#EEF4F8", "#6F8598", [0.05, 0.62], { brillo: 1 }), 9, true);
+  // el contorno de lo transparente: primero su profundidad y luego el casco, que así solo asoma por fuera (como el vidrio de kit/tlahcuilo.js)
+  const mudo = new THREE.ShaderMaterial({ vertexShader: VS_FONDO, fragmentShader: "void main() { gl_FragColor = vec4(0.0); }", colorWrite: false, transparent: true, uniforms: { uPlano: { value: 0 } } }); mudo.userData.tipo = "vidrio";
+  const fondo = pon(cuerpo, mudo, 10), casco = contorno(pared, 0.0006); casco.material.transparent = true; casco.renderOrder = 11;
+  fondo.onBeforeRender = () => { mudo.uniforms.uPlano.value = casco.visible ? 0 : 1; mudo.uniformsNeedUpdate = true; };      // en deluxe la página esconde los cascos
+  const tapa = pon(girar(TAPA.filter((p) => fina || !p[2]), seg), claro("#387ECB", "#275493", [1, 1], { brillo: 0.35, tapa: true }), 12, true), orilla = contorno(tapa, 0.0005);
+  orilla.material.transparent = true; orilla.renderOrder = 13;
   return g;
 }
 function vidrioDeReloj() {                          // vidrio de reloj de 75 mm: casquete delgado

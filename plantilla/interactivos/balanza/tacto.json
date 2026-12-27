@@ -24,7 +24,7 @@
     "moneda_50c": { "material": "metal", "masa": "pieza", "forma": { "tipo": "cilindro", "radio": 0.0085, "alto": 0.0022 } },
     "piedra": { "material": "piedra", "masa": "pieza", "forma": { "tipo": "cilindro", "radio": 0.027, "alto": 0.025 } },
     "crisol_caliente": { "material": "porcelana", "masa": "pieza", "forma": { "tipo": "cilindro", "radio": 0.0195, "alto": 0.031 } },
-    "botella_1l": { "material": "plastico", "masa": "pieza", "forma": { "tipo": "cilindro", "radio": 0.04, "alto": 0.254 } }
+    "botella_1l": { "material": "plastico", "masa": "pieza", "forma": { "tipo": "cilindro", "radio": 0.04, "alto": 0.26 } }
   },
   "controles": [
     { "id": "mover_500", "tipo": "desliza", "min": 0, "max": 500, "topes": "duros", "muescas": { "cada": 100 }, "friccion": 1 },
