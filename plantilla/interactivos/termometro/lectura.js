@@ -20,7 +20,7 @@ export function dibujarLectura(g, W, H, v, { tabla = true, px = 1 } = {}) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = fondo; g.fillRect(0, 0, W, H);
   const modo = reparto(W / px, H / px, tabla), Wl = modo === "lado" ? W * 0.48 : W, Hl = modo === "apilado" ? H * 0.57 : H;
-  const u = px * limitar(Math.min(Wl / px / 330, Hl / px / 250), 1, 1.6);          // en pantallas grandes todo crece un poco
+  const ancho = W / px, u = px * (modo === "lado" && ancho >= 860 ? ancho / 560 : limitar(Math.min(Wl / px / 330, Hl / px / 250), 1, 1.6));          // en pantallas grandes todo crece un poco; en el proyector, hasta que la letra más chica mida 24
   const centro = limitar(v.lectura, -4, 104), ppc = (Hl * 0.9) / 11, cy = Hl * 0.5, y = (t) => cy - (t - centro) * ppc;
   const tw = Math.min(Wl * 0.44, 170 * u), cx = Wl * 0.6;
   g.save(); g.beginPath(); g.rect(0, 0, Wl, Hl); g.clip();
