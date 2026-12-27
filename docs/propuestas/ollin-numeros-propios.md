@@ -1,6 +1,6 @@
 # Números propios en piezas conectadas a Ollin
 
-Revisión de A, 26 dic 2026, sobre `integracion/ronda-4` (8c9bb6a3). **Nada está corregido:** cada cambio le toca al dueño de la pieza.
+Revisión de A, 26 dic 2026, sobre `integracion/ronda-4` (8c9bb6a3). **Corregidos el 27 dic: 4 y 5.** Cada cambio le toca al dueño de la pieza.
 
 Regla: el número con el que Ollin calcula vive en `kit/ollin/datos/` o en los datos de la pieza, con su fuente. No en el código.
 `probar-ollin.mjs` avisa mientras falten. Al corregir un archivo, se pasa de `NUMEROS_PROPIOS` a `CONECTADAS` en esa prueba.
@@ -13,8 +13,8 @@ Regla: el número con el que Ollin calcula vive en `kit/ollin/datos/` o en los d
 | 2 | `separacion/mesa.js` | `RESBALA_ML = 10`: desde cuánta agua se va la arena (verificar) | `kit/ollin/datos/calibracion-materia.json` | D el dato, C el uso |
 | 2 | `separacion/mesa.js` | `GIRO = 12` rad/s: el agitador a su máxima agitación | El tope que ya usa Ollin materia, leído de ahí | D lo expone, C lo usa |
 | 3 | `prensa-jeringas/fuerzas.js` | No trae un dato inventado, trae una cuenta: el aire que se aplasta (Boyle) y la fricción del émbolo. Sus datos ya están en `prensa-jeringas.json` (101.3 kPa con fuente; 5.5 N, verificar) | Un módulo de Ollin que calcule el gas encerrado y la fricción; la pieza solo pasa los datos | D el módulo, C el uso |
-| 4 | `sub-celula-vegetal/comun/practica.js` | `PARAM.n = 0.5` y `PARAM.cLlave = 0.05`, copiados en `comun/osmosis.js` | `kit/ollin/datos/osmosis.json` (`cuerpos.cebolla.solutos`) y `laminilla.json` (`liquidos.llave.solutos`). Hoy valen lo mismo | B |
-| 5 | `sub-paramecio/practica.js` | `PARAM.cCharco = 0.2` y `PARAM.sistole = 0.35` s, copiados en `paramecio.js` | `laminilla.json` (`liquidos.charco.solutos`) y `osmosis.json` (`vacuolas.paramecio.sistole_s`). Hoy valen lo mismo | B |
+| 4 | `sub-celula-vegetal/comun/practica.js` | `PARAM.n = 0.5` y `PARAM.cLlave = 0.05`, copiados en `comun/osmosis.js` | `kit/ollin/datos/osmosis.json` (`cuerpos.cebolla.solutos`) y `laminilla.json` (`liquidos.llave.solutos`). **Hecho el 27 dic:** `PARAM` ya los lee de ahí; mismos valores | B |
+| 5 | `sub-paramecio/practica.js` | `PARAM.cCharco = 0.2` y `PARAM.sistole = 0.35` s, copiados en `paramecio.js` | `laminilla.json` (`liquidos.charco.solutos`) y `osmosis.json` (`vacuolas.paramecio.sistole_s`). **Hecho el 27 dic:** `PARAM` ya los lee de ahí; mismos valores | B |
 | 6 | `sub-celula-vegetal/comun/ollin-laminilla.js` y su `.json` | Copia vieja del módulo. Sus datos ya difieren de los del kit en las fuentes | `kit/ollin/laminilla.js`. No encontré quién la cargue: se puede archivar **si Gato lo autoriza** | B |
 | 7 | `sub-celula-vegetal/comun/ollin-osmosis.js` y su `.json` | Copia vieja del módulo | `kit/ollin/osmosis.js`. Igual que la anterior | B |
 
@@ -26,6 +26,6 @@ Regla: el número con el que Ollin calcula vive en `kit/ollin/datos/` o en los d
 
 ## Orden que propongo
 
-1. Los dos de B que copian datos (4 y 5): son dos líneas cada uno y hoy no cambia ningún resultado.
+1. Los dos de B que copiaban datos (4 y 5): hecho el 27 dic, sin cambiar ningún resultado.
 2. Balanza y separación: pasar los números a su `.json` sin cambiarlos, y después buscarles fuente.
 3. La prensa y la tela, cuando el motor lo calcule.

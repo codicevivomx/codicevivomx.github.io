@@ -25,7 +25,7 @@
 /* kit v3: por los oculares, la imagen arriba y abajo el estereoscópico de cerca (3D que se mueve con el dedo) */
 .e-ocular .o-zona-mandos { justify-content: flex-start; gap: 0; }
 .e-ocular .o-3d { position: relative; flex: 1 1 auto; min-height: 0; }
-.e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
 .e-credito:empty, .e-credito:has(span:empty) { display: none; }
 /* el crédito de la foto es un botón: siempre a la vista (la clase .o-texturas del kit lo escondía) y con 40 px de alto para el dedo */
 .e-credito.o-texturas { visibility: visible; height: auto; min-height: 40px; line-height: 16px; margin: -2px auto -14px; display: block; }
