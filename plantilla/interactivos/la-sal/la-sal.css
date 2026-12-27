@@ -13,3 +13,5 @@
 /* la regla está acostada: de kit/pieza/marca.js se usan el número y el dedo; la raya y las flechas van en propio.js. El dedo alcanza desde el número hasta los gramos */
 .pz-marcas:has(+ .pz-zona) :is(.banda, .sombra, .flecha) { display: none; }
 #app .pz-zona::after { content: ""; position: absolute; inset: 0 0 -150px; }
+/* en una pantalla baja, el círculo de la aguja sube hasta «Conocer»: mientras se lleva algo, el botón se guarda */
+@media (max-width: 899px) and (max-height: 700px) { #app[data-lleva-algo] .pz-conoce-boton { visibility: hidden; } }

@@ -152,7 +152,7 @@ export default (/** @type {any} */ P) => {
     // la flecha de ladear: junto a la cucharadita, del lado por donde cae la sal
     const sobre = P.E.sobre_vaso === 1 && !viaja; if (ladea.hidden === sobre) ladea.hidden = !sobre;
     if (sobre) {
-      const c = px(pala.p), r = 31 * E, x = limita(c[0] - 88 * E, r + 12, innerWidth), y = c[1] - 30 * E, a = C.grados / 85; Object.assign(ladea.style, { transform: `translate(${f1(x - r - 8)}px, ${f1(y - r - 8)}px)`, width: f1(r * 2 + 16) + "px", height: f1(r * 2 + 16) + "px" }); if (ladea.getAttribute("aria-valuenow") !== String(Math.round(C.grados))) ladea.setAttribute("aria-valuenow", String(Math.round(C.grados)));
+      const c = px(pala.p), r = 31 * E, x = limita(c[0] - 88 * E, r + 12, innerWidth), y = Math.max(c[1] - 30 * E, P.$("dice").getBoundingClientRect().bottom - 10 * E + r), a = C.grados / 85; Object.assign(ladea.style, { transform: `translate(${f1(x - r - 8)}px, ${f1(y - r - 8)}px)`, width: f1(r * 2 + 16) + "px", height: f1(r * 2 + 16) + "px" }); if (ladea.getAttribute("aria-valuenow") !== String(Math.round(C.grados))) ladea.setAttribute("aria-valuenow", String(Math.round(C.grados)));
       const k = r * 0.46, g = (/** @type {number} */ w) => `${f1(x + Math.cos(w) * k)} ${f1(y + Math.sin(w) * k)}`, w0 = -0.35 * Math.PI, w1 = -1.25 * Math.PI, u = [x + Math.cos(w1) * k, y + Math.sin(w1) * k];
       h += `<circle class="aro-sombra" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 3 + (C.presiona ? 0 : late * 3))}" stroke-width="${f1(6 * E)}"/><circle class="boton" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * (C.presiona ? 0.93 : 1))}"/><g transform="rotate(${f1(-a * 40)} ${f1(x)} ${f1(y)})"><path class="boton-raya" stroke-width="${f1(5 * E)}" d="M${g(w0)}A${f1(k)} ${f1(k)} 0 0 0 ${g(w1)}M${f1(u[0] - 9 * E)} ${f1(u[1] - 5 * E)}L${f1(u[0])} ${f1(u[1] + 4 * E)}L${f1(u[0] + 9 * E)} ${f1(u[1] - 7 * E)}"/></g>`;
     }
@@ -173,7 +173,7 @@ export default (/** @type {any} */ P) => {
   function marca(/** @type {number} */ E, /** @type {number} */ late) {
     const asa = app.querySelector(".pz-marcas:has(+ .pz-zona) rect.asa"), q = asa && enEscala("marca_masa", P.E.marca_masa); if (!q) return "";
     const [x, y] = q.der, abajo = q.izq[1], ancho = Number(asa.getAttribute("width")), a = limita(x - ancho / 2, 8, innerWidth - 8 - ancho), b = a + ancho, s = P.estado().salio_masa; asa.ownerSVGElement.style.transform = `translateX(${f1(a - Number(asa.getAttribute("x")))}px)`;      // el número, centrado en su raya
-    let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/>`;
+    let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/>`;      // empieza donde acaba su número
     if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(a - (u + 3) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
     else if (TM().id === "compara_masa" && s !== undefined) { const [fin] = enEscala("marca_masa", s).der, n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(abajo - 26 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
     return h;
@@ -182,9 +182,9 @@ export default (/** @type {any} */ P) => {
   const enEscala = (/** @type {string} */ que, /** @type {number} */ valor) => { if (que !== "marca_masa" || TM().vista !== "regla") return null; const R = P.motores.balanza.enRegla, [x, y] = R("jinete_10", valor, -0.009); return { izq: [x, y], der: [x, R("jinete_10", valor, 0, "jinete_100")[1] - 46 * e()] }; };
   // shortcut: en celular, «La aguja, de cerca» caía sobre el vaso, donde cae la sal; aquí va en dos renglones, arriba de su círculo. Se quita cuando lo haga kit/pieza/balanza.js (pedido a D, 27 dic)
   function rotulo(/** @type {number} */ E) {
-    if (innerWidth >= 900) return; const t = [...app.querySelectorAll(".pz-marcas text")].find((x) => x.textContent === "La aguja, de cerca"), c = t?.parentElement?.querySelector("circle.lente"); if (!t || !c || t.firstElementChild) return;
-    const x = c.getAttribute("cx"), cy = Number(c.getAttribute("cy")), R = Number(c.getAttribute("r")), y = cy - R; t.setAttribute("text-anchor", "middle");
-    if (y - 50 * E < P.$("barra").getBoundingClientRect().bottom) { t.setAttribute("x", String(Math.min(Number(x), innerWidth - 74 * E))); t.setAttribute("y", f1(cy + R + 20 * E)); return; }      // en una pantalla baja arriba están los botones: va abajo, en un renglón t.innerHTML = `<tspan x="${x}" y="${f1(y - 32 * E)}">La aguja,</tspan><tspan x="${x}" y="${f1(y - 13 * E)}"> de cerca</tspan>`;
+    if (innerWidth >= 900 || TM().vista !== "mesa") return; const t = [...app.querySelectorAll(".pz-marcas text")].find((x) => x.textContent === "La aguja, de cerca"), c = t?.parentElement?.querySelector("circle.lente"); if (!t || !c || t.firstElementChild) return;
+    const [x, cy, R] = ["cx", "cy", "r"].map((q) => Number(c.getAttribute(q))), bajo = cy - R - 50 * E < P.$("barra").getBoundingClientRect().bottom, y = bajo ? cy + R + 17 * E : cy - R - 32 * E;      // en una pantalla baja, arriba están los botones: va abajo
+    t.setAttribute("text-anchor", "middle"); t.innerHTML = `<tspan x="${f1(x)}" y="${f1(y)}">La aguja,</tspan><tspan x="${f1(x)}" y="${f1(y + 18 * E)}"> de cerca</tspan>`;
   }
 
   return {
