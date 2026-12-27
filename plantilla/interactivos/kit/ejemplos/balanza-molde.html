@@ -41,7 +41,7 @@ import niveles from "../../dinamometro-molde/niveles.json" with { type: "json" }
 import { dorado } from "../../dinamometro-molde/propio.js";
 const DE = "../../dinamometro-molde/", { fondo, coloca, mueve, sombra, detalles, vistas } = mesa.cuerpo, de = (id) => mesa.variables.find((v) => v.id === id);
 
-const cilindro = (masa_g) => ({ material: "metal", masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0, 0.03, 0], postura: "mango", eje: [0, 1, 0], desde: [0.9, 0, 0.4] }] });
+const cilindro = (masa_g) => ({ material: "metal", masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0.0005, 0.0315, 0.0048], postura: "puño", desde: [0.9, 0.1, -0.3] }] });
 const tacto = {
   version: 1, pieza: "balanza-molde", nota: "Ejemplo. Las masas son las de dinamometro-molde.json; lo fijo, medido en su modelo.", mesa: { x: [-0.2, 0.2], z: [-0.12, 0.2] },
   controles: dedos.controles.filter((c) => /^jinete|^leo_g$/.test(c.id)),

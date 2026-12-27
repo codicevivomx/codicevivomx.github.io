@@ -18,7 +18,7 @@ export const conLleva = () => (/** @type {any} */ P) => {
   function dibujar() {
     const l = P.motores.Tlamatini?.v.lleva, mano = P.motores.mano, o = l && mano?.M && !TL().viajando ? mano.M.nucleo.objeto(l.que) : null, s = o && mano.lugar(l.a); let h = ""; llega = false;
     if (s && !(o.estado === "quieto" && o.sobre === l.a)) {
-      const E = e(), enMano = o.estado === "mano", late = quieto() ? 0 : Math.sin(P.pulso / 260) * 0.06, r = s.radio ? s.radio * 0.8 : ARO_M; llega = enMano && Math.hypot(o.x - s.x, o.z - s.z) < (s.radio || ARO_M);
+      const E = e(), enMano = o.estado === "mano", late = quieto() ? 0 : Math.sin(P.pulso / 260) * 0.06, r = s.radio ? s.radio * 0.8 : ARO_M; llega = enMano && !!mano.sobre();
       const linea = (/** @type {string} */ d, /** @type {string} */ clase, /** @type {number} */ w, mas = "") => `<path class="sombra" stroke-width="${f1((w + 4) * E)}"${mas} d="${d}"/><path class="${clase}" stroke-width="${f1(w * E)}"${mas} d="${d}"/>`;
       h += linea(aro(s, r * (1 + late)), llega ? "bien" : "flecha", 4.5);
       if (!enMano) {

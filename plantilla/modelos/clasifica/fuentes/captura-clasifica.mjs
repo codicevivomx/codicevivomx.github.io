@@ -103,9 +103,11 @@ const aviso = () => evalua("(() => { const a = document.getElementById('aviso');
 async function centro(sel) {
   for (let k = 0, a = -1; k < 20; k++) { const t = await evalua("document.getElementById('mesa').scrollTop"); if (t === a) break; a = t; await w(120); }   // que la mesa ya no se desplace
   return JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null;
-    const m = document.getElementById("mesa").getBoundingClientRect(); let r = e.getBoundingClientRect();
+    const enMesa = document.getElementById("mesa").contains(e); let r = e.getBoundingClientRect();
+    // lo que vive fuera de la mesa (el menú «+») se mide contra la pantalla: con scrollIntoView se movía la página bajo el dedo
+    const m = enMesa ? document.getElementById("mesa").getBoundingClientRect() : { top: -4, bottom: innerHeight + 4 };
     if (r.top < m.top + 4 || r.bottom > m.bottom - 4 || r.left < 0 || r.right > innerWidth) { e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); r = e.getBoundingClientRect(); }
-    const enMesa = document.getElementById("mesa").contains(e), arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
+    const arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
     return { x: r.left + r.width / 2, y: arriba + Math.min((abajo - arriba) / 2, 22) }; })())`));
 }
 async function tocar(sel, nombre = sel) {
@@ -477,7 +479,7 @@ if (va("extras")) {
   const fm = await evalua("(() => { const c = document.getElementById('fo-lienzo'), v = __clasifica.visor(); return { w: c.clientWidth, h: c.clientHeight, foto: +(v.w / v.h).toFixed(3), marco: +(c.clientWidth / c.clientHeight).toFixed(3) }; })()");
   anota("compu: el marco de la foto toma su forma (sin franjas negras)", Math.abs(fm.foto - fm.marco) < 0.03, fm);
   await tocar('#vistas button[data-vista=grupos]'); await criteriosTres();
-  const a = await centro('#sueltas .chip[data-id="humano"]'), b = await centro('.charola[data-n="2"] .charola-cuerpo');
+  const a = await centro('#sueltas .chip[data-id="humano"]'), b = await centro('.charola[data-n="2"]');
   await arrastrar(a.x, a.y, b.x - a.x, b.y - a.y, 16);
   anota("compu: con el mouse se arrastra una tarjeta a un grupo", (await T("lugar()")).humano === 2);
   await foto("pc-grupos.png");
@@ -487,7 +489,7 @@ if (va("extras")) {
   await evalua("__clasifica.abrirGuia(false)"); await tocar('#vistas button[data-vista=arbol]'); await arbolCompleto(); await tocar("#b-principal"); await w(500);
   await foto("pc-arbol.png");
   await tocar("#b-ajustes"); await w(300);
-  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("!!document.querySelector('dialog[open]')"));
+  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("(() => { const b = document.querySelector('.cv-aj-listo'), t = [...document.querySelectorAll('.cv-aj-renglon')].filter((x) => x.checkVisibility()).map((x) => x.textContent).join(' '); return !!b?.checkVisibility() && ['Letra', 'Contraste', 'Movimiento', 'Volumen'].every((n) => t.includes(n)); })()"));
   await foto("pc-ajustes.png");
 }
 
