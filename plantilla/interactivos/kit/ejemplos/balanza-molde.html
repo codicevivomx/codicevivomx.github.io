@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Llevar y equilibrar con el molde · Amoxtli</title>
+<meta name="theme-color" content="#0a1220">
+<link rel="stylesheet" href="../../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../interfaz.css">
+<link rel="stylesheet" href="../ajustes-pantalla.css">
+<link rel="stylesheet" href="../pieza/practica.css">
+<script type="importmap">{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }</script>
+</head>
+<body>
+<main id="app" class="ax" data-tema="oscuro">
+  <div id="lienzo" role="img" aria-label="Dos cilindros del mismo tamaño, un dinamómetro y una balanza de tres brazos"></div>
+  <section id="dice" aria-live="polite"><h1 id="titulo">Lleva el aluminio al platillo</h1><p id="texto"></p></section>
+  <div id="botones"><button id="sigue2" type="button" hidden></button><button id="sigue" type="button" hidden></button></div>
+  <div id="barra"></div>
+  <p id="aviso" role="status"></p>
+  <p id="cargando" aria-hidden="true">Preparando la mesa</p>
+</main>
+<script type="module">
+// Ejemplo de llevar a su lugar (kit/pieza/lleva.js), equilibrar moviendo solo la pesita fina o las tres (kit/pieza/balanza.js), leerla y el botón
+// que espera ("boton_si"). No es una práctica: es para copiar y probar. Usa la mesa de ../../dinamometro-molde/, que no cambia.
+import { crearPieza } from "../pieza.js";
+import { conTlahcuilo } from "../pieza/tlahcuilo.js";
+import { conMaitl } from "../pieza/maitl.js";
+import { conOllin } from "../pieza/ollin.js";
+import { conPractica } from "../pieza/practica.js";
+import { conMano } from "../pieza/mano.js";
+import { conLleva } from "../pieza/lleva.js";
+import { conBalanza } from "../pieza/balanza.js";
+import { conLectura } from "../pieza/lectura.js";
+import { mecanica } from "../ollin/mecanica.js";
+import calibracion from "../ollin/datos/calibracion-mecanica.json" with { type: "json" };
+import mesa from "../../dinamometro-molde/dinamometro-molde.json" with { type: "json" };
+import dedos from "../../dinamometro-molde/tacto.json" with { type: "json" };
+import niveles from "../../dinamometro-molde/niveles.json" with { type: "json" };
+import { dorado } from "../../dinamometro-molde/propio.js";
+const DE = "../../dinamometro-molde/", { fondo, coloca, mueve, sombra, detalles, vistas } = mesa.cuerpo, de = (id) => mesa.variables.find((v) => v.id === id);
+
+const cilindro = (masa_g) => ({ material: "metal", masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0, 0.03, 0], postura: "mango", eje: [0, 1, 0], desde: [0.9, 0, 0.4] }] });
+const tacto = {
+  version: 1, pieza: "balanza-molde", nota: "Ejemplo. Las masas son las de dinamometro-molde.json; lo fijo, medido en su modelo.", mesa: { x: [-0.2, 0.2], z: [-0.12, 0.2] },
+  controles: dedos.controles.filter((c) => /^jinete|^leo_g$/.test(c.id)),
+  inventario: [{ id: "aluminio", zona: "trabajo", casa: [-0.137, 0, 0.125] }, { id: "laton", zona: "trabajo", casa: [-0.063, 0, 0.125] }],
+  objetos: { aluminio: cilindro(66.3), laton: cilindro(207.1) },
+  fijos: [{ id: "dinamometro", en: [-0.1, 0.2116, 0], forma: { tipo: "cilindro", radio: 0.0133, alto: 0.2544 } }, { id: "varilla", en: [-0.1, 0.0212, -0.11], forma: { tipo: "cilindro", radio: 0.0055, alto: 0.59 } },
+    { id: "base", en: [-0.1, 0, -0.025], forma: { tipo: "caja", ancho: 0.16, alto: 0.0212, fondo: 0.23 } }],
+};
+const EN_EQUILIBRIO = "abs(desequilibrio_g) < 0.05 y abs(aguja_grados) < 0.08";
+const datos = {
+  practica: "un_paso", variables: [{ id: "masa_platillo_g", inicial: 0, min: 0, max: 610 }, ...["jinete_500", "jinete_100", "jinete_10", "leo_g"].map(de)],
+  cuerpo: { fondo, coloca, sombra, detalles, oculta: ["cilindro_hierro"], mueve: mueve.filter((m) => /aguja|jinete/.test(m.con)), vistas: { mesa: { caja: [[-0.17, -0.02, -0.06], [0.17, 0.44, 0.17]], hacia: [0.1, 0.34, 1] }, balanza: vistas.balanza, fina: vistas.fina } },
+  mesa: { cosas: [{ id: "pesas", tipo: "balanza", con: {} }], mano: [{ cosa: "pesas", pon: { carga_g: "masa_platillo_g", pesas_g: "jinete_500 + jinete_100 + jinete_10" } }], lee: { aguja_grados: "pesas.angulo_grados", desequilibrio_g: "pesas.desequilibrio_g", aguja_quieta: "pesas.quieto" } },
+  mano: { objetos: { aluminio: { nodo: "cilindro_aluminio", nombre: "el aluminio" }, laton: { nodo: "cilindro_laton", nombre: "el latón" } }, superficies: [{ id: "platillo", nodo: "balanza_platillo", sube: 0.0032, radio: 0.06, pesa: "masa_platillo_g" }], altura: 0.2, dice: { aqui_no: "Ahí no se puede dejar." } },
+  balanza: { bien: 0.05 },
+  guia: [
+    { id: "lleva", titulo: "Lleva el aluminio al platillo", texto: "Tócalo para tomarlo.", vista: "mesa", lleva: { que: "aluminio", a: "platillo" }, se_cumple: "aluminio_en == platillo", reposo_ms: 900,
+      textos: [{ si: "mano_lleva == aluminio", titulo: "Ya lo tienes en la mano", texto: "Ponlo en el aro y toca «Soltar»." }] },
+    { id: "fina", titulo: "Equilibra con la pesita fina", texto: "La de 10 en 10 ya está en 60 gramos.", vista: "balanza", toma: [], pesitas: ["jinete_10"], al_empezar: { jinete_100: 60 }, se_cumple: EN_EQUILIBRIO, reposo_ms: 900,
+      textos: [{ si: "abs(desequilibrio_g) < 0.05", titulo: "¡Ahí está!", texto: "Espera a que la aguja pare." }, { si: "desequilibrio_g < -0.05", titulo: "Te pasaste", texto: "Regresa un poco la pesita." }] },
+    { id: "lee", titulo: "¿Cuánto marca la pesita fina?", texto: "Cada rayita vale 0.1 gramos.", vista: "fina", toma: [], lee: { control: "leo_g", valor: "jinete_10", division: 0.1, unidad: "g", que: "la flecha de la pesita", guarda: "fina_leida" }, boton: "Eso marca" },
+    { id: "cambia", titulo: "Ahora pon el latón", texto: "Quita el aluminio y lleva el latón.", vista: "mesa", toma: ["aluminio", "laton"], se_cumple: "laton_en == platillo y mano_lleva == nada", reposo_ms: 900 },
+    { id: "todas", titulo: "Equilibra con las tres", texto: "Empieza por la más pesada.", vista: "balanza", toma: [], pesitas: true, se_cumple: EN_EQUILIBRIO, reposo_ms: 900 },
+    { id: "mira", titulo: "Mira la aguja", texto: "Espera a que pare.", vista: "balanza", toma: [], aguja: true, al_empezar: { jinete_10: 5 }, boton: "Ya la vi", boton_si: "aguja_quieta durante 1 s" },
+    { id: "fin", titulo: "Listo", texto: "Eso es todo el ejemplo.", vista: "mesa", toma: [], boton: "Fin", boton_2: "Otra vez" },
+  ],
+};
+crearPieza({ id: "balanza-molde", datos, motores: [conTlahcuilo({ ...niveles, niveles: Object.fromEntries(Object.entries(niveles.niveles).map(([k, v]) => [k, { ...v, archivo: DE + v.archivo }])) }, { alArmar: dorado }),
+  conMaitl(tacto), conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conLectura(), conMano(tacto), conLleva(), conBalanza()] });
+</script>
+</body>
+</html>

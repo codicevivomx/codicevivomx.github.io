@@ -21,7 +21,7 @@ import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "minijuegos", "propio"];
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
 /** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
 const NADA = 5e-5;
 export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => {

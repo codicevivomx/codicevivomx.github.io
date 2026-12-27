@@ -52,7 +52,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.7.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.8.0", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -160,6 +160,8 @@ export const termico = {
       antE: f64(NS * 3), antV: f64(NS * 3), sol: /** @type {number[][][]} */ ([]),
       // calibración
       hPel: noNeg(t.h_pelicula_W_m2K, "termico.h_pelicula_W_m2K"), hSeco: noNeg(t.h_seco_W_m2K, "termico.h_seco_W_m2K"), ke: noNeg(t.k_e_kg_s_m2_Pa, "termico.k_e_kg_s_m2_Pa"), kd: noNeg(t.k_d_1_s, "termico.k_d_1_s"),
+      // disolver (1.8.0, 26 dic, pedido de G): opcional, dos velocidades propias. Sin esto, revolver solo duplica «k_d_1_s», la misma cuenta de siempre bit por bit
+      dis: t.disolver ? { quieta: noNeg(t.disolver.quieta_1_s, "termico.disolver.quieta_1_s"), revuelta: noNeg(t.disolver.revuelta_1_s, "termico.disolver.revuelta_1_s") } : null,
       util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: (noNeg(t.flama.factor_calada, "termico.flama.factor_calada"), noNeg(t.flama.factor_sopla, "termico.flama.factor_sopla"), noNeg(t.flama.sopla_apaga_s, "termico.flama.sopla_apaga_s"), t.flama), cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
       zonaAzul_K: T_REF + datos.flama.azul_punta_C.valor_min,
       cono: t.flama.cono ? { radio: noNeg(t.flama.cono.radio_m, "termico.flama.cono.radio_m"), rapidez: noNeg(t.flama.cono.rapidez_max, "termico.flama.cono.rapidez_max"), pared: noNeg(t.flama.cono.pared_m, "termico.flama.cono.pared_m"), punta: noNeg(t.flama.cono.punta_m, "termico.flama.cono.punta_m") } : null,
@@ -415,7 +417,7 @@ export const termico = {
             const dis = e[casM[s * 3 + 1] + i], sol = e[casM[s * 3 + 2] + i]; if (!(dis > 0) && !(sol > 0)) continue;
             const max = solubilidad(m.sol[s], tC) * agua / 100;
             if (dis > max) { ctx.mover(m.cuCri[i * NS + s], dis - max); sat = 1; }
-            else if (sol > 0 && m.kd > 0) { let d = m.kd * (1 + e[m.o_agitacion + i]) * (1 - dis / max) * sol * dt; if (d > max - dis) d = max - dis; if (d > 0) ctx.mover(m.cuDis[i * NS + s], d); if (dis + d >= max * 0.999999999) sat = 1; }
+            else if (sol > 0 && (m.dis || m.kd > 0)) { let d = (m.dis ? m.dis.quieta + (m.dis.revuelta - m.dis.quieta) * e[m.o_agitacion + i] : m.kd * (1 + e[m.o_agitacion + i])) * (1 - dis / max) * sol * dt; if (d > max - dis) d = max - dis; if (d > 0) ctx.mover(m.cuDis[i * NS + s], d); if (dis + d >= max * 0.999999999) sat = 1; }
             else if (dis >= max * (e[m.o_saturado + i] ? 0.98 : 0.999999999)) sat = 1;
             if (e[casM[s * 3 + 2] + i] > 0 && dis >= max * 0.98) cris = 1;
           }

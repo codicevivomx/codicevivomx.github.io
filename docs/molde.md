@@ -76,6 +76,53 @@ pantalla va (`TL().detalle("aguja", () => ({ x, y, r }))`) y dibuja el borde y l
 (mientras se hace) o `"al_salir"`: `[{ "si": "abs(cero_mm) > 1", "ve_a": "quita_aluminio" }]`. El desvío termina con `"ve_a"`: otro desvío, un paso que se
 repite, o `"regresa"`.
 
+## Llevar, equilibrar y mezclar (27 dic, para «La sal que ya no se ve»)
+
+Ejemplo que abre: `kit/ejemplos/balanza-molde.html`. El dinamómetro aprobado no usa nada de esto; sigue con lo suyo en `propio.js`.
+
+**Llevar algo a su lugar.** Con `conMano(tacto)` y `conLleva()`. Lo tomado se queda en la mano hasta tocar «Soltar».
+
+```json
+"mano": { "objetos": { "aluminio": { "nodo": "cilindro_aluminio", "nombre": "el aluminio" } },
+          "superficies": [{ "id": "platillo", "nodo": "balanza_platillo", "sube": 0.0032, "radio": 0.06, "pesa": "masa_platillo_g" }] }
+{ "id": "lleva", "lleva": { "que": "aluminio", "a": "platillo" }, "se_cumple": "aluminio_en == platillo", "reposo_ms": 900 }
+```
+
+- Un aro señala qué se toma; un camino, a dónde va. Ya en la mano, el aro de su lugar se pone verde cuando se puede soltar ahí.
+- Estado nuevo: `mano_lleva` (el objeto o `nada`) y `<objeto>_en` (`mano`, `aire`, `mesa` o la superficie).
+- `"toma": ["aluminio"]`: qué se puede tomar en ese paso. Un paso con `lee` u `opciones` lleva `"toma": []`; si no, «Soltar» ocuparía su lugar. El revisor lo dice.
+
+**Equilibrar la balanza.** Con `conBalanza()`. En el paso o en la presentación: `"pesitas": true`, las tres; `"pesitas": ["jinete_10"]`, solo la fina: las otras no se
+mueven aunque las jalen. Trae el aro en la que toca, sus números en grande, el teclado y la aguja de cerca (`"aguja": true` la enseña sin pesitas que mover).
+
+```json
+"balanza": { "bien": 0.05, "escala": ["leo_g", "marca_masa"], "vista": "fina" }
+```
+
+- Es opcional. `bien`: a cuántos gramos el aro se quita y el círculo se pone verde (0.25 con todas, 0.05 con solo la fina).
+- `escala`: lo que se lee o se marca en la regla de la pesita fina, y `vista`, dónde se ve. Lo que lee `lee` se agrega solo. Ya no hace falta `enEscala` en `propio.js`.
+- Pide `desequilibrio_g` y `aguja_grados` en `mesa.lee`, y cada pesita en `variables`, `tacto.json` y `cuerpo.mueve`.
+
+**Un botón que espera.** `"boton": "Ya la vi", "boton_si": "aguja_quieta"`: sale cuando eso ya pasó y se queda. Mientras, su lugar está apartado y nada brinca.
+La aguja tarda un poco en empezar a moverse; con `"aguja_quieta durante 1 s"` el botón no sale antes de tiempo.
+
+**Una balanza que pesa lo que hay en el vaso.** Ollin lleva la cuenta de lo que hay, se vea o no, y la balanza la usa:
+
+```json
+"mesa": {
+  "cosas": [{ "id": "vaso", "tipo": "objeto", "con": { }, "trae": { "agua_g": 50 } }, { "id": "pesas", "tipo": "balanza", "con": {} }],
+  "calibra": { "termico.disolver": { "quieta_1_s": 0.0009, "revuelta_1_s": 0.1 }, "termico.k_e_kg_s_m2_Pa": 4e-9 },
+  "mano": [{ "cosa": "pesas", "pon": { "carga_g": "masa_vaso_g + 12.6", "pesas_g": "jinete_500 + jinete_100 + jinete_10" } }],
+  "lee": { "masa_vaso_g": "vaso.masa_g", "sal_a_la_vista_g": "vaso.solido_g.sal", "desequilibrio_g": "pesas.desequilibrio_g", "aguja_grados": "pesas.angulo_grados", "aguja_quieta": "pesas.quieto" }
+}
+```
+
+- `vaso.masa_g` es el vaso con todo lo que trae; `trae`, con qué empieza y a qué regresa con «Otra vez».
+- `calibra` cambia números solo en esa pieza. `termico.disolver` es opcional: sin él, disolver es la misma cuenta de siempre.
+- En el `.js`, la aguja con su propio reloj: `conOllin({ modulos: [termico, materia], calibracion: { ...CALOR, ...MATERIA }, aparte: { modulos: [mecanica], calibracion: MECANICA, dtMs: 5 } })`.
+  Así `P.motores.Ollin.M.adelantar(3600, 15)` acelera el agua y no la aguja.
+- Lo que hace la mano se pide a ese mundo: `M.pasar`, `M.revolver`, `M.agitar`.
+
 ## Un solo momento
 
 Cuando algo pasa (la piedra toca el agua, topa con el fondo), se avisa **una vez**: qué, dónde, con qué fuerza y cuándo. Todos los motores lo reciben en
@@ -115,6 +162,8 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
   con `contenido/lectura/<id>.json`; si el modelo trae números, rayas o letreros, ahí se declaran (cómo: `contenido/lectura/LEER.md`). La hizo E.
   Sin tarjeta gráfica, el 3D sale «sin confirmar».
 - `probar-momento.mjs`, sin Chrome: la misma piedra, suave y fuerte; y la pausa.
+- `probar-sal-balanza.mjs`, sin Chrome: la balanza pesa el vaso, la sal quieta y revuelta, y lo que revisa el molde. `probar-balanza-molde.mjs`, en Chrome
+  y con turno: llevar, equilibrar, leer y el botón que espera, en el ejemplo.
 - `probar-molde.mjs` prueba el molde: crea una pieza de cada tipo fuera del repo y corre la prueba de cada una. `LECTURA=si` agrega la de lectura.
 
 **Lo que no revisa nadie más que una persona:** si la pieza da ganas de abrirla (regla 1). Una pieza en verde puede ser aburrida.

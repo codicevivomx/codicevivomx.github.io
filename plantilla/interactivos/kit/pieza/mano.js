@@ -12,7 +12,8 @@
 //                                                     También { "nodo": "x_aguja", "radio": 0.01 }, que se mueve con el modelo
 //             "dice": { "ocupado": "Ahí ya hay algo." },      qué se avisa si no se puede (los motivos de kit/maitl-nucleo.js)
 //             "modelo": "personaje" }                 otra mano registrada; sin él, la de kit/datos/manos.json. ?mano=<id> manda en las pruebas
-// Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general.
+// Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general. Con "lleva" (kit/pieza/lleva.js) y sin
+// «toma», solo se toma lo que se lleva.
 // Otra mano, sin tocar el catálogo:  conMano(tacto, { manos: { personaje: { url, aspecto, posturas, … } }, vestir })      (docs/manos.md)
 //
 // Agrega al estado: «mano_lleva» (el objeto, o "nada") y «<objeto>_en» ("mano", "aire", "mesa" o la superficie donde quedó).
@@ -48,7 +49,7 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
   /** @type {any} */ let M = null, MANO = null, seguir = null, suelta = null, listo = null, par = null;
   let abierta = false, reposo = 0, antes = "";
   const CASA = /** @type {Record<string, any>} */ ({}), dedos = new Map(), TECLAS = /** @type {HTMLButtonElement[]} */ ([]);
-  const toma = (/** @type {string} */ id) => !paso().toma || paso().toma.includes(id);
+  const toma = (/** @type {string} */ id) => { const p = paso(); return p.toma ? p.toma.includes(id) : !p.lleva || p.lleva.que === id; };
   const fuerza = (/** @type {number} */ v) => Math.min(1, Math.max(0.1, (v || 0) / GOLPE)), avisar = (/** @type {string} */ que, /** @type {any} */ o, f = 0.3) => P.momento({ que, donde: o.id, fuerza: f }), explica = (/** @type {any} */ _o, /** @type {string} */ m) => { if (D.dice?.[m]) P.decir(D.dice[m]); };
   const superficies = () => (D.superficies || []).map((/** @type {any} */ s) => { if (s.nodo) nodo(s.nodo).getWorldPosition(v3); else v3.fromArray(s.en); return { ...s, x: v3.x, y: v3.y + (s.sube || 0), z: v3.z, tol: s.tol ?? 0.012 }; });
   const loQueSeLee = () => (paso().ve || D.ve || []).map((/** @type {any} */ q) => (q.nodo ? { ...q, ...nodo(q.nodo).getWorldPosition(v3) } : q));
@@ -102,7 +103,7 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
   }
 
   return {
-    nombre: "mano", soltar, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(),
+    nombre: "mano", soltar, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
     conectar() { if (TL()) listo = TL().listo.then(armar); else problemas.push("hace falta el dibujo (Tlahcuilo)"); }, get listo() { return listo; },
     abre() { if (MANO) setTimeout(() => MANO.cargar(), 800); },      // después del arranque: no pesa en él
     estado() {
@@ -118,7 +119,7 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
       if (o && reposo > REPOSO_MS) return;
       seguir(); if (MANO.paso(dt) || movio) TL().pedir();
     },
-    alPaso() { M?.cerrarGesto(); },                                    // la cámara viaja: el dedo ya no arrastra, lo tomado sigue en la mano
+    alPaso() { M?.cerrarGesto(); if (M) pintarBoton(); },                                    // la cámara viaja: el dedo ya no arrastra, lo tomado sigue en la mano. «Soltar» sale o se va antes de que Tlahcuilo mida el hueco
     pausa(/** @type {boolean} */ si) { if (si) { M?.cerrarGesto(); dedos.clear(); par = null; } },
     reinicio() {
       if (!M) return; const con = M.sostiene();
