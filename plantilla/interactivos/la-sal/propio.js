@@ -11,11 +11,18 @@ const V3 = THREE.Vector3, NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2;
 /** medidas de los modelos, en metros. La mesa las repite en la-sal.json («mano», «coloca») y en tacto.json (casa) */
 const VASO = { x: -0.14, y: 0.161, z: 0, piso: 0.0026, radio: 0.033, agua: 0.0159, boca: 0.0874, tabla: [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387]] };
 const FRASCO = { x: -0.1, y: 0.0535, z: 0.125 }, PALA = { hueco: 0.0134, fondo: 0.0142, mango: 0.06, giro: -0.9, metida: 1.05 }, VARILLA = { arriba: 0.164, mano: 0.021, recarga: 3.75, borde: 0.0292 };
-const DOS_G = 7.9, AGUA_ML = 50;      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
+const DOS_G = 7.9, AGUA_ML = 50, VIAJE = { arriba: 0.262, abajo: 0.09, z: 0.055 };      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
 const f1 = (/** @type {number} */ v) => v.toFixed(1), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
-/** el vidrio del vaso, más claro: encimado se veía lechoso (lo mismo que en Separación) @param {any} V */
-export function vasoClaro(V) { V.percha("vaso_cuerpo").traverse((/** @type {any} */ o) => { if (o.isMesh && o.material.userData.cv_tipo === "vidrio") { o.material = o.material.clone(); o.material.name = "vaso_claro"; o.material.userData.cv_opacidad = 0.14; } }); }
+/** el agua, aparte: el molde junta en una sola malla lo que está quieto y se la llevaba (se pidió a D poder decirle cuál no) @type {{ malla: any }} */
+const AGUA = { malla: null };
+/** Antes de vestir cada nivel: el vidrio del vaso, más claro (encimado se veía lechoso, como en Separación); el del agitador, más lleno, porque hay que tomarlo; y el agua se saca @param {any} V */
+export function alArmar(V) {
+  for (const [n, k, hex] of /** @type {[string, number, string][]} */ ([["vaso_cuerpo", 0.14, ""], ["agitador_varilla", 0.72, "D3E9F6"]])) V.percha(n).traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material.userData.cv_tipo !== "vidrio") return; o.material = o.material.clone(); o.material.name = n + "_vidrio"; o.material.userData.cv_opacidad = k; if (hex) o.material.userData.cv_hex = hex; });
+  const p = V.percha("vaso_liquido"); /** @type {any} */ let m = null; p.traverse((/** @type {any} */ o) => { if (o.isMesh) m ||= o; }); if (!m) return;
+  const M = new THREE.Matrix4(); for (let o = m; o && o !== p; o = o.parent) { o.updateMatrix(); M.premultiply(o.matrix); }
+  m.removeFromParent(); if (!AGUA.malla) { AGUA.malla = new THREE.Mesh(m.geometry, m.material); M.decompose(AGUA.malla.position, AGUA.malla.quaternion, AGUA.malla.scale); AGUA.malla.position.y += VASO.piso; AGUA.malla.raycast = () => {}; }
+}
 
 export default (/** @type {any} */ P) => {
   const app = P.$("app"), TL = () => P.motores.Tlahcuilo, TM = () => P.motores.Tlamatini, MANO = () => P.motores.mano, N = () => TL().TLA.nodos, mundo = () => P.motores.Ollin.M, ladea = P.$("ladea"), lienzo = P.$("lienzo");
@@ -26,6 +33,15 @@ export default (/** @type {any} */ P) => {
   const C = { k: 1, de: null, desde: 0, recarga: -1, sobre: 0, grados: 0, presiona: 0, extra: 0, en: "mesa" }, G = { k: 1, en: "mesa" };
   const nuevo = () => { H = crearEchar({ mundo: mundo(), vaso: "vaso" }); R = crearRevolver({ mundo: mundo(), vaso: "vaso", queda: () => S.sal_a_la_vista_g ?? 1 }); };
   const lleva = () => MANO()?.M?.sostiene() || "";
+
+  // ---------------------------------------------------------------- dónde queda el dedo en el dibujo
+  const rayo = new THREE.Raycaster(), ndc = new THREE.Vector2(); /** @type {any} */ let viaje = null;
+  const lanza = (/** @type {number} */ x, /** @type {number} */ y) => { const b = lienzo.getBoundingClientRect(); ndc.set((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2); rayo.setFromCamera(ndc, TL().camara); return rayo.ray; };
+  /** el punto del rayo donde y = h + k·z */
+  const corta = (/** @type {any} */ R, /** @type {number} */ h, k = 0) => { const d = R.direction.y - k * R.direction.z; return Math.abs(d) < 1e-6 ? null : R.origin.clone().addScaledVector(R.direction, (h + k * R.origin.z - R.origin.y) / d); };
+  // La cucharadita va por la línea que une las dos bocas, siempre bajo el dedo: pareja sobre el vaso, y baja al salir de él hacia el frasco (antes no: lo cruzaría)
+  const PEND = (VIAJE.abajo - VIAJE.arriba) / (FRASCO.z - VIAJE.z), alturaEn = (/** @type {number} */ z) => VIAJE.arriba + PEND * (limita(z, VIAJE.z, FRASCO.z) - VIAJE.z);
+  function enCamino(/** @type {number} */ x, /** @type {number} */ y) { const R = lanza(x, y), a = corta(R, VIAJE.arriba); if (a && a.z <= VIAJE.z) return a; const b = corta(R, VIAJE.arriba - PEND * VIAJE.z, PEND); return b && b.z <= FRASCO.z ? b : corta(R, VIAJE.abajo); }
 
   // ---------------------------------------------------------------- dónde va cada cosa
   const p0 = new V3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UNO = new V3(1, 1, 1), M4 = new THREE.Matrix4(), I4 = new THREE.Matrix4(), EJE_X = new V3(1, 0, 0), EJE_Y = new V3(0, 1, 0), EJE_Z = new V3(0, 0, 1);
@@ -41,10 +57,11 @@ export default (/** @type {any} */ P) => {
       if (enMano) llenar();      // sale del frasco ya con sal
     }
     if (!enMano && (o.estado === "cae" || (o.estado === "quieto" && o.sobre !== "frasco"))) M.nucleo.colocar("cucharadita", { x: FRASCO.x, y: 0.075, z: FRASCO.z, sobre: "frasco" }, { motivo: "rescate" });      // se suelta donde sea: regresa a su frasco
-    const cerca = enMano ? Math.hypot(o.x - VASO.x, o.z - VASO.z) : 1; C.sobre = hacia(C.sobre, cerca < (C.sobre > 0.5 ? 0.034 : 0.026) ? 1 : 0, ms, 110);
+    if (enMano && viaje) { const q = enCamino(viaje.x + viaje.dx, viaje.y + viaje.dy); if (q) { M.llevar(q.x, q.z); M.altura(alturaEn(q.z)); } } else if (enMano && Math.abs(M.nucleo.mano.meta - alturaEn(o.z)) > 5e-4) M.altura(alturaEn(o.z));
+    const cerca = enMano ? Math.hypot(o.x - VASO.x, o.z - VASO.z) : 1; C.sobre = hacia(C.sobre, cerca < (C.sobre > 0.5 ? 0.044 : 0.034) ? 1 : 0, ms, 110);
     // otra vez al frasco, vacía: baja, se llena y sube
     if (enMano && C.recarga < 0 && !H.trae && H.enElAire === 0 && H.cayeron < DOS_G && ahora - C.desde > 500 && Math.hypot(o.x - FRASCO.x, o.z - FRASCO.z) < 0.024) C.recarga = 0;
-    if (C.recarga >= 0) { const antes = C.recarga; C.recarga += ms / 900; if (antes < 0.5 && C.recarga >= 0.5) llenar(); if (C.recarga >= 1) { C.recarga = -1; M.altura(P.datos.mano.altura); } }
+    if (C.recarga >= 0) { const antes = C.recarga; C.recarga += ms / 900; if (antes < 0.5 && C.recarga >= 0.5) llenar(); if (C.recarga >= 1) C.recarga = -1; }
     const t = limita((ahora - C.desde) / (enMano ? 340 : 460), 0, 1), rapido = quieto(); C.k = enMano ? (C.recarga >= 0 ? Math.sin(Math.PI * C.recarga) : 1 - suave(rapido ? 1 : t)) : suave(rapido ? 1 : t);
 
     // ladearla: solo sobre el vaso; al quitar el dedo se endereza
@@ -60,6 +77,12 @@ export default (/** @type {any} */ P) => {
     return enMano || C.k < 1 || C.grados > 0 || H.enElAire > 0;
   }
   function llenar() { if (H.trae || H.cayeron > DOS_G) return; H.llena("frasco"); P.momento({ que: "toma_sal", fuerza: 0.5 }); sigueSal = performance.now() + 200; }
+  /** la mano del molde sigue suave a su punto; lo que gira dentro del vaso se le adelantaba. Aquí se mueve lo mismo que lo que tiene agarrado */
+  const agarre = new V3(), objeto = new V3(), v1 = new V3(), v2 = new V3(); let agarrado = "";
+  function manoPegada() {
+    const con = lleva(), raiz = MANO().MANO?.raiz, o = con && MANO().M.nucleo.objeto(con); if (!o) { agarrado = ""; return; }
+    v1.copy(con === "agitador" ? varilla.arriba : pala.mango); v2.set(o.x, o.y, o.z); if (agarrado === con && raiz?.visible) raiz.position.add(v1.clone().sub(agarre)).sub(v2.clone().sub(objeto)); agarrado = con; agarre.copy(v1); objeto.copy(v2);
+  }
   const dato = (/** @type {string} */ k, /** @type {number} */ v) => { if (P.E[k] !== v) P.poner(k, v); };
 
   function moverVarilla(/** @type {number} */ ms) {
@@ -79,8 +102,6 @@ export default (/** @type {any} */ P) => {
     nivel = TL().TLA.nivel; for (const x of sal?.todas || []) x.soltar(); const nueva = (/** @type {number} */ gramos) => { const s = crearSal({ nivel: /** @type {any} */ (nivel), gramos }); TL().escena.add(s.grupo); return s; };
     const pala_ = nueva(4), cae = nueva(4), fondo = nueva(8); fondo.mojada(1); sal = { todas: [pala_, cae, fondo], pala: pala_, cae, fondo, vuelan: new Float32Array(4 * Math.ceil(4 * SAL.por_gramo[/** @type {"alta"} */ (nivel)] + 8)), agua: crearGranosEnAgua({ nivel: /** @type {any} */ (nivel), radio: VASO.radio - 0.0008, agua: VASO.agua, gramos: 8, semilla: 5 }), medida: -1 };
     sal.agua.paso(1, { echados: H.cayeron, quedan: S.sal_a_la_vista_g || 0, giro: 0 }); ultimaSal = -1; sigueSal = performance.now() + 400;
-    /** @type {any} */ let malla = null; N().vaso_liquido.traverse((/** @type {any} */ o) => { if (o.isMesh && !malla && !o.userData.cvContorno && (!o.parent?.userData.cvNivel || o.parent.userData.cvNivel === nivel)) malla = o; });
-    if (malla) { agua = crearLiquido(malla, { tabla: VASO.tabla, raiz: N().vaso }); agua.volumen = AGUA_ML; agua.pintar({ color: "9CCBEA", opacidad: 0.34 }); agua.actualizar(true); malla.raycast = () => {}; }
   }
   const qs = new THREE.Quaternion(), REPOSO = 32;
   function moverSal(/** @type {number} */ ms) {
@@ -97,11 +118,18 @@ export default (/** @type {any} */ P) => {
   arrastra(ladea, { toma() { C.presiona = performance.now(); C.extra = 0; }, mueve(/** @type {number} */ _x, /** @type {number} */ y) { C.extra = limita(C.extra + y * 0.5, -66, 40); }, suelta() { C.presiona = 0; }, cancela() { C.presiona = 0; } });
   ladea.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { if (!["ArrowDown", "Enter", " "].includes(ev.key)) return; ev.preventDefault(); if (!C.presiona) { C.presiona = performance.now(); C.extra = 0; } });
   ladea.addEventListener("keyup", () => { C.presiona = 0; }); ladea.addEventListener("blur", () => { C.presiona = 0; });
-  /** el dedo, en radios del vaso, sobre su boca */
-  const enBoca = (/** @type {PointerEvent} */ ev) => { const q = MANO().M.enPlano(ev.clientX, ev.clientY); return q && [(q[0] - VASO.x) / VASO.radio, (q[1] - VASO.z) / VASO.radio]; };
+  /** el dedo, en radios del vaso, a una altura */
+  const enRadios = (/** @type {PointerEvent} */ ev, /** @type {number} */ h) => { const q = corta(lanza(ev.clientX, ev.clientY), h); return q ? [(q.x - VASO.x) / VASO.radio, (q.z - VASO.z) / VASO.radio] : [9, 9]; };
+  const tomaVarilla = (/** @type {PointerEvent} */ ev) => { const y = VASO.y + baja(), L = [y + VASO.boca, y + VASO.piso + VARILLA.arriba].map((h) => ({ h, q: enRadios(ev, h) })).sort((a, b) => Math.hypot(...a.q) - Math.hypot(...b.q))[0]; dedo = ev.pointerId; plano = L.h; R.toma(L.q[0], L.q[1]); };      // en círculos sobre la boca del vaso o donde está la mano: sirven los dos
+  let plano = 0;
   function escuchar() {
-    addEventListener("pointerdown", (ev) => { if (lleva() !== "agitador" || dedo || !lienzo.contains(/** @type {any} */ (ev.target))) return; const q = enBoca(ev); if (q) { dedo = ev.pointerId; R.toma(q[0], q[1]); } }, true);
-    addEventListener("pointermove", (ev) => { if (lleva() !== "agitador" || (dedo !== null && dedo !== ev.pointerId) || (ev.pointerType === "mouse" && !ev.buttons)) return; const q = enBoca(ev); if (!q) return; if (dedo === null) { dedo = ev.pointerId; R.toma(q[0], q[1]); } else R.mueve(q[0], q[1]); }, true);
+    addEventListener("pointerdown", (ev) => { if (lleva() === "agitador" && dedo === null && lienzo.contains(/** @type {any} */ (ev.target))) tomaVarilla(ev); }, true);
+    addEventListener("pointermove", (ev) => {
+      const con = lleva(); if (!con || (ev.pointerType === "mouse" && !ev.buttons) || !lienzo.contains(/** @type {any} */ (ev.target))) return;
+      if (con === "agitador") { if (dedo === null) tomaVarilla(ev); else if (dedo === ev.pointerId) R.mueve(.../** @type {[number, number]} */ (enRadios(ev, plano))); return; }
+      if (!viaje) { const o = MANO().M.nucleo.objeto(con), q = TL().px(o.x, o.y, o.z); viaje = { id: ev.pointerId, dx: q[0] - ev.clientX, dy: q[1] - ev.clientY }; } if (viaje.id === ev.pointerId) { viaje.x = ev.clientX; viaje.y = ev.clientY; }
+    }, true);
+    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (viaje?.id === ev.pointerId) viaje = null; }, true);
     for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (dedo === ev.pointerId) { dedo = null; R.suelta(); } }, true);
     P.$("soltar")?.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { if (lleva() === "agitador" && ev.key.startsWith("Arrow")) { ev.preventDefault(); ev.stopImmediatePropagation(); R.boton(); } }, true);      // con teclado: una flecha revuelve un rato
   }
@@ -109,7 +137,8 @@ export default (/** @type {any} */ P) => {
     const M = MANO()?.M; if (!M || armada) return !!M; armada = true; nuevo(); escuchar();
     // la mano del molde toma cada cosa por donde se toma de verdad: el mango y lo alto del agitador
     const donde = M.puntoMano, D = { mango: [0.55, 0.25, 0.8], varilla: [0.78, 0.12, 0.62] };
-    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, eje, desde] = con === "agitador" ? [varilla.arriba, varilla.eje, D.varilla] : [pala.mango, pala.eje, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: eje.toArray(), desde, postura: "pellizco" }; };
+    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, eje, desde] = con === "agitador" ? [varilla.arriba, varilla.eje, D.varilla] : [pala.mango, pala.eje, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: eje.toArray(), desde, postura: "lapiz" }; };
+    if (AGUA.malla) { const g = new THREE.Group(); g.name = "agua_vaso"; g.position.copy(N().vaso.position); g.add(AGUA.malla); TL().escena.add(g); g.updateMatrixWorld(true); agua = crearLiquido(AGUA.malla, { tabla: VASO.tabla, raiz: g }); agua.volumen = AGUA_ML; agua.pintar({ color: "4F9FD8", opacidad: 0.5 }); agua.grupo = g; agua.actualizar(true); }
     vestir(); return true;
   }
 
@@ -144,8 +173,8 @@ export default (/** @type {any} */ P) => {
     evaluar(/** @type {any} */ s) { S = s; },
     paso(/** @type {number} */ ms) {
       if (!armar()) return; if (TL().TLA.nivel !== nivel) vestir();
-      const a = moverPala(ms), b = moverVarilla(ms), c = moverSal(ms); agua?.actualizar(); dato("en_mano", lleva() ? 1 : 0);
-      const ayudas = TL().escena.getObjectByName("maitl_ayudas"); if (ayudas) ayudas.visible = lleva() !== "agitador" && C.sobre < 0.5;
+      const a = moverPala(ms), b = moverVarilla(ms), c = moverSal(ms); manoPegada(); if (agua) { agua.grupo.position.copy(N().vaso.position); agua.actualizar(); } dato("en_mano", lleva() ? 1 : 0);
+      const ayudas = TL().escena.getObjectByName("maitl_ayudas"); if (ayudas) ayudas.visible = false;      // su sombra y su línea estorban: aquí lo que se lleva ya va bajo el dedo
       if (a || b || c) TL().pedir();
     },
     dibujar,
@@ -156,7 +185,7 @@ export default (/** @type {any} */ P) => {
         X.abrir({ id: "porque_sal", pregunta: v.titulo, porque: v.escribe }).then((/** @type {any} */ r) => { if (!r.cerrado) P.poner("ya_dijo", 1); });
       }, quieto() ? 0 : 900);
     },
-    pausa(/** @type {boolean} */ si) { if (si) { C.presiona = 0; dedo = null; R?.suelta(); } },
+    pausa(/** @type {boolean} */ si) { if (si) { C.presiona = 0; dedo = viaje = null; R?.suelta(); } },
     reinicio() { clearTimeout(abre); X?.cerrar(); if (!armada) return; mundo().adelantar(0, 1); nuevo(); Object.assign(C, { k: 1, de: null, recarga: -1, sobre: 0, grados: 0, presiona: 0, en: "casa" }); sal.medida = -1; sigueSal = performance.now() + 800; },
     revisar: () => ["cucharadita_cuerpo", "agitador_varilla", "vaso_liquido"].filter((n) => !N()[n]).map((n) => `propio: el modelo no tiene «${n}»`),
   };

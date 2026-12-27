@@ -22,8 +22,8 @@ import MECANICA from "../kit/ollin/datos/calibracion-mecanica.json" with { type:
 import datos from "./la-sal.json" with { type: "json" };
 import niveles from "./niveles.json" with { type: "json" };
 import tacto from "./tacto.json" with { type: "json" };
-import propio, { vasoClaro } from "./propio.js";
+import propio, { alArmar } from "./propio.js";
 
-crearPieza({ id: "la-sal", datos, motores: [conTlahcuilo(niveles, { alArmar: vasoClaro }), conMano(tacto), conMaitl(tacto),
+crearPieza({ id: "la-sal", datos, motores: [conTlahcuilo(niveles, { alArmar }), conMano(tacto), conMaitl(tacto),
   conOllin({ modulos: [termico, materia], calibracion: { ...CALOR, ...MATERIA }, aparte: { modulos: [mecanica], calibracion: MECANICA, dtMs: 5 } }),
   conCaquiztli(), conAmatl(), conPractica(), conPresenta(), conMarca(), conLectura(), conLleva(), conBalanza(), propio] });
