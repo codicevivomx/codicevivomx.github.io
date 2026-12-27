@@ -152,7 +152,7 @@ export default (/** @type {any} */ P) => {
     // la flecha de ladear: junto a la cucharadita, del lado por donde cae la sal
     const sobre = P.E.sobre_vaso === 1 && !viaja; if (ladea.hidden === sobre) ladea.hidden = !sobre;
     if (sobre) {
-      const c = px(pala.p), r = 31 * E, x = limita(c[0] - 88 * E, r + 12, innerWidth), y = Math.max(c[1] - 30 * E, P.$("dice").getBoundingClientRect().bottom - 10 * E + r), a = C.grados / 85; Object.assign(ladea.style, { transform: `translate(${f1(x - r - 8)}px, ${f1(y - r - 8)}px)`, width: f1(r * 2 + 16) + "px", height: f1(r * 2 + 16) + "px" }); if (ladea.getAttribute("aria-valuenow") !== String(Math.round(C.grados))) ladea.setAttribute("aria-valuenow", String(Math.round(C.grados)));
+      const c = px(pala.p), r = 31 * E, x = limita(c[0] - 88 * E, r + 12, innerWidth), y = Math.max(c[1] - 30 * E, innerWidth < 900 ? P.$("dice").getBoundingClientRect().bottom - 10 * E + r : 0), a = C.grados / 85; Object.assign(ladea.style, { transform: `translate(${f1(x - r - 8)}px, ${f1(y - r - 8)}px)`, width: f1(r * 2 + 16) + "px", height: f1(r * 2 + 16) + "px" }); if (ladea.getAttribute("aria-valuenow") !== String(Math.round(C.grados))) ladea.setAttribute("aria-valuenow", String(Math.round(C.grados)));
       const k = r * 0.46, g = (/** @type {number} */ w) => `${f1(x + Math.cos(w) * k)} ${f1(y + Math.sin(w) * k)}`, w0 = -0.35 * Math.PI, w1 = -1.25 * Math.PI, u = [x + Math.cos(w1) * k, y + Math.sin(w1) * k];
       h += `<circle class="aro-sombra" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 3 + (C.presiona ? 0 : late * 3))}" stroke-width="${f1(6 * E)}"/><circle class="boton" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * (C.presiona ? 0.93 : 1))}"/><g transform="rotate(${f1(-a * 40)} ${f1(x)} ${f1(y)})"><path class="boton-raya" stroke-width="${f1(5 * E)}" d="M${g(w0)}A${f1(k)} ${f1(k)} 0 0 0 ${g(w1)}M${f1(u[0] - 9 * E)} ${f1(u[1] - 5 * E)}L${f1(u[0])} ${f1(u[1] + 4 * E)}L${f1(u[0] + 9 * E)} ${f1(u[1] - 7 * E)}"/></g>`;
     }
@@ -164,7 +164,7 @@ export default (/** @type {any} */ P) => {
       }
     }
     // los números de la regla completa, en grande: ahí se deja la marca
-    if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const q = P.motores.balanza.enRegla("jinete_10", g); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(q[1] + 52 * E)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
+    if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const R = P.motores.balanza.enRegla, q = R("jinete_10", g), y = Math.max(q[1] + 52 * E, R("jinete_10", g, -0.0155)[1] + 20 * E); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(y)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
     h += marca(E, late);
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     rotulo(E);
@@ -175,7 +175,7 @@ export default (/** @type {any} */ P) => {
     const [x, y] = q.der, abajo = q.izq[1], ancho = Number(asa.getAttribute("width")), a = limita(x - ancho / 2, 8, innerWidth - 8 - ancho), b = a + ancho, s = P.estado().salio_masa; asa.ownerSVGElement.style.transform = `translateX(${f1(a - Number(asa.getAttribute("x")))}px)`;      // el número, centrado en su raya
     let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y + 23 * E)}V${f1(abajo)}"/>`;      // empieza donde acaba su número
     if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(a - (u + 3) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
-    else if (TM().id === "compara_masa" && s !== undefined) { const [fin] = enEscala("marca_masa", s).der, n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(abajo - 26 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
+    else if (TM().id === "compara_masa" && s !== undefined) { const [fin, pesita] = P.motores.balanza.enRegla("jinete_10", s, 0.01), n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : a - 5 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(pesita - 2 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
     return h;
   }
   /** abajo, las rayitas de la regla fina; arriba, donde cabe el número sin tapar las pesitas */
