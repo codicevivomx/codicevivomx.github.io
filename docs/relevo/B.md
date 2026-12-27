@@ -9,7 +9,7 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 
 | Pieza | Rama · commit | Copia | Estado |
 |---|---|---|---|
-| Entrar a la célula, ya con ronda-4 | `unidades/entrar-celula-proyector` · `864fd897` | `wt-arr` | Aprobada el 26 dic; el aviso y la gota, sin su visto bueno |
+| Entrar a la célula, ya con ronda-4 | `unidades/entrar-celula-proyector` · `864fd897` | `wt-arr` | Aprobada; ya en ronda-4 |
 | Su portada en proyector | `unidades/entrar-celula-proyector` · `a19380c4` (ya incluida) | `wt-arr` | Aprobada por Gato el 26 dic |
 | Textos y fichas de maestros | `contenido/celular-escuela` · `ad95e4e6` | `wt-cel` | Sin unir; D avisado, va después de abrir la fábrica |
 | El canal | `prototipos/b-el-canal-motores` · `99ceeeaf` | `wt-mot` | Sin unir. Aprobados: estilo «vivo», ajolote, troncos y la pregunta |
@@ -17,13 +17,23 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 | Estereoscopio «Luces», mesa de célula y paramecio | `4ba0b51b`, `397944b5`, `b24ca909` | – | Ya en ronda-4 |
 | Ocular que sube · letra en proyector | `conectar/celula-sube-ocular` · `44c8a539`; `conectar/letra-proyector` · `cb9b4e48` | `wt-sub`, `wt-let` | No están en ronda-4: preguntar a D |
 
+## Turno de noche, 27 dic · rama `arreglo/vivo-noche` (desde ronda-4 `0bfa04f5`, subida, sin unir)
+- **Las dos ramas de abajo ya están en ronda-4** (D, `0bfa04f5`).
+- **Números propios:** célula y paramecio leen los de Ollin (`ac16c489`); valores y simulación idénticos. Las copias 6 y 7 siguen ahí.
+- **«Entrar a la célula»:** 5 de 5 motores; Tlahcuilo no aplica, con su razón. El «1 de 6» era de una versión anterior.
+- **Jugadas a 360, 433, 1366 y 1920:** las siete piezas. Al paramecio, a 433 y 1920, el tope del turno le cortó la corrida única: a 1920 el final se jugó aparte; a 433 no se vieron los controles alternativos.
+- **Corregido:** crédito de la foto del estereoscopio (12 px y completo); criterios cortados, «Diatomea» partida y fuentes del árbol en Clasifica (`82743364`); las 8 tarjetas de la Balanza de Vacunas ya no dicen «(verificar)»: llevan su fuente leída (`12657772`). Dos se recortaron a lo que la fuente dice (alergia y gastos).
+- **Capturas:** `amoxtli-reunion\noche-27dic-B\`.
+- **Espera a Gato:** patio de Vacunas en PC, «Saber más» de Vacunas, la frase «El brote se apagó y ningún bebé.» y unir la rama.
+- **Para D:** `revisar:motores` pone a la unidad en «Ollin a medias» solo porque la célula que pinta lee `kit/ollin/datos/`. Leer datos no es usar el motor; el arreglo va en `revisar-motores.mjs`.
+- **Para quien lleve el microscopio:** el crédito de la foto va a 10.5 px, gris sobre negro.
+- **Falsos «MAL» fuera de 390 px:** varias pruebas comparan con 390 × 844 fijo o suponen la foto arriba de la pregunta. Célula a 1366 y 1920 con el procesador frenado 6 veces: 29 y 10 cuadros por segundo, con mi vigía encima; falta medir limpio.
+
 ## Hecho el 27 dic (la fábrica está abierta)
-- **«Entrar a la célula» ya trae ronda-4** (8c9bb6a3) y su aviso de carga (0c5e4554): `unidades/entrar-celula-proyector` · `864fd897`. No choca con `8ae79a2f`. Falta que D la una.
-  - De `kit/` solo entra `cierre.js` (nuevo, la célula lo usa) y sus tres pruebas; lo demás queda igual a ronda-4.
-  - La gota pasa por detrás de la pregunta. «Letra grande» se queda en 1.65 desde 1600 px en `comun/`.
-  - La gota que regresa: era solo lentitud (0.55 s en la PC; de 2 a 5 s sin tarjeta gráfica). La prueba ya cuenta cuadros.
-- **Estereoscopio a 360, paso «tubos»:** `arreglo/estereoscopio-360` · `069c5287`. No choca con ronda-4. Falta que Gato lo vea.
-- **Esperan decisión de Gato, sin tocar:** «Seguir» fuera de la pantalla en los oculares (360 × 800 y 390 × 844), la tarjeta sobre placa, enfoque, dioptrías y luz de abajo a 360, y el arrastre de lado con mouse en Clasifica.
+- **Ya en ronda-4** (D, `83e34b7d`): «Entrar a la célula» con proyector y aviso (`864fd897`) y «tubos» a 360 (`069c5287`). Gato aprobó aviso, gota y «tubos»; los probará en su celular.
+- **`arreglo/estereoscopio-celular` · `9402f77a`** (desde ronda-4, falta el sí de Gato para unirla): «Seguir» a la vista en los oculares, y placa, enfoque y dioptrías fuera de la tarjeta a 360 × 640 y 360 × 740. «Luz de abajo» fallaba por la placa. Prueba: `estereoscopio/pruebas/captura-guia-celular.mjs`.
+- **`arreglo/clasifica-mouse` · `a01beeb9`** (desde ronda-4, falta el sí de Gato): con el mouse, la tarjeta ya no se suelta al arrastrarla de lado. Con el dedo, de lado sigue recorriendo la fila.
+- **«Letra grande» desde 1600 px** en paramecio, unidad, Clasifica y Vacunas: igual que la normal, sin nada cortado; no se cambió nada. A 1600 px dos letreros del paramecio se parten en dos renglones con las dos letras: anotado, no tocado.
 - **Sin ver:** iPhone o Safari, celular real, deluxe y alta ya unidas, «grabar-entrar» y «probar-movimiento».
 
 Después: cuando Gato apruebe los textos, rehacer los PDF clase-microscopio, clase-probeta, clase-separacion-de-mezclas, dgest, maestros-borrador y piloto-*. Cuando entre `motores/blanco-frio` (de A), quitar en el mismo cambio `tono.js` y la línea de `P.tinta` del estereoscopio.
@@ -54,7 +64,7 @@ Después: cuando Gato apruebe los textos, rehacer los PDF clase-microscopio, cla
 - Las 12 capturas `plantilla/biblioteca/capturas/piloto-*` sin seguimiento no son de B: no agregarlas.
 
 ## Comandos
-- Sin turno: `npm run lint`, `tipos`, `armar:revisar`, `revisar:reglas`, `revisar:motores`.
+- Sin turno: `npm run lint`, `tipos`, `armar:revisar`, `revisar:reglas`, `revisar:motores`, `revisar:sonido`.
 - Con Chrome: `CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<marca>" "<comando>"`; la fila, con `--estado`.
 - Pruebas en `entrar-celula/pruebas/`: `probar-entrar.mjs <carpeta> 433 ligera`, `probar-proyector.mjs <carpeta>`, `captura-entrar.mjs`.
 - Subir: `git push origin HEAD:unidades/entrar-celula`, con `[skip ci]`.
