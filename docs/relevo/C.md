@@ -2,6 +2,14 @@
 
 Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en español de México, corto. El siguiente encargo llega del coordinador nuevo: **no empezar nada hasta recibirlo.** Lo viejo está en `archivo/C.md` (no leer al empezar).
 
+## Al día (26 dic, noche)
+
+- **Botella de 1 L:** `piezas/botella` = `4ae4ccdd`, subida; carpeta `biblioteca-C-bal`. Forma aprobada por Gato; aligerada y deluxe, por aprobar. Unirla a ronda-4 la decide Gato. 2,928 triángulos en ligera y 4,288 en alta. Toques, visibles y errores: 76 de 76; se toma y se suelta a 360 y 433. La última corrección del hombro solo cambia deluxe y se vio en foto, sin repetir las suites.
+- **Estimados de la botella, sin fuente:** estrías de la tapa, rosca (no se dibuja) y grosor de pared. Masa 1030 g, «verificar». La ficha de la tapa solo se leyó en el buscador.
+- **Anotado, sin tocar:** a 360, el aviso negro «Pesa más de 610 g…» tapa la tapa y el cuello de la botella en el platillo. Ya pasaba antes.
+- **Fallas conocidas:** `arreglo/fallas-conocidas` = `4bed67af`, carpeta `biblioteca-C-sep`. Una quitada, 51 siguen; clasificación y comando para la nube en [C-fallas-conocidas.md](C-fallas-conocidas.md).
+- **Pedir al coordinador (botella):** rama `piezas/botella`, `4ae4ccdd`, `node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --trabajo balanza --correr`.
+
 ## Ramas y carpetas (todo subido)
 
 | Qué | Rama y commit | Carpeta en `C:\Users\Gato\Documents\` |
