@@ -420,6 +420,7 @@ html.entrando .escena { pointer-events: none; }
 @media (min-aspect-ratio: 1/1) {
   .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { left: auto; right: 20px; width: 300px; top: 168px; bottom: auto; }
   .escena .ficha { top: auto; width: auto; max-height: calc(100vh - 380px); box-shadow: none; }
+  #app:has(.conocer-banda:not([hidden])) .escena > .alternativos { display: none; }      /* PC y proyector: tapaba «Toca una parte para conocerla» en mechero y separación; la prensa y el termómetro ya lo hacían. Al salir de Conocer regresa */
   /* con 6 pestañas (el microscopio) son cuatro renglones: la ficha y «¿Por qué?» bajan, para no tapar «Ver todo» */
   .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 220px; }
   .escena:has(#vistas > button:nth-child(6)) .ficha { max-height: calc(100vh - 432px); }
@@ -780,7 +781,6 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   #rotulos .rotulo.bajo { margin-top: 37px; }
   .escena .alternativos > summary { font-size: 24px; }
   .escena > .alternativos { right: 20px; }      /* en la misma orilla que las vistas y los botones del panel */
-  #app:has(.conocer-banda:not([hidden])) .escena > .alternativos { display: none; }      /* tapaba «Toca una parte para conocerla» en mechero y separación; la prensa y el termómetro ya lo hacían */
   .o-fila { width: min(100%, 760px); gap: 8px; }
   .o-fila:has(> :nth-child(6 of :not([hidden]))) { width: min(100%, 1040px); }      /* con seis o siete, a 760 «cuaderno» no cabía en su botón */
   .o-btn { min-height: 72px; }
