@@ -20,7 +20,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
     const p = x.tlamatini && D.tlamatini.predicciones.find((q) => x.id === `${x.tlamatini}_${q.id}`);
     return { motor: x, id: x.id, v: p ? { ...lee(p[x.tlamatini]), marca: x.tlamatini === "predice" ? p.marca : null } : GUIA[x.id] };
   });
-  let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = false, falta = /** @type {any} */ (null), dijo = -1;
+  let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = /** @type {boolean | "va"} */ (false), tanda = 0, falta = /** @type {any} */ (null), dijo = -1;
   const bajan = new Set();                                                 // lo que ahora se está metiendo solo
   const actual = () => LISTA[i], pon = (o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, typeof v === "string" && v[0] === "=" ? P.estado()[v.slice(1)] : v); };
 
@@ -36,7 +36,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
     const v = actual().v, bien = v.opciones && dijo === v.correcta, x = falta || (bien ? v.bien : v.textos.find((q) => q.f?.(s))) || {}, titulo = P.llenar(x.titulo || v.titulo, s), texto = P.llenar(x.texto || v.texto, s), todo = titulo + "|" + texto + "|" + i + guardado + dijo;
     if (todo === dicho) return; dicho = todo;
     P.$("titulo").textContent = titulo; P.$("texto").textContent = texto;
-    const a = P.$("sigue"), b = P.$("sigue2"); a.hidden = !v.boton || !!v.opciones && !bien; b.hidden = !v.boton_2; opciones(v, bien); a.textContent = guardado && v.boton_hace ? "Guardado" : v.boton || ""; a.disabled = guardado && !!v.boton_hace; b.textContent = v.boton_2 || "";
+    const a = P.$("sigue"), b = P.$("sigue2"); a.hidden = !v.boton || !!v.opciones && !bien; b.hidden = !v.boton_2; opciones(v, bien); a.textContent = !guardado || !v.boton_hace ? v.boton || "" : guardado === "va" ? "Guardando…" : "Guardado"; a.disabled = !!guardado && !!v.boton_hace; a.toggleAttribute("data-va", guardado === "va" && !!v.boton_hace); b.textContent = v.boton_2 || "";
     app.dataset.paso = actual().id; P.motores.Tlahcuilo.medir();
   }
   /** una pregunta corta: la que no es se apaga y se dice por dónde pensar; sin puntos ni intentos */
@@ -50,14 +50,18 @@ export const conPractica = () => (/** @type {any} */ P) => {
     topes(s); escribir(s); P.motores.Tlahcuilo.entra?.();
   }
   const sigue = () => { hechos.add(actual().id); if (actual().id === "lee_t1") leido = true; if (i < LISTA.length - 1) entra(i + 1); };
-  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of Object.keys(P.motores.hilos.COSAS)) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
+  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; tanda++; i = 0; for (const id of Object.keys(P.motores.hilos.COSAS)) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
+  /** «Guardado» sale cuando la hoja ya está en el cuaderno. Si no llega, se dice por qué y se puede otra vez */
   async function guardar() {
-    const s = P.estado(), creyo = { t1: T.prediccion("nivel_piedra") !== null, t2: T.prediccion("nivel_tornillo") !== null };
-    guardado = true; escribir(s);
-    const pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, creyo),
-      ...renglones(s, creyo, hechos.has("ajusta_37"), T.resultado("nivel_tornillo")?.porque) });
-    if (!pagina) { guardado = false; escribir(P.estado()); }
+    if (guardado) return;
+    const esta = ++tanda, s = P.estado(), creyo = { t1: T.prediccion("nivel_piedra") !== null, t2: T.prediccion("nivel_tornillo") !== null };
+    guardado = "va"; falta = null; P.decir?.(""); escribir(s);
+    let pagina = null; try { pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, creyo),
+      ...renglones(s, creyo, hechos.has("ajusta_37"), T.resultado("nivel_tornillo")?.porque) }); } catch (e) { console.warn("la hoja:", e); }
+    if (esta !== tanda) return;                                          // ya empezó otra vez: esta hoja no es de la práctica de ahora
+    guardado = !!pagina; if (!pagina) { falta = { titulo: "La hoja no se guardó", texto: P.$("aviso").textContent || "Toca «Guardar en mi cuaderno» para intentarlo otra vez." }; P.decir?.(""); }      // el cuaderno dice por qué en el aviso, que se va solo: aquí se queda
+    escribir(P.estado());
   }
   P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") { guardar(); return; } const s = P.estado(), no = v.no.find((q) => q.f?.(s)); if (no) { falta = { texto: P.llenar(no.texto, s), titulo: no.titulo, agua: s.agua }; escribir(s); } else sigue(); });
   P.$("sigue2").addEventListener("click", () => { const h = actual().v.boton_2_hace; if (!h) reiniciar(); else entra(h === "repite" ? i : LISTA.findIndex((x) => x.id === h)); });
