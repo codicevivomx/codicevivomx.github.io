@@ -1184,6 +1184,7 @@ function cajaDePieza(c) {        // [x0, y0, x1, y1] en px de la ventana
   }
   return k;
 }
+new ResizeObserver(() => $("escena").style.setProperty("--brazos-alto", `${$("brazos").offsetHeight}px`)).observe($("brazos"));      // «¿Por qué?» va arriba de esa caja (separacion.css)
 function botonPorque() {         // el botón cerrado, si se ve
   const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect();
   return q?.width ? [q.left, q.top, q.right, q.bottom] : null;
