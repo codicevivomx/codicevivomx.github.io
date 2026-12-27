@@ -30,7 +30,7 @@ try {
     }
     await A.evalua("__estereo.abrirOcular()");
     for (const [predice, compara, est] of [["predice_luz", "compara_luz", { placa: "cristal", luz_arriba: false, luz_abajo: true }], ["predice_aumento", "compara_aumento", { aumento: 4 }]]) for (const cual of [0, 1, 2]) {
-      await A.evalua("__estereo.tlamatini().olvidar()"); await pon({}); if (!await alPaso(predice)) continue;
+      await A.evalua("__estereo.tlamatini().olvidar()"); await pon({}); if (!await alPaso(predice)) continue; await A.w(400);      // que la tarjeta ya sea la de este paso
       const dijo = await A.evalua(`(async () => { for (let i = 0; i < 40; i++) { const b = [...document.querySelectorAll("#pasos .paso-acciones button")].filter((x) => x.checkVisibility() && !/^\\s*Seguir/.test(x.textContent)); if (b.length > 1) { const e = b[${cual}]; if (!e) return ""; e.click(); return e.textContent; } await new Promise((r) => setTimeout(r, 100)); } return "sin opciones"; })()`);
       if (!dijo) continue;
       await A.w(300); await pon(est); if (!await alPaso(compara)) continue;
