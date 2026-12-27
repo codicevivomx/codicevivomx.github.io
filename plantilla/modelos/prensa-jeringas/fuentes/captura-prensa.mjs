@@ -4,7 +4,7 @@
 //     node plantilla/modelos/prensa-jeringas/fuentes/captura-prensa.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\prensa-capturas)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/) · CALIDAD=ligera|media|alta
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini | leer (corta: solo los dos pasos donde se lee el dinamómetro)
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini | leer (corta: solo los dos pasos donde se lee el dinamómetro) | sello (corta: la flecha en los pasos donde se leen los sellos, y dos dedos)
 // Imprime una línea por prueba («ok …» o «FALLA …») y al final «N de M pruebas bien». Tope: 25 min.
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (la punta al vaso, llenar, sacar el aire, conectar,
 // al tope, la pesa al platillo, empujar), cada error con su consecuencia y su conteo, Guíame completa (40 pasos) con toques y
@@ -491,6 +491,29 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu, controles alternativos y sonido
+// ---------------------------------------------------------------- al leer los sellos, la punta de la flecha llega al sello (no a la madera) y dos dedos acercan sin perder el paso
+if (va("sello")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800],[433,940],[1366,768]]")) {
+  await abrir(a, h, a < 600);
+  for (const [idp, que, en] of [["leer_chica", "sello_chico", "chica"], ["leer_grande", "sello_grande", "entre"], ["comparar", "sello_grande", "entre"], ["leer_chica2", "sello_chico", "entre"]]) {
+    await evalua("__prensa.abrirGuia(true)"); await w(300); await evalua(`(__prensa.empezarDe(${JSON.stringify({ ...LISTO, regla_en: en })}), true)`); await quieto();      // abrir la guía empieza de cero: el estado va después
+    await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${idp}")`)})`); await w(1300);
+    await hastaQue(async () => !(await T("viajando()")), 6000); await quieto();
+    const mide = async () => { const g = await T("guia()"), v = await T("aLaVista()"), s = await evalua(`(() => { const p = __prensa.pantalla("${que}"); return p && { x: p.x, y: p.y }; })()`); return { paso: g?.id, dx: s && v?.punta ? Math.round(v.punta[0] - s.x) : null, dy: s && v?.punta ? Math.round(s.y - v.punta[1]) : null, s }; };
+    const m = await mide(); anota(`${a}: «${idp}»: la flecha llega al sello`, m.paso === idp && m.dx !== null && Math.abs(m.dx) <= 6 && m.dy >= -2 && m.dy <= 26 && (await E("regla_en")) === en && (await E("embolo_chico_mL")) > 4.5, { ...m, regla: await E("regla_en"), chico: await E("embolo_chico_mL") });
+    await foto(`sello-${a}-${idp}.png`);
+    if (a < 600 && (idp === "leer_chica" || idp === "comparar") && m.s) {
+      const d0 = await T("camaraKit().distancia()"), pts = (d) => [{ x: m.s.x - d / 2, y: m.s.y + 30, id: 0 }, { x: m.s.x + d / 2, y: m.s.y + 50, id: 1 }];
+      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(50).slice(0, 1) }); await w(70);
+      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(50) });
+      for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(50 + 8 * k) }); await w(30); }
+      await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
+      const d1 = await T("camaraKit().distancia()"), n = await mide();
+      anota(`${a}: «${idp}»: dos dedos acercan y el paso sigue`, d1 < d0 * 0.95 && n.paso === idp, { de: +d0.toFixed(3), a: +d1.toFixed(3), paso: n.paso });
+      await foto(`sello-${a}-${idp}-dos-dedos.png`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- dos dedos, uno sobre una pieza: acerca la cámara; ni toca, ni descuelga, ni cambia de vista
 if (va("pellizco")) {
   await cel();
