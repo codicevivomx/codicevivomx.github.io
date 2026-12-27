@@ -12,7 +12,8 @@
 //                                                     También { "nodo": "x_aguja", "radio": 0.01 }, que se mueve con el modelo
 //             "dice": { "ocupado": "Ahí ya hay algo." },      qué se avisa si no se puede (los motivos de kit/maitl-nucleo.js)
 //             "modelo": "personaje" }                 otra mano registrada; sin él, la de kit/datos/manos.json. ?mano=<id> manda en las pruebas
-// Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general.
+// Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general. Con "lleva" (kit/pieza/lleva.js) y sin
+// «toma», solo se toma lo que se lleva.
 // Otra mano, sin tocar el catálogo:  conMano(tacto, { manos: { personaje: { url, aspecto, posturas, … } }, vestir })      (docs/manos.md)
 //
 // Agrega al estado: «mano_lleva» (el objeto, o "nada") y «<objeto>_en» ("mano", "aire", "mesa" o la superficie donde quedó).
@@ -25,10 +26,17 @@ import { crearMano } from "../maitl.js";
 import { crearManos, manoElegida, registrarMano, seguirMaitl } from "../manos.js";
 import { leerTacto } from "../tacto.js";
 
-const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado
+const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01, CUADRO_S = 1 / 60, RADIO_M = 0.02;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado · un cuadro
 const CSS = `
 .pz-mano { position: absolute; inset: 0; pointer-events: none; --papel: #f4f8ff; --anil: #1b2942; }
-.pz-mano-suelta { background: #ff9f1c !important; color: #0d1015 !important; }
+/* «Soltar»: de vidrio mientras se lleva algo; azul, sobre su lugar. El único azul a la vista: con algo en la mano, los demás botones van oscuros */
+.pz-mano-suelta { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .03) 52%, rgb(255 255 255 / .09)), rgb(44 62 96 / .72) !important; color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(206 224 255 / .62), inset 0 1.5px 0 1px rgb(255 255 255 / .3), 0 6px 20px rgb(4 9 20 / .34); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transition: background-color .22s ease-out, box-shadow .22s ease-out; }
+.pz-mano-suelta[data-lista] { background: var(--acento, #2f4bff) !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28), 0 6px 20px rgb(4 9 20 / .34); }
+#app[data-lleva-algo] :is(#sigue, #sigue2, #opciones button) { background: var(--pz-boton2, #1b2942); }
+@media (prefers-reduced-motion: reduce) { .pz-mano-suelta { transition: none; } }
+html[data-movimiento-reducido="si"] .pz-mano-suelta { transition: none; }
+html[data-alto-contraste="si"] .pz-mano-suelta:not([data-lista]) { background: #101b2e !important; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .pz-mano-suelta:not([data-lista]) { background: #101b2e !important; } }
 .pz-mano-suelta[data-vacia] { visibility: hidden; }
 .pz-mano > .pz-mano-suelta { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); min-height: 56px; padding: 0 28px; border: 0; border-radius: 18px; font: 700 18px/1.15 Inter, system-ui, sans-serif; pointer-events: auto; }
 .pz-mano-toma { position: absolute; left: 20px; bottom: 96px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 16px; background: #1b2942; color: #f4f8ff; font: 700 17px/1.2 Inter, system-ui, sans-serif; opacity: 0; }
@@ -46,9 +54,10 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
   const ojos = new THREE.PerspectiveCamera(), sinGirar = { target: new THREE.Vector3(), dispatchEvent() {} };
   const mirar = () => { const c = TL().camara; ojos.copy(c, false); ojos.zoom = c.projectionMatrix.elements[5] * Math.tan(c.fov * Math.PI / 360); };
   /** @type {any} */ let M = null, MANO = null, seguir = null, suelta = null, listo = null, par = null;
-  let abierta = false, reposo = 0, antes = "";
+  let abierta = false, reposo = 0, antes = "", lleva = "", cuadros = 0, ensayada = false;
+  const donde = new THREE.Vector3();      // dónde estaba lo que lleva, en el cuadro anterior
   const CASA = /** @type {Record<string, any>} */ ({}), dedos = new Map(), TECLAS = /** @type {HTMLButtonElement[]} */ ([]);
-  const toma = (/** @type {string} */ id) => !paso().toma || paso().toma.includes(id);
+  const toma = (/** @type {string} */ id) => { const p = paso(); return p.toma ? p.toma.includes(id) : !p.lleva || p.lleva.que === id; };
   const fuerza = (/** @type {number} */ v) => Math.min(1, Math.max(0.1, (v || 0) / GOLPE)), avisar = (/** @type {string} */ que, /** @type {any} */ o, f = 0.3) => P.momento({ que, donde: o.id, fuerza: f }), explica = (/** @type {any} */ _o, /** @type {string} */ m) => { if (D.dice?.[m]) P.decir(D.dice[m]); };
   const superficies = () => (D.superficies || []).map((/** @type {any} */ s) => { if (s.nodo) nodo(s.nodo).getWorldPosition(v3); else v3.fromArray(s.en); return { ...s, x: v3.x, y: v3.y + (s.sube || 0), z: v3.z, tol: s.tol ?? 0.012 }; });
   const loQueSeLee = () => (paso().ve || D.ve || []).map((/** @type {any} */ q) => (q.nodo ? { ...q, ...nodo(q.nodo).getWorldPosition(v3) } : q));
@@ -95,14 +104,28 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     const N = M.nucleo, deja = N.soltar; N.soltar = () => (abierta ? deja() : false);
     MANO.hayQueVer(loQueSeLee, ojos); seguir = seguirMaitl(MANO, M, ojos);
   }
+  /** la mano viaja pegada a lo que lleva: kit/manos.js suaviza su lugar (≈ 40 ms) y, sin esto, los dedos se atrasaban y lo atravesaban (hasta 18 mm al tomarlo) */
+  function pegada(/** @type {any} */ o) { if (o && o.id === lleva && MANO.raiz.visible) MANO.raiz.position.add(v3.set(o.x, o.y, o.z).sub(donde)); lleva = o ? o.id : ""; if (o) donde.set(o.x, o.y, o.z); }
+  /** la mano y lo que Maitl enseña al tomar algo se dibujan una vez antes, con la pieza quieta: estrenar sus materiales detiene la página y caía justo al tomar.
+   * El cuadro bueno se pinta encima ahí mismo: el ensayo nunca llega a la pantalla */
+  function ensayar() {
+    ensayada = true; const E = TL().escena, todo = [...E.children, ...(E.getObjectByName("maitl_ayudas")?.children || [])].filter((/** @type {any} */ x) => !x.visible); for (const x of todo) x.visible = true;
+    try { TL().TLA.dibujar(); } finally { for (const x of todo) x.visible = false; TL().TLA.dibujar(); }
+  }
+  /** el lugar que tiene debajo lo que se lleva, si ahí se puede dejar. Con "lleva" en el paso, solo cuenta el suyo */
+  function sobre() {
+    const id = M?.sostiene(), o = id && M.nucleo.objeto(id), l = paso().lleva; if (!o) return null;
+    return superficies().find((/** @type {any} */ s) => (!l || (l.que === id && l.a === s.id)) && Math.hypot(o.x - s.x, o.z - s.z) < (s.radio || RADIO_M) && (s.varios || !IDS.some((q) => q !== id && M.nucleo.objeto(q).estado === "quieto" && M.nucleo.objeto(q).sobre === s.id))) || null;
+  }
   function pintarBoton() {
     const vacia = !M.sostiene(); if (suelta.hidden !== (vacia && !IDS.some(toma))) suelta.hidden = !suelta.hidden;
-    if (("vacia" in suelta.dataset) !== vacia) { if (vacia) suelta.dataset.vacia = ""; else delete suelta.dataset.vacia; }
+    if (("vacia" in suelta.dataset) !== vacia) { if (vacia) suelta.dataset.vacia = ""; else delete suelta.dataset.vacia; if (vacia) delete P.$("app").dataset.llevaAlgo; else P.$("app").dataset.llevaAlgo = ""; }
+    const lista = !vacia && !!sobre(); if (("lista" in suelta.dataset) !== lista) { if (lista) suelta.dataset.lista = ""; else delete suelta.dataset.lista; }
     TECLAS.forEach((b, k) => { const no = !vacia || !toma(IDS[k]); if (b.hidden !== no) b.hidden = no; });
   }
 
   return {
-    nombre: "mano", soltar, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(),
+    nombre: "mano", soltar, sobre, get preparada() { return ensayada; }, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
     conectar() { if (TL()) listo = TL().listo.then(armar); else problemas.push("hace falta el dibujo (Tlahcuilo)"); }, get listo() { return listo; },
     abre() { if (MANO) setTimeout(() => MANO.cargar(), 800); },      // después del arranque: no pesa en él
     estado() {
@@ -113,12 +136,17 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     paso(/** @type {number} */ ms) {
       if (!M) return; mirar();
       const m = M.nucleo.mano; if (m) m.pone = false;                  // apoyarlo en algo no lo suelta
-      const dt = Math.min(0.1, ms / 1000), movio = M.cuadro(dt), o = m && M.nucleo.objeto(m.id), va = o ? `${o.x.toFixed(5)} ${o.y.toFixed(5)} ${o.z.toFixed(5)}` : ""; pintarBoton(); pesar();
+      // al tomar y al soltar el tiempo arranca de a poco: venía de un reposo, y ese primer cuadro lo subía 5 cm de golpe
+      cuadros = (m ? m.id : "") === lleva ? cuadros + 1 : 1;
+      const dt = Math.min(0.1, ms / 1000, CUADRO_S * cuadros), movio = M.cuadro(dt), o = m && M.nucleo.objeto(m.id), va = o ? `${o.x.toFixed(5)} ${o.y.toFixed(5)} ${o.z.toFixed(5)}` : ""; pintarBoton(); pesar();
       reposo = (o ? va !== antes || M.gesto() : movio) || TL().moviendo ? 0 : reposo + ms; antes = va;
-      if (o && reposo > REPOSO_MS) return;
+      pegada(o); if (o && reposo > REPOSO_MS) return;
+      if (!ensayada && !o && MANO.lista && !MANO.visible && reposo > 300) ensayar();
       seguir(); if (MANO.paso(dt) || movio) TL().pedir();
     },
-    alPaso() { M?.cerrarGesto(); },                                    // la cámara viaja: el dedo ya no arrastra, lo tomado sigue en la mano
+    /** el platillo ya se movió en este cuadro: lo que tiene encima va con él antes de que Tlahcuilo dibuje */
+    dibujar() { if (M?.acompanar()) TL().pedir(); },
+    alPaso() { M?.cerrarGesto(); if (M) pintarBoton(); },                                    // la cámara viaja: el dedo ya no arrastra, lo tomado sigue en la mano. «Soltar» sale o se va antes de que Tlahcuilo mida el hueco
     pausa(/** @type {boolean} */ si) { if (si) { M?.cerrarGesto(); dedos.clear(); par = null; } },
     reinicio() {
       if (!M) return; const con = M.sostiene();

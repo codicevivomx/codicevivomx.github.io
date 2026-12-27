@@ -62,8 +62,14 @@
 @media (max-width: 380px) and (max-aspect-ratio: 1/1) {
   .separacion .escena.porque-der:has(#pasos:not([hidden], .minimizada)) .zona-conocer:has(> .cv-porque:not(.abierto, .urge)):not(:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden]))) { left: auto; right: 12px; }
 }
+/* 26 dic: en celular «¿Por qué?» se encimaba con la lectura de los brazos cuando su texto ocupa tres renglones: va arriba de su altura real (--brazos-alto, en separacion.js) */
+@media (max-aspect-ratio: 1/1) {
+  .separacion .zona-conocer:has(> .cv-porque:not(.abierto)):not(:has(> .ficha:not([hidden]))) { bottom: calc(var(--abajo) + max(134px, 94px + var(--brazos-alto, 0px))); }
+}
 /* 360 px: que quepan los dos de la fila */
-@media (max-width: 380px) { .m-alternativos summary { padding: 0 8px; } .brazos { max-width: calc(100% - 204px); } }
+@media (max-width: 380px) { .m-alternativos summary { padding: 0 8px; } }
+/* 27 dic: «Controles alternativos» en dos renglones le deja lugar a la lectura de los brazos: cabe en dos y «¿Por qué?» no sube sobre la balanza */
+@media (max-width: 400px) and (max-aspect-ratio: 1/1) { .m-alternativos summary { box-sizing: border-box; width: 108px; padding: 0 8px; justify-content: center; text-align: center; line-height: 1.15; } .brazos { max-width: calc(100% - 136px); } }
 
 /* 11 dic (Gato, en su cel): al dejar el dedo sobre un frasco el celular no debe seleccionar texto ni abrir su menú */
 .escena, .escena canvas { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

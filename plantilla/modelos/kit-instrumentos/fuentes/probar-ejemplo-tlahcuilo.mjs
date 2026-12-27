@@ -28,6 +28,8 @@ try {
     for (const nivel of ["alta", "deluxe", "ligera"]) {
       const p = await centro(`#niveles [data-nivel="${nivel}"]`); await A.toque(p[0], p[1], 200);
       ok(p[3] >= 44 && await espera(`__ejemplo.T.nivel === "${nivel}" && !__ejemplo.T.cambiando`, 60000), `«${nivel}» entra al tocarlo`); await A.w(600);
+      const c = await j(`(() => { const L = (t) => { const [r, g, b] = t.match(/[\\d.]+/g).map((v) => { v = +v / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, s = getComputedStyle(document.querySelector('#niveles [aria-pressed="true"]')), a = L(s.color), b = L(s.backgroundColor); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); })()`);
+      ok(c >= 4.5, `el botón elegido se lee (contraste ${c.toFixed(1)})`);
       const y = await j("__ejemplo.T.nodos.micro_platina.position.y");
       ok(Math.abs(y - y0.nodo) < 1e-9, "y la platina sigue donde estaba");
       const n = await A.evalua(PINTADO); ok(n > 200, `el modelo se ve (${n} de 4096 puntos con dibujo)`);

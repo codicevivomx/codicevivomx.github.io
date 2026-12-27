@@ -42,7 +42,7 @@ const mano = {
   altura: 0.2, ve: [{ de: [-0.1, 0.2736, 0.0125], a: [-0.1, 0.3736, 0.0125], radio: 0.0125, lee: true }],
   dice: { ocupado: "Ahí ya hay un cilindro.", aqui_no: "Ahí no se puede dejar." }, ...(Q.get("otra") ? { modelo: "prueba" } : {}),
 };
-const cilindro = (masa_g, material) => ({ material, masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0, 0.03, 0], postura: "mango", eje: [0, 1, 0], desde: [0.9, 0, 0.4] }] });
+const cilindro = (masa_g, material) => ({ material, masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0.0005, 0.0315, 0.0048], postura: "puño", desde: [0.9, 0.1, -0.3] }] });
 const tacto = {
   version: 1, pieza: "mano-molde", nota: "Ejemplo. Las masas son las de dinamometro-molde.json; lo fijo, medido en su modelo.", mesa: { x: [-0.2, 0.2], z: [-0.12, 0.2] },
   inventario: [{ id: "aluminio", zona: "trabajo", casa: [-0.137, 0, 0.125] }, { id: "laton", zona: "trabajo", casa: [-0.063, 0, 0.125] }],
@@ -61,7 +61,7 @@ const datos = {
   ],
   ...(Q.get("sin") ? {} : { mano }),
 };
-const manos = { prueba: { url: { ligera: "manos/mano2.glb", alta: "manos/mano2.glb" }, aspecto: "propio", color: "E0A07A", posturas: { pellizco: "pellizcar", mango: "mango" } } };
+const manos = { prueba: { url: { ligera: "manos/mano2.glb", alta: "manos/mano2.glb" }, aspecto: "propio", color: "E0A07A", posturas: { pellizco: "pellizcar", "puño": "apretar" } } };
 crearPieza({ id: "mano-molde", datos, motores: [conTlahcuilo({ ...niveles, niveles: Object.fromEntries(Object.entries(niveles.niveles).map(([k, v]) => [k, { ...v, archivo: DE + v.archivo }])) }, { alArmar: dorado }),
   conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conMano(tacto, { manos })] });
 </script>

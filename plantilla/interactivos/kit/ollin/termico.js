@@ -38,6 +38,9 @@ export const T_REF = 273.15, SIGMA = 5.67e-8, LN10 = 2.302585092994046;
 // una escala: 1 = BURBUJEO_G_S gramos de vapor por segundo (≈ 450 W que se van en hervir agua; hervor fuerte de un vaso
 // de laboratorio). Sin hervir es 0 aunque haya evaporación de superficie.
 export const BURBUJEO_G_S = 0.2;
+// lo que queda por redondeo al vaciar algo que recibe y suelta en los mismos cuadros (~1e-15 g) cuenta como vacío: con él la temperatura
+// salía absurda y se apartaba la cosa con lo que traía (1.8.1, 27 dic, lo halló G). J/K; un picogramo de sal es 9e-13
+const NADA_J_K = 1e-12;
 const R_GAS = 8.314462618, M_PROPANO_G_MOL = 44.097;   // J/(mol·K) y g/mol: densidad del gas LP (como propano) por gas ideal
 const M_MIN = 1e-6;                       // kg: con menos líquido el contenido se da por seco, con su asiento (§2.6)
 const T_MIN = 1, T_MAX = 5000;            // K: rango válido declarado
@@ -52,7 +55,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.7.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.8.1", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -160,6 +163,8 @@ export const termico = {
       antE: f64(NS * 3), antV: f64(NS * 3), sol: /** @type {number[][][]} */ ([]),
       // calibración
       hPel: noNeg(t.h_pelicula_W_m2K, "termico.h_pelicula_W_m2K"), hSeco: noNeg(t.h_seco_W_m2K, "termico.h_seco_W_m2K"), ke: noNeg(t.k_e_kg_s_m2_Pa, "termico.k_e_kg_s_m2_Pa"), kd: noNeg(t.k_d_1_s, "termico.k_d_1_s"),
+      // disolver (1.8.0, 26 dic, pedido de G): opcional, dos velocidades propias. Sin esto, revolver solo duplica «k_d_1_s», la misma cuenta de siempre bit por bit
+      dis: t.disolver ? { quieta: noNeg(t.disolver.quieta_1_s, "termico.disolver.quieta_1_s"), revuelta: noNeg(t.disolver.revuelta_1_s, "termico.disolver.revuelta_1_s") } : null,
       util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: (noNeg(t.flama.factor_calada, "termico.flama.factor_calada"), noNeg(t.flama.factor_sopla, "termico.flama.factor_sopla"), noNeg(t.flama.sopla_apaga_s, "termico.flama.sopla_apaga_s"), t.flama), cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
       zonaAzul_K: T_REF + datos.flama.azul_punta_C.valor_min,
       cono: t.flama.cono ? { radio: noNeg(t.flama.cono.radio_m, "termico.flama.cono.radio_m"), rapidez: noNeg(t.flama.cono.rapidez_max, "termico.flama.cono.rapidez_max"), pared: noNeg(t.flama.cono.pared_m, "termico.flama.cono.pared_m"), punta: noNeg(t.flama.cono.punta_m, "termico.flama.cono.punta_m") } : null,
@@ -284,7 +289,7 @@ export const termico = {
       }
       C[i] = c;
       if (c !== c) { e[m.o_temperatura_K + i] = c; continue; }                 // dato roto: el invariante lo atrapa
-      if (!(c > 0)) {                                                           // contenido vacío: no es un nodo
+      if (!(c > NADA_J_K)) {                                                           // contenido vacío: no es un nodo
         e[m.o_hirviendo + i] = 0; e[m.o_racha + i] = 0; e[m.o_vapor_kg_s + i] = 0;
         if (tipo[i] === 1 && e[m.o_hierve + i]) { e[m.o_hierve + i] = 0; ctx.emitir(m.evs.deja_de_hervir, de[i], 0); }
         continue;
@@ -415,7 +420,7 @@ export const termico = {
             const dis = e[casM[s * 3 + 1] + i], sol = e[casM[s * 3 + 2] + i]; if (!(dis > 0) && !(sol > 0)) continue;
             const max = solubilidad(m.sol[s], tC) * agua / 100;
             if (dis > max) { ctx.mover(m.cuCri[i * NS + s], dis - max); sat = 1; }
-            else if (sol > 0 && m.kd > 0) { let d = m.kd * (1 + e[m.o_agitacion + i]) * (1 - dis / max) * sol * dt; if (d > max - dis) d = max - dis; if (d > 0) ctx.mover(m.cuDis[i * NS + s], d); if (dis + d >= max * 0.999999999) sat = 1; }
+            else if (sol > 0 && (m.dis || m.kd > 0)) { let d = (m.dis ? m.dis.quieta + (m.dis.revuelta - m.dis.quieta) * e[m.o_agitacion + i] : m.kd * (1 + e[m.o_agitacion + i])) * (1 - dis / max) * sol * dt; if (d > max - dis) d = max - dis; if (d > 0) ctx.mover(m.cuDis[i * NS + s], d); if (dis + d >= max * 0.999999999) sat = 1; }
             else if (dis >= max * (e[m.o_saturado + i] ? 0.98 : 0.999999999)) sat = 1;
             if (e[casM[s * 3 + 2] + i] > 0 && dis >= max * 0.98) cris = 1;
           }
@@ -842,7 +847,7 @@ function derivarTodo(ctx, e) {
   for (let i = 0; i < N; i++) {
     if (m.tipo[i] !== 1 || e[ctx.oCuar + i]) continue;
     const c = capacidad(m, e, i);
-    e[m.o_temperatura_K + i] = c > 0 ? T_REF + sensible(m, e, i) / c : e[m.o_temperatura_K + m.de[i]];
+    e[m.o_temperatura_K + i] = c > NADA_J_K ? T_REF + sensible(m, e, i) / c : e[m.o_temperatura_K + m.de[i]];
     let liq = 0; for (let s = 0; s < NS; s++) liq += e[m.casM[s * 3] + i];
     if (liq > M_MIN) e[m.o_ebullicion_K + i] = ebullicion(ctx, m, e, i, e[m.xAmb + 1]);
   }

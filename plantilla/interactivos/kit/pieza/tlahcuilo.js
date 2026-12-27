@@ -64,7 +64,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   function hueco() {
     const W = lienzo.clientWidth, H = lienzo.clientHeight, r = (/** @type {string} */ x) => { const e = P.$(x); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect() : null; }, d = r("dice");
     if (W >= 900) { const x = (d ? d.right : 0) + 44; return { x, y: 76, w: W - x - 24, h: H - 100 }; }
-    const abajo = Math.min(H - 14, ...["opciones", "lector", "sigue", "sigue2", "cargando"].map((x) => { const q = r(x); return q ? q.top - 12 : H; })), y = (d ? d.bottom - 14 : 0);
+    const abajo = Math.min(H - 14, ...["opciones", "lector", "soltar", "sigue", "sigue2", "cargando"].map((x) => { const q = r(x); return q ? q.top - 12 : H; })), y = (d ? d.bottom - 14 : 0);
     return { x: 14, y, w: W - 28, h: Math.max(120, abajo - y) };
   }
   function buscaPose(/** @type {any} */ v0) {
@@ -113,7 +113,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   TLA = crearTlahcuilo({
     manifiesto, renderer, escena, camara, calidad: CAL, pedirCuadro: () => { sucio = true; },
     leer: (/** @type {ArrayBuffer} */ datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (/** @type {any} */ g) => ok(g.scene), mal)),      // los paquetes de Blender vienen con meshopt
-    ocupado: () => !!P.motores?.Maitl?.ocupado(),                      // no cambia de nivel con un dedo abajo
+    ocupado: () => !!(P.motores?.Maitl?.ocupado() || P.motores?.mano?.ocupado()),      // no cambia de nivel con un dedo abajo ni con algo en la mano
     cuerpoDe: deQueNodo, ...(alArmar ? { alArmar } : {}), ...(P.datos.cuerpo.sombra ? { sol: SOL } : {}),
     alCambiar() { marcarNivel(); sucio = true; },
   });
