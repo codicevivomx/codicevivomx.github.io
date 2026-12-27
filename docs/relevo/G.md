@@ -1,4 +1,4 @@
-# Relevo · carril G (cierre del 26 dic 2026)
+# Relevo · carril G (cierre del 27 dic 2026, turno de noche)
 
 Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volver, espera el encargo del coordinador nuevo.**
 
@@ -13,6 +13,8 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 | `arreglo/dinamometro-flecha` | `R\flecha` | `671fa14a` | Unida por D |
 | `arreglo/prensa-leer-360` | `R\prensa-360` | `986d1f6b` | Unida por D |
 | `conectar/dinamometro` · `conectar/prensa-jeringas` | `R\conectar` · `R\conectar-prensa` | `f368d227` · `203d92e2` | Unidas por D. `turno.mjs` corre desde `R\conectar` |
+| `piezas/la-sal` | `R\la-sal` | el último de la rama | La práctica. Sin unir: espera a Gato |
+| `arreglo/prensa-noche` | `R\prensa-noche` | `270a8b77` | Flecha al sello, 18 de 18 a 360, 433 y 1366. Sin unir |
 | `prototipos/G-casa` | `R\casa` | `9dacd02d` | En pausa hasta el 26 feb 2027 |
 
 **Sin subir, a propósito:** T (guiones, capturas y copias de otros carriles) y `R\prueba-rayas` (6 archivos cambiados de una prueba vieja; el arreglo bueno ya llegó por A). Nada de eso se borra sin permiso.
@@ -22,15 +24,16 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 - Dinamómetro de cerca y flecha de lado (dinamómetro y prensa): aprobados.
 
 ## A medias
-1. **«La sal que ya no se ve»**, meta 6 ene. Datos, textos, echar y revolver listos en `docs/propuestas/la-sal/`; sin construir. D ya dio el commit: `8ae79a2f` en `integracion/ronda-4` (27 dic), con llevar, equilibrar y la sal en Ollin; ahí están también `kit/sal.js` (C) y `kit/escribe.js` (E). Revisado sin Chrome: funciona con mis manos (`probar-molde.mjs`). **Siguiente paso:** que Gato diga «empieza». Luego, copia nueva desde ronda-4 en `R`, `npm run pieza:nueva` y pasar ahí `la-sal.json`, `manos.js` y `secreto.js`. La sal dibujada es la de C (`conectar/sal`, `kit/sal.js`), que reemplaza a mi `granos.js`: no hagas otra. Sigue `T\sal\tiempos.txt`: cuánto tardas, líneas propias y qué le faltó al molde.
+1. **«La sal que ya no se ve»**, meta 6 ene: construida y jugable de principio a fin. **Falta que Gato la juegue y apruebe los textos** (`docs/propuestas/la-sal/textos-para-gato.md`, en su rama). Tiempos, líneas y pedidos al molde: «Registro de la fábrica», en `docs/propuestas/practica-con-el-molde.md`.
 2. **Después de la fábrica:** los gramos cortados del lado derecho del dinamómetro a 360.
-3. **Anotado por D para G, sin revisar si sigue:** en la prensa, la flecha de los pasos 9 y 15 señala madera y no el sello; y si el primer dedo cae en una pieza, dos dedos no acercan.
+3. **Prensa:** la flecha de los pasos 9 y 15 ya señala el sello, en `arreglo/prensa-noche`, sin unir. Dos dedos sí acercan, probado en los pasos 9 y 15; no probé empezar el gesto justo sobre una pieza.
 4. **En espera:** vuelo y pulir Templo Mayor. Lista de archivos sin uso, en el archivo.
 
 ## Qué se probó
 - **Chrome:** presentación, práctica completa a 360, 433, 1366 y 1920: TODO BIEN, consola limpia. A 360 sin tarjeta gráfica (unos 8 cuadros por segundo al jalar) salen los seis nombres.
 - **Node, 26 dic:** las cuatro pruebas de la sal, TODO BIEN; `kit/sal.js` es igual en `8115bc71` y `db95a41f`.
-- **NO visto:** celular real, sonido y movimiento; la sal en Chrome; en el equipo lento, la foto de «Gancho» (solo su registro, 3.2 s).
+- **La sal, 27 dic:** jugada completa con el dedo simulado a 360, 433, 1366 y 1920; la sal, cuadro por cuadro a 433.
+- **NO visto:** celular real, sonido con oído y movimiento en vivo; la sal sin tarjeta gráfica, en Safari y equilibrada solo con el dedo hasta 8.0 (la prueba pone el último tramo); en el equipo lento, la foto de «Gancho» (solo su registro, 3.2 s).
 
 ## Decisiones de Gato vigentes
 - **Fábrica:** abierta el 31 dic (margen, 3 ene) y probada el 6 ene. En Chrome pasa D; luego C, E y B; después G con «La sal». Turnos de menos de 10 minutos; si algo falla, se repite solo ese paso. En esas cinco piezas, solo arreglos.
@@ -42,6 +45,8 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 - Reportes cortos: qué hago, qué recibí que no era mío, «DECISIÓN PARA GATO».
 
 ## Errores que ya costaron tiempo
+- **Un `//` metido a media línea anuló el resto** y ni el lint ni la prueba lo vieron: solo la captura.
+- **`npm run tipos` sin TypeScript instalado falla en silencio** si solo se mira la última línea. Hay que ver su código de salida.
 - **Contar tiempo sin mirar la pantalla:** en equipos lentos los nombres no salían. Cuenta cuadros ya dibujados.
 - **Frenar el procesador no imita la nube** (corrió a 61 cuadros): usa `SIN_GPU=1`.
 - **Prueba en verde no es verse bien:** abre cada captura a tamaño completo. Medir la cámara tampoco prueba que la imagen cambió.

@@ -141,5 +141,26 @@ Todo sale de `kit/sal.js`, que hace C para el 3 de enero. Esta práctica no llev
 | Echar y revolver, con su prueba | unos 8 min | 59 (`manos.js`) |
 | Movimiento de los granos, con su prueba | unos 2 min | 43 (`granos.js`); podría servirle a Separación |
 | Textos y prueba de no adelantarse | unos 3 min | 0; la prueba (`secreto.js`, 20) sirve a cualquier práctica |
+| **27 dic.** Construirla con `pieza:nueva`: datos, tacto, página y conector propio | 12 min | 163 (`propio.js`) + 66 (`manos.js`) + 29 (`la-sal.js`) + 12 de CSS |
+| Recorrido completo con el dedo, para probarla (`jugar-la-sal.mjs`) | unos 20 min | 53, solo de prueba |
+| Verla en Chrome y corregir, 11 vueltas | unos 20 min de Chrome repartidos en 3 h; el resto fue corregir y esperar turno | +61 en `propio.js`, +5 de CSS |
+
+**Total propio de la pieza:** 336 líneas (`propio.js` 224, `manos.js` 66, `la-sal.js` 29, CSS 17). Lo demás son datos.
+
+**Lo que más tardó:** que la cucharadita obedeciera al dedo (4 vueltas de 11). Tres causas distintas: Maitl corta el evento del dedo, el agitador contaba como un sólido de 20 cm dentro del vaso, y Maitl apunta dos veces por toque.
+
+**Qué le faltó al molde el 27 dic** (pedido a D; mientras, vive en `propio.js` con su nota para quitarlo):
+1. **El dedo mientras se lleva algo.** Un aviso «mueve» para el conector propio. Hoy envuelvo `apuntar`, `mover` y `desapuntar` del núcleo.
+2. **El camino bajo el dedo:** que la altura de lo que se lleva cambie entre dos lugares.
+3. **Por dónde se agarra** cada cosa (mango, no centro) y que la mano gire con ella.
+4. **Un sólido dentro de otro** no debería estorbar al que llega por arriba.
+5. **La marca en una regla acostada:** `conMarca` solo sabe escalas de pie.
+6. **La aguja de cerca:** su rótulo cae sobre el vaso a 433 y sobre los botones a 360.
+7. **El lugar del texto, fijo mientras se lleva algo:** si el texto pierde un renglón, la cámara se recorre con el dedo a medio camino.
+8. **La guía de puntos** vuelve a salir un instante al soltar algo que ya no hace falta.
+9. **`sinJuntar` desde la pieza,** para sacar el agua de la malla quieta.
+10. **La caja de escribir** (`kit/escribe.js`) como conector.
+11. **Deluxe:** la tinta rodea cada grano del frasco y la sal parece con pimienta. Toca también a la balanza (es su modelo).
+12. **`pieza:nueva`** deja cambiados los armados de otras piezas; y `npm run tipos` no avisa que falta TypeScript ni revisa el código de las piezas.
 
 **Qué le faltó al molde hasta ahora:** presentar el instrumento (lo hizo G el 25 dic, a prueba), llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. También: mover solo la pesita fina, un botón que espera a la aguja, y revisar que ningún texto diga la respuesta antes. Al motor: disolver distinto en agua quieta y revuelta.
