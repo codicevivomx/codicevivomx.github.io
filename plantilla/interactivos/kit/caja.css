@@ -144,6 +144,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: calc(100% + 104px); }
   body.ax .pasos-min { right: 60px; }
   body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
+  body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
   body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
   body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
