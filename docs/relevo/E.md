@@ -4,7 +4,19 @@
 
 ## Qué hago ahora
 
-**Nada, hasta que Gato lo pida.** La fábrica abre el 10 de enero (límite, el 17). Lo de abajo tiene fecha.
+**La fábrica abre el 31 de diciembre (margen, 3 de enero).** Encargo del 26 dic: tres arreglos, cada uno en su rama desde ronda-4 (`6cddc3f6`). Los tres están subidos y **sin ver en Chrome**: los prueba el coordinador en la nube.
+Desde el 4 de enero la probeta la trabaja A. El cuaderno, todavía no.
+
+| Rama | Commit | Carpeta | Comando |
+|---|---|---|---|
+| `arreglo/lectura-ph-termometro` | `ba78a4c1` | `.wt-lectura` | `node plantilla/modelos/kit-instrumentos/fuentes/revisar-lectura.mjs ph termometro` |
+| `arreglo/probeta-atajo` | `f1c20b9a` | `.wt-atajo` | `node plantilla/modelos/probeta-modelo/fuentes/probar-mide.mjs 360,740,1,calidad=ligera` (y `433,872,1,`). Sin Chrome: `probar-numeros.mjs`, en verde |
+| `arreglo/prueba-por-que` | `a3255cbf` | `.wt-porque` | `SOLO=balanza node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs <carpeta>`; luego sin `SOLO` |
+
+**Avisos de lectura.** Eran 162 (pH) y 85 (termómetro). 246 de los 247 son del proyector, y 245 son una sola cosa: letra de 16 a 23 px donde se piden 24.
+- De las piezas, ya corregidos: 74 del pH y 25 del termómetro. Dos de esos 74 eran «Ajustes» detrás de la tabla abierta: ahora la revisión lo esconde, como a los demás botones de atrás.
+- Quedan 148 (88 y 60, contados sobre la medida del 25 dic). **Son del kit y no los toqué:** `kit/demo.css`, el bloque `@media (min-width: 1600px)` que empieza en la línea 719. Ahí van de 16 a 24 px: `.vistas button`, `.acciones`, `.boton`, `.sonido-btn`, `.estado`, `.laminilla-btn`, `.pista`, `#rotulos .rotulo`, `.guia-texto`, `.o-barra .boton`, `.paso-num`, `.paso-texto`, `.etiqueta`, `.conocer-banda`, la ficha y `.aviso`.
+- Para D: poner **25 px, no 24** (con 24 la medida da 23.9). Por cuentas, los botones caben sin ensanchar el panel. Cuidado con `#rotulos .rotulo`: en el Guíame del pH, «Limón» y «Agua con jabón» se encimarían unos 10 px.
 
 ## Ramas y carpetas (todo subido)
 
@@ -22,8 +34,8 @@
 ## Terminado y a medias
 
 - **Probeta nueva.** Gato dijo que sí el 26 dic: sustituye a la vieja en el catálogo, y la piedra se queda pegada al dedo. D ya la unió (`6cddc3f6`) y dice que pasa a 360 y 433. Siguiente paso: ninguno; falta verla ya unida en PC, proyector y celular real.
-- **Pendiente, sin corregir:** el atajo del maestro a «Pon 37» (`?desde=vierte_37`) deja sin pirita ni oro el último paso: dice 8 y 2 mL y los tubos solo tienen agua. Empezar en `practica.js` y en `al_empezar` de los pasos (`probeta-modelo.json`). Hacerlo en rama nueva desde ronda-4, cuando Gato lo pida.
-- **pH y termómetro:** el código está unido. Gato no los ha jugado. Siguiente paso, después de abrir la fábrica: `npm run revisar:lectura`; D contó 162 avisos del pH y 85 del termómetro. Corregirlos en rama nueva desde ronda-4.
+- **Atajo del maestro a «Pon 37»:** corregido en `arreglo/probeta-atajo`. En el último paso la pirita y el oro bajan solos; por el camino de siempre no se mueven. **Sin corregir, visto en el código:** si por el atajo se toca «Guardar en mi cuaderno», la hoja dice que la piedra y el tornillo ocupan 0 mL, porque nunca se metieron. Lo decide Gato.
+- **pH y termómetro:** el código está unido. Gato no los ha jugado. Los avisos de lectura, arriba.
 - **Del 4 al 10 de enero, sonidos.** A pone los seis calculados en su rama. Yo reviso los diez cambios de la probeta antes de que D los una: `docs/propuestas/sonidos-cambios-por-dueno.md`, en `motores/caquiztli-objetos`.
 - **Después de abrir la fábrica, cuaderno** (`kit/cuaderno.js` y `.css`):
   1. Con el menú del navegador se imprimen los botones y el recuadro azul: las reglas de la hoja solo se activan con `data-cv-imprime`. Debe salir limpia de las dos formas.
