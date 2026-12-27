@@ -495,11 +495,11 @@ if (va("prueba")) {
 if (va("sello")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800],[433,940],[1366,768]]")) {
   await abrir(a, h, a < 600);
   for (const [idp, que, en] of [["leer_chica", "sello_chico", "chica"], ["leer_grande", "sello_grande", "entre"], ["comparar", "sello_grande", "entre"], ["leer_chica2", "sello_chico", "entre"]]) {
-    await limpio({ ...LISTO, regla_en: en }); await evalua("__prensa.abrirGuia(true)"); await w(300);
+    await evalua("__prensa.abrirGuia(true)"); await w(300); await evalua(`(__prensa.empezarDe(${JSON.stringify({ ...LISTO, regla_en: en })}), true)`); await quieto();      // abrir la guía empieza de cero: el estado va después
     await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${idp}")`)})`); await w(1300);
     await hastaQue(async () => !(await T("viajando()")), 6000); await quieto();
     const mide = async () => { const g = await T("guia()"), v = await T("aLaVista()"), s = await evalua(`(() => { const p = __prensa.pantalla("${que}"); return p && { x: p.x, y: p.y }; })()`); return { paso: g?.id, dx: s && v?.punta ? Math.round(v.punta[0] - s.x) : null, dy: s && v?.punta ? Math.round(s.y - v.punta[1]) : null, s }; };
-    const m = await mide(); anota(`${a}: «${idp}»: la flecha llega al sello`, m.paso === idp && m.dx !== null && Math.abs(m.dx) <= 6 && m.dy >= -2 && m.dy <= 26, m);
+    const m = await mide(); anota(`${a}: «${idp}»: la flecha llega al sello`, m.paso === idp && m.dx !== null && Math.abs(m.dx) <= 6 && m.dy >= -2 && m.dy <= 26 && (await E("regla_en")) === en && (await E("embolo_chico_mL")) > 4.5, { ...m, regla: await E("regla_en"), chico: await E("embolo_chico_mL") });
     await foto(`sello-${a}-${idp}.png`);
     if (a < 600 && (idp === "leer_chica" || idp === "comparar") && m.s) {
       const d0 = await T("camaraKit().distancia()"), pts = (d) => [{ x: m.s.x - d / 2, y: m.s.y + 30, id: 0 }, { x: m.s.x + d / 2, y: m.s.y + 50, id: 1 }];
