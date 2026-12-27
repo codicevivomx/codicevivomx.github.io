@@ -34,7 +34,8 @@ body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda butt
 @media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
 body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
 body.ax .aviso-x { width: var(--toque); height: var(--toque); right: 2px; color: var(--tinta); opacity: 1; }
-body.ax .portada summary { padding: 0 var(--s4); text-decoration: none; color: var(--v-tinta); }
+body.ax .portada summary { display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--s4); text-decoration: none; color: var(--v-tinta); }
+body.ax .laminilla-guia summary { min-height: var(--toque); }
 body.ax :is(.alternativos, .preparar) > summary:not(.o-btn) { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
 body.ax .escena > :is(.alternativos, .preparar) { border-radius: var(--r-control); }
 body.ax :is(.cerrar, .aviso-x, .pasos-min) { font-size: calc(22px * var(--e)); }
@@ -178,6 +179,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax #app:has(.laminilla-btn) .pasos { top: max(214px, calc(var(--barra-abajo, 0px) + 13px)); }
   body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido, .o-zona-mandos) { gap: 13.5px; }
   body.ax .escena > .preparar { left: 14px; }
+  body.ax .barra-fila { gap: 13.5px; } body.ax .sonido-btn { right: 670px; }
   body.ax .escena .ficha { padding-right: calc(var(--toque) + 26px); }
   body.ax #app:has(#ocular:not([hidden])) .sonido-btn { left: 14px; top: 14px; }
   body.ax :is(.escena .aviso, .o-aviso) { min-height: 80px; padding-left: 76px; }
