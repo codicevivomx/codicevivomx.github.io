@@ -32,8 +32,8 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 ## Qué se probó
 - **Chrome:** presentación, práctica completa a 360, 433, 1366 y 1920: TODO BIEN, consola limpia. A 360 sin tarjeta gráfica (unos 8 cuadros por segundo al jalar) salen los seis nombres.
 - **Node, 26 dic:** las cuatro pruebas de la sal, TODO BIEN; `kit/sal.js` es igual en `8115bc71` y `db95a41f`.
-- **La sal, 27 dic:** jugada completa con el dedo simulado a 360, 433, 1366 y 1920; la sal, cuadro por cuadro a 433.
-- **NO visto:** celular real, sonido con oído y movimiento en vivo; la sal sin tarjeta gráfica, en Safari y equilibrada solo con el dedo hasta 8.0 (la prueba pone el último tramo); en el equipo lento, la foto de «Gancho» (solo su registro, 3.2 s).
+- **La sal, 27 dic:** jugada completa con el dedo simulado a 360 (ligera), 433 y 1366 (alta) y 1920 (deluxe) sobre el código final (`05881062`): TODO BIEN, consola limpia, 69–75 s, capturas miradas. La sal, cuadro por cuadro a 433. Las nueve `revisar:*` y las cuatro de Node, en verde.
+- **NO visto:** celular real, sonido con oído y movimiento en vivo; la sal sin tarjeta gráfica y en Safari; `probar-la-sal.mjs`, la prueba que escribe `pieza:nueva`; a 360 en ligera no se leen los números impresos chicos de la balanza ni la etiqueta del frasco (los suplen los números grandes); en el equipo lento, la foto de «Gancho» (solo su registro, 3.2 s).
 
 ## Decisiones de Gato vigentes
 - **Fábrica:** abierta el 31 dic (margen, 3 ene) y probada el 6 ene. En Chrome pasa D; luego C, E y B; después G con «La sal». Turnos de menos de 10 minutos; si algo falla, se repite solo ese paso. En esas cinco piezas, solo arreglos.

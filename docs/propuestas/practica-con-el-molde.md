@@ -143,11 +143,11 @@ Todo sale de `kit/sal.js`, que hace C para el 3 de enero. Esta práctica no llev
 | Textos y prueba de no adelantarse | unos 3 min | 0; la prueba (`secreto.js`, 20) sirve a cualquier práctica |
 | **27 dic.** Construirla con `pieza:nueva`: datos, tacto, página y conector propio | 12 min | 163 (`propio.js`) + 66 (`manos.js`) + 29 (`la-sal.js`) + 12 de CSS |
 | Recorrido completo con el dedo, para probarla (`jugar-la-sal.mjs`) | unos 20 min | 53, solo de prueba |
-| Verla en Chrome y corregir, 11 vueltas | unos 20 min de Chrome repartidos en 3 h; el resto fue corregir y esperar turno | +61 en `propio.js`, +5 de CSS |
+| Verla en Chrome y corregir, 12 vueltas | unos 23 min de Chrome entre las 03:02 y las 06:24; el resto fue corregir y esperar turno | +61 en `propio.js`, +5 de CSS |
 
 **Total propio de la pieza:** 336 líneas (`propio.js` 224, `manos.js` 66, `la-sal.js` 29, CSS 17). Lo demás son datos.
 
-**Lo que más tardó:** que la cucharadita obedeciera al dedo (4 vueltas de 11). Tres causas distintas: Maitl corta el evento del dedo, el agitador contaba como un sólido de 20 cm dentro del vaso, y Maitl apunta dos veces por toque.
+**Lo que más tardó:** que la cucharadita obedeciera al dedo (unas 4 vueltas de 12). Tres causas distintas: Maitl corta el evento del dedo, el agitador contaba como un sólido de 20 cm dentro del vaso, y Maitl apunta dos veces por toque.
 
 **Qué le faltó al molde el 27 dic** (pedido a D; mientras, vive en `propio.js` con su nota para quitarlo):
 1. **El dedo mientras se lleva algo.** Un aviso «mueve» para el conector propio. Hoy envuelvo `apuntar`, `mover` y `desapuntar` del núcleo.
