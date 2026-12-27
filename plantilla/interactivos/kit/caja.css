@@ -19,21 +19,23 @@ body.ax :is(button, summary, input, select, [tabindex]):focus-visible { outline:
 /* 2 · el vidrio de todo botón: el cuerpo, el borde de luz y el resorte de .sobre. Dentro de una hoja, el mismo borde con el cuerpo lleno.
    Tlamatini, la predicción y el misterio ya traen los suyos (kit/tlamatini.css) */
 :where(body.ax) :where(.boton, .laminilla-btn, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn) { position: relative; }
-body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .reto-op):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) {
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .reto-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) {
   min-height: var(--toque); min-width: var(--toque); border: 0; border-radius: var(--r-control); color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra);
   -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); font-weight: var(--peso);
   transition: scale var(--largo) var(--resorte), background-color var(--rapido), opacity var(--rapido);
 }
-body.ax :is(.pasos, .cajon-panel, .ficha, .conocer-banda, .mandos, .kit-reto-campo, .reto-campo, .o-zona-mandos) :is(.boton, button.secundario, .recorrido button, .cerrar, .pasos-min, .prueba-op, .reto-op, summary):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *),
+body.ax :is(.pasos, .cajon-panel, .ficha, .conocer-banda, .mandos, .kit-reto-campo, .reto-campo, .o-zona-mandos) :is(.boton:not(.principal), button.secundario, .recorrido button, .cerrar, .pasos-min, .prueba-op, .reto-op, .laminilla, summary):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *),
 body.ax .conocer-banda button.secundario:not(.cerrar) { color: var(--v-tinta); background: var(--v-brillo), var(--v-lleno); -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before {
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before {
   content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border: 1.5px solid #0000; border-radius: inherit; pointer-events: none; background: var(--v-luz) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
 }
 /* en pantallas de un punto por píxel, 1.5 px se vuelve 1 y la orilla clara se pierde (igual que en luz.css) */
-@media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
+@media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
 body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
 body.ax .aviso-x { width: var(--toque); height: var(--toque); right: 2px; color: var(--tinta); opacity: 1; }
+body.ax :is(.alternativos, .preparar) > summary { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
+body.ax :is(.cerrar, .aviso-x, .pasos-min) { font-size: calc(22px * var(--e)); }
 /* lo elegido va en tinta, nunca en azul */
 body.ax :is(.boton, .o-btn)[aria-pressed="true"]:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *), body.ax .acciones .alternativos.alt-mesa[open] > summary { background: var(--tinta); color: var(--tinta-reves); box-shadow: 4px 10px 22px -14px color-mix(in srgb, var(--tema-sombra) 80%, #0000); }
 body.ax :is(.boton, .o-btn)[aria-pressed="true"]:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { display: none; }
@@ -42,9 +44,15 @@ body.ax :is(.boton, .o-btn, .recorrido button):disabled:not(:is([data-tlamatini]
 body.ax :is(.boton, .o-btn, .recorrido button):disabled:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { display: none; }
 /* lo que el paso pide tocar en la interfaz: aro de tinta por fuera, sin tapar el borde de luz */
 body.ax :is(.guiada, .guiado):not([data-tlamatini] *) { outline: 3px solid var(--v-flecha); outline-offset: 3px; }
+body.ax .guiada:not(button, summary, .boton) { box-shadow: none; }
+/* los botones chicos de «Controles alternativos», «Prepárate» y la calidad: huecos de su hoja, del mismo tamaño que los demás */
+body.ax :is(.mandos, .preparar-lista, .nivel-sel) button:not(.boton, .o-btn, .perilla) { min-width: var(--toque); min-height: var(--toque); border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); }
+body.ax :is(.mandos, .preparar-lista, .nivel-sel) button[aria-pressed="true"]:not(.boton, .o-btn, .perilla) { background: var(--tinta); color: var(--tinta-reves); }
+body.ax .b-paso { grid-template-columns: var(--toque) auto var(--toque); border: 0; background: var(--hoja-2); }
+body.ax :is(.t-altura, .m-altura, .m-pesa) { border: 0; background: var(--hoja-2); }
 
 /* 3 · un solo azul: el botón principal. Si una hoja encima trae el suyo, el de atrás es de vidrio mientras tanto */
-body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { background: var(--acento); color: var(--acento-tinta); box-shadow: none; font-weight: 700; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ax :is(.boton.principal, .o-barra .boton.principal):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { background: var(--acento); color: var(--acento-tinta); box-shadow: none; font-weight: 700; -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *):active { background: var(--acento-hondo); }
 body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { background: var(--acento-luz) border-box; }
 body.ax:has(.cajon:not([hidden])) #app .acciones .boton.principal,
@@ -71,6 +79,14 @@ body.ax .pasos-lista li[data-estado="actual"] { color: var(--tinta); box-shadow:
 body.ax .pasos-lista li[data-estado="hecho"] { background: var(--tinta); color: var(--tinta-reves); }
 body.ax .pasos-riel { background: var(--hoja-3); }
 body.ax :is(.pasos .cerrar, .cajon-panel > .cerrar, .ficha .cerrar, .pasos-min) { width: var(--toque); height: var(--toque); border-radius: 50%; padding: 0; }
+body.ax .cajon-panel > h2 { min-height: var(--toque); padding-right: calc(var(--toque) + 8px); display: flex; align-items: center; }
+body.ax .laminilla-tarjeta .laminilla:not(.boton) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+body.ax .laminilla[aria-pressed: inset 0 0 0 2.5px var(--tinta); }
+body.ax .laminilla[aria-pressed="true"]:not(.boton)::before { display: none; }
+/* la × no toca «Siguiente»: el número va en su renglón y los dos botones debajo */
+body.ax .escena .ficha { padding-right: calc(var(--toque) + 18px); }
+body.ax .ficha .recorrido { gap: 8px; }
+body.ax .ficha .recorrido button:not(.cerrar) { padding: 0 8px; white-space: nowrap; }
 /* el nombre de lo que tocaste: tinta, con su línea */
 body.ax .etiqueta { border: 0; border-radius: var(--r-chico); background: var(--tinta); color: var(--tinta-reves); box-shadow: 0 0 0 2px var(--v-halo); }
 body.ax .etiqueta-linea line { stroke: var(--v-flecha); stroke-width: 2; }
@@ -109,6 +125,8 @@ body.ax .mandos .perilla .indice { stroke: var(--tinta); }
 body.ax .mandos .perilla .centro { fill: var(--hoja); }
 body.ax .mandos .perilla[data-prendida="true"] .centro { fill: var(--tinta); }
 
+body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
+
 /* 9 · medidas de la interfaz: 48 px de toque y 8 entre botones. Los lugares son los de demo.css, corridos solo lo que creció cada botón */
 @media (max-width: 599px) {
   body.ax .vistas { top: max(calc(var(--arriba) + 124px), calc(var(--barra-abajo, 0px) + 6px)); }
@@ -117,6 +135,8 @@ body.ax .mandos .perilla[data-prendida="true"] .centro { fill: var(--tinta); }
   body.ax .pasos:not(.minimizada) { padding-right: 116px; }
   body.ax .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: calc(100% + 104px); }
   body.ax .pasos-min { right: 60px; }
+  body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
+  body.ax .escena .aviso { max-height: none; }
   body.ax .pasos-barra { min-height: var(--toque); }
 }
 @media (min-aspect-ratio: 1/1) {
@@ -125,13 +145,16 @@ body.ax .mandos .perilla[data-prendida="true"] .centro { fill: var(--tinta); }
   body.ax .escena:has(#pasos:not([hidden])) > .m-alternativos { top: auto; bottom: 212px; }
   body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 250px; }
   body.ax .escena .ficha { max-height: calc(100vh - 410px); }
+  body.ax .ficha .recorrido { grid-template-columns: 1fr 1fr; }
+  body.ax .ficha .rec-num { grid-column: 1 / -1; order: -1; min-height: 32px; text-align: left; }
 }
 /* proyector: todo crece 1.65, también lo que se toca */
 @media (min-width: 1600px) {
   body.ax .acciones { gap: 13px; }
   body.ax .escena .zona-conocer, body.ax .escena:has(#pasos) > .alternativos { top: 292px; }
   body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 376px; }
-  body.ax .escena .ficha { max-height: calc(100vh - 480px); padding-right: 96px; }
+  body.ax .escena .ficha { max-height: calc(100vh - 480px); }
+  body.ax .cajon-panel.bajado::before { height: 96px; margin-bottom: -78px; }
   body.ax .sonido-btn { height: var(--toque); }
   body.ax .pasos { padding-right: 104px; }
   body.ax #app:has(.laminilla-btn) .pasos { top: 214px; }

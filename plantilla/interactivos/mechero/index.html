@@ -17,6 +17,9 @@
 <link rel="stylesheet" href="../../interfaz/puente.css">
 <link rel="stylesheet" href="../kit/por-que.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
+<!-- la caja común con la interfaz 1.3.1 (kit/caja.css): para volver a la de antes se quitan estos dos renglones -->
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<link rel="stylesheet" href="../kit/caja.css">
 <link rel="stylesheet" href="mechero.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -31,7 +34,7 @@
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./mechero.js" : "./armado/mechero.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="mechero ax" data-tema="claro">
+<body class="mechero ax" data-tema="claro" style="--tema-sombra:#1d2f50;--tema-velo:#eef3f9">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
