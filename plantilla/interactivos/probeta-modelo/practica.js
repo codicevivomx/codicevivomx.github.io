@@ -3,7 +3,7 @@
 // que mueve el alumno) y al soltarlo queda dicha. La marca se queda en el mundo y al final se compara sola.
 // Un paso: titulo, texto y «textos» según lo que pasa · se_cumple + reposo_ms, o boton · al_empezar {variable: valor} · al_<momento> {…} ·
 //   "no": [{ si, texto }] al tocar el botón, lo que todavía falta: se dice y no se avanza · opciones + correcta + pista: una pregunta corta ·
-//   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm · baja [tubos] lo que se mete solo, despacio ·
+//   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm · baja [tubos] lo que se mete solo, despacio, si no estaba ya adentro ·
 //   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma ·
 //   mira_bien ["escala", "nivel", "liga"] lo que nada puede tapar en ese paso: ni botón, ni texto, ni línea (dónde queda: protegidas(), en dibujo.js)
 import { compilar } from "../kit/condicion.js";
@@ -21,6 +21,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
     return { motor: x, id: x.id, v: p ? { ...lee(p[x.tlamatini]), marca: x.tlamatini === "predice" ? p.marca : null } : GUIA[x.id] };
   });
   let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = false, falta = /** @type {any} */ (null), dijo = -1;
+  const bajan = new Set();                                                 // lo que ahora se está metiendo solo
   const actual = () => LISTA[i], pon = (o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, typeof v === "string" && v[0] === "=" ? P.estado()[v.slice(1)] : v); };
 
   /** hasta dónde baja el hilo: un poco más abajo de quedar cubierto, para que el objeto se vea entero sobre el botón y las fichas */
@@ -44,7 +45,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
     v.opciones.forEach((t, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton sobre resp"; b.textContent = t; b.disabled = !!falta?.no?.includes(k); b.addEventListener("click", () => { if (k === v.correcta) { dijo = k; falta = null; } else falta = { titulo: v.titulo, texto: v.pistas[k], no: [...(falta?.no || []), k] }; P.motores.Caquiztli.S.suena(k === v.correcta ? "ojos.encajan" : "vidrio.toca", { fuerza: 0.5 }); escribir(P.estado()); (caja.querySelector("button:not([hidden]):not(:disabled)"))?.focus({ preventScroll: true }); }); caja.append(b); });
   }
   function entra(n) {
-    i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); for (const id of v.baja || []) { P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.poner("hilo_" + id, 17.5, "reinicio"); } const s = P.estado();
+    i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); bajan.clear(); for (const id of v.baja || []) if (!P.estado()["cubierto_" + id]) { bajan.add(id); P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.poner("hilo_" + id, 17.5, "reinicio"); } const s = P.estado();
     if (motor.tlamatini === "compara") motor.hecho(s);                    // aquí se compara, y una sola vez
     topes(s); escribir(s); P.motores.Tlahcuilo.entra?.();
   }
@@ -74,7 +75,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
         huboCalma = true; app.dataset.calma = "si"; setTimeout(() => { delete app.dataset.calma; }, CALMA_MS);
       }
     },
-    paso(ms) { const s = P.estado(); for (const id of actual().v.baja || []) if (!s["cubierto_" + id]) P.motores.hilos.empujar("hilo_" + id, -Math.min(ms, 50) * 0.008); else P.motores.hilos.soltar("hilo_" + id); },
+    paso(ms) { const s = P.estado(); for (const id of bajan) if (!s["cubierto_" + id]) P.motores.hilos.empujar("hilo_" + id, -Math.min(ms, 50) * 0.008); else { P.motores.hilos.soltar("hilo_" + id); bajan.delete(id); } },
     evaluar(s) {
       const { v } = actual(); topes(s); escribir(s);
       if (!v.f) return;

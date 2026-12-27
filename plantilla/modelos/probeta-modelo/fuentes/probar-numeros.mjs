@@ -39,4 +39,18 @@ anota(!ciego.length, `${PASOS.length} pasos dicen qué no se puede tapar ${ciego
   let t = 0; while (E.agua < 36 && t++ < 900) { v.inclina(v.caudal < (E.agua < 28 ? 9 : 3) ? 1.2 : 0); v.paso(1000 / 60); } const antes = E.agua, a = v.grados; v.derecho(); corre(1); const sobra = E.agua - antes; anota(sobra < 1.2, `al soltar en 36 caen ${sobra.toFixed(2)} mL más; se inclinó ${a.toFixed(0)}° y tardó ${(t / 60).toFixed(1)} s`);
   const q = E.agua; corre(1); anota(E.agua === q && !v.vivo, "suelto, ya no cae nada y deja de pedir cuadros"); sirve = "gotero"; const g = E.agua; v.apreta(); v.suelta(); anota(cayo === 1 && Math.abs(E.agua - g - 0.1) < 1e-9, "un toque al gotero: una gota de 0.1 mL");
   const s0 = E.agua; v.apreta(); v.mueve(2); corre(1); v.suelta(); corre(0.5); anota(s0 - E.agua > 0.8 && s0 - E.agua < 1.8, `un segundo con el gotero adentro saca ${(s0 - E.agua).toFixed(2)} mL`); }
+// entrar directo con ?desde=… no se salta nada: al «Terminar», la pirita y el oro bajan solos; si ya estaban adentro, no se mueven
+{ const pagina = globalThis.document; Reflect.deleteProperty(globalThis, "document"); const { conPractica } = await trae("probeta-modelo/practica.js"); globalThis.document = pagina;      // sin página, el kit no instala sus paneles
+  /** abre en un paso y toca su segundo botón, «Terminar» */
+  const termina = (/** @type {string} */ desde, /** @type {boolean} */ adentro) => {
+    const partes = /** @type {Record<string, any>} */ ({}), $ = (/** @type {string} */ id) => (partes[id] ||= { dataset: {}, querySelectorAll: () => [], toggleAttribute() {}, addEventListener(/** @type {string} */ _t, /** @type {any} */ f) { this.toca = f; } });
+    const P = /** @type {any} */ ({ datos: D, $, problemas: [], E: Object.fromEntries(D.variables.map((/** @type {any} */ v) => [v.id, v.inicial])), momento() {}, llenar: (/** @type {string} */ t) => t, cambiar(/** @type {string} */ k, /** @type {any} */ v) { P.E[k] = v; P.motores.Ollin.control(); }, poner(/** @type {string} */ k, /** @type {any} */ v, /** @type {string} */ m) { if (!P.motores.hilos.poner(k, v, m)) P.cambiar(k, v); }, estado: () => ({ ...P.E, ...P.motores.Ollin.estado(), ...P.motores.hilos.estado() }) });
+    P.motores = { Ollin: conOllin({ modulos: [fluidos], dtMs: 10 })(P), Tlahcuilo: { medir() {} }, vierte: { lleno() {} } }; const h = P.motores.hilos = conHilos()(P); h.abre();
+    if (adentro) { P.E.escena = "oro"; for (let i = 0; i < 700; i++) { for (const id of ["t3", "t4"]) h.empujar("hilo_" + id, -0.08); h.paso(16); P.motores.Ollin.paso(16); } }
+    Object.assign(globalThis, { location: { search: "?desde=" + desde } }); const T = conPractica()(P); T.abre(); $("sigue2").toca(); const id = T.id;
+    let brinco = 0, antes = h.COSAS.t3.H.y; for (let i = 0; i < 700; i++) { T.paso(16); h.paso(16); P.motores.Ollin.paso(16); T.evaluar(P.estado()); brinco = Math.max(brinco, Math.abs(h.COSAS.t3.H.y - antes) * 100); antes = h.COSAS.t3.H.y; }
+    const s = P.estado(); return { id, brinco, bien: s.cubierto_t3 && s.cubierto_t4 && Math.abs(s.nivel_t3 - 52.11) < 0.15 && Math.abs(s.nivel_t4 - 58.07) < 0.15, agua: `${s.nivel_t3.toFixed(1)} y ${s.nivel_t4.toFixed(1)}` }; };
+  const directo = termina("son_37", false), normal = termina("oro_fin", true);
+  anota(directo.id === "fin" && directo.bien && directo.brinco < 0.5, `por el atajo, el último paso baja la pirita y el oro: ${directo.agua} (a lo más ${directo.brinco.toFixed(2)} cm por cuadro)`);
+  anota(normal.id === "fin" && normal.bien && normal.brinco < 0.05, `por el camino de siempre no se mueven: ${normal.agua} (${normal.brinco.toFixed(3)} cm)`); }
 console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);
