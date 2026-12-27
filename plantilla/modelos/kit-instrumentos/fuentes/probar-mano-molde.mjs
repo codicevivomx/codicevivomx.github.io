@@ -19,9 +19,9 @@ async function suelta() { const b = await boton(); await A.toque(b.x, b.y); retu
 
 /** cuánto se mete la piel en el cilindro de aluminio, en mm (radio 12.5, alto 55.6) */
 const PIEL = `((m) => { const o = m.M.nucleo.objeto("aluminio"); let h = 0; const L = []; if (m.YO) m.MANO.raiz.traverse((x) => { if (x.isSkinnedMesh && x.renderOrder === 20 && /mano$|unas/.test(x.userData.pieza)) for (let k = 0; k < x.geometry.attributes.position.count; k += 3) L.push(x.getVertexPosition(k, m.MANO.raiz.position.clone()).applyMatrix4(x.matrixWorld)); }); for (const p of m.YO ? L : m.MANO.puntos(3)) if (p.y > o.y && p.y < o.y + 0.0556) h = Math.max(h, 0.0125 - Math.hypot(p.x - o.x, p.z - o.z)); return h * 1000; })(__pieza.motores.mano)`;
-/** en cada cuadro dibujado: cuánto avanzó el cilindro y cuánto se separó la mano de él, en mm */
-const vigila = () => A.evalua(`(() => { const T = __pieza.motores.Tlahcuilo.TLA, d = T.dibujar, m = __pieza.motores.mano, V = window.__vigila = { n: 0, brinco: 0, separa: 0, fin() { T.dibujar = d; } }; let a = null, r = null; T.dibujar = (...x) => { const o = m.M.nucleo.objeto("aluminio"), h = m.MANO.estado(), D = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 1000, p = [o.x, o.y, o.z], s = h.pos.map((v, i) => v - p[i]); if (a) V.brinco = Math.max(V.brinco, D(p, a)); if (h.visible && o.estado === "mano") { V.n++; r ||= s; V.separa = Math.max(V.separa, D(s, r)); } a = p; return d.apply(T, x); }; })()`);
-const vigilado = () => A.evalua("(() => { const { n, brinco, separa, fin } = __vigila; fin(); return { n, brinco, separa }; })()");
+/** en cada cuadro dibujado: cuánto avanzó el cilindro y cuánto se separó de él el punto de agarre, en mm (la muñeca sí gira a su alrededor). piel: también cuánto se meten los dedos mientras cierran */
+const vigila = (piel = false) => A.evalua(`(() => { const piel = ${piel}, T = __pieza.motores.Tlahcuilo.TLA, d = T.dibujar, m = __pieza.motores.mano, V = window.__vigila = { n: 0, brinco: 0, separa: 0, piel: 0, fin() { T.dibujar = d; } }; let a = null, r = null; T.dibujar = (...x) => { const o = m.M.nucleo.objeto("aluminio"), h = m.MANO.estado(), g = m.MANO.puntoAgarre()?.toArray() || h.pos, D = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 1000, p = [o.x, o.y, o.z], s = g.map((v, i) => v - p[i]); if (a) V.brinco = Math.max(V.brinco, D(p, a)); if (h.visible && o.estado === "mano") { V.n++; r ||= s; V.separa = Math.max(V.separa, D(s, r)); if (piel && V.n % 3 === 0) V.piel = Math.max(V.piel, ${PIEL}); } a = p; return d.apply(T, x); }; })()`);
+const vigilado = () => A.evalua("(() => { const { n, brinco, separa, piel, fin } = __vigila; fin(); return { n, brinco, separa, piel }; })()");
 
 /** la mano azul: qué zonas están aclaradas, si toda, y dónde queda la muñeca y la punta de la manga en la pantalla */
 const azul = () => A.evalua(`(() => { const m = __pieza.motores.mano, Y = m.YO, T = __pieza.motores.Tlahcuilo; if (!Y) return null; const H = Y.YO.huesos, a = H.antebrazo, f = a.localToWorld(a.position.clone().set(0, -0.33, 0)); return { modelo: m.MANO.modelo(), pose: m.MANO.poseActual, zonas: Object.fromEntries(Y.Z.lugares.filter((z) => z.id).map((z) => [z.id, z.w])), toda: Y.toda, muneca: T.px(...a.getWorldPosition(a.position.clone()).toArray()), manga: T.px(...f.toArray()), alto: innerHeight }; })()`);
@@ -36,15 +36,19 @@ async function manoAzul(w, cal) {
   await altura(0.3); await llevar(-0.1, 0.13); q = await zona("ve_0", 1); ok(q.zonas.ve_0 === 1 && q.toda === 0, `${n}: frente a la escala se aclara solo esa parte`); q = await azul(); ok(q.manga[1] > q.alto, `${n}: y la manga sigue saliendo de abajo`); piel.push(await A.evalua(PIEL)); await A.foto(`azul-${w}-${cal}-2.png`);
   await altura(0.14); await llevar(0.1, 0.11); await A.w(900); q = await azul(); ok(!q.zonas.ve_0 && q.toda === 0, `${n}: lejos de la escala, esa parte vuelve a ser azul`); q = await zona("lugar_platillo", 1); ok(q.zonas.lugar_platillo === 1, `${n}: sobre el platillo se ve a dónde va`); piel.push(await A.evalua(PIEL)); await A.foto(`azul-${w}-${cal}-3.png`);
   ok(Math.max(...piel) < 1.5, `${n}: ningún dedo lo atraviesa (${piel.map((x) => x.toFixed(1)).join(", ")} mm)`); e = await suelta(); ok(e.en === "platillo", `${n}: queda en el platillo`); e = await hasta((x) => !x.ve, 3000); ok(!e.ve, `${n}: y la mano se va`);
+  await A.evalua("__pieza.reiniciar()"); await hasta((x) => x.en === "mesa"); await vigila(true); await toma(); const W = await vigilado(); ok(W.n > 2 && W.piel < 1.5, `${n}: al cerrar y subir tampoco lo atraviesa (${W.piel.toFixed(1)} mm a lo más)`);
 }
 
 /** @type {Record<string, () => Promise<void>>} */
 const CASOS = {
   async azul() { await manoAzul("433", "alta"); await manoAzul("360", "ligera"); },
   async ajustes() {
-    await abrir("?ajustes=1", { ancho: 433, alto: 880 }); await toma(); ok(!!(await azul()) && await A.evalua(`document.documentElement.dataset.manos === "elige"`), "sin pedir otra, sale la azul");
+    await abrir("?cambia=1", { ancho: 433, alto: 880 }); await toma(); ok(!!(await azul()) && await A.evalua(`document.documentElement.dataset.manos === "elige"`), "sin pedir otra, sale la azul");
     await A.evalua(`import("/interactivos/kit/ajustes.js").then((m) => m.poner("mano", "holograma"))`); let e = await hasta((q) => q.ve && q.lista); ok(e.ve && e.lleva === "aluminio" && await A.evalua(`__pieza.motores.mano.MANO.modelo() === "holograma" && !__pieza.motores.mano.YO`), "al elegir Holograma cambia ahí mismo, sin soltar"); await A.foto("ajustes-holograma.png");
     await A.evalua(`import("/interactivos/kit/ajustes.js").then((m) => m.poner("mano", "personaje"))`); e = await hasta((q) => q.ve && q.lista); ok(e.ve && !!(await azul()), "y de regreso, la azul");
+    // como lo hace el alumno: abre Ajustes (la pieza se detiene), elige y cierra
+    await A.evalua(`(() => { const d = document, c = (q) => d.querySelector(q).click(); c(".cv-aj-boton"); c('.cv-aj [data-g="mano"][role="tab"]'); c('.cv-aj-ajuste[data-k="mano"] .cv-aj-renglon'); })()`); await A.w(500); await A.foto("ajustes-renglon.png");
+    await A.evalua(`document.querySelector('.cv-aj-ajuste[data-k="mano"] [data-v="holograma"]').click()`); await A.w(300); await A.evalua(`document.querySelector(".cv-aj-listo").click()`); e = await hasta((q) => q.ve && q.lista); ok(e.ve && e.lleva === "aluminio" && await A.evalua(`__pieza.motores.mano.MANO.modelo() === "holograma"`), "desde la pantalla de Ajustes también cambia, y sigue en la mano");
   },
   async 433() {
     await abrir("?mano=holograma", { ancho: 433, alto: 880 }); ok(!(await A.evalua("__pieza.revisar()")).length, `los datos se entienden ${await A.evalua("__pieza.revisar().join(' · ')")}`);
