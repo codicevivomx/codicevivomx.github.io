@@ -25,6 +25,7 @@ const TXT = {
   ubicacion: "Usar mi ubicación", buscando: "Buscando la altitud…", sinAltitud: "Tu aparato no dio la altitud: elige tu ciudad.",
   vetos: (n) => `Sala de vetos (autor) · ${n} vetado${n === 1 ? "" : "s"}`,
 };
+const eligeMano = () => document.documentElement.dataset.manos === "elige";
 const ESTILOS_MANO = { suave: "Suave", cristal: "Cristal", holograma: "Holograma" };
 // la lista de §2 de docs/ajustes.md, en el orden en que se ve; cada renglón solo sale si su clave existe en el almacén
 const RENGLONES = [
@@ -34,7 +35,9 @@ const RENGLONES = [
     nota: "Cada estado lleva además su forma (✓ ✕ ⚠ ●)." },
   { g: "ver", k: "reducirMovimiento", nombre: "Movimiento", tipo: "lista", textos: { auto: "Como mi aparato", si: "Reducido", no: "Completo" },
     nota: "Reducido: disolvencias en vez de vuelos. La física no cambia." },
-  { g: "mano", k: "estiloMano", nombre: "Estilo de mano", tipo: "lista", textos: ESTILOS_MANO },
+  // la pieza que deja elegir pone data-manos en <html>; donde manda la azul, el estilo de la holograma no cambia nada y no sale
+  { g: "mano", k: "mano", nombre: "Mano", tipo: "lista", textos: { personaje: "Azul", holograma: "Holograma" }, cuando: () => eligeMano() },
+  { g: "mano", k: "estiloMano", nombre: "Estilo de mano", tipo: "lista", textos: ESTILOS_MANO, cuando: () => !eligeMano() || ajustes.leer("mano") === "holograma" },
   { g: "mano", k: "volumen", nombre: "Volumen", tipo: "volumen" },
   { g: "mano", k: "sonidosVetados", nombre: "Vetos", tipo: "vetos", soloAutor: true },
   { g: "laboratorio", k: "ciudad", nombre: "¿Dónde estás?", tipo: "lugar" },
@@ -132,7 +135,7 @@ export function crearAjustes(op = {}) {
     const abiertos = new Set([...lista.querySelectorAll(".cv-aj-ajuste.abierto")].map((e) => /** @type {HTMLElement} */ (e).dataset.k));
     const foco = /** @type {HTMLElement|null|undefined} */ (document.activeElement?.closest?.(".cv-aj-ajuste"))?.dataset.k;
     lista.innerHTML = Object.keys(TXT.grupos).map((g) => {
-      const rs = RENGLONES.filter((r) => r.g === g && existe(r.k) && (!r.soloAutor || autor));
+      const rs = RENGLONES.filter((r) => r.g === g && existe(r.k) && (!r.soloAutor || autor) && (!r.cuando || r.cuando()));
       const normales = rs.filter((r) => !r.avanzada), avanz = rs.filter((r) => r.avanzada);
       if (!rs.length) return "";
       return `<div class="cv-aj-grupo" data-g="${g}"><h3>${TXT.grupos[g]}</h3>${normales.map(renglon).join("")}

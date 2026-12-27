@@ -24,6 +24,7 @@ const lista = (...vs) => (/** @type {any} */ v) => vs.includes(v);
 const booleano = (/** @type {any} */ v) => typeof v === "boolean";
 /** @type {Record<string, Regla>} */
 export const ESQUEMA = {
+  mano: { grupo: "mano", omision: "personaje", valida: lista("personaje", "holograma"), texto: "personaje | holograma · la mano que se ve en las piezas del molde (27 dic)" },
   estiloMano: { grupo: "mano", omision: "holograma", valida: lista("suave", "cristal", "holograma"), texto: "suave | cristal | holograma" },
   // 19 dic (Gato): la vibración viene encendida y se apaga aquí. La respeta vibrar() de kit/sonido.js
   vibracion: { grupo: "sonido", omision: true, valida: booleano, texto: "true | false · vibración corta del cel al tocar, encajar y topar" },
