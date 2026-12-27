@@ -4,11 +4,13 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 
 ## Al día (26 dic, noche)
 
-- **Botella de 1 L:** `piezas/botella` = `4ae4ccdd`, subida; carpeta `biblioteca-C-bal`. Forma aprobada por Gato; aligerada y deluxe, por aprobar. Unirla a ronda-4 la decide Gato. 2,928 triángulos en ligera y 4,288 en alta. Toques, visibles y errores: 76 de 76; se toma y se suelta a 360 y 433. La última corrección del hombro solo cambia deluxe y se vio en foto, sin repetir las suites.
+- **Botella de 1 L:** aprobada por Gato y unida a ronda-4 (`8c9bb6a3`, aviso de D). El coordinador repitió 76 de 76. No subir más a `piezas/botella`.
 - **Estimados de la botella, sin fuente:** estrías de la tapa, rosca (no se dibuja) y grosor de pared. Masa 1030 g, «verificar». La ficha de la tapa solo se leyó en el buscador.
-- **Anotado, sin tocar:** a 360, el aviso negro «Pesa más de 610 g…» tapa la tapa y el cuello de la botella en el platillo. Ya pasaba antes.
+- **Anotado, sin tocar:** a 360, el aviso negro «Pesa más de 610 g…» tapa la tapa y el cuello de la botella en el platillo. Ya pasaba antes. Gato: se resuelve con la interfaz nueva de la balanza.
 - **Fallas conocidas:** `arreglo/fallas-conocidas` = `4bed67af`, carpeta `biblioteca-C-sep`. Una quitada, 51 siguen; clasificación y comando para la nube en [C-fallas-conocidas.md](C-fallas-conocidas.md).
-- **Pedir al coordinador (botella):** rama `piezas/botella`, `4ae4ccdd`, `node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --trabajo balanza --correr`.
+- **Tres corridas de `arreglo/fallas-conocidas`, autorizadas por Gato, SIN LANZAR:** en esta PC no está `gh`. Se lanzan una por una; no mover la rama mientras corren. Luego se quita solo lo que no salga en ninguna de las tres y tenga causa conocida.
+- **Si Guíame se vuelve a atorar en separación,** es lo primero, en su propia rama (entrega de febrero).
+- **«¿Por qué?» encima de «Brazos» (360 y 390):** arreglado en `arreglo/separacion-por-que`, carpeta `biblioteca-C-bal`, guardado sin subir y SIN VER en Chrome. Se pidió a D que avise cuando acabe con Chrome. Falta: `SOLO=separacion` con `probar-por-que.mjs` y ver las capturas.
 
 ## Ramas y carpetas (todo subido)
 
