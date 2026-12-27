@@ -18,23 +18,24 @@ body.ax :is(button, summary, input, select, [tabindex]):focus-visible { outline:
 
 /* 2 · el vidrio de todo botón: el cuerpo, el borde de luz y el resorte de .sobre. Dentro de una hoja, el mismo borde con el cuerpo lleno.
    Tlamatini, la predicción y el misterio ya traen los suyos (kit/tlamatini.css) */
-:where(body.ax) :where(.boton, .laminilla-btn, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn) { position: relative; }
-body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .reto-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) {
+:where(body.ax) :where(.boton, .laminilla-btn, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn) { position: relative; }
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .reto-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) {
   min-height: var(--toque); min-width: var(--toque); border: 0; border-radius: var(--r-control); color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra);
   -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); font-weight: var(--peso);
   transition: scale var(--largo) var(--resorte), background-color var(--rapido), opacity var(--rapido);
 }
 body.ax :is(.pasos, .cajon-panel, .ficha, .conocer-banda, .mandos, .kit-reto-campo, .reto-campo, .o-zona-mandos) :is(.boton:not(.principal), button.secundario, .recorrido button, .cerrar, .pasos-min, .prueba-op, .reto-op, .laminilla, summary):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *),
 body.ax .conocer-banda button.secundario:not(.cerrar) { color: var(--v-tinta); background: var(--v-brillo), var(--v-lleno); -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before {
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before {
   content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border: 1.5px solid #0000; border-radius: inherit; pointer-events: none; background: var(--v-luz) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
 }
 /* en pantallas de un punto por píxel, 1.5 px se vuelve 1 y la orilla clara se pierde (igual que en luz.css) */
-@media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
-body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
+@media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
 body.ax .aviso-x { width: var(--toque); height: var(--toque); right: 2px; color: var(--tinta); opacity: 1; }
-body.ax :is(.alternativos, .preparar) > summary { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
+body.ax .portada summary { padding: 0 var(--s4); text-decoration: none; color: var(--v-tinta); }
+body.ax :is(.alternativos, .preparar) > summary:not(.o-btn) { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
 body.ax .escena > :is(.alternativos, .preparar) { border-radius: var(--r-control); }
 body.ax :is(.cerrar, .aviso-x, .pasos-min) { font-size: calc(22px * var(--e)); }
 /* lo elegido va en tinta, nunca en azul */
@@ -111,7 +112,9 @@ body.ax :is(.kit-senal, .flecha) svg { filter: drop-shadow(0 0 1.5px var(--v-hal
 
 /* 8 · la lectura de cerca: lo oscuro, frío; sus botones, de vidrio oscuro; los mandos, una hoja */
 body.ax .ocular { background: radial-gradient(90% 60% at 50% 30%, #18202c 0%, #0b0f16 72%); color: #eef3fa; }
-body.ax .campo > .velo { background: #000; }
+body.ax .velo { background: #000; }      /* luz.css usa .velo para otra cosa; aquí es lo negro del ocular */
+body.ax #app .o-fila .o-btn { min-height: var(--toque); }
+body.ax .e-lupa button { width: var(--toque); height: var(--toque); }
 body.ax .campo { box-shadow: 0 0 0 8px #1c2430, 0 0 0 9px #36414f, 0 24px 60px rgba(0, 0, 0, .6); }
 body.ax .o-zona-mandos { border-radius: var(--r-tarjeta); background: var(--hoja); }
 body.ax .o-zona-mandos .guia-texto { border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -136,13 +139,19 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .pasos:not(.minimizada) { padding-right: 116px; }
   body.ax .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: calc(100% + 104px); }
   body.ax .pasos-min { right: 60px; }
+  body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
+  body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
   body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
   body.ax .escena .aviso { max-height: none; }
   body.ax .pasos-barra { min-height: var(--toque); }
 }
+/* seis pestañas a 360: caben las cinco que se ven */
+@media (max-width: 380px) { body.ax .vistas { gap: 2px; } body.ax .vistas:has(> button:nth-child(6)) button { padding: 0 5px; } }
 @media (min-aspect-ratio: 1/1) {
+  body.ax .pasos { padding-right: 70px; }
   body.ax .escena .zona-conocer { top: 194px; }
+  body.ax #app:has(.laminilla-btn) .pasos { top: max(166px, calc(var(--barra-abajo, 0px) + 10px)); }
   body.ax .escena:has(#pasos) > .alternativos { top: 194px; }
   body.ax .escena:has(#pasos:not([hidden])) > .m-alternativos { top: auto; bottom: 212px; }
   body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 250px; }
@@ -160,7 +169,10 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .cajon-panel.bajado::before { height: 96px; margin-bottom: -78px; }
   body.ax .sonido-btn { height: var(--toque); }
   body.ax .pasos { padding-right: 104px; }
-  body.ax #app:has(.laminilla-btn) .pasos { top: 214px; }
+  body.ax #app:has(.laminilla-btn) .pasos { top: max(214px, calc(var(--barra-abajo, 0px) + 13px)); }
+  body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido) { gap: 13.5px; }
+  body.ax .escena .ficha { padding-right: calc(var(--toque) + 26px); }
+  body.ax #app:has(#ocular:not([hidden])) .sonido-btn { left: 14px; top: 14px; }
   body.ax :is(.escena .aviso, .o-aviso) { min-height: 80px; padding-left: 76px; }
   body.ax :is(.escena .aviso, .o-aviso)::before { left: 16px; width: 46px; height: 46px; margin-top: -23px; background-size: 30px; }
   body.ax .escena .aviso { right: 850px; }
