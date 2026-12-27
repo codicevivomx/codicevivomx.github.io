@@ -167,6 +167,8 @@ export default (/** @type {any} */ P) => {
     }
     // los números de la regla completa, en grande: ahí se deja la marca
     if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const R = P.motores.balanza.enRegla, q = R("jinete_10", g), y = Math.max(q[1] + 52 * E, R("jinete_10", g, -0.0155)[1] + 20 * E); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(y)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
+    // ya echó las dos: al soltar la cucharadita, el camino de puntos no vuelve a salir (parpadeaba un instante)
+    const guia = app.querySelector(".pz-lleva"), sobra = H.cayeron > DOS_G && !lleva() ? "hidden" : ""; if (guia && guia.style.visibility !== sobra) guia.style.visibility = sobra;
     h += marca(E, late);
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     rotulo(E);
