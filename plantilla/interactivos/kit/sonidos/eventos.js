@@ -251,4 +251,14 @@ export const EVENTOS = {
   "prensa/resorte.tope": "metal · golpe",
   "prensa/respuesta.bien": "pantalla · tocar",
   "prensa/error.avisa": "pantalla · aviso",
+  // la-sal: La sal que ya no se ve
+  "la-sal/sal.toma": "granos · crujir",
+  "la-sal/sal.cae": "granos · verter",
+  "la-sal/varilla.gira": "vidrio · frotar",
+  "la-sal/varilla.toca": "vidrio · golpe suave",
+  "la-sal/pesa.encaja": "metal · clic",
+  "la-sal/pesa.diente": "metal · clic",
+  "la-sal/marca.corre": "pantalla · tocar",
+  "la-sal/lectura.bien": "metal · clic",
+  "la-sal/lectura.mira": "pantalla · tocar",
 };

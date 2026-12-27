@@ -1,0 +1,952 @@
+{
+  "molde": 1,
+  "id": "la-sal",
+  "nombre": "La sal que ya no se ve",
+  "tipo": "instrumento",
+  "impresion": "impecable",
+  "practica": "un_paso",
+  "nota": "Los textos los revisa Gato. «secreto» dice qué palabras no pueden salir antes de tiempo (modelos/la-sal/fuentes/secreto.js).",
+  "secreto": {
+    "hasta": "fin",
+    "desde": {
+      "explica": [
+        "no se movió"
+      ]
+    },
+    "no_decir": [
+      "sigue|siguen|continúa|todavía está",
+      "se pierd|perdió|se fue|se va\\b",
+      "lo mismo|igual|la misma|no cambi|no se mov|no baj|no sub",
+      "partes|partícula|pedacito|separó|se separa|disuel|disolv|ion",
+      "8\\.0 g|8 g|ocho gramos|168",
+      "conserva"
+    ]
+  },
+  "variables": [
+    {
+      "id": "jinete_500",
+      "nombre": "pesita de 100 en 100 g",
+      "unidad": "g",
+      "inicial": 100,
+      "min": 0,
+      "max": 500
+    },
+    {
+      "id": "jinete_100",
+      "nombre": "pesita de 10 en 10 g",
+      "unidad": "g",
+      "inicial": 60,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "jinete_10",
+      "nombre": "pesita fina",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "leo_g",
+      "nombre": "Lo que marca la pesita fina, en gramos",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "marca_masa",
+      "nombre": "cuánto marcará la pesita fina cuando ya no se vea la sal, en gramos",
+      "unidad": "g",
+      "inicial": 5,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "sal_echada_g",
+      "inicial": 0,
+      "min": 0,
+      "max": 8
+    },
+    {
+      "id": "cucharadita_g",
+      "inicial": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "sobre_vaso",
+      "inicial": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "en_mano",
+      "inicial": 0,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "ya_dijo",
+      "inicial": 0,
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "cuerpo": {
+    "fondo": {
+      "orilla": "#0a1220",
+      "centro": "#9db6d4",
+      "mesa": {
+        "color": "#7e95b3",
+        "en": [
+          0,
+          0
+        ],
+        "radio": 0.46
+      }
+    },
+    "sombra": true,
+    "detalles": {
+      "aguja": {
+        "mira": [
+          0.2122,
+          0.108,
+          0.0255
+        ],
+        "desde": [
+          0.1947,
+          0.108,
+          0.105
+        ],
+        "radio": 0.0104,
+        "solo": "balanza",
+        "fondo": "#9db6d4"
+      }
+    },
+    "coloca": [
+      {
+        "nodo": "vaso",
+        "en": [
+          -0.14,
+          0.161,
+          0
+        ]
+      },
+      {
+        "nodo": "frasco",
+        "en": [
+          -0.1,
+          0,
+          0.125
+        ],
+        "gira_y": 12
+      }
+    ],
+    "vistas": {
+      "mesa": {
+        "caja": [
+          [
+            -0.22,
+            0,
+            -0.04
+          ],
+          [
+            -0.055,
+            0.3,
+            0.155
+          ]
+        ],
+        "hacia": [
+          0.06,
+          0.6,
+          1
+        ],
+        "pc": {
+          "caja": [
+            [
+              -0.23,
+              0,
+              -0.06
+            ],
+            [
+              0.24,
+              0.3,
+              0.155
+            ]
+          ],
+          "hacia": [
+            0.06,
+            0.6,
+            1
+          ]
+        }
+      },
+      "balanza": {
+        "caja": [
+          [
+            -0.05,
+            0.085,
+            0
+          ],
+          [
+            0.228,
+            0.15,
+            0.03
+          ]
+        ],
+        "hacia": [
+          0,
+          0.56,
+          1
+        ],
+        "pc": {
+          "caja": [
+            [
+              -0.23,
+              0,
+              -0.06
+            ],
+            [
+              0.24,
+              0.27,
+              0.09
+            ]
+          ],
+          "hacia": [
+            0,
+            0.56,
+            1
+          ]
+        }
+      },
+      "fina": {
+        "caja": [
+          [
+            -0.051,
+            0.09,
+            0.012
+          ],
+          [
+            -0.009,
+            0.124,
+            0.024
+          ]
+        ],
+        "sigue": {
+          "con": "jinete_10",
+          "metros": [
+            0.018,
+            0,
+            0
+          ]
+        },
+        "hacia": [
+          0,
+          0.22,
+          1
+        ],
+        "angulo": 8
+      },
+      "regla": {
+        "caja": [
+          [
+            -0.042,
+            0.085,
+            0.012
+          ],
+          [
+            0.162,
+            0.13,
+            0.024
+          ]
+        ],
+        "hacia": [
+          0,
+          0.22,
+          1
+        ],
+        "angulo": 8
+      },
+      "vaso": {
+        "caja": [
+          [
+            -0.19,
+            0.155,
+            -0.04
+          ],
+          [
+            -0.092,
+            0.335,
+            0.04
+          ]
+        ],
+        "hacia": [
+          0.06,
+          0.6,
+          1
+        ]
+      },
+      "aguja": {
+        "caja": [
+          [
+            0.186,
+            0.092,
+            0.01
+          ],
+          [
+            0.226,
+            0.128,
+            0.03
+          ]
+        ],
+        "hacia": [
+          0,
+          0,
+          1
+        ],
+        "angulo": 10
+      },
+      "conoce_balanza": {
+        "caja": [
+          [
+            -0.225,
+            0,
+            -0.06
+          ],
+          [
+            0.235,
+            0.17,
+            0.08
+          ]
+        ],
+        "hacia": [
+          0,
+          0.56,
+          1
+        ]
+      }
+    },
+    "mueve": [
+      {
+        "nodo": "balanza_brazo",
+        "con": "aguja_grados",
+        "gira": "z",
+        "grados": 1,
+        "de": [
+          0,
+          1
+        ]
+      },
+      {
+        "nodo": "balanza_soporte_platillo",
+        "con": "aguja_grados",
+        "va": "y",
+        "metros": -0.001309,
+        "de": [
+          0,
+          1
+        ]
+      },
+      {
+        "nodo": "vaso",
+        "con": "aguja_grados",
+        "va": "y",
+        "metros": -0.001309,
+        "de": [
+          0,
+          1
+        ]
+      },
+      {
+        "nodo": "balanza_jinete_500g",
+        "con": "jinete_500",
+        "va": "x",
+        "metros": 0.18
+      },
+      {
+        "nodo": "balanza_jinete_100g",
+        "con": "jinete_100",
+        "va": "x",
+        "metros": 0.18
+      },
+      {
+        "nodo": "balanza_jinete_10g",
+        "con": "jinete_10",
+        "va": "x",
+        "metros": 0.18
+      }
+    ]
+  },
+  "mano": {
+    "objetos": {
+      "cucharadita": {
+        "nodo": "cucharadita",
+        "nombre": "la cucharadita"
+      },
+      "agitador": {
+        "nodo": "agitador",
+        "nombre": "el agitador"
+      }
+    },
+    "superficies": [
+      {
+        "id": "frasco",
+        "en": [
+          -0.1,
+          0.075,
+          0.125
+        ],
+        "radio": 0.024
+      },
+      {
+        "id": "vaso",
+        "en": [
+          -0.14,
+          0.2525,
+          0
+        ],
+        "radio": 0.036
+      }
+    ],
+    "altura": 0.262
+  },
+  "instrumentos": [
+    {
+      "id": "balanza",
+      "titulo": "Esta es una balanza",
+      "texto": "Mide la masa, en gramos.",
+      "vista": "conoce_balanza",
+      "paso": {
+        "pesitas": true
+      },
+      "gesto": {
+        "palabra": "Desliza",
+        "en": [
+          0.006,
+          0.1166,
+          0
+        ],
+        "hacia": [
+          1,
+          0,
+          0
+        ],
+        "hecho": "abs(aguja_grados) > 0.3"
+      },
+      "partes": [
+        {
+          "nombre": "Pesitas",
+          "hace": "Muévelas y mira la aguja.",
+          "sale": "abs(aguja_grados) > 0.05",
+          "nodo": "balanza_jinete_500g",
+          "lejos": 32,
+          "lado": "arriba"
+        },
+        {
+          "nombre": "Platillo",
+          "hace": "Aquí va lo que quieres medir.",
+          "sale": "abs(aguja_grados) > 0.3",
+          "nodo": "balanza_platillo",
+          "lejos": 34,
+          "lado": "arriba"
+        }
+      ]
+    }
+  ],
+  "balanza": {
+    "bien": 0.05,
+    "escala": [
+      "leo_g"
+    ],
+    "vista": "fina"
+  },
+  "mesa": {
+    "calibra": {
+      "termico.disolver": {
+        "quieta_1_s": 0.0009,
+        "revuelta_1_s": 0.1
+      },
+      "termico.k_e_kg_s_m2_Pa": 4e-9
+    },
+    "cosas": [
+      {
+        "id": "mesa",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        }
+      },
+      {
+        "id": "cuchara",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        }
+      },
+      {
+        "id": "frasco",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        },
+        "trae": {
+          "solido_g": {
+            "sal": 50
+          }
+        }
+      },
+      {
+        "id": "vaso",
+        "tipo": "objeto",
+        "con": {
+          "material": "borosilicato",
+          "masa_g": 97.4,
+          "area_aire_cm2": 200,
+          "capacidad_mL": 250,
+          "area_superficie_cm2": 34,
+          "area_mojada_cm2": 80,
+          "radio_interior_mm": 33,
+          "alto_mm": 90,
+          "derrama_en": "mesa"
+        },
+        "trae": {
+          "agua_g": 50
+        }
+      },
+      {
+        "id": "pesas",
+        "tipo": "balanza",
+        "con": {}
+      }
+    ],
+    "mano": [
+      {
+        "cosa": "pesas",
+        "pon": {
+          "carga_g": "masa_vaso_g + 12.6",
+          "pesas_g": "jinete_500 + jinete_100 + jinete_10"
+        }
+      }
+    ],
+    "lee": {
+      "masa_vaso_g": "vaso.masa_g",
+      "sal_a_la_vista_g": "vaso.solido_g.sal",
+      "desequilibrio_g": "pesas.desequilibrio_g",
+      "aguja_grados": "pesas.angulo_grados",
+      "aguja_quieta": "pesas.quieto"
+    }
+  },
+  "momentos": {
+    "toma_sal": {
+      "suena": "sal.toma",
+      "vibra": 8
+    },
+    "cae_sal": {
+      "suena": "sal.cae"
+    },
+    "varilla": {
+      "suena": "varilla.gira"
+    },
+    "mano_toma": {
+      "suena": "varilla.toca"
+    },
+    "mano_pone": {
+      "suena": "varilla.toca"
+    }
+  },
+  "sonidos": {
+    "muesca": {
+      "jinete_500": "pesa.encaja",
+      "jinete_100": "pesa.encaja",
+      "leo_g": "marca.corre",
+      "marca_masa": "marca.corre"
+    },
+    "mueve": {
+      "jinete_10": "pesa.diente"
+    },
+    "lectura": {
+      "bien": "lectura.bien",
+      "mira": "lectura.mira"
+    }
+  },
+  "guia": [
+    {
+      "id": "pregunta",
+      "titulo": "Echas sal en agua, revuelves y ya no la ves",
+      "texto": "¿La balanza también deja de notarla?",
+      "vista": "mesa",
+      "boton": "Averiguarlo",
+      "toma": []
+    },
+    {
+      "id": "echa",
+      "usa": "balanza",
+      "titulo": "Echa una cucharadita de sal",
+      "texto": "Toma la cucharadita del frasco.",
+      "vista": "mesa",
+      "aguja": true,
+      "lleva": {
+        "que": "cucharadita",
+        "a": "vaso"
+      },
+      "se_cumple": "sal_echada_g > 3.99",
+      "reposo_ms": 1100,
+      "textos": [
+        {
+          "si": "sal_echada_g > 3.99",
+          "texto": "Ahí va."
+        },
+        {
+          "si": "sobre_vaso == 1",
+          "titulo": "Ahora ladéala",
+          "texto": "Deja el dedo en la flecha."
+        },
+        {
+          "si": "en_mano == 1",
+          "texto": "Llévala sobre el vaso."
+        }
+      ]
+    },
+    {
+      "id": "otra",
+      "usa": "balanza",
+      "titulo": "Mira la aguja: ya subió",
+      "texto": "Regresa la cucharadita al frasco, por otra.",
+      "vista": "mesa",
+      "aguja": true,
+      "lleva": {
+        "que": "cucharadita",
+        "a": "frasco"
+      },
+      "se_cumple": "cucharadita_g > 3.9",
+      "reposo_ms": 300
+    },
+    {
+      "id": "echa_2",
+      "usa": "balanza",
+      "titulo": "Échala también",
+      "texto": "Llévala sobre el vaso.",
+      "vista": "mesa",
+      "aguja": true,
+      "lleva": {
+        "que": "cucharadita",
+        "a": "vaso"
+      },
+      "se_cumple": "sal_echada_g > 7.99 y en_mano == 0",
+      "reposo_ms": 700,
+      "textos": [
+        {
+          "si": "sal_echada_g > 7.99",
+          "titulo": "Suelta la cucharadita",
+          "texto": "La sal quedó en el fondo del vaso."
+        },
+        {
+          "si": "sobre_vaso == 1",
+          "titulo": "Ahora ladéala",
+          "texto": "Deja el dedo en la flecha."
+        }
+      ]
+    },
+    {
+      "id": "equilibra",
+      "usa": "balanza",
+      "titulo": "Equilibra la balanza",
+      "texto": "Desliza la pesita fina hasta que la aguja quede en el centro.",
+      "vista": "balanza",
+      "pesitas": [
+        "jinete_10"
+      ],
+      "se_cumple": "abs(desequilibrio_g) < 0.05 y abs(aguja_grados) < 0.08",
+      "reposo_ms": 900,
+      "textos": [
+        {
+          "si": "abs(desequilibrio_g) < 0.05",
+          "titulo": "¡Ahí está!",
+          "texto": "Espera a que la aguja pare."
+        },
+        {
+          "si": "desequilibrio_g < -0.05",
+          "titulo": "Te pasaste",
+          "texto": "La aguja bajó: regresa un poco la pesita."
+        },
+        {
+          "si": "desequilibrio_g < 2",
+          "titulo": "Ya falta poco",
+          "texto": "Mueve despacio la pesita fina."
+        }
+      ],
+      "toma": []
+    },
+    {
+      "id": "lee_sal",
+      "usa": "balanza",
+      "titulo": "¿Cuánta sal echaste?",
+      "texto": "La flecha de la pesita señala los gramos. Cada rayita vale 0.1 g.",
+      "vista": "fina",
+      "lee": {
+        "control": "leo_g",
+        "valor": "jinete_10",
+        "division": 0.1,
+        "unidad": "g",
+        "que": "la flecha de la pesita",
+        "guarda": "sal_leida"
+      },
+      "boton": "Eso marca",
+      "toma": []
+    },
+    {
+      "id": "revuelve",
+      "usa": "balanza",
+      "titulo": "Revuelve hasta que no la veas",
+      "texto": "Toma el agitador y llévalo en círculos.",
+      "vista": "vaso",
+      "toma": [
+        "agitador"
+      ],
+      "revuelve": true,
+      "se_cumple": "sal_a_la_vista_g < 0.0005 y en_mano == 0",
+      "reposo_ms": 500,
+      "textos": [
+        {
+          "si": "sal_a_la_vista_g < 0.0005",
+          "titulo": "Ya no se ve. Suelta el agitador",
+          "texto": "Y no toques la balanza."
+        },
+        {
+          "si": "sal_a_la_vista_g < 1",
+          "titulo": "Ya casi no se ve",
+          "texto": "Un poco más."
+        },
+        {
+          "si": "en_mano == 1",
+          "texto": "Mientras revuelves, el tiempo corre 15 veces más rápido."
+        }
+      ]
+    },
+    {
+      "id": "mira",
+      "usa": "balanza",
+      "titulo": "Mira la aguja",
+      "texto": "Espera a que pare.",
+      "vista": "aguja",
+      "boton": "Ya la vi",
+      "boton_si": "aguja_quieta durante 1 s",
+      "textos": [
+        {
+          "si": "aguja_quieta",
+          "titulo": "¿Dónde quedó la aguja?",
+          "texto": "Con una rayita de más o de menos, 0.1 g, no estaría en el centro."
+        }
+      ],
+      "toma": []
+    },
+    {
+      "id": "explica",
+      "usa": "balanza",
+      "titulo": "¿Por qué la aguja no se movió?",
+      "texto": "Escríbelo con tus palabras. No se califica.",
+      "vista": "vaso",
+      "toma": [],
+      "escribe": "Toda la sal sigue en el vaso, por eso la balanza marca lo mismo. Al revolver, se separó en partes tan pequeñas que ya no se ven.",
+      "se_cumple": "ya_dijo == 1"
+    },
+    {
+      "id": "fin",
+      "titulo": "¿Cómo la sacas del agua?",
+      "texto": "Descúbrelo en Separación.",
+      "vista": "vaso",
+      "boton": "Guardar en mi cuaderno",
+      "boton_hace": "guardar",
+      "boton_2": "Otra vez",
+      "toma": []
+    }
+  ],
+  "tlamatini": {
+    "misterio": {
+      "titulo": "La sal que ya no se ve",
+      "texto": "Echa sal en agua, revuelve y mira la balanza."
+    },
+    "predicciones": [
+      {
+        "id": "masa",
+        "antes_de": "revuelve",
+        "pregunta": "Cuando ya no se vea la sal, ¿cuánto marcará la pesita fina?",
+        "corto": "La balanza, sin sal a la vista",
+        "resultado": "jinete_10 + desequilibrio_g",
+        "unidad": "g",
+        "tolerancia": 0.15,
+        "cada": 0.1,
+        "marca": "marca_masa",
+        "marca_ayuda": "Arrástrala, o toca la escala donde creas que quedará.",
+        "porque": "Toda la sal sigue en el vaso. Al revolver, se separó en partes tan pequeñas que ya no se ven.",
+        "predice": {
+          "usa": "balanza",
+          "titulo": "Cuando no la veas, ¿cuánto marcará?",
+          "texto": "Ahora marcó {sal_leida:1} g. Deja aquí tu marca.",
+          "vista": "regla",
+          "toma": []
+        },
+        "compara": {
+          "titulo": "Marca {salio_masa:1} g",
+          "texto": "Creíste {lejos_masa:1} g de menos.",
+          "vista": "regla",
+          "distancia": "marca_masa",
+          "boton": "¿Por qué?",
+          "textos": [
+            {
+              "si": "lejos_masa < 0.05",
+              "titulo": "¡Le atinaste! {salio_masa:1} g",
+              "texto": "¿Cómo lo supiste?"
+            },
+            {
+              "si": "arriba_masa",
+              "texto": "Creíste {lejos_masa:1} g de más."
+            }
+          ],
+          "toma": []
+        },
+        "compara_tras": "mira"
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "a_donde_fue",
+      "nombre": "La sal que no se ve",
+      "pista": "Revuelve hasta que no la veas y mira la aguja",
+      "cuando": "hecho_explica",
+      "datos": [
+        [
+          "Marcó con la sal a la vista",
+          "{sal_leida:1} g"
+        ],
+        [
+          "Marcó sin verla",
+          "{salio_masa:1} g"
+        ]
+      ]
+    },
+    {
+      "id": "una_rayita",
+      "nombre": "La balanza nota 0.1 g",
+      "pista": "Mueve la pesita una sola rayita y mira la aguja",
+      "cuando": "hecho_equilibra",
+      "datos": [
+        [
+          "La rayita más chica",
+          "0.1 g"
+        ]
+      ]
+    }
+  ],
+  "hoja": {
+    "titulo": "La sal que ya no se ve",
+    "alt": "La escala de la pesita fina, de 0 a 10 gramos: marcó {salio_masa:1} g y mi marca estaba en {marca_masa:1} g.",
+    "escala": {
+      "min": 0,
+      "max": 10,
+      "cada": 0.5,
+      "numeros": 2
+    },
+    "columnas": [
+      {
+        "prediccion": "masa",
+        "nombre": "Sin sal a la vista",
+        "antes": 8,
+        "cuenta": "Antes de revolver leí {sal_leida:1} g"
+      }
+    ],
+    "datos": [
+      [
+        "Sal que eché",
+        "2 cucharaditas · leí {sal_leida:1} g"
+      ],
+      [
+        "Cuando ya no se veía",
+        "{salio_masa:1} g"
+      ],
+      [
+        "Los granos del dibujo",
+        "Son un modelo: más grandes y menos que los de verdad"
+      ],
+      [
+        "El tiempo",
+        "Al revolver corre 15 veces más rápido"
+      ]
+    ]
+  },
+  "receta": {
+    "gancho": "La primera cucharadita levanta el brazo de la balanza.",
+    "sorpresa": "La sal desaparece y la aguja no se mueve.",
+    "vida_real": "Por eso un suero sin sal a la vista sabe salado."
+  },
+  "recorrido": [
+    {
+      "lleva": {
+        "cucharadita_g": 4
+      }
+    },
+    {
+      "lleva": {
+        "sal_echada_g": 8
+      }
+    },
+    {
+      "lleva": {
+        "jinete_10": 8
+      }
+    },
+    {
+      "lee": "sal_leida"
+    },
+    {
+      "predice": 5
+    },
+    {
+      "revuelve": 1
+    }
+  ],
+  "fuentes": [
+    {
+      "dato": "La masa no cambia al disolver",
+      "fuente": "OpenStax, Chemistry 2e, 1.2; Physics-Chemistry-Class; TERC (leídos el 25 dic 2026)"
+    },
+    {
+      "dato": "8 g de sal caben en 50 mL de agua",
+      "fuente": "35.89 g por 100 g de agua a 20 °C, Aus-e-Tute (leído)"
+    },
+    {
+      "dato": "SUPUESTO · vaso 97.4 g, agua 50.0 g, agitador 12.6 g",
+      "fuente": "Por sus medidas; ver docs/propuestas/practica-con-el-molde.md"
+    },
+    {
+      "dato": "Cucharadita de 5 mL: media esfera de 13.4 mm de radio",
+      "fuente": "2/3·π·r³ = 5.0 mL; el molde, calculado"
+    },
+    {
+      "dato": "SUPUESTO · 4 g de sal por cucharadita",
+      "fuente": "Rasa, 5 mL pesan cerca de 6 g; aquí va sin llenar. Se cambia si se pesa una real"
+    },
+    {
+      "dato": "Balanza de tres brazos: 500, 100 y 10 g, a 0.1 g",
+      "fuente": "OHAUS 750-S0 (ver balanza.json)"
+    }
+  ]
+}
