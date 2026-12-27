@@ -1,6 +1,6 @@
-# Relevo · chat B (26 dic 2026, cierre)
+# Relevo · chat B (27 dic 2026)
 
-Modelo: Opus. Nada corriendo. **Espera el encargo del coordinador nuevo.** Lo viejo está en `docs/relevo/archivo/B.md`: no se lee al empezar.
+Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viejo está en `docs/relevo/archivo/B.md`: no se lee al empezar.
 
 ## Dónde trabajo
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`, rama `unidades/entrar-celula`: solo lleva este relevo al día.
@@ -9,19 +9,22 @@ Modelo: Opus. Nada corriendo. **Espera el encargo del coordinador nuevo.** Lo vi
 
 | Pieza | Rama · commit | Copia | Estado |
 |---|---|---|---|
-| Entrar a la célula | `unidades/entrar-celula-arranque` · `6971456f` | – | Aprobada por Gato el 26 dic. Quieta |
-| Su portada en proyector | `unidades/entrar-celula-proyector` · `a19380c4` (encima de la anterior) | `wt-arr` | Aprobada por Gato el 26 dic. Quieta |
+| Entrar a la célula, ya con ronda-4 | `unidades/entrar-celula-proyector` · `864fd897` | `wt-arr` | Aprobada el 26 dic; el aviso y la gota, sin su visto bueno |
+| Su portada en proyector | `unidades/entrar-celula-proyector` · `a19380c4` (ya incluida) | `wt-arr` | Aprobada por Gato el 26 dic |
 | Textos y fichas de maestros | `contenido/celular-escuela` · `ad95e4e6` | `wt-cel` | Sin unir; D avisado, va después de abrir la fábrica |
 | El canal | `prototipos/b-el-canal-motores` · `99ceeeaf` | `wt-mot` | Sin unir. Aprobados: estilo «vivo», ajolote, troncos y la pregunta |
 | Sal sobre foto real | `prueba/sal-sobre-foto` · `f82929d1` | `wt-sal` | Solo la dirección aprobada. No construir más |
 | Estereoscopio «Luces», mesa de célula y paramecio | `4ba0b51b`, `397944b5`, `b24ca909` | – | Ya en ronda-4 |
 | Ocular que sube · letra en proyector | `conectar/celula-sube-ocular` · `44c8a539`; `conectar/letra-proyector` · `cb9b4e48` | `wt-sub`, `wt-let` | No están en ronda-4: preguntar a D |
 
-## A medias: el día que abra la fábrica (desde el 31 dic), en `wt-arr`
-1. Traer `integracion/ronda-4` a `unidades/entrar-celula-proyector`. Choques esperados: `mechero/armado`, `separacion/armado`, `maitl/ejemplos/lados.html`, `probar-manos-lado.mjs`.
-2. `sub-celula-vegetal/comun/kit-interfaz.css`: copiar la línea de `kit/interfaz.css` que deja «Letra grande» en 1.65 desde 1600 px. No se arregla sola: esta pieza, la célula, el paramecio, la unidad, Clasifica y Vacunas enlazan la copia de `comun/`.
-3. `entrar-celula/entrar.js`, `pintarGota()`: que la gota no quede sobre las opciones con la pregunta abierta. Con el botón sube desde abajo unos 0.55 s y puede cruzar la tarjeta. Ver en movimiento, con dedo y botón, a 360, 433, 1366 y 1920.
-4. `npm run armar`, revisiones, anotar en `docs/aprobadas-por-gato.json` (`fecha` y `dijo`) y dar a D un commit limpio.
+## Hecho el 27 dic (la fábrica está abierta)
+- **«Entrar a la célula» ya trae ronda-4** (8c9bb6a3) y su aviso de carga (0c5e4554): `unidades/entrar-celula-proyector` · `864fd897`. No choca con `8ae79a2f`. Falta que D la una.
+  - De `kit/` solo entra `cierre.js` (nuevo, la célula lo usa) y sus tres pruebas; lo demás queda igual a ronda-4.
+  - La gota pasa por detrás de la pregunta. «Letra grande» se queda en 1.65 desde 1600 px en `comun/`.
+  - La gota que regresa: era solo lentitud (0.55 s en la PC; de 2 a 5 s sin tarjeta gráfica). La prueba ya cuenta cuadros.
+- **Estereoscopio a 360, paso «tubos»:** `arreglo/estereoscopio-360` · `069c5287`. No choca con ronda-4. Falta que Gato lo vea.
+- **Esperan decisión de Gato, sin tocar:** «Seguir» fuera de la pantalla en los oculares (360 × 800 y 390 × 844), la tarjeta sobre placa, enfoque, dioptrías y luz de abajo a 360, y el arrastre de lado con mouse en Clasifica.
+- **Sin ver:** iPhone o Safari, celular real, deluxe y alta ya unidas, «grabar-entrar» y «probar-movimiento».
 
 Después: cuando Gato apruebe los textos, rehacer los PDF clase-microscopio, clase-probeta, clase-separacion-de-mezclas, dgest, maestros-borrador y piloto-*. Cuando entre `motores/blanco-frio` (de A), quitar en el mismo cambio `tono.js` y la línea de `P.tinta` del estereoscopio.
 
