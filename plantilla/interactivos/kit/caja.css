@@ -53,6 +53,9 @@ body.ax :is(.mandos, .preparar-lista, .nivel-sel) button[aria-pressed="true"]:no
 body.ax .b-paso { grid-template-columns: var(--toque) auto var(--toque); border: 0; background: var(--hoja-2); }
 body.ax :is(.t-altura, .m-altura, .m-pesa) { border: 0; background: var(--hoja-2); }
 
+/* la fila de abajo cae a veces sobre la mesa gris o el instrumento: su orilla empieza un poco antes, para que se distinga entera */
+body.ax .acciones { --v-luz: linear-gradient(148deg, color-mix(in srgb, var(--tema-sombra) 0%, #0000), color-mix(in srgb, var(--tema-sombra) 14%, #0000) 12%, color-mix(in srgb, var(--tema-sombra) 74%, #0000) 30%, color-mix(in srgb, var(--tema-sombra) 92%, #0000)); }
+
 /* 3 · un solo azul: el botón principal. Si una hoja encima trae el suyo, el de atrás es de vidrio mientras tanto */
 body.ax :is(.boton.principal, .o-barra .boton.principal):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { background: var(--acento); color: var(--acento-tinta); box-shadow: none; font-weight: 700; -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *):active { background: var(--acento-hondo); }
@@ -144,6 +147,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
   body.ax .escena .aviso { max-height: none; }
+  body.ax.mechero .escena .aviso { top: calc(var(--arriba) + 57px) !important; }      /* su hoja lo fija arriba, para que no tape el mechero: aquí, sin tocar «Ajustes» */
   body.ax .pasos-barra { min-height: var(--toque); }
 }
 /* seis pestañas a 360: caben las cinco que se ven */
@@ -172,7 +176,8 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos) .cv-porque { margin-top: 93px; }
   body.ax .pasos { padding-right: 104px; }
   body.ax #app:has(.laminilla-btn) .pasos { top: max(214px, calc(var(--barra-abajo, 0px) + 13px)); }
-  body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido) { gap: 13.5px; }
+  body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido, .o-zona-mandos) { gap: 13.5px; }
+  body.ax .escena > .preparar { left: 14px; }
   body.ax .escena .ficha { padding-right: calc(var(--toque) + 26px); }
   body.ax #app:has(#ocular:not([hidden])) .sonido-btn { left: 14px; top: 14px; }
   body.ax :is(.escena .aviso, .o-aviso) { min-height: 80px; padding-left: 76px; }
