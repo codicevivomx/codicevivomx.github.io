@@ -8,7 +8,7 @@
 
 export const NOMBRE_COLOR = { 1: "rojo", 2: "rojo", 3: "rojo anaranjado", 4: "naranja", 5: "amarillo anaranjado", 6: "amarillo", 7: "verde",
   8: "verde azulado", 9: "azul", 10: "azul", 11: "azul violeta", 12: "violeta", 13: "violeta", 14: "morado" };
-const TINTA = "#1d2433", TINTA2 = "#5b6576", PAPEL_CARTA = "#f6f3ea", CORAL = "#e2554f", ANIL = "#3f51b5";
+const TINTA = "#1d2433", TINTA2 = "#5b6576", PAPEL_CARTA = "#f1f4f9", CORAL = "#e2554f", ANIL = "#3f51b5";
 
 // lin/srgb para mezclar colores como luz (igual que el kit)
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -48,7 +48,7 @@ function lugarTira(g, pos) {
 export function dibujarCarta(ctx, W, H, d) {
   const g = geometria(W, H);
   ctx.fillStyle = "#dfe6ee"; ctx.fillRect(0, 0, W, H);      // el mismo fondo de .t-campo: transparente, revisar-lectura lo tomaba por negro
-  // la carta: cartón claro con borde
+  // la carta: blanco frío (el de kit/pintura.js) con borde
   ctx.fillStyle = PAPEL_CARTA; redondo(ctx, g.m * 0.4, g.m * 0.4, W - g.m * 0.8, g.filas[1] + g.fh + g.riel + g.num * 0.6 - g.m * 0.4, 14); ctx.fill();
   ctx.strokeStyle = "rgba(29,36,51,.18)"; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";

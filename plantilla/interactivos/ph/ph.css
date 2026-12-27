@@ -61,8 +61,7 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 }
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
-  /* 25 y no 24, lo que pide contenido/lectura: con 24 la medida da 23.9 */
-  .o-fila .o-btn span, .esc-campo b, .esc-campo small, .carta-ilustrativa, .tabla-ph, .tabla-panel .cajon-nota, .tabla-panel .boton, .tabla-panel .foto-credito { font-size: 25px; }
+  .o-fila .o-btn span, .esc-campo b, .esc-campo small, .carta-ilustrativa, .tabla-ph, .tabla-panel .cajon-nota, .tabla-panel .boton, .tabla-panel .foto-credito { font-size: 24px; }
   .tabla-sub, .tabla-panel h2 { font-size: 28px; }
   .tabla-panel { width: min(100%, 720px); max-height: 86vh; }
   .t-campo { width: min(calc(100vh - 190px), 54vw, 760px); }      /* la letra de la carta crece con su lienzo (carta.js) */

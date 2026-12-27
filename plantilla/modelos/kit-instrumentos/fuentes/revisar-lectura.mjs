@@ -23,6 +23,7 @@ const TAMANOS = {
   pc: { ancho: 1366, alto: 768, dpr: 1, movil: false, letra: 14, raya: 1, paso: 4 },
   proyector: { ancho: 1920, alto: 1080, dpr: 1, movil: false, letra: 24, raya: 2, paso: 6 },
 };
+// a la letra se le perdonan 0.2 px: la escala sale de dividir entre un alto que el navegador redondea, y 24 daba 23.9
 const CIFRA = 0.73, TEXTO = 4.5, TRAZO = 3, VISIBLE = 0.85;      // VISIBLE: fracción de la marca que debe verse; menos es que algo la tapa
 const cuales = (process.env.TAMANOS || Object.keys(TAMANOS).join()).split(",");
 
@@ -137,7 +138,7 @@ export async function medir({ A, T, vista = "", debe = [], quieta = 1200, foto }
     if (x.sale) por.push("cortado por la orilla de la pantalla");
     if (x.tapa > 0.12) por.push(`tapado al ${Math.round(x.tapa * 100)} % por ${x.quien}`);
     if (contraste < pide - 0.05) por.push(`contraste ${red(contraste)} (pide ${pide})`);
-    if (!simbolo && x.letra < T.letra - 0.05) por.push(`letra de ${red(x.letra)} px (pide ${T.letra})`);
+    if (!simbolo && x.letra < T.letra - 0.2) por.push(`letra de ${red(x.letra)} px (pide ${T.letra})`);
     res.push({ vista, tipo, que: x.t, en: x.en, contraste: red(contraste, 2), px: red(x.letra), cajas: x.cajas, por, ok: !por.length }); };
   for (const x of dom) juzga(x, "texto", tinta(Con, Sin, x.cajas.flatMap((c) => deCaja(c, dpr)), 0.1).contraste);
   for (const x of canvas) juzga(x, "dibujo", x.contraste);

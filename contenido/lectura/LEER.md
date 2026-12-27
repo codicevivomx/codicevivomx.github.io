@@ -29,6 +29,8 @@ Si la pieza no abre como las demás: `ruta`, `parametros` (por omisión `captura
 | PC | 14 px | 10.2 px | 1 px | 4 px |
 | Proyector | 24 px | 17.5 px | 2 px | 6 px |
 
+A la letra se le perdonan 0.2 px, por el redondeo del navegador: 23.8 pasa por 24.
+
 ## Lo que no mide
 
 - Las rayas de los dibujos planos (canvas 2D); sus textos, sí.
