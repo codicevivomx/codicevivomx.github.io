@@ -5,6 +5,7 @@ import { pedirCierre } from "../interactivos/kit/cierre.js";
 import { crearOrilla } from "../laboratorio/orillas.js";
 import { crearToma } from "../laboratorio/toma.js";
 import { crearUmbral } from "../laboratorio/umbral.js";
+import { crearUmbralProbeta } from "../laboratorio/umbral-probeta.js";
 import { crearJuego } from "./juego-probeta.js";
 import { crearRelato } from "./relato.js";
 
@@ -57,7 +58,7 @@ function cartelera({ a, f }) {
   const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 29 * e, alto: f.offsetHeight, e }); toma.mide?.(); };
   const quita = (t) => { t.para(); t.suelta?.(); t.querySelectorAll("video").forEach((v) => { v.removeAttribute("src"); v.load(); }); t.remove(); };
   function pon(k) {
-    const li = lis[i = k], antes = toma, u = li.dataset.umbral; toma = u ? crearUmbral(new URL("../laboratorio/" + u, document.baseURI).href, { quieto, clase: "toma umbral", ancha }) : crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); if (!antes) toma.style.transition = "none"; void toma.offsetWidth; toma.classList.add("puesta");
+    const li = lis[i = k], antes = toma, u = li.dataset.umbral; toma = li.dataset.piel === "agua" ? crearUmbralProbeta(new URL("../laboratorio/" + u, document.baseURI).href, { quieto, clase: "toma umbral probeta", ancha }) : u ? crearUmbral(new URL("../laboratorio/" + u, document.baseURI).href, { quieto, clase: "toma umbral", ancha }) : crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); if (!antes) toma.style.transition = "none"; void toma.offsetWidth; toma.classList.add("puesta");
     if (antes) setTimeout(quita, quieto ? 0 : 640, antes);
     lis.forEach((l, j) => { l.classList.toggle("puesto", j === k); l.inert = j !== k; }); a.dataset.piel = li.dataset.piel; mide(); f.classList.toggle("sin-orilla", !!u); if (!u) orilla.poner(li.dataset.piel); orilla.anda(vivo && !u); if (u && vivo) toma.anda();
     [...tira.children].forEach((b, j) => b.setAttribute("aria-current", j === k)); const b = tira.children[k]; tira.scrollTo({ left: b.offsetLeft - tira.clientWidth / 2 + b.offsetWidth / 2, behavior: quieto ? "auto" : "smooth" });
@@ -113,8 +114,12 @@ async function cruzaFlama(w, d) {
   const hasta = async (f) => { for (const a = performance.now(); performance.now() - a < 3500 && w.__flama && !f(w.__flama.estado());) await new Promise(requestAnimationFrame); };
   b.click(); R.querySelector("#paso-entrar").hidden = true; t.style.opacity = 0; hasta((e) => e.fase !== "afuera").then(() => { t.style.opacity = ""; }); await hasta((e) => e.x > 0.45);
 }
+/** igual en la probeta: la vista espera a la altura del agua y, ya lista la práctica, llega justo a donde ella abre */
+async function cruzaProbeta(w) {
+  const T = w.__pieza.motores.Tlahcuilo, r = w.frameElement.getBoundingClientRect(), [x, y] = T.px(0, 50 / (Math.PI * 1.29 ** 2)); await document.querySelector("#laboratorio .umbral.puesta")?.aterriza?.({ x: r.left + x, y: r.top + y, k: T.k });      // 50 mL en un tubo de 1.29 cm de radio
+}
 const PRACTICAS = {
-  probeta: { ruta: "probeta-modelo", nombre: "la probeta", barra: true, lista: (w, d) => w.__pieza?.abierta && (d.getElementById("app").dataset.agua || sin3d(d, "sin3d")) },
+  probeta: { ruta: "probeta-modelo", nombre: "la probeta", barra: true, cruza: cruzaProbeta, lista: (w, d) => w.__pieza?.abierta && (d.getElementById("app").dataset.agua || sin3d(d, "sin3d")) },
   celula: { ruta: "entrar-celula", nombre: "la célula", ...enCelula }, canal: { ruta: "el-canal", nombre: "el canal", ...enCelula },
   flama: { ruta: "sub-flama", nombre: "la flama", toca: "[data-mini]", juego: "dialog.cv-mini", cruza: cruzaFlama, lista: (w, d) => d.querySelector(".cv-mini-caja")?.shadowRoot?.querySelector("#lienzo, #respaldo") },
 };

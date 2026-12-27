@@ -43,7 +43,7 @@ Cada tema difiere del anterior en al menos tres de los cinco, y cada diferencia 
 | Tema | Umbral | Texto | Dedo (portada) | Botón | Sombra / luz |
 |---|---|---|---|---|---|
 | Flama | Pared azul del cono | Centrado, sobre el tubo | La flama se ladea | Entrar a la flama | `#050a1c` / `#a5e6ff` |
-| Probeta | Superficie del agua | A un lado, junto a la escala | La piedra se mece | Meter la piedra | `#0f1c26` / `#a9e3f5` |
+| Probeta | Superficie del agua | A un lado, junto a la escala | La piedra gira en su hilo | Medir con agua | `#0f1c26` / `#a9e3f5` |
 | Célula | Pared de la célula | Arriba; el núcleo manda abajo | Lento, como en un líquido | Entrar a la célula | `#22092f` / `#ffc9f8` |
 | Canal | Superficie del agua | Bajo el agua | Ondas | Meterse al agua | `#06202a` / `#ffe08a` |
 | Separación | El papel filtro | Del lado del agua filtrada | La gota cae | Por definir | De su escena |
