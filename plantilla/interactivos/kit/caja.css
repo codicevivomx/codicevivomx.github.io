@@ -98,11 +98,12 @@ body.ax .etiqueta { border: 0; border-radius: var(--r-chico); background: var(--
 body.ax .etiqueta-linea line { stroke: var(--v-flecha); stroke-width: 2; }
 body.ax .etiqueta-linea circle { fill: var(--v-flecha); stroke: var(--v-halo); }
 
-/* 6 · avisos: una hoja con su figura. «Cuidado» es un triángulo naranja con tinta; nunca una barra negra */
+/* 6 · avisos: una hoja con su figura, nunca una barra negra. El kit usa el mismo aviso para «Guardado» y para «Así no se puede», y desde el CSS no se distinguen:
+   todos llevan la «i» de tinta. El triángulo naranja de «cuidado» espera a que el motor diga cuál es cuál */
 body.ax :is(.escena .aviso, .o-aviso) { min-height: 48px; padding: 10px calc(var(--toque) + 4px) 10px 50px; border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); text-align: left;
-  box-shadow: inset 0 0 0 2px var(--ojo), 1px 1px 2px color-mix(in srgb, var(--tema-sombra) 18%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
+  box-shadow: inset 0 0 0 2px var(--v-flecha), 1px 1px 2px color-mix(in srgb, var(--tema-sombra) 18%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
 body.ax :is(.escena .aviso, .o-aviso)::before { content: ""; position: absolute; left: 11px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%;
-  background: var(--ojo) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%230d1015%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 4.5 20.5 19h-17zM12 10v4M12 16.5v.1%22/%3E%3C/svg%3E") center / 20px no-repeat; }
+  background: var(--v-flecha) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.8%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M12 11v7M12 6v.1%22/%3E%3C/svg%3E") center / 22px no-repeat; }
 /* una respuesta: la que es, verde y con palomita; la que no, a rayas. Nunca rojo */
 body.ax .prueba-op:not(.boton) { position: relative; border-radius: var(--r-chico); }
 body.ax .cajon-panel .prueba-op[data-estado="bien"]:not(.boton) { background: var(--bien-suave); color: var(--tinta); box-shadow: inset 0 0 0 2.5px var(--bien); }
@@ -140,8 +141,11 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .vistas { top: max(calc(var(--arriba) + 124px), calc(var(--barra-abajo, 0px) + 6px)); }
   body.ax .escena:has(#pasos[hidden]) > :is(.alternativos, .preparar) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 72px)); }
   body.ax #app .pasos:not([data-lado="abajo"], .minimizada) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 72px)); }
-  body.ax .pasos:not(.minimizada) { padding-right: 116px; }
-  body.ax .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: calc(100% + 104px); }
+  /* «–» y «×» ocupan su esquina y el texto les da la vuelta: así la tarjeta no crece y deja ver lo que pide tocar */
+  body.ax .pasos:not(.minimizada) { padding-right: 12px; }
+  body.ax .pasos:not(.minimizada)::before { content: ""; float: right; width: 104px; height: 46px; }
+  body.ax #app .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: 100%; }
+  body.ax #app .pasos .paso-acciones .boton { padding-inline: 12px; }
   body.ax .pasos-min { right: 60px; }
   body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
   body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
