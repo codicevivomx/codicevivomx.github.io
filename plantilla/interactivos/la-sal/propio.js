@@ -187,8 +187,15 @@ export default (/** @type {any} */ P) => {
     t.setAttribute("text-anchor", "middle"); t.innerHTML = `<tspan x="${f1(x)}" y="${f1(y)}">La aguja,</tspan><tspan x="${f1(x)}" y="${f1(y + 18 * E)}"> de cerca</tspan>`;
   }
 
+  // mientras se lleva algo, el lugar de los textos no se encoge: si se encogía, la cámara se reacomodaba con el dedo a medio camino
+  let lugar = 0;
+  function alTexto() {
+    const d = P.$("dice"), antes = lugar; if (!lleva() || innerWidth >= 900) lugar = 0; else lugar = Math.max(lugar, d.offsetHeight);
+    if (lugar === antes) return; d.style.minHeight = lugar ? lugar + "px" : ""; TL().alTexto();
+  }
+
   return {
-    nombre: "propio", get H() { return H; }, get R() { return R; }, C, G, pala, varilla, get X() { return X; },
+    nombre: "propio", alTexto, get H() { return H; }, get R() { return R; }, C, G, pala, varilla, get X() { return X; },
     /** la marca de la predicción va en la regla completa; leer, en la de cerca (kit/pieza/balanza.js) */
     enEscala,
     evaluar(/** @type {any} */ s) { S = s; },
