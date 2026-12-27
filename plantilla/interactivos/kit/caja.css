@@ -151,14 +151,15 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .escena:has(.aviso:not([hidden])):has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton) > .alternativos { display: none; }
   /* el kit le busca lugar una sola vez, con la tarjeta anterior: cuando llegan las respuestas, el aviso se pasa al hueco que dejó ese botón */
   body.ax:not(.mechero, .prensa) .escena:has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton) > .aviso { top: auto !important; bottom: calc(var(--abajo) + 142px) !important; }
-  body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
+  body.ax .escena:not(:has(.mini)) .estado { padding: 6px 8px; }
+  body.ax .escena:not(:has(.mini)) .barra { right: 60px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
   body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
   body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
   body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
   body.ax .escena .aviso { max-height: none; }
   body.ax.mechero .escena .aviso { top: calc(var(--arriba) + 57px) !important; }      /* su hoja lo fija arriba, para que no tape el mechero: aquí, sin tocar «Ajustes» */
-  body.ax .pasos-barra { min-height: var(--toque); }
+  body.ax .pasos-barra { min-height: var(--toque); margin-bottom: -8px; }      /* se toca en 48 px, pero no hace más alta la tarjeta: con 8 px menos de mesa, la cámara de la balanza se alejaba y no se podía guardar */
 }
 /* seis pestañas a 360: caben las cinco que se ven */
 @media (max-width: 380px) { body.ax .vistas { gap: 2px; } body.ax .vistas:has(> button:nth-child(6)) button { padding: 0 5px; } }
