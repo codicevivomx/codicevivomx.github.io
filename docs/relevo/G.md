@@ -22,7 +22,7 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 - Dinamómetro de cerca y flecha de lado (dinamómetro y prensa): aprobados.
 
 ## A medias
-1. **«La sal que ya no se ve»**, meta 6 ene. Datos, textos, echar y revolver listos en `docs/propuestas/la-sal/`; sin construir. **Siguiente paso:** esperar el commit de D con llevar cosas a su lugar, equilibrar, y sal con balanza en Ollin (D dice cómo va el 2 ene). Luego `npm run pieza:nueva` y pasar ahí `la-sal.json`, `manos.js` y `secreto.js`. La sal dibujada es la de C (`conectar/sal`, `kit/sal.js`), que reemplaza a mi `granos.js`: no hagas otra. Sigue `T\sal\tiempos.txt`: cuánto tardas, líneas propias y qué le faltó al molde.
+1. **«La sal que ya no se ve»**, meta 6 ene. Datos, textos, echar y revolver listos en `docs/propuestas/la-sal/`; sin construir. D ya dio el commit: `8ae79a2f` en `integracion/ronda-4` (27 dic), con llevar, equilibrar y la sal en Ollin; ahí están también `kit/sal.js` (C) y `kit/escribe.js` (E). Revisado sin Chrome: funciona con mis manos (`probar-molde.mjs`). **Siguiente paso:** que Gato diga «empieza». Luego, copia nueva desde ronda-4 en `R`, `npm run pieza:nueva` y pasar ahí `la-sal.json`, `manos.js` y `secreto.js`. La sal dibujada es la de C (`conectar/sal`, `kit/sal.js`), que reemplaza a mi `granos.js`: no hagas otra. Sigue `T\sal\tiempos.txt`: cuánto tardas, líneas propias y qué le faltó al molde.
 2. **Después de la fábrica:** los gramos cortados del lado derecho del dinamómetro a 360.
 3. **Anotado por D para G, sin revisar si sigue:** en la prensa, la flecha de los pasos 9 y 15 señala madera y no el sello; y si el primer dedo cae en una pieza, dos dedos no acercan.
 4. **En espera:** vuelo y pulir Templo Mayor. Lista de archivos sin uso, en el archivo.
@@ -50,6 +50,9 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 - Tras unir, vuelve a armar; `armado/` no se arregla a mano.
 - Los rótulos de `hoja.sh`, sin comas ni dos puntos, y las imágenes de la misma altura.
 
+- **Una clave con punto suelta en la calibración no hace nada:** solo sirve en `mesa.calibra`. Mis pruebas pasaron dos días con los números viejos. Ahora salen de `la-sal.json` (`calibra.mjs`).
+- **Una cosa de Ollin que recibe y suelta en el mismo cuadro** (la sal «en el aire») se queda con un resto de redondeo y Ollin la aparta: 8 de 108 casos, hasta 0.02 g perdidos. Ya no se usa esa parada; avisado a D.
+
 ## Comandos (Git Bash)
 ```
 export NODE_OPTIONS="--import file:///D:/respaldo-amoxtli-G/taller/lugar/gancho.mjs --no-warnings"   # no hay node_modules
@@ -59,7 +62,7 @@ bash $L/con-turno.sh <marca> <salida.txt> <guion.sh>    # turno de Chrome, cede 
 # guiones: probar-molde-360.sh · probar-molde-otros.sh · ver-presenta-lento.sh
 bash $L/hoja.sh <salida.png> <img> <rótulo> …           # junta capturas
 # en docs/propuestas/la-sal (K = file:///…/plantilla/interactivos/kit/ con sal.js):
-node probar-juntas.mjs K ; node probar-manos.mjs K ; node probar-textos.mjs ; node probar-granos.mjs
+node probar-molde.mjs K ; node probar-juntas.mjs K ; node probar-manos.mjs K ; node probar-textos.mjs ; node probar-granos.mjs
 ```
 
 ## Leer primero

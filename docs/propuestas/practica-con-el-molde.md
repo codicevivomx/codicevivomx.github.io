@@ -1,6 +1,6 @@
 # «La sal que ya no se ve» · la práctica que probará el molde
 
-**Elegida por Gato el 25 dic 2026; orden y reparto aprobados a las 21:00. Sin construir** hasta que D dé el commit (meta: 6 de enero; la práctica, 10 de enero). Todo sale de leer fuentes y de cuentas en node; nada visto en Chrome.
+**Elegida por Gato el 25 dic 2026; orden y reparto aprobados a las 21:00. Sin construir.** D ya dio el commit (`8ae79a2f`, 27 dic); falta que Gato diga «empieza». Meta de la práctica: 6 de enero. Todo sale de leer fuentes y de cuentas en node; nada visto en Chrome.
 
 **Adelantado el 25 dic, sin depender de D** (Gato: «avanza con todo lo que no dependa de D»): echar, revolver, los textos y la prueba de no decir la respuesta. Está en `la-sal/`, junto a esta hoja. No es la pieza: no dibuja nada.
 
@@ -82,8 +82,8 @@ Compara y Predice los pone el molde: al quedar quieta la aguja, enseña su marca
 | Total al empezar | 160.0 g: vaso 97.4, agua 50.0, agitador 12.6 | Comprobado en Ollin: 160.000, y 168.000 con la sal |
 | Agua que se evapora | Unos 0.06 g por hora | Con el valor general de Ollin, la lectura bajaba a 7.9 a los 3.7 min. En un vaso hondo el aire quieto frena el vapor (cuenta propia por difusión). La pieza pone su dato, `k_e_kg_s_m2_Pa` = 4e-9, y a los 30 min sigue en 8.0 |
 | Sal en agua quieta y revuelta, en Ollin | 0.0009 y 0.1 por segundo | La patente apoya que quieta tarda horas, pero no da ese número |
-| Tiempo en disolverse, revolviendo | A 15 veces: a los 6 s de dedo quedan 0.06 g; a los 12 s, 1 mg | Es lo que da Ollin. No encontré una medición con estas cantidades |
-| Cuándo «ya no se ve» | Con 1 mg: unos 17 granos de 0.3 mm | Cuenta propia. Con 50 mg todavía se verían cientos de granos |
+| Tiempo en disolverse, revolviendo | A 15 veces: a los 6 s de dedo quedan 0.10 g; a los 14.5 s, medio mg (27 dic, ya con la calibración bien puesta) | Es lo que da Ollin. No encontré una medición con estas cantidades |
+| Cuándo «ya no se ve» | Con medio mg: unos 9 granos de 0.3 mm | Cuenta propia. Con 1 mg quedaban puntos dibujados de 0.12 mm, y al soltar ya casi no se deshacen |
 | Qué tan rápido cae la sal | 4 g en 1.3 s muy ladeada; en 3.3 s a medio ladear | Son los números de Separación. El ángulo sí tiene fuente; el caudal no |
 | Gramos por cucharadita | 4 g, dos tercios de una rasa | Se eligió para llegar a 8 g. Es dato de la pieza (`cucharadita_g`) |
 
@@ -93,7 +93,7 @@ La cuchara que dibuja Separación es de 2.8 mL. Para que sea una cucharadita de 
 
 ## Falla que hay que corregir en Ollin antes de construir
 Con el nuevo orden, la sal espera en el agua mientras el alumno equilibra. En Ollin se disuelve casi sola: de 8 g quedan 2.4 a los 30 s y 0.9 al minuto. **No quedaría nada que revolver, y no es cierto:** en agua quieta tarda horas. Por difusión, en un minuto se irían unos 0.4 g (cuenta propia).
-La causa: revolver solo duplica la velocidad. Hacen falta dos valores, agua quieta y revuelta. **D lo hace** en lo del 6 de enero, opcional, con prueba de que Separación, mechero y termómetro queden igual.
+La causa: revolver solo duplica la velocidad. Hacen falta dos valores, agua quieta y revuelta. **D ya lo hizo** (`8ae79a2f`), opcional. Con esos números, si el alumno tarda 3 minutos en equilibrar, quedan 6.8 g a la vista.
 
 ## El agitador: cuenta desde el principio y no sale
 - Es de vidrio, de 6 mm por 20 cm: unos **12.6 g** (por sus medidas). Pesa más que la sal.

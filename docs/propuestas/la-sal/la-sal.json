@@ -64,6 +64,104 @@
       ]
     }
   ],
+  "balanza": {
+    "escala": [
+      "leo_g",
+      "marca_masa"
+    ],
+    "vista": "fina"
+  },
+  "mesa": {
+    "calibra": {
+      "termico.disolver": {
+        "quieta_1_s": 0.0009,
+        "revuelta_1_s": 0.1
+      },
+      "termico.k_e_kg_s_m2_Pa": 4e-9
+    },
+    "cosas": [
+      {
+        "id": "mesa",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        }
+      },
+      {
+        "id": "cuchara",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        }
+      },
+      {
+        "id": "frasco",
+        "tipo": "objeto",
+        "con": {
+          "material": "madera",
+          "masa_g": 5000,
+          "area_aire_cm2": 2000,
+          "capacidad_mL": 5000,
+          "area_superficie_cm2": 1,
+          "area_mojada_cm2": 100
+        },
+        "trae": {
+          "solido_g": {
+            "sal": 50
+          }
+        }
+      },
+      {
+        "id": "vaso",
+        "tipo": "objeto",
+        "con": {
+          "material": "borosilicato",
+          "masa_g": 97.4,
+          "area_aire_cm2": 200,
+          "capacidad_mL": 250,
+          "area_superficie_cm2": 34,
+          "area_mojada_cm2": 80,
+          "radio_interior_mm": 33,
+          "alto_mm": 90,
+          "derrama_en": "mesa"
+        },
+        "trae": {
+          "agua_g": 50
+        }
+      },
+      {
+        "id": "pesas",
+        "tipo": "balanza",
+        "con": {}
+      }
+    ],
+    "mano": [
+      {
+        "cosa": "pesas",
+        "pon": {
+          "carga_g": "masa_vaso_g + 12.6",
+          "pesas_g": "jinete_500 + jinete_100 + jinete_10"
+        }
+      }
+    ],
+    "lee": {
+      "masa_vaso_g": "vaso.masa_g",
+      "sal_a_la_vista_g": "vaso.solido_g.sal",
+      "desequilibrio_g": "pesas.desequilibrio_g",
+      "aguja_grados": "pesas.angulo_grados",
+      "aguja_quieta": "pesas.quieto"
+    }
+  },
   "guia": [
     {
       "id": "pregunta",
@@ -154,11 +252,11 @@
         "en": "vaso",
         "veces": 15
       },
-      "se_cumple": "sal_a_la_vista_g < 0.001 y en_mano == 0",
+      "se_cumple": "sal_a_la_vista_g < 0.0005 y en_mano == 0",
       "reposo_ms": 500,
       "textos": [
         {
-          "si": "sal_a_la_vista_g < 0.001",
+          "si": "sal_a_la_vista_g < 0.0005",
           "titulo": "Ya no se ve. Suelta el agitador",
           "texto": "Y no toques la balanza."
         },
@@ -176,7 +274,7 @@
       "texto": "Espera a que pare.",
       "vista": "aguja",
       "boton": "Ya la vi",
-      "boton_si": "aguja_quieta",
+      "boton_si": "aguja_quieta durante 1 s",
       "textos": [
         {
           "si": "aguja_quieta",
@@ -313,9 +411,7 @@
   "pide": {
     "echa": "echar una cosa en otra (G, manos.js)",
     "revuelve": "el dedo lleva el agitador (G, manos.js)",
-    "escribe": "escribir con sus palabras (E)",
-    "junto_a": "enseñar lo que escribió junto al porqué (E)",
-    "pesitas": "mover solo la pesita fina (D)",
-    "boton_si": "el botón espera a la aguja (D)"
+    "escribe": "escribir con sus palabras (E, ya está: kit/escribe.js)",
+    "junto_a": "enseñar lo que escribió junto al porqué (E)"
   }
 }
