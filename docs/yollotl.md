@@ -138,7 +138,7 @@ Lo midió cada chat en Chrome de PC, algunas veces con el procesador frenado 6 v
 
 Solo con `?yollotl` en la dirección (`=callado`, sin letrero; `=mide`, solo cuenta). Sin eso no baja ningún archivo suyo. Código: `kit/yollotl-molde.js` y dos líneas en `kit/arranque.js`. No está en ninguna pieza.
 
-Medido en Chrome de PC, a 433 px, con `probar-yollotl-molde.mjs` (17 bien, 0 mal). **Nada en un celular real.**
+Medido en Chrome de PC, a 433 px, con `probar-yollotl-molde.mjs` (16 bien, 0 mal). **Nada en un celular real.**
 
 | Pieza | Sin Yollotl | Con Yollotl |
 |---|---|---|
