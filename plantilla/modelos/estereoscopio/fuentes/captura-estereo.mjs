@@ -6,6 +6,8 @@
 // Revisa: arranque sin errores, toques reales en los controles del 3D (la cámara no gira con el dedo en un control),
 // perillas del kit en la vista por los oculares, lo que se ve con cada luz/placa/muestra, Guíame completa con el archivo
 // de datos, Conocer (ficha y recorrido), Ponte a prueba, reto y evidencia. Los cps del campo: medir-estereo.mjs.
+// SOLO=guia: nada más los recorridos de Guíame en cel (cerca de 3 min) · SOLO=torreta: las etiquetas 2× y 4× ·
+// SOLO=resto: lo que va después de los recorridos · ANCHOS=360,390,412: solo esos recorridos.
 // PANTALLAS=aulas: solo el Guíame completo en las pantallas de las aulas (tableta 768 × 1024 y 1024 × 768 con DPR 2;
 // pizarra táctil 1920 × 1080 con DPR 1, navegador de compu con toque), por los oculares y en la vista normal.
 import { spawn } from "node:child_process";
@@ -86,7 +88,7 @@ const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extr
 const pon = (o) => evalua(`(Object.assign(__estereo.E, ${JSON.stringify(o)}), __estereo.cambio(), true)`);
 
 // ---------------------------------------------------------------- portada y vista normal
-const SALTAR = process.env.PANTALLAS === "aulas";   // en las aulas solo el Guíame (lo demás ya se prueba en cel y compu)
+const SALTAR = process.env.PANTALLAS === "aulas" || ["guia", "resto"].includes(process.env.SOLO ?? "");   // en las aulas solo el Guíame (lo demás ya se prueba en cel y compu)
 if (!SALTAR) {
 await abrir(412, 915, true, "");
 await foto("cel-portada.png");
@@ -99,6 +101,10 @@ await abrir(1280, 720, false);
 await foto("pc-inicio.png");
 }
 
+const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9, abeja: 3.6, catarina: 2.6, escarabajo: 1.6, pluma: 0.3, musgo: 2.5 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
+const SOLO_GUIA = process.env.SOLO === "guia";
+const SOLO_RESTO = process.env.SOLO === "resto", SOLO_ANCHOS = (process.env.ANCHOS || "").split(",").filter(Boolean).map(Number);
+if (!SOLO_GUIA && !SOLO_RESTO) {
 // ---------------------------------------------------------------- toques reales en el 3D (cel)
 await abrir(412, 915, true);
 await evalua("__estereo.irA('completa', true)"); await w(800);
@@ -123,16 +129,16 @@ await w(800);
 await foto("cel-luces-prendidas.png");
 
 // ---------------------------------------------------------------- la torreta: el par sobre la muestra es el que dice la etiqueta
-// Se mide en las mallas (sin juntar), no en E.aumento. La etiqueta 4X se reconoce porque son trazos rectos (menos vértices
+// Se mide en las mallas (sin juntar), no en E.aumento, y se buscan por el nombre de su material: su color ya cambió una vez. La etiqueta 4X se reconoce porque son trazos rectos (menos vértices
 // que el 2X) y el par 4× porque sus lentes son más chicas. «Sobre la muestra» = a izquierda y derecha del eje, como los ojos.
 await abrir(412, 915, true, "?captura=1&juntar=0");
 const torreta = () => evalua(`(() => {
   const sel = __estereo.partes().estereo_selector, V = sel.position.constructor, eje = sel.getWorldPosition(new V()), let_ = { frente: 0, fuera: 0 }, r = { x: 0, z: 0 };
   sel.updateMatrixWorld(true);
-  sel.traverse((o) => { const hex = o.isMesh && !o.userData.cvContorno && o.material.userData?.hex; if (hex !== "F1F0EA" && hex !== "16263D") return;
+  sel.traverse((o) => { const de = o.isMesh && !o.userData.cvContorno && o.material.name; if (de !== "grabado_blanco" && de !== "lente") return;
     const P = o.geometry.attributes.position, v = new V();
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).sub(eje); const x = v.x * 1000, z = v.z * 1000;
-      if (hex === "F1F0EA") let_[x * 0.616 + z * 0.788 > 28 ? "frente" : "fuera"]++;      // el lugar de lectura: 52° a la derecha del frente
+      if (de === "grabado_blanco") let_[x * 0.616 + z * 0.788 > 28 ? "frente" : "fuera"]++;      // el lugar de lectura: 52° a la derecha del frente
       else if (Math.abs(x) > Math.abs(z)) r.x = Math.max(r.x, Math.abs(z)); else r.z = Math.max(r.z, Math.abs(x)); } });
   return { etiqueta: !let_.frente || !let_.fuera ? null : let_.frente < let_.fuera ? 4 : 2, par: !r.x || !r.z ? null : r.x < r.z ? 4 : 2, let_, radio_mm: { sobre: +r.x.toFixed(2), alLado: +r.z.toFixed(2) }, giro: Math.round(sel.rotation.y * 180 / Math.PI) };
 })()`);
@@ -157,7 +163,6 @@ if (process.env.SOLO === "torreta") { ch.kill(); srv.close(); process.exit(res.s
 await abrir(412, 915, true);
 await evalua("__estereo.abrirOcular()"); await w(600);
 // los cuadros por segundo se miden aparte con GPU real: medir-estereo.mjs (aquí Chrome va por software y no es medida)
-const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9, abeja: 3.6, catarina: 2.6, escarabajo: 1.6, pluma: 0.3, musgo: 2.5 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
 const escenas = [
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "hormiga-20x-arriba"],
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hormiga-40x-arriba"],
@@ -292,11 +297,71 @@ await perilla("dioptrias", 0, -50, "dioptria");
 await evalua("__estereo.cerrarOcular()"); await w(600);
 anota("regresa a la vista normal", (await E("modo")) === '"normal"');
 
+}
 // ---------------------------------------------------------------- Guíame con el archivo de datos
 // Blindaje (8 dic): Guíame se recorre dos veces. Primero en un cel de 390 × 844 con devicePixelRatio 3 y mirando por
 // los oculares (como lo usa el alumno): tras cada paso se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D
 // no quedó vacía, que el campo no quedó en negro (captura de pantalla; solo cuando hay luz) y que no salió ningún aviso
 // de error. Además, con cada ojo tapado.
+const paso = async () => JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
+const idPaso = () => evalua("__estereo.paso()?.id ?? null");
+// lección 1: lo que se hace tocando una pieza 3D se prueba con el dedo, en el punto donde la pieza se ve (aLaVista)
+const vis = async (c) => JSON.parse(await evalua(`JSON.stringify(__estereo.aLaVista("${c}"))`));
+const llegue = async () => { for (let t = 0; t < 30 && (await evalua("__estereo.viajando()")); t++) await w(100); };
+const tocarPieza = async (c) => { await llegue(); const v = await vis(c); if (v) await toque(v.x, v.y); await w(500); };
+const dejarLuz = async (arriba, abajo) => { if ((await E("luz_abajo")) !== String(abajo)) await tocarPieza("interruptor_abajo"); if ((await E("luz_arriba")) !== String(arriba)) await tocarPieza("interruptor_arriba"); };
+const META_HORMIGA = 55.4 + 1.35;
+async function afinarConDedo() {                     // gira las perillas negras con el dedo hasta enfocar (como el alumno)
+  await llegue();
+  for (let k = 0; k < 8 && (await idPaso()) === "afina"; k++) {
+    const v = await vis("enfoque"); if (!v) break;
+    const a0 = +(await E("altura"));
+    await arrastrar(v.x, v.y, 0, -14, 4);
+    const a1 = +(await E("altura")), porPx = (a1 - a0) / -14;
+    if (!porPx || (await idPaso()) !== "afina") continue;
+    const dy = Math.max(-160, Math.min(160, (META_HORMIGA - a1) / porPx));
+    await arrastrar(v.x, v.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)));
+  }
+}
+// una predicción o una comparación se contesta tocando su tarjeta: la primera opción, o «Seguir»
+async function contestar() {
+  const b = JSON.parse(await evalua(`JSON.stringify((() => { const bs = [...document.querySelectorAll("#paso-acciones button")].filter((x) => x.getClientRects().length), b = bs.find((x) => x.textContent.trim() === "Seguir") || bs[0]; if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y); return { x, y, texto: b.textContent.trim(), encima: e === b || b.contains(e) ? null : e && (e.id || e.className || e.tagName) }; })())`));
+  if (b) await toque(b.x, b.y); return b;
+}
+/** @type {Record<string, () => Promise<any>>} */
+const HACER = {
+  placa: () => pon({ placa: "blanca" }),
+  luz: () => dejarLuz(true, false),
+  aumento2: () => tocarPieza("selector"),
+  tubos: () => pon({ ipd: 60 }),
+  enfoca: () => enfocar("hormiga"),
+  dioptria: () => pon({ dioptria: 0 }),
+  luz_abajo: async () => { await pon({ placa: "cristal" }); await w(400); await dejarLuz(false, true); },
+  luz_regresa: () => dejarLuz(true, false),
+  aumento4: async () => { await pon({ altura: META_HORMIGA + 0.6 }); await tocarPieza("selector"); },      // a 4× hay que volver a enfocar
+  afina: afinarConDedo,
+  apaga: () => dejarLuz(false, false),
+  regresa: () => tocarPieza("selector"),
+};
+// Guíame paso a paso, por el id del paso: aguanta que se agreguen pasos. Devuelve los que pidió, en orden
+async function recorrer({ fin = "limpia", antes = async (/** @type {string} */ _n) => {}, despues = async (/** @type {string} */ _n) => {}, falla = (/** @type {string} */ n, /** @type {any} */ p) => { anota(`Guíame: paso «${n}»`, false, p); } } = {}) {
+  const vistos = [];
+  for (let n = await idPaso(); n && n !== fin && vistos.length < 30; n = await idPaso()) {
+    vistos.push(n);
+    await antes(n);
+    let boton = null;
+    if (HACER[n]) await HACER[n](); else if (!/^(predice|compara)_/.test(n) || !(boton = await contestar())) { falla(n, { motivo: "la prueba no conoce este paso" }); break; }
+    for (let t = 0; t < 30 && (await idPaso()) === n; t++) await w(100);       // con la PC cargada el cuadro tarda
+    if ((await idPaso()) === n) {
+      falla(n, { ...(await paso()), boton }); await foto(`falla-${n}.png`);
+      // la falla ya quedó en rojo; si el botón no se alcanza con el dedo, se oprime por código solo para poder revisar lo que sigue
+      if (boton) { await evalua(`[...document.querySelectorAll("#paso-acciones button")].find((x) => x.textContent.trim() === ${JSON.stringify(boton.texto)})?.click()`); await w(500); }
+      if ((await idPaso()) === n) break;
+    }
+    await despues(n);
+  }
+  return vistos;
+}
 // 10 dic (Gato no encontró las perillas en el paso de 4×): Guíame completo en 360, 390 y 412 px con DPR 3. En cada paso,
 // lo que pide tocar está a la vista (dentro del lienzo, sin nada encima) y la flecha sobre ello. En 360 y 390 desde los
 // oculares; en 412, en la vista normal (la cámara va a la vista de la pieza).
@@ -307,6 +372,7 @@ const ANCHOS = AULAS
   ? [[768, 1024, true, 2, true], [768, 1024, false, 2, true], [1024, 768, true, 2, true], [1024, 768, false, 2, true], [1920, 1080, true, 1, false], [1920, 1080, false, 1, false]]
   : [[360, 800, true, 3, true], [390, 844, true, 3, true], [412, 915, false, 3, true]];
 for (const [ANCHO, ALTO, OCULAR, DPR, CEL] of ANCHOS) {
+if (SOLO_RESTO || (SOLO_ANCHOS.length && !SOLO_ANCHOS.includes(ANCHO))) continue;
 const B390 = OCULAR;
 const R = crearRevisor({ cdp, evalua, gancho: "__estereo" });
 const NOM = AULAS ? `aula${ANCHO}x${ALTO}-${OCULAR ? "oculares" : "3d"}-` : `cel${ANCHO}-`;
@@ -334,49 +400,19 @@ const revisarVista = async (n) => {
   await foto(`cel-guiame-${n}.png`);
 };
 await foto("cel-guiame-1.png");
-const paso = async () => JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
-// lección 1: lo que se hace tocando una pieza 3D se prueba con el dedo, en el punto donde la pieza se ve (aLaVista)
-const vis = async (c) => JSON.parse(await evalua(`JSON.stringify(__estereo.aLaVista("${c}"))`));
-const tocarPieza = async (c) => { const v = await vis(c); if (v) await toque(v.x, v.y); await w(500); };
-const META_HORMIGA = 55.4 + 1.35;
-async function afinarConDedo(iPaso) {                // gira las perillas negras con el dedo hasta enfocar (como el alumno)
-  for (let k = 0; k < 8 && (await paso()).paso <= iPaso; k++) {
-    const v = await vis("enfoque"); if (!v) break;
-    const a0 = +(await E("altura"));
-    await arrastrar(v.x, v.y, 0, -14, 4);
-    const a1 = +(await E("altura")), porPx = (a1 - a0) / -14;
-    if (!porPx || (await paso()).paso > iPaso) continue;
-    const dy = Math.max(-160, Math.min(160, (META_HORMIGA - a1) / porPx));
-    await arrastrar(v.x, v.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)));
-  }
-}
-const acciones = [
-  ["placa", () => pon({ placa: "blanca" })],
-  ["luz", (yo) => (yo ? tocarPieza("interruptor_arriba") : evalua("__estereo.luz('arriba', true)"))],
-  ["aumento2", (yo) => (yo ? tocarPieza("selector") : evalua("__estereo.cambiarAumento(2)"))],
-  ["tubos", () => pon({ ipd: 60 })],
-  ["enfoca", () => enfocar("hormiga")],
-  ["dioptria", () => pon({ dioptria: 0 })],
-  ["aumento4", async (yo) => { await pon({ altura: META_HORMIGA + 0.6 }); if (yo) await tocarPieza("selector"); else await evalua("__estereo.cambiarAumento(4)"); }],   // a 4× hay que volver a enfocar
-  ["afina", (yo) => (yo ? afinarConDedo(7) : enfocar("hormiga"))],
-  ["apaga", async (yo) => { if (yo) { if (await E("luz_arriba") === "true") await tocarPieza("interruptor_arriba"); if (await E("luz_abajo") === "true") await tocarPieza("interruptor_abajo"); } else { await evalua("__estereo.luz('arriba', false)"); await evalua("__estereo.luz('abajo', false)"); } }],
-  ["regresa", (yo) => (yo ? tocarPieza("selector") : evalua("__estereo.cambiarAumento(2)"))],
-];
 let pasoOk = true;
-for (const [i, [n, f]] of acciones.entries()) {
-  const yo = (await paso()).paso === i;
-  if (yo) await revisarVista(n);
-  await f(yo);
-  let p = await paso();
-  for (let t = 0; t < 30 && p.paso < i + 1; t++) { await w(100); p = await paso(); }   // con la PC cargada el cuadro tarda
-  if (p.paso < i + 1) { pasoOk = false; anota(`Guíame: paso «${n}»`, false, p); }
-  if (R) {
+const vistos = await recorrer({
+  antes: revisarVista,
+  despues: async (n) => {
     await w(500); await R.revisar(`paso «${n}»`);
     if (B390 && (n === "enfoca" || n === "afina")) for (const ojo of ["izq", "der", "ninguno"]) { await pon({ ojo }); await w(600); await R.revisar(`paso «${n}», ojo ${ojo}`); if (ojo === "izq") await foto(`cel-guiame-${n}-ojo-tapado.png`); }
-  }
-  if (i === 3) await foto("cel-guiame-4.png");
-}
-anota("Guíame avanza solo con el estado (10 pasos)", pasoOk, await paso());
+    if (n === "tubos") await foto("cel-guiame-4.png");
+  },
+  falla: (n, p) => { pasoOk = false; anota(`Guíame: paso «${n}»`, false, p); },
+});
+const orden = ["placa", "luz", "aumento2", "tubos", "enfoca", "dioptria", "predice_luz", "luz_abajo", "compara_luz", "luz_regresa", "predice_aumento", "aumento4", "afina", "compara_aumento", "apaga", "regresa"].filter((n) => vistos.includes(n));
+anota("Guíame: pide predecir antes y comparar después, en su orden", vistos.join() === orden.join() && ["predice_luz", "compara_luz", "predice_aumento", "compara_aumento"].every((n) => vistos.includes(n)), { vistos });
+anota("Guíame avanza con lo que se hace, hasta «limpia»", pasoOk && (await idPaso()) === "limpia", { ...(await paso()), id: await idPaso() });
 anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 6 && vistaOk.every(Boolean), { revisados: vistaOk.length });
 await evalua("document.querySelector('#paso-acciones button:nth-child(2)').click()"); await w(300);   // con el dedo: error
 anota("limpia con el dedo: error «mancha»", (await evalua("__estereo.sesion().errores?.mancha ?? 0")) >= 1);
@@ -384,12 +420,13 @@ await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click
 anota("no se guarda sin limpiar", !JSON.parse(await E("funda")));
 await evalua("document.querySelector('#paso-acciones button:nth-child(1)').click()"); await w(300);
 await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(500);
-anota("Guíame completa (11 de 11)", (await paso()).paso === 11);
+const total = +(await evalua("document.getElementById('pasos-barra-txt').textContent.split('/')[1]"));
+anota("Guíame completa: el último paso queda hecho", total > 0 && (await paso()).paso === total, { ...(await paso()), total });
 await foto("cel-guiame-listo.png");
 if (R) { const r = R.resumen(); anota("blindaje: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 9 && (!OCULAR || r.campos >= 8), r); await evalua("localStorage.clear()"); }
 }
 
-if (AULAS) {                                        // solo el Guíame en las pantallas de las aulas
+if (AULAS || SOLO_GUIA) {                           // solo el Guíame en las pantallas de las aulas
   const malos = res.filter((r) => !r.ok);
   writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
   console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
@@ -402,13 +439,12 @@ if (AULAS) {                                        // solo el Guíame en las pa
   await evalua("__estereo.abrirGuia(true)"); await evalua("__estereo.abrirOcular()"); await w(800);
   await pon({ luz_arriba: true, placa: "blanca", ipd: 60, ojo: "ninguno" }); await enfocar("hormiga"); await w(800);
   await evalua("__estereo.cambiarAumento(4)"); await pon({ altura: 55.4 + 1.35 + 0.6 }); await w(600);
-  await pon({ dioptria: 0 });
-  for (let t = 0; t < 30 && (await evalua("__estereo.viajando()")); t++) await w(100);
-  await w(800);
+  const pedidos = await recorrer({ fin: "afina" });                 // dioptrías, la predicción y la prueba de la luz de abajo, y la del aumento
+  await pon({ altura: 55.4 + 1.35 + 0.6 }); await llegue(); await w(800);
   const g = JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
   const txt = await evalua("document.getElementById('o-pista-guia').textContent + ' | ' + document.getElementById('paso-texto').textContent");
   anota("Guíame con el selector ya en 4×: pasa directo a enfocar con las perillas negras (no pide girar el selector)",
-    g.control === "enfoque" && /perillas negras de enfoque/.test(txt) && !/selector/.test(txt), { ...g, txt });
+    g.control === "enfoque" && !pedidos.includes("aumento4") && /perillas negras de enfoque/.test(txt) && !/selector/.test(txt), { ...g, pedidos, txt });
   const v = JSON.parse(await evalua("JSON.stringify(__estereo.aLaVista())"));
   anota("en ese paso las perillas negras están a la vista y la flecha encima", v && v.dentro && v.tocable && v.libre && v.flecha === true, v);
   await foto("cel390-guiame-ya-en-4x.png");
@@ -422,7 +458,7 @@ if (AULAS) {                                        // solo el Guíame en las pa
     d.open = true; await new Promise((r) => setTimeout(r, 300));
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const cabe = ra.width >= 44 && ra.height >= 44 && rb.width >= 44 && rb.height >= 44 && ra.left >= 0 && rb.right <= innerWidth + 0.5 && rb.bottom <= innerHeight + 0.5;
-    a.click(); b.click(); await new Promise((r) => setTimeout(r, 200));
+    a.click(); b.click(); for (let q = 0; q < 20 && a.getAttribute("aria-pressed") !== String(__estereo.E.luz_arriba); q++) await new Promise((r) => setTimeout(r, 50));
     const despues = [__estereo.E.luz_arriba, __estereo.E.luz_abajo], oprimidos = [a.getAttribute("aria-pressed"), b.getAttribute("aria-pressed")];
     a.click(); b.click(); d.open = false;
     return JSON.stringify({ enAlt, cabe, antes, despues, oprimidos, a: [Math.round(ra.width), Math.round(ra.height)], abajo: Math.round(rb.bottom), alto: innerHeight }); })()`));

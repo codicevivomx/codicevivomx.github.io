@@ -84,6 +84,15 @@ for (const f of archivos(INTER)) {
   const suyas = [...(deCarpeta[dirname(f)] || [])], ajeno = !/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t);      // lo importa (el panel de motores solo lo nombra)
   if (ajeno && (suyas.length !== 1 || !/\bS\.(suena|mueve|seguir)\(/.test(t))) continue;
   const piezas = ajeno ? suyas : [...t.matchAll(RE_PIEZA)].map((m) => m[1]);
+  // una página que toma sonidos de varias piezas (entrar-celula): cada una en su propia constante, y cada toque se revisa contra la suya (27 dic)
+  const VARIAS = new Map([...t.matchAll(/(\w+)\s*=\s*crearSonido\(\{\s*pieza:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  if (!ajeno && piezas.length > 1 && VARIAS.size === piezas.length) {
+    for (const m of t.matchAll(/(\w+)\.(suena|mueve|seguir)\(\s*"([^"]+)"/g)) {
+      const p = VARIAS.get(m[1]), ev = p + "/" + m[3]; if (p) tocados.add(ev);
+      revisa(!!p && !!EVENTOS[ev], `${relative(INTER, f)}: ${p ? `toca «${ev}», que no está en kit/sonidos/eventos.js` : `«${m[1]}.${m[2]}("${m[3]}")» no dice de qué pieza es`}`);
+    }
+    continue;
+  }
   if (piezas.length !== 1) { fallas.push(`${relative(INTER, f)}: importa caquiztli.js pero no crea su sonido con una sola pieza literal`); continue; }
   for (const m of t.matchAll(/\.(suena|mueve|seguir)\(\s*"([^"]+)"/g)) {
     const ev = piezas[0] + "/" + m[2];

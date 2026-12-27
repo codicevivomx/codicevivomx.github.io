@@ -38,6 +38,9 @@ export const T_REF = 273.15, SIGMA = 5.67e-8, LN10 = 2.302585092994046;
 // una escala: 1 = BURBUJEO_G_S gramos de vapor por segundo (≈ 450 W que se van en hervir agua; hervor fuerte de un vaso
 // de laboratorio). Sin hervir es 0 aunque haya evaporación de superficie.
 export const BURBUJEO_G_S = 0.2;
+// lo que queda por redondeo al vaciar algo que recibe y suelta en los mismos cuadros (~1e-15 g) cuenta como vacío: con él la temperatura
+// salía absurda y se apartaba la cosa con lo que traía (1.8.1, 27 dic, lo halló G). J/K; un picogramo de sal es 9e-13
+const NADA_J_K = 1e-12;
 const R_GAS = 8.314462618, M_PROPANO_G_MOL = 44.097;   // J/(mol·K) y g/mol: densidad del gas LP (como propano) por gas ideal
 const M_MIN = 1e-6;                       // kg: con menos líquido el contenido se da por seco, con su asiento (§2.6)
 const T_MIN = 1, T_MAX = 5000;            // K: rango válido declarado
@@ -52,7 +55,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.8.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.8.1", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -286,7 +289,7 @@ export const termico = {
       }
       C[i] = c;
       if (c !== c) { e[m.o_temperatura_K + i] = c; continue; }                 // dato roto: el invariante lo atrapa
-      if (!(c > 0)) {                                                           // contenido vacío: no es un nodo
+      if (!(c > NADA_J_K)) {                                                           // contenido vacío: no es un nodo
         e[m.o_hirviendo + i] = 0; e[m.o_racha + i] = 0; e[m.o_vapor_kg_s + i] = 0;
         if (tipo[i] === 1 && e[m.o_hierve + i]) { e[m.o_hierve + i] = 0; ctx.emitir(m.evs.deja_de_hervir, de[i], 0); }
         continue;
@@ -844,7 +847,7 @@ function derivarTodo(ctx, e) {
   for (let i = 0; i < N; i++) {
     if (m.tipo[i] !== 1 || e[ctx.oCuar + i]) continue;
     const c = capacidad(m, e, i);
-    e[m.o_temperatura_K + i] = c > 0 ? T_REF + sensible(m, e, i) / c : e[m.o_temperatura_K + m.de[i]];
+    e[m.o_temperatura_K + i] = c > NADA_J_K ? T_REF + sensible(m, e, i) / c : e[m.o_temperatura_K + m.de[i]];
     let liq = 0; for (let s = 0; s < NS; s++) liq += e[m.casM[s * 3] + i];
     if (liq > M_MIN) e[m.o_ebullicion_K + i] = ebullicion(ctx, m, e, i, e[m.xAmb + 1]);
   }

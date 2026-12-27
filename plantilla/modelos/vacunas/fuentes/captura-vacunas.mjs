@@ -104,9 +104,11 @@ async function centro(sel) {
   // quieto: ni la mesa se desplaza ni la tarjeta de Guíame cambia de alto (su texto cambia con lo que sigue)
   for (let k = 0, a = ""; k < 20; k++) { const t = await evalua("document.getElementById('mesa').scrollTop + ',' + Math.round(document.getElementById('mesa').getBoundingClientRect().top) + ',' + Math.round(document.getElementById('pasos').getBoundingClientRect().bottom)"); if (t === a) break; a = t; await w(120); }
   return JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null;
-    const m = document.getElementById("mesa").getBoundingClientRect(); let r = e.getBoundingClientRect();
+    const enMesa = document.getElementById("mesa").contains(e); let r = e.getBoundingClientRect();
+    // lo que vive fuera de la mesa (el menú «+») se mide contra la pantalla: con scrollIntoView se movía la página bajo el dedo
+    const m = enMesa ? document.getElementById("mesa").getBoundingClientRect() : { top: -4, bottom: innerHeight + 4 };
     if (r.top < m.top + 4 || r.bottom > m.bottom - 4 || r.left < 0 || r.right > innerWidth) { e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); r = e.getBoundingClientRect(); }
-    const enMesa = document.getElementById("mesa").contains(e), arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
+    const arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
     return { x: r.left + r.width / 2, y: arriba + Math.min((abajo - arriba) / 2, 22), l: r.left, w: r.width }; })())`));
 }
 // antes de tocar, que bajo el dedo esté de verdad lo que se busca (la mesa puede desplazarse sola para mostrar lo que señala
@@ -440,7 +442,7 @@ if (va("extras")) {
   await foto("pc-guiame.png");
   anota("compu: la tarjeta de Guíame no tapa la mesa", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), m = document.getElementById('mesa').getBoundingClientRect(); return t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top; })()"));
   await tocar("#b-ajustes"); await w(300);
-  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("!!document.querySelector('dialog[open]')"));
+  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("(() => { const b = document.querySelector('.cv-aj-listo'), t = [...document.querySelectorAll('.cv-aj-renglon')].filter((x) => x.checkVisibility()).map((x) => x.textContent).join(' '); return !!b?.checkVisibility() && ['Letra', 'Contraste', 'Movimiento', 'Volumen'].every((n) => t.includes(n)); })()"));
   await foto("pc-ajustes.png");
 }
 
