@@ -34,6 +34,7 @@ html, body { margin: 0; height: 100%; background: var(--pz-fondo); overflow: hid
 #botones #sigue2 { flex: .55; background: var(--pz-boton2); }
 #botones button[data-espera] { visibility: hidden; }      /* "boton_si": todavía no; su lugar ya está apartado */
 #botones button:disabled { background: #0c3a2a; color: #5fe3ab; cursor: default; }
+#botones button[aria-busy="true"] { background: var(--pz-boton2); color: var(--pz-texto); cursor: progress; }      /* «Guardando…»: ni azul ni verde, todavía no */
 #botones button:active { transform: scale(.98); }
 .ficha { position: absolute; margin: 0; padding: calc(6px * var(--e)) calc(9px * var(--e)); border-radius: calc(14px * var(--e)); background: var(--pz-placa); transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; color: #f4f8ff; white-space: nowrap; pointer-events: none; }
 .ficha b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }

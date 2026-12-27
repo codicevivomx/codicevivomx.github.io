@@ -40,6 +40,7 @@ async function pieza() {
   await P.listo; const anda = (/** @type {number} */ n, ms = 16) => { for (let k = 0; k < n; k++) { t += ms; const f = CUADROS.findLast(Boolean); CUADROS.length = 0; f?.(t); } };
   anda(3); return { P, T: P.motores.Tlamatini, paginas, pasos, anda, y, zona: porId.app.hijos.findLast((/** @type {any} */ x) => x.className === "pz-zona"), svg: porId.app.hijos.findLast((/** @type {any} */ x) => x.className !== "pz-zona") };
 }
+const espera = (/** @type {number} */ ms) => new Promise((r) => { setTimeout(r, ms); });
 const lee = () => ({ titulo: porId.titulo.textContent, texto: porId.texto.textContent });
 
 console.log("== la práctica completa, con el dedo");
@@ -54,7 +55,7 @@ console.log("== la práctica completa, con el dedo");
   P.poner("colgado", 0); anda(3); ok(lee().titulo === "Marcó 1.0", "lo que se mueva después no cambia lo que pasó"); P.poner("colgado", 1);
   porId.sigue.da("click"); anda(2); ok(T.id === "predice_doble" && porId.opciones.hijos.length === 2, "una predicción con botones muestra sus opciones"); porId.opciones.hijos[0].da("click"); anda(3);
   ok(T.id === "cuelga_b" && porId.opciones.hidden, `contestarla avanza y se quitan los botones (${T.id})`); P.poner("otra", 1); anda(4); ok(T.id === "compara_doble" && lee().titulo === "Lo viste venir", `sabe si acertó (${T.id} · ${lee().titulo})`);
-  porId.sigue.da("click"); anda(2); ok(T.id === "fin" && lee().texto === "Marcó 1.0 N.", `llega al final (${T.id})`); porId.sigue.da("click"); await 0; await 0; ok(Z.paginas.length === 1 && porId.sigue.textContent === "Guardado" && porId.sigue.disabled, "guarda una página y el botón lo dice"); porId.sigue.da("click"); await 0; ok(Z.paginas.length === 1, "tocar otra vez no la repite");
+  porId.sigue.da("click"); anda(2); ok(T.id === "fin" && lee().texto === "Marcó 1.0 N.", `llega al final (${T.id})`); porId.sigue.da("click"); ok(porId.sigue.textContent === "Guardando…" && !Z.paginas.length && porId.sigue.getAttribute("aria-busy") === "true", "al tocar dice «Guardando…», no «Guardado»"); await espera(600); ok(Z.paginas.length === 1 && porId.sigue.textContent === "Guardado" && porId.sigue.disabled, "guarda una página y entonces el botón lo dice"); porId.sigue.da("click"); await 0; ok(Z.paginas.length === 1, "tocar otra vez no la repite");
   ok(Z.pasos.join() === T.LISTA.map((/** @type {any} */ x) => x.id).join(), "cada paso se avisó una vez, en orden"); }
 
 console.log("== el cuaderno, repetir y el teclado");
@@ -63,6 +64,14 @@ console.log("== el cuaderno, repetir y el teclado");
   const h = hojaDe(P, T.T), f = Object.fromEntries(h.datos); ok(f["Pesa"] === "1.0 N" && f["Yo creía · La pesa"] === "1.4 N (0.4 N arriba)" && f["Yo creía · ¿Y con dos?"] === "El doble" && f["Por qué"].startsWith("Dos pesas"), `la hoja lleva lo que creyó y lo que pasó (${JSON.stringify(h.datos)})`);
   T.otraVez(); anda(2); ok(T.id === "predice_peso" && P.E.marca_a === 2 && P.E.colgado === 0 && !P.estado().hecho_cuelga_a && T.T.prediccion("peso") === null, "«Otra vez» empieza de cero"); ok(!paginas.length, "nada se guarda sin pedirlo"); }
 ok(distancia(59, 59.3, "mL") === "le atiné" && distancia(56, 59, "mL") === "3 mL abajo" && distancia(1.4, 0.98, "N", 0.1) === "0.4 N arriba", "la distancia se dice en palabras");
+
+console.log("== guardar cuando algo falla");
+{ const { P, T, anda, paginas } = await pieza(), C = P.motores.Amatl.C, bien = C.guardar, dice = () => porId.sigue.textContent; T.irA("fin"); anda(2); const texto = lee().texto;
+  C.guardar = async () => { porId.aviso.textContent = "No cupo: el aparato está lleno."; return null; }; porId.sigue.da("click"); await espera(600);
+  ok(dice() === "Volver a guardar" && !porId.sigue.disabled && lee().titulo === "Tu hoja no se guardó" && /No cupo/.test(lee().texto) && !porId.aviso.textContent, `si no cupo lo dice arriba, una sola vez (${lee().texto})`); anda(5); ok(dice() === "Volver a guardar", "y se queda dicho");
+  C.guardar = async () => { throw new Error("prueba"); }; const w = console.warn; console.warn = nada; porId.sigue.da("click"); await espera(600); console.warn = w; ok(dice() === "Volver a guardar" && /No se pudo/.test(lee().texto), "si truena, también lo dice");
+  C.guardar = async (/** @type {any} */ p) => { await espera(700); return bien(p); }; porId.sigue.da("click"); await espera(500); ok(dice() === "Guardando…" && !paginas.length, "si tarda, sigue en «Guardando…»"); porId.sigue.da("click"); porId.sigue.da("click"); await espera(500); ok(dice() === "Guardado" && paginas.length === 1 && lee().texto === texto, "llegó: «Guardado», una sola hoja aunque se toque tres veces, y regresa el texto");
+  T.otraVez(); anda(2); T.irA("fin"); anda(2); porId.sigue.da("click"); await espera(100); T.otraVez(); anda(2); T.irA("fin"); anda(2); await espera(900); ok(dice() === "Guardar en mi cuaderno", "si empezó de nuevo, lo que llega tarde no dice «Guardado» en la hoja nueva"); }
 
 console.log("== leer la escala y los pasos que solo salen si algo pasó");
 { const { conLectura, seLee } = await import("../../../interactivos/kit/pieza/lectura.js");

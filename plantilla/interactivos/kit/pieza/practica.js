@@ -5,7 +5,8 @@
 // Un paso: titulo, texto y «textos» según lo que pasa [{ si, titulo, texto }] · avanza con se_cumple + reposo_ms, o con «boton» ·
 //   al_empezar { variable: valor } · al_<momento> { … } · «calma»: el momento ante el que la interfaz se aparta, una vez · boton_2: empezar otra vez ·
 //   "vista": desde dónde se mira, de "cuerpo.vistas"; un renglón de «textos» puede cambiarla ·
-//   boton_hace "guardar": la hoja del cuaderno (kit/pieza/hoja.js). Lo demás que traiga un paso (qué se puede jalar, dónde va una flecha) lo lee
+//   boton_hace "guardar": la hoja del cuaderno (kit/pieza/hoja.js). El botón dice «Guardando…» y solo pasa a «Guardado» cuando la hoja ya está
+//   en el cuaderno; si no se pudo, dice por qué y queda «Volver a guardar». Lo demás que traiga un paso (qué se puede jalar, dónde va una flecha) lo lee
 //   quien dibuja, en P.motores.Tlamatini.v.
 // Una predicción trae «predice» y «compara», que son pasos, y se contesta de una de dos formas:
 //   "marca": "<variable>"   se deja puesta sobre el instrumento (kit/pieza/marca.js) y al final se compara sola; o "opciones": botones.
@@ -26,7 +27,7 @@ import { crearTlamatini } from "../guiame.js";
 import { alTocar } from "./marca.js";
 import { hojaDe, redondo } from "./hoja.js";
 
-const CALMA_MS = 3600, AVISO_MS = 2600;
+const CALMA_MS = 3600, AVISO_MS = 2600, GUARDA_MS = 450, TARDA_MS = 10000;      // «Guardando…» se alcanza a leer aunque sea rápido · si tarda más, se dice y se puede intentar otra vez
 
 export const conPractica = () => (/** @type {any} */ P) => {
   const D = P.datos, PR = D.tlamatini?.predicciones || [], app = P.$("app"), problemas = /** @type {string[]} */ ([]);
@@ -49,17 +50,21 @@ export const conPractica = () => (/** @type {any} */ P) => {
   for (const d of D.instrumentos || []) LISTA.push({ motor: { id: `conoce_${d.id}` }, id: `conoce_${d.id}`, p: null, v: { ...lee({}, d.id), ...d.paso, presenta: d.id, titulo: d.titulo, texto: d.texto, vista: d.vista, boton: "Seguir", ve_a: "regresa" } });
   const FORMULA = Object.fromEntries(PR.filter((/** @type {any} */ p) => p.marca).map((/** @type {any} */ p) => [p.id, entiende(p.resultado, `predicción ${p.id}`)]));
 
-  let i = 0, desde = 0, dicho = "", huboCalma = false, guardado = false, salioBoton = false, reloj = 0, vista = "", vuelve = 0, deDonde = 0, aMedias = false;
+  let i = 0, desde = 0, dicho = "", huboCalma = false, salioBoton = false, reloj = 0, vista = "", vuelve = 0, deDonde = 0, aMedias = false;
+  /** la hoja: "" (sin guardar), "guardando", "guardada" o "fallo", con su motivo */
+  let hoja = "", motivo = "", intento = 0, enCamino = /** @type {Promise<any> | null} */ (null);
   const actual = () => LISTA[i], pon = (/** @type {any} */ o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, v); };
 
   function escribir(/** @type {any} */ s) {
     const v = actual().v, x = pregunta("dice", v, s) || v.textos.find((/** @type {any} */ q) => q.f?.(s)) || {}; vista = x.vista || v.vista || "";
-    const titulo = P.llenar(x.titulo || v.titulo || "", s), texto = P.llenar(x.texto || v.texto || "", s), nombre = x.boton ?? v.boton ?? "", todo = [titulo, texto, i, guardado, nombre].join("|");
+    const h = v.boton_hace === "guardar" ? hoja : "", titulo = h === "fallo" ? "Tu hoja no se guardó" : P.llenar(x.titulo || v.titulo || "", s), texto = h === "fallo" ? motivo : P.llenar(x.texto || v.texto || "", s);
+    const nombre = x.boton ?? v.boton ?? "", todo = [titulo, texto, i, h, nombre].join("|");
     salioBoton ||= !v.sale || !!v.sale(s); if (("espera" in P.$("sigue").dataset) === salioBoton) { if (salioBoton) delete P.$("sigue").dataset.espera; else P.$("sigue").dataset.espera = ""; }
     if (todo === dicho) return;
     dicho = todo; P.$("titulo").textContent = titulo; P.$("texto").textContent = texto;
-    const a = P.$("sigue"), b = P.$("sigue2"), ya = guardado && v.boton_hace === "guardar";
-    a.hidden = !nombre; a.textContent = ya ? "Guardado" : nombre; a.disabled = ya; b.hidden = !v.boton_2; b.textContent = v.boton_2 || "";
+    const a = P.$("sigue"), b = P.$("sigue2");
+    a.hidden = !nombre; a.textContent = /** @type {Record<string, string>} */ ({ guardando: "Guardando…", guardada: "Guardado", fallo: "Volver a guardar" })[h] || nombre; a.disabled = h === "guardada";
+    a.setAttribute("aria-busy", String(h === "guardando")); b.hidden = !v.boton_2; b.textContent = v.boton_2 || "";
     app.dataset.paso = actual().id; avisar("alTexto");
   }
   function opciones() {
@@ -98,28 +103,39 @@ export const conPractica = () => (/** @type {any} */ P) => {
   }
   /** @param {any} valor */
   function responder(valor) { const a = actual(); if (a.motor.tlamatini !== "predice") return false; a.motor.responder(null, valor); sigue(); return true; }
-  function otraVez() { hechos.clear(); T.olvidar(); for (const k of Object.keys(salio)) delete salio[k]; huboCalma = guardado = false; dicho = ""; i = 0; P.reiniciar(); entra(0); }
+  function otraVez() { hechos.clear(); T.olvidar(); for (const k of Object.keys(salio)) delete salio[k]; huboCalma = false; hoja = motivo = dicho = ""; intento++; enCamino = null; i = 0; P.reiniciar(); entra(0); }
 
   async function guardar() {
-    const C = P.motores.Amatl?.C; if (!C || guardado) return;
-    guardado = true; escribir(P.estado());                                // se ve al tocar; si no se pudo, el botón regresa
-    if (!(await C.guardar(hojaDe(P, T)))) { guardado = false; escribir(P.estado()); }
+    const C = P.motores.Amatl?.C, nota = P.$("aviso"); if (!C || hoja === "guardando" || hoja === "guardada") return;
+    const este = ++intento, espera = (/** @type {number} */ ms) => new Promise((r) => { window.setTimeout(r, ms); }), minimo = espera(GUARDA_MS);
+    const queda = (/** @type {string} */ como, porque = "") => { if (este !== intento) return; hoja = como; motivo = porque; escribir(P.estado()); };
+    queda("guardando"); await espera(0);                                  // primero se ve; dibujar la hoja ocupa un momento
+    if (este !== intento) return;
+    try {
+      // si la vez pasada sigue en camino, se espera esa misma: no se guardan dos hojas iguales
+      const va = enCamino ||= Promise.resolve(C.guardar(hojaDe(P, T))), listo = () => { if (enCamino === va) enCamino = null; }; va.then(listo, listo);
+      const r = await Promise.race([va, espera(TARDA_MS).then(() => "tarda")]);
+      if (r === "tarda") { queda("fallo", "Está tardando más de lo normal. Inténtalo otra vez."); va.then((/** @type {any} */ p) => { if (p && hoja === "fallo") queda("guardada"); }, () => {}); return; }
+      await minimo; if (r) { queda("guardada"); return; }
+      const dijo = nota?.textContent || ""; queda("fallo", dijo || "No se pudo guardar. Inténtalo otra vez.");
+      if (nota && este === intento) { clearTimeout(reloj); verde(); delete nota.dataset.ver; nota.textContent = ""; }      // el motivo ya está arriba y ahí se queda: no se dice dos veces
+    } catch (err) { console.warn("guardar la hoja:", err); await minimo; queda("fallo", "No se pudo guardar. Inténtalo otra vez."); }
   }
   alTocar(P.$("sigue"), () => { const v = actual().v; if (!salioBoton) return; if (v.boton_hace === "guardar") guardar(); else if (!pregunta("boton", v)) sigue(); });
   alTocar(P.$("sigue2"), otraVez);
 
   // el aviso: se ve un rato y se va. «Guardado» no tapa nada: lo dice el botón del cuaderno, que se pone verde
-  const nota = P.$("aviso");
+  const nota = P.$("aviso"), verde = () => /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("#barra .cv-amatl-boton[data-guardo]")).forEach((b) => { delete b.dataset.guardo; });
   if (nota) new MutationObserver(() => {
     if (!nota.textContent) return;
     const libro = /** @type {HTMLElement | null} */ (nota.textContent.startsWith("Guardado") ? document.querySelector("#barra .cv-amatl-boton") : null);
-    clearTimeout(reloj);
+    clearTimeout(reloj); if (!libro) verde();                              // otro aviso cancela el reloj que lo apagaba
     if (libro) { libro.dataset.guardo = "si"; reloj = window.setTimeout(() => { delete libro.dataset.guardo; nota.textContent = ""; }, 1800); return; }
     nota.dataset.ver = "si"; reloj = window.setTimeout(() => { delete nota.dataset.ver; reloj = window.setTimeout(() => { nota.textContent = ""; }, 300); }, AVISO_MS);
   }).observe(nota, { childList: true });
 
   return {
-    nombre: "Tlamatini", T, LISTA, GUIADOS, responder, sigue, irA, conoce, guardar, otraVez,
+    nombre: "Tlamatini", T, LISTA, GUIADOS, responder, sigue, irA, conoce, guardar, otraVez, get hoja() { return hoja; },
     get v() { return actual().v; }, get id() { return actual().id; }, /** desde dónde se mira (cuerpo.vistas) */ get vista() { return vista; }, get prediccion() { return actual().p; },
     pasoActual: () => actual().v.titulo, pasoId: () => actual().id, urge: () => true,
     /** una ayuda corta en el lugar del texto; el siguiente cambio del paso la quita @param {string} t */

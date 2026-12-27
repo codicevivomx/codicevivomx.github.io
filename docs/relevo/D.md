@@ -32,7 +32,8 @@ Nada a medio unir.
 - **Ollin térmico 1.8.1:** la sal que se apartaba en el aire. Prueba: `probar-resto-ollin.mjs`.
 - **«Soltar»:** de vidrio al llevar algo y azul sobre su lugar (`sobre()` en `kit/pieza/mano.js`); mientras, los demás botones van oscuros.
 - **`revisar:sonido`** ya entiende una página que usa sonidos de varias piezas (la célula): cada toque se revisa contra la suya.
-- **Aviso de C para E:** `probar-por-que.mjs` da 1 falla de 16 en `arreglo/separacion-por-que` porque solo acepta el botón a la izquierda; a la derecha tampoco estorba. Lo decide E con Gato.
+- **Pruebas de E, unidas (`d0e5c786`, 27 dic):** `probar-por-que` ya acepta el botón en cualquiera de las dos orillas, y `probar-mide` espera a que la hoja llegue al cuaderno.
+- **Guardar, en el molde (27 dic):** «Guardando…» y solo «Guardado» cuando la hoja llegó al cuaderno; si falla, lo dice y queda «Volver a guardar» (`kit/pieza/practica.js`; `docs/molde.md`). En la probeta lo hace E. Pruebas: `probar-practica.mjs` y `probar-guardar-molde.mjs`.
 - **Visto en Chrome ya junto (27 dic):** ejemplo de la balanza (360, 433, 1366, 1920 y a 6 cuadros por segundo), mano, aguja a 433, balanza (arranque, toques y física), célula a 390 y en proyector, probeta a 433, mesas de Maitl y «¿Por qué?».
 - **Fallas que ya estaban y siguen:** estereoscopio, Guíame a 360 × 800 y 390 × 844: «Seguir» queda fuera de la pantalla en los oculares (lo dice `069c5287`). Mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
 - **No unir:** `arreglo/letra-proyector` ni `arreglo/fallas-conocidas`.
