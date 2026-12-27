@@ -1,0 +1,44 @@
+// La mano en el molde (kit/pieza/mano.js), en Chrome y con toques de verdad: interactivos/maitl/ejemplos/mano-molde.html. Con turno.mjs.
+//   uso: node probar-mano-molde.mjs [carpeta de capturas]      SOLO=433,sin,otra,360,pc para correr solo algunas
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { arrancar } from "./probador.mjs";
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), A = await arrancar({ raiz: RAIZ, salida: process.argv[2] || join(tmpdir(), "carril-A", "mano-molde"), puerto: 8054 });
+const URL_ = "interactivos/maitl/ejemplos/mano-molde.html", LISTO = "window.__pieza?.abierta === true", SOLO = process.env.SOLO?.split(",");
+let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ t) => { if (!c) mal++; console.log(c ? "  ok " : "  MAL", t); };
+const est = () => A.evalua(`(() => { const m = __pieza.motores.mano, s = __pieza.estado(), h = m.MANO.estado(), o = m.M.nucleo.objeto("aluminio"); return { lleva: s.mano_lleva, en: s.aluminio_en, g: s.masa_platillo_g, aguja: s.aguja_grados, ve: h.visible, lista: h.lista, pose: h.pose, clara: h.clara, tapa: h.tapa, x: o.x, y: o.y, z: o.z, paso: __pieza.motores.Tlamatini.id }; })()`);
+const px = (/** @type {number[]} */ p) => A.evalua(`__pieza.motores.Tlahcuilo.px(${p})`), boton = () => A.evalua(`(() => { const b = document.querySelector("#soltar"), r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, alto: r.height, ve: !b.hidden && getComputedStyle(b).visibility === "visible", encima: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b }; })()`);
+/** espera a que se cumpla, con tope @param {(e: any) => any} f */
+const hasta = async (f, ms = 9000) => { const t = Date.now(); let e = await est(); while (!f(e) && Date.now() - t < ms) { await A.w(150); e = await est(); } return e; };
+/** con el dedo, hasta que el cilindro quede en (x, z) */
+async function llevar(/** @type {number} */ x, /** @type {number} */ z) { const e = await est(), a = await px([e.x, e.y, e.z]), b = await px([x, e.y, z]); await A.arrastrar(a[0], a[1] + 60, b[0] - a[0], b[1] - a[1], 14, 30); return hasta((q) => Math.hypot(q.x - x, q.z - z) < 0.02); }
+const abrir = (/** @type {string} */ q, /** @type {any} */ o) => A.abrir(URL_ + q, { ...o, listo: `location.search === ${JSON.stringify(q)} && ${LISTO}` });      // la dirección: la página anterior también contesta «ya abrí»
+const toma = async () => { const T = Date.now(); while (await A.evalua("__pieza.motores.Tlahcuilo.viajando") && Date.now() - T < 5000) await A.w(50); if (Date.now() - T > 100) console.log(`  (la vista tardó ${Date.now() - T} ms en llegar)`); const e = await est(), p = await px([e.x, e.y + 0.028, e.z]); await A.toque(p[0], p[1]); return hasta((q) => q.lleva === "aluminio" && q.ve && q.y > 0.19); };
+async function suelta() { const b = await boton(); await A.toque(b.x, b.y); return hasta((q) => q.en !== "mano" && q.en !== "aire"); }
+
+/** @type {Record<string, () => Promise<void>>} */
+const CASOS = {
+  async 433() {
+    await abrir("?mano=holograma", { ancho: 433, alto: 880 }); ok(!(await A.evalua("__pieza.revisar()")).length, `los datos se entienden ${await A.evalua("__pieza.revisar().join(' · ')")}`);
+    ok(!(await boton()).ve, "con la mano vacía no se ve «Soltar»"); await A.foto("433-0-antes.png");
+    let e = await toma(); ok(e.lleva === "aluminio" && e.ve && e.pose === "mango", `un toque lo toma, con la postura de Maitl (${e.pose})`); await A.foto("433-1-tomado.png");
+    const b = await boton(); ok(b.ve && b.encima && b.alto >= 44, `«Soltar» se ve, nada lo tapa y mide ${b.alto.toFixed(0)} px`);
+    await A.w(600); let p = await px([e.x, e.y + 0.028, e.z]); await A.toque(p[0], p[1], 90); await A.toque(p[0], p[1], 90); await A.w(500); e = await est(); ok(e.lleva === "aluminio", "dos toques no lo sueltan");
+    const f = await A.evalua(`(() => { const r = document.querySelector(".maitl-flecha").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await A.arrastrar(f[0], f[1], 0, 320, 14, 30); e = await hasta((q) => q.y < 0.001); ok(e.lleva === "aluminio" && e.y < 0.001, `bajarlo hasta la mesa no lo suelta (${(e.y * 100).toFixed(1)} cm)`); await A.foto("433-2-en-la-mesa.png");
+    await A.evalua("__pieza.motores.mano.M.altura(0.3)"); e = await hasta((q) => q.y > 0.295); e = await llevar(-0.1, 0.06); e = await hasta((q) => q.clara === 1, 3000); ok(e.clara === 1, `frente a la escala se hace transparente (tapa ${e.tapa})`); await A.foto("433-3-transparente.png");
+    await A.evalua("__pieza.motores.mano.M.altura(0)"); await A.w(1500); e = await est(); ok(e.y > 0.02 && e.lleva === "aluminio", `la base del soporte lo detiene: no la atraviesa (${(e.y * 100).toFixed(1)} cm)`); await A.evalua("__pieza.motores.mano.M.altura(0.24)"); await hasta((q) => q.y > 0.235);
+    await A.pellizco(216, 520, 90, 190); const k = await A.evalua("__pieza.motores.Tlahcuilo.LUPA.L.k"); e = await est(); ok(k > 1.4 && e.lleva === "aluminio", `dos dedos acercan (${k.toFixed(1)}×) y no lo sueltan`); await A.evalua("__pieza.motores.Tlahcuilo.LUPA.regresa()"); await A.w(700);
+    e = await llevar(0.1, 0.11); e = await hasta((q) => q.clara === 0, 3000); ok(e.clara === 0, "al quitarse de la escala, vuelve"); await A.foto("433-4-sobre-el-platillo.png");
+    await A.w(9000); const n = await A.evalua(`(async () => { const T = __pieza.motores.Tlahcuilo.TLA, d = T.dibujar; let n = 0; T.dibujar = (...a) => { n++; return d.apply(T, a); }; await new Promise((r) => setTimeout(r, 1500)); T.dibujar = d; return n; })()`); ok(n === 0, `quieta en la mano, deja de dibujar (${n} dibujos en 1.5 s)`);
+    e = await suelta(); ok(e.en === "platillo" && e.g === 66.3, `«Soltar» lo deja en el platillo y la balanza lo siente (${e.en}, ${e.g} g)`); e = await hasta((q) => q.paso === "libre" && !q.ve); ok(e.paso === "libre" && !e.ve && Math.abs(e.aguja) > 0.1, `el paso avanza, la mano se va y el brazo se inclina (${e.aguja.toFixed(2)}°)`); await A.foto("433-5-soltado.png");
+    await toma(); await A.evalua("__pieza.reiniciar()"); e = await hasta((q) => q.lleva === "nada"); ok(e.lleva === "nada" && Math.abs(e.x + 0.137) < 1e-3 && e.y < 1e-3 && e.g === 0, "reiniciar lo regresa a su casa"); ok(!(await A.evalua("__pieza.motores.mano.M.nucleo.revisar().concat(__pieza.motores.mano.M.nucleo.teletransportes.map((t) => t.id + ' ' + t.motivo))")).length, "nada quedó encimado ni saltó de lugar");
+  },
+  async sin() { await abrir("?sin=1", { ancho: 433, alto: 880 }); ok(await A.evalua(`!__pieza.motores.mano && !document.querySelector("#soltar, .pz-mano, #pz-mano-css, .maitl-flecha") && !("mano_lleva" in __pieza.estado()) && !performance.getEntriesByType("resource").some((r) => /mano2?\\.glb/.test(r.name))`), "sin «mano» en los datos no hay botón, ni estado, ni baja el modelo"); },
+  async otra() { await abrir("?otra=1", { ancho: 433, alto: 880 }); const e = await toma(); ok(e.ve && await A.evalua(`__pieza.motores.mano.MANO.modelo() === "prueba"`) && !(await A.evalua("__pieza.revisar()")).length, "usa otra mano registrada por la pieza"); await A.foto("otra-mano.png"); await A.evalua("__pieza.motores.mano.M.altura(0.3)"); await hasta((q) => q.y > 0.295); await llevar(-0.1, 0.06); const c = await hasta((q) => q.clara === 1, 4000); ok(c.clara === 1, "y también se hace transparente"); await A.foto("otra-transparente.png"); },
+  async 360() { await abrir("?calidad=ligera", { ancho: 360, alto: 740 }); let e = await toma(); ok(e.ve, "360, ligera: la toma"); await A.foto("360-ligera.png"); await llevar(0.1, 0.11); e = await suelta(); ok(e.en === "platillo", `360: queda en el platillo (${e.en})`); },
+  async pc() { await abrir("?calidad=deluxe", { ancho: 1366, alto: 768, movil: false }); let e = await toma(); ok(e.ve && await A.evalua(`__pieza.motores.Tlahcuilo.TLA.nivel === "deluxe"`), "PC, deluxe: la toma con el mouse"); await A.foto("pc-deluxe.png"); await llevar(0.1, 0.11); e = await suelta(); ok(e.en === "platillo", `PC: queda en el platillo (${e.en})`);
+    await A.evalua(`[...document.querySelectorAll(".pz-mano-toma")][1].click()`); e = await hasta((q) => q.lleva === "laton"); ok(e.lleva === "laton" && await A.evalua(`document.activeElement.id === "soltar"`), "con teclado también se toma, y «Soltar» queda listo"); },
+};
+try { for (const [n, f] of Object.entries(CASOS)) if (!SOLO || SOLO.includes(n)) { console.log(`== ${n}`); try { await f(); } catch (err) { ok(false, `${n} se cortó: ${err}`); await A.foto(`${n}-falla.png`); } } ok(!A.consola.filter((l) => /error|warn|HTTP|RED/i.test(String(l))).length, `consola limpia ${A.consola.slice(0, 4).join(" | ").slice(0, 600)}`); } finally { A.cerrar(); }
+console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); process.exit(mal ? 1 : 0);
