@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { medirMotores } from "./medir-motores.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
 import { PAQUETES } from "./armar-paquetes.mjs";
@@ -76,6 +77,7 @@ async function foto(archivo) {
 }
 let MOVIL = true;
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  await medirMotores(evalua, "balanza");
   MOVIL = movil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
@@ -1016,6 +1018,7 @@ if (va("pellizco")) {
   anota("después de pellizcar, la pesa se sigue moviendo con un dedo", (await E("jinete_100")) > 0, { jinete: await E("jinete_100") });
 }
 
+await medirMotores(evalua, "balanza");
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
