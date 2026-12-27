@@ -10,3 +10,6 @@
 .pz-sal .palabra { fill: #fff; stroke: #0a1220; stroke-linejoin: round; paint-order: stroke; }
 /* aquí la altura la lleva la práctica: la flecha de subir y bajar estorbaría */
 #app .maitl-flecha, #app .maitl-altura { display: none; }
+/* la regla está acostada: de kit/pieza/marca.js se usan el número y el dedo; la raya y las flechas van en propio.js. El dedo alcanza desde el número hasta los gramos */
+.pz-marcas:has(+ .pz-zona) :is(.banda, .sombra, .flecha) { display: none; }
+#app .pz-zona::after { content: ""; position: absolute; inset: 0 0 -150px; }

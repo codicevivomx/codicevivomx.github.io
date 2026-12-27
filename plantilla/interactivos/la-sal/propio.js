@@ -14,14 +14,14 @@ const FRASCO = { x: -0.1, y: 0.0535, z: 0.125 }, PALA = { hueco: 0.0134, fondo: 
 const DOS_G = 7.9, AGUA_ML = 50, VIAJE = { arriba: 0.262, abajo: 0.09, z: 0.055 };      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
 const f1 = (/** @type {number} */ v) => v.toFixed(1), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
-/** el agua, aparte: el molde junta en una sola malla lo que está quieto y se la llevaba (se pidió a D poder decirle cuál no) @type {{ malla: any }} */
-const AGUA = { malla: null };
+/** el agua, aparte: el molde junta en una sola malla lo que está quieto y se la llevaba (se pidió a D poder decirle cuál no). Es el interior del vaso (vaso_liquido), con 48 lados en los tres niveles: con los 15 de ligera, de cerca se veían las esquinas */
+const interior = () => new THREE.LatheGeometry([[0, 0.0003], [0.025, 0.0003], [0.029, 0.0008], [0.0312, 0.003], [0.032, 0.0065], [0.032, 0.0799], [0, 0.0799]].map(([x, y]) => new THREE.Vector2(x, y)), 48);
 /** Antes de vestir cada nivel: el vidrio del vaso, más claro (encimado se veía lechoso, como en Separación); el del agitador, más lleno, porque hay que tomarlo; y el agua se saca @param {any} V */
 export function alArmar(V) {
   for (const [n, k, hex] of /** @type {[string, number, string][]} */ ([["vaso_cuerpo", 0.14, ""], ["agitador_varilla", 0.72, "D3E9F6"]])) V.percha(n).traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material.userData.cv_tipo !== "vidrio") return; o.material = o.material.clone(); o.material.name = n + "_vidrio"; o.material.userData.cv_opacidad = k; if (hex) o.material.userData.cv_hex = hex; });
-  const p = V.percha("vaso_liquido"); /** @type {any} */ let m = null; p.traverse((/** @type {any} */ o) => { if (o.isMesh) m ||= o; }); if (!m) return;
-  const M = new THREE.Matrix4(); for (let o = m; o && o !== p; o = o.parent) { o.updateMatrix(); M.premultiply(o.matrix); }
-  m.removeFromParent(); if (!AGUA.malla) { AGUA.malla = new THREE.Mesh(m.geometry, m.material); M.decompose(AGUA.malla.position, AGUA.malla.quaternion, AGUA.malla.scale); AGUA.malla.position.y += VASO.piso; AGUA.malla.raycast = () => {}; }
+  // la cara del platillo es plana, pero sus normales van un poco inclinadas y de cerca la sombra salía en picos
+  V.percha("balanza_platillo").traverse((/** @type {any} */ o) => { const n = o.isMesh && o.geometry.attributes.normal; if (!n) return; o.geometry = o.geometry.clone(); const g = o.geometry.attributes.normal; for (let i = 0; i < g.count; i++) if (g.getY(i) > 0.9) g.setXYZ(i, 0, 1, 0); });
+  /** @type {any[]} */ const fuera = []; V.percha("vaso_liquido").traverse((/** @type {any} */ o) => { if (o.isMesh) fuera.push(o); }); for (const o of fuera) o.removeFromParent();
 }
 
 export default (/** @type {any} */ P) => {
@@ -140,7 +140,7 @@ export default (/** @type {any} */ P) => {
     // la mano del molde toma cada cosa por donde se toma de verdad: el mango y lo alto del agitador
     const donde = M.puntoMano, D = { mango: [0.6, -0.42, 0.72], varilla: [0.72, -0.35, 0.6] };      // de lo que agarra a la muñeca: el brazo entra desde abajo y por la derecha
     M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, desde] = con === "agitador" ? [varilla.arriba, D.varilla] : [pala.mango, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: null, desde, postura: "pellizco" }; };
-    if (AGUA.malla) { const g = new THREE.Group(); g.name = "agua_vaso"; g.position.copy(N().vaso.position); g.add(AGUA.malla); TL().escena.add(g); g.updateMatrixWorld(true); agua = crearLiquido(AGUA.malla, { tabla: VASO.tabla, raiz: g }); agua.volumen = AGUA_ML; agua.pintar({ color: "4F9FD8", opacidad: 0.5 }); agua.grupo = g; agua.actualizar(true); }
+    { const g = new THREE.Group(), m = new THREE.Mesh(interior(), new THREE.MeshBasicMaterial()); g.name = "agua_vaso"; m.position.y = VASO.piso; m.raycast = () => {}; g.position.copy(N().vaso.position); g.add(m); TL().escena.add(g); g.updateMatrixWorld(true); agua = crearLiquido(m, { tabla: VASO.tabla, raiz: g }); agua.volumen = AGUA_ML; agua.pintar({ color: "4F9FD8", opacidad: 0.5 }); agua.grupo = g; agua.actualizar(true); }
     vestir(); return true;
   }
 
@@ -165,9 +165,20 @@ export default (/** @type {any} */ P) => {
     }
     // los números de la regla completa, en grande: ahí se deja la marca
     if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const q = P.motores.balanza.enRegla("jinete_10", g); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(q[1] + 52 * E)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
+    h += marca(E, late);
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     rotulo(E);
   }
+  /** su marca, de pie sobre la regla, con el número arriba. shortcut: kit/pieza/marca.js solo sabe escalas paradas; de ella quedan el número y el dedo, y su raya y sus flechas se esconden (la-sal.css). Se quita cuando sepa las acostadas (pedido a D, 27 dic) */
+  function marca(/** @type {number} */ E, /** @type {number} */ late) {
+    const asa = app.querySelector(".pz-zona")?.previousElementSibling?.querySelector("rect.asa"), q = asa && enEscala("marca_masa", P.E.marca_masa); if (!q) return ""; const [x, y] = q.der, abajo = q.izq[1], a = Number(asa.getAttribute("x")), b = a + Number(asa.getAttribute("width")), s = P.estado().salio_masa;
+    let h = `<path class="aro-sombra" stroke-width="${f1(9 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/><path class="aro" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y)}V${f1(abajo)}"/>`;
+    if (TM().v.marca && !P.motores.marca.toco) { const u = 5 + late * 3; h += doble(`M${f1(x - (u + 5) * E)} ${f1(y - 8 * E)}l${f1(-8 * E)} ${f1(8 * E)}l${f1(8 * E)} ${f1(8 * E)}M${f1(b + (u + 3) * E)} ${f1(y - 8 * E)}l${f1(8 * E)} ${f1(8 * E)}l${f1(-8 * E)} ${f1(8 * E)}`, 4, E); }
+    else if (TM().id === "compara_masa" && s !== undefined) { const [fin] = enEscala("marca_masa", s).der, n = Math.sign(fin - x), de = n > 0 ? b + 5 * E : x - 7 * E; h += Math.abs(fin - x) < 6 * E ? "" : doble((n * (fin - de) > 12 * E ? `M${f1(de)} ${f1(y)}H${f1(fin)}` : `M${f1(fin)} ${f1(y)}`) + `V${f1(abajo - 26 * E)}m${f1(-7 * E)} ${f1(-8 * E)}l${f1(7 * E)} ${f1(8 * E)}l${f1(7 * E)} ${f1(-8 * E)}`, 4, E); }      // de lo que creyó a lo que marca
+    return h;
+  }
+  /** abajo, las rayitas de la regla fina; arriba, donde cabe el número sin tapar las pesitas */
+  const enEscala = (/** @type {string} */ que, /** @type {number} */ valor) => { if (que !== "marca_masa" || TM().vista !== "regla") return null; const R = P.motores.balanza.enRegla, [x, y] = R("jinete_10", valor, -0.009); return { izq: [x, y], der: [x, R("jinete_10", valor, 0, "jinete_100")[1] - 46 * e()] }; };
   // shortcut: en celular, «La aguja, de cerca» caía sobre el vaso, donde cae la sal; aquí va en dos renglones, arriba de su círculo. Se quita cuando lo haga kit/pieza/balanza.js (pedido a D, 27 dic)
   function rotulo(/** @type {number} */ E) {
     if (innerWidth >= 900) return; const t = [...app.querySelectorAll(".pz-marcas text")].find((x) => x.textContent === "La aguja, de cerca"), c = t?.parentElement?.querySelector("circle.lente"); if (!t || !c || t.firstElementChild) return;
@@ -176,8 +187,8 @@ export default (/** @type {any} */ P) => {
 
   return {
     nombre: "propio", get H() { return H; }, get R() { return R; }, C, G, pala, varilla, get X() { return X; },
-    /** la marca de la predicción va en la regla completa; leer, en la de cerca (kit/pieza/balanza.js) @param {string} que @param {number} valor */
-    enEscala: (que, valor) => (que === "marca_masa" && TM().vista === "regla" ? { izq: P.motores.balanza.enRegla("jinete_10", valor, -0.009), der: P.motores.balanza.enRegla("jinete_10", valor, 0.007) } : null),
+    /** la marca de la predicción va en la regla completa; leer, en la de cerca (kit/pieza/balanza.js) */
+    enEscala,
     evaluar(/** @type {any} */ s) { S = s; },
     paso(/** @type {number} */ ms) {
       if (!armar()) return; if (TL().TLA.nivel !== nivel) vestir();
