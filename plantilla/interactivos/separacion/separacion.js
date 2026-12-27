@@ -115,7 +115,7 @@ const E = { ...MECHERO0, ...INICIAL };
 let S = {}, MESA = null, cA = null, cP = null, cB = null, cC = null;      // MESA: el mundo de Ollin; contenidos: vaso de la mezcla, papel, vaso del filtrado, cápsula
 function nuevosContenidos() {
   if (MESA) return MESA.vaciar();                    // los líquidos (kit/liquido.js) guardan su contenido: es la misma mesa, vacía
-  MESA = crearMesa(S, L.ollin); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
+  MESA = crearMesa(S, L.datos.ollin); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
 }
 const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0);   // como quemador.js: sin gas los primeros LLAVE_0 grados
 // el agua que se queda en la arena mojada del papel (no gotea)

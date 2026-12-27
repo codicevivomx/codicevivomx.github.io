@@ -43,7 +43,10 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 44 pasos
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);
+// 27 dic: medidas que solo corren si se piden. ANCHO=433|1366|1920 en Guíame; TAM=360|433|1366|1920 cambia la pantalla de los demás grupos (412 si no); GPU=1 usa la tarjeta de video de la PC
+const MAS = /** @type {[number, number, boolean][]} */ (process.env.ANCHO ? [[433, 872, true], [1366, 768, false], [1920, 1080, false]] : []);
+const TAM = /** @type {Record<string, [number, number, boolean]>} */ ({ 360: [360, 800, true], 433: [433, 872, true], 1366: [1366, 768, false], 1920: [1920, 1080, false] })[process.env.TAM || ""] || [412, 915, true];
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -100,7 +103,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await w(1500);
   await pulso();
 }
-const cel = () => abrir(412, 915, true);
+const cel = () => abrir(...TAM);
 async function puntero(tipo, x, y) {
   if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
   else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
@@ -393,7 +396,7 @@ let AG = null;                 // el pellizco en curso (pasos «apretar» y «az
 const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_capsula", "compara_capsula"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762]].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762], ...MAS].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
   const R = crearRevisor({ cdp, evalua, gancho: "__separacion", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, AN < 1000, undefined, AN < 1000 ? 3 : 1);
