@@ -72,6 +72,10 @@ en un círculo el modelo de verdad, con una segunda cámara y el mismo lienzo (`
 `radio` es cuánto se ve alrededor de ese punto, en metros. La cámara va a la altura de lo que se lee: así no engaña la perspectiva. `propio.js` dice en qué lugar de la
 pantalla va (`TL().detalle("aguja", () => ({ x, y, r }))`) y dibuja el borde y los textos. Si `real` es falso, la pieza pone su dibujo: nunca queda un círculo vacío.
 
+**Guardar la hoja.** El paso final lleva `"boton_hace": "guardar"`. El botón dice «Guardando…» y solo pasa a «Guardado» cuando la hoja ya está en el cuaderno.
+Si falla o tarda más de 10 s, el título y el texto lo dicen, y el botón queda en «Volver a guardar». La pieza no hace nada: ya viene en `practica.js`. Una prueba espera el
+texto «Guardado»; no lo busca al instante de tocar. Se prueba con `probar-guardar-molde.mjs`.
+
 **Lo que puede pasar.** `desvios` son pasos que solo salen si algo pasó; no alargan el camino de los demás. Un paso manda a uno con `"desvia"`
 (mientras se hace) o `"al_salir"`: `[{ "si": "abs(cero_mm) > 1", "ve_a": "quita_aluminio" }]`. El desvío termina con `"ve_a"`: otro desvío, un paso que se
 repite, o `"regresa"`.
