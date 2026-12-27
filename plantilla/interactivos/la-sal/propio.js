@@ -120,23 +120,23 @@ export default (/** @type {any} */ P) => {
   arrastra(ladea, { toma() { C.presiona = performance.now(); C.extra = 0; }, mueve(/** @type {number} */ _x, /** @type {number} */ y) { C.extra = limita(C.extra + y * 0.5, -66, 40); }, suelta() { C.presiona = 0; }, cancela() { C.presiona = 0; } });
   ladea.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { if (!["ArrowDown", "Enter", " "].includes(ev.key)) return; ev.preventDefault(); if (!C.presiona) { C.presiona = performance.now(); C.extra = 0; } });
   ladea.addEventListener("keyup", () => { C.presiona = 0; }); ladea.addEventListener("blur", () => { C.presiona = 0; });
-  /** el dedo, en radios del vaso, a una altura */
-  const enRadios = (/** @type {PointerEvent} */ ev, /** @type {number} */ h) => { const q = corta(lanza(ev.clientX, ev.clientY), h); return q ? [(q.x - VASO.x) / VASO.radio, (q.z - VASO.z) / VASO.radio] : [9, 9]; };
-  const tomaVarilla = (/** @type {PointerEvent} */ ev) => { const y = VASO.y + baja(), L = [y + VASO.boca, y + VASO.piso + VARILLA.arriba].map((h) => ({ h, q: enRadios(ev, h) })).sort((a, b) => Math.hypot(...a.q) - Math.hypot(...b.q))[0]; dedo = ev.pointerId; plano = L.h; R.toma(L.q[0], L.q[1]); };      // en círculos sobre la boca del vaso o donde está la mano: sirven los dos
-  let plano = 0;
-  function escuchar() {
-    addEventListener("pointerdown", (ev) => { if (lleva() === "agitador" && dedo === null && lienzo.contains(/** @type {any} */ (ev.target))) tomaVarilla(ev); }, true);
-    addEventListener("pointermove", (ev) => {
-      const con = lleva(); if (!con || (ev.pointerType === "mouse" && !ev.buttons) || !lienzo.contains(/** @type {any} */ (ev.target))) return;
-      if (con === "agitador") { if (dedo === null) tomaVarilla(ev); else if (dedo === ev.pointerId) R.mueve(.../** @type {[number, number]} */ (enRadios(ev, plano))); return; }
-      if (!viaje) { const o = MANO().M.nucleo.objeto(con), q = TL().px(o.x, o.y, o.z); viaje = { id: ev.pointerId, dx: q[0] - ev.clientX, dy: q[1] - ev.clientY }; } if (viaje.id === ev.pointerId) { viaje.x = ev.clientX; viaje.y = ev.clientY; }
-    }, true);
-    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (viaje?.id !== ev.pointerId) return; if (lleva() === "cucharadita") alDedo(); viaje = null; }, true);
-    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (dedo === ev.pointerId) { dedo = null; R.suelta(); } }, true);
+  // El dedo llega por el núcleo de Maitl, que es quien lo atiende (en la ventana corta el evento y no le llega a nadie más): aquí solo se decide a dónde va cada cosa
+  /** dónde corta el rayo una altura, en radios del vaso */
+  const enRadios = (/** @type {any} */ q) => (q ? [(q.x - VASO.x) / VASO.radio, (q.z - VASO.z) / VASO.radio] : [9, 9]); let plano = 0;
+  function tomaVarilla(/** @type {any} */ R3) { const y = VASO.y + baja(), L = [y + VASO.boca, y + VASO.piso + VARILLA.arriba].map((h) => ({ h, q: enRadios(corta(R3, h)) })).sort((a, b) => Math.hypot(...a.q) - Math.hypot(...b.q))[0]; plano = L.h; dedo = true; R.toma(L.q[0], L.q[1]); }      // en círculos sobre la boca del vaso o donde está la mano: sirven los dos
+  function escuchar(/** @type {any} */ nucleo) {
+    const { apuntar, mover, desapuntar } = nucleo, r3 = (/** @type {any} */ r) => new THREE.Ray(new V3(...r.o), new V3(...r.d).normalize()), enPx = (/** @type {any} */ r) => TL().px(r.o[0] + r.d[0], r.o[1] + r.d[1], r.o[2] + r.d[2]);
+    nucleo.apuntar = (/** @type {any} */ r) => {
+      const ya = apuntar(r), con = lleva(); if (!ya) return ya;
+      if (con === "agitador") tomaVarilla(r3(r)); else if (con === "cucharadita") { const o = nucleo.objeto(con), q = TL().px(o.x, o.y, o.z), [x, y] = enPx(r); viaje = { x, y, dx: q[0] - x, dy: q[1] - y }; }      // conserva su distancia al dedo: no brinca
+      return ya;
+    };
+    nucleo.mover = (/** @type {any} */ r) => { const con = lleva(); if (con === "agitador" && dedo) { R.mueve(.../** @type {[number, number]} */ (enRadios(corta(r3(r), plano)))); return true; } if (con === "cucharadita" && viaje) { [viaje.x, viaje.y] = enPx(r); alDedo(); return true; } return mover(r); };
+    nucleo.desapuntar = () => { viaje = null; if (dedo) { dedo = null; R.suelta(); } desapuntar(); };
     P.$("soltar")?.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { if (lleva() === "agitador" && ev.key.startsWith("Arrow")) { ev.preventDefault(); ev.stopImmediatePropagation(); R.boton(); } }, true);      // con teclado: una flecha revuelve un rato
   }
   function armar() {
-    const M = MANO()?.M; if (!M || armada) return !!M; armada = true; nuevo(); escuchar();
+    const M = MANO()?.M; if (!M || armada) return !!M; armada = true; nuevo(); escuchar(M.nucleo);
     // la mano del molde toma cada cosa por donde se toma de verdad: el mango y lo alto del agitador
     const donde = M.puntoMano, D = { mango: [0.6, -0.42, 0.72], varilla: [0.72, -0.35, 0.6] };      // de lo que agarra a la muñeca: el brazo entra desde abajo y por la derecha
     M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, desde] = con === "agitador" ? [varilla.arriba, D.varilla] : [pala.mango, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: null, desde, postura: "pellizco" }; };

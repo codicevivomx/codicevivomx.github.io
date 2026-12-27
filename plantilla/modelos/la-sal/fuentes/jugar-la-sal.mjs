@@ -23,7 +23,9 @@ try {
     let e = await est(); while (e.paso !== "echa" && n < 8) { await mira(e.paso); const de = e.paso; if (e.sigue) await A.toque(e.sigue[0], e.sigue[1]); e = await hasta((q) => q.paso !== de, "pasar de " + de); }
 
     const tomar = async (/** @type {string} */ id, /** @type {string} */ q) => { const c = await px(q); await A.toque(c[0], c[1]); return hasta((x) => x.mano_lleva === id, "tomar " + id, 6000); };
-    const llevar = async (/** @type {number[]} */ a) => { await A.w(500); const de = await px(`${M}.mano.M.nucleo.objeto("cucharadita")`), b = await px(`[${a}]`); await linea(de, [de[0] + b[0] - de[0], de[1] + b[1] - de[1]]); await A.w(500); return est(); };
+    const llevar = async (/** @type {number[]} */ a) => { await A.w(500); const de = await px(`${M}.mano.M.nucleo.objeto("cucharadita")`), b = await px(`[${a}]`); await linea(de, [de[0] + b[0] - de[0], de[1] + b[1] - de[1]]); await A.w(500);
+      const o = await J(`(({ x, z }) => [x, z])(${M}.mano.M.nucleo.objeto("cucharadita"))`), lejos = Math.hypot(o[0] - a[0], o[1] - a[2]); ok(lejos < 0.02, `la cucharadita llega a donde la lleva el dedo (a ${(lejos * 1000).toFixed(0)} mm)`); if (lejos >= 0.02) { await A.evalua(`(${M}.mano.M.llevar(${a[0]}, ${a[2]}), 1)`); await A.w(900); }      // si no llegó, se cuenta como falla y se pone ahí, para poder ver lo que sigue
+      return est(); };
     const ladear = async (/** @type {string} */ q) => { let x = await hasta((z) => z.ladea && z.sobre_vaso === 1, "la flecha de ladear", 5000); await mira(q + "-ladea"); x = await est(); if (!x.ladea) return; await A.puntero("abajo", x.ladea[0], x.ladea[1]);
       if (CUADROS) for (let k = 0; k < 16; k++) { await A.w(35); await A.foto(`${ancho}-cae-${q}-${String(k).padStart(2, "0")}.png`); } else { await A.w(900); await foto(q + "-cae"); } await hasta((z) => z.cucharadita_g === 0, "que caiga toda", 9000); await A.puntero("arriba", x.ladea[0], x.ladea[1]); };
     await mira("echa"); e = await tomar("cucharadita", `${M}.propio.pala.mango`); await A.w(500); await mira("echa-en-la-mano"); ok(e.cucharadita_g > 3.9, `sale del frasco con sal (${e.cucharadita_g} g)`);
