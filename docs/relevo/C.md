@@ -10,7 +10,8 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 - **Fallas conocidas:** `arreglo/fallas-conocidas` = `4bed67af`, carpeta `biblioteca-C-sep`. Una quitada, 51 siguen; clasificación y comando para la nube en [C-fallas-conocidas.md](C-fallas-conocidas.md).
 - **Tres corridas de `arreglo/fallas-conocidas`, autorizadas por Gato, SIN LANZAR:** en esta PC no está `gh`. Se lanzan una por una; no mover la rama mientras corren. Luego se quita solo lo que no salga en ninguna de las tres y tenga causa conocida.
 - **Si Guíame se vuelve a atorar en separación,** es lo primero, en su propia rama (entrega de febrero).
-- **«¿Por qué?» encima de «Brazos» (360 y 390):** arreglado en `arreglo/separacion-por-que`, carpeta `biblioteca-C-bal`, guardado sin subir y SIN VER en Chrome. Se pidió a D que avise cuando acabe con Chrome. Falta: `SOLO=separacion` con `probar-por-que.mjs` y ver las capturas.
+- **«¿Por qué?» encima de «Brazos» (360 y 390):** `arreglo/separacion-por-que` = `f449ea45`, subida; carpeta `biblioteca-C-bal`. Por aprobar y unir. PC, Chrome: Guíame 47 de 47 a 360 y 390; `probar-por-que` 15 de 16. La falla es de la prueba (de E): solo acepta el botón a la izquierda; a la derecha empieza en 71 % del ancho y `kit/camara.js` no lo cuenta. Avisado a D.
+- **Sal recuperada, falla repetida:** 4 de 4 en la PC (27 dic): 89.95, 89.77, 89.86 y 89.95 %. Causa probable, sin comprobar: 4 mL de agua salada se quedan en la arena (`RETIENE_ML`, «verificar»), cerca de 8 % de la sal; el resultado normal cae en el límite de 90. No mover el límite sin Gato.
 
 ## Ramas y carpetas (todo subido)
 
