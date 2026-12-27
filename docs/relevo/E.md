@@ -6,16 +6,18 @@
 
 **La fábrica abre el 31 de diciembre (margen, 3 de enero).** Desde el 4 de enero la probeta la trabaja A. El cuaderno, todavía no.
 
-Los tres arreglos del 26 dic (lectura, atajo, prueba de «¿Por qué?») pasaron en la nube y ya están en ronda-4 (`8c9bb6a3`). Encargo del 27 dic, dos ramas desde ahí, subidas y **sin ver en Chrome**; las prueba el coordinador en la nube:
+Encargo vigente (27 dic). Nada se ha visto en Chrome desde aquí: lo prueba el coordinador en la nube.
 
-| Rama | Commit | Carpeta | Comando |
+| Rama | Commit | Carpeta | Estado y comando |
 |---|---|---|---|
-| `arreglo/letra-proyector` | `3f7218d1` | `.wt-letra` | `TAMANOS=1920 node plantilla/modelos/kit-instrumentos/fuentes/probar-lectura-kit.mjs <carpeta de capturas>` y `node plantilla/modelos/kit-instrumentos/fuentes/revisar-lectura.mjs ph termometro` |
-| `arreglo/probeta-hoja` | `56077145` | `.wt-hoja` | `node plantilla/modelos/probeta-modelo/fuentes/probar-mide.mjs 360,740,1,calidad=ligera` (la hoja sale en `23-cuaderno.png`). Sin Chrome: `probar-numeros.mjs`, en verde |
+| `arreglo/probeta-hoja` | `56077145` | `.wt-hoja` | Pasó en la nube; D la une. Si su armado choca: `armar.mjs probeta-modelo` |
+| `arreglo/letra-proyector` | `9ffb067b` | `.wt-letra` | Corregida; **falta traer ronda-4**. `TAMANOS=1920 node plantilla/modelos/kit-instrumentos/fuentes/probar-lectura-kit.mjs capturas` y `revisar-lectura.mjs ph termometro` |
+| `arreglo/pruebas-e` | `d0e5c786` | `.wt-pruebas` | Lleva dentro `probeta-hoja`. `probar-mide.mjs 360,740,1,calidad=ligera` y `SOLO=separacion node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs` |
 
-- **Letra del kit en proyector:** todo el bloque de 1600 px de `kit/demo.css` mide 24 px (Gato: 24, no 25). `revisar-lectura` perdona 0.2 px. `probar-lectura-kit` revisa a 1920, en las diez piezas, que nada se encime, se corte ni se salga del panel.
-- **Sigue con letra chica en proyector, sin tocar:** lo que ese bloque no menciona (portada, «Ponte a prueba», Resumen, Material y la nota roja de la lectura) y lo que pone la hoja de cada pieza: mechero, separación y balanza (20 px), estereoscopio (16 a 18), prensa, dinamómetro y probeta vieja (11 a 14). Lo decide Gato.
-- **Hoja de la probeta por el atajo:** dice «No se midió en esta visita», sin números ni predicciones que nadie hizo.
+- **Cuando D avise que unió `arreglo/microscopio-por-que`:** traer ronda-4 a `arreglo/letra-proyector`. Ya lo ensayé: choca en un solo lugar de `kit/demo.css` (bloque de 1600 px). Se quedan las dos reglas de A (`nth-child(6)`, 276 y 440 px) y mis dos de 24 px (`.laminilla-btn`, `.estado`). Con eso se corrige lo del microscopio en Conocer.
+- **El botón «Guardado» sale antes de tiempo:** al tocarlo, no al guardar. Igual en `probeta-modelo/practica.js` y en `kit/pieza/practica.js`. Si falla, regresa. Lo decide Gato.
+- **Letra chica que falta en proyector:** la de cada pieza (mechero, separación, balanza, estereoscopio, prensa, dinamómetro). Después de abrir y con su dueño.
+- **Carta 3D del pH a blanco frío:** aprobada, cuando Blender deje de estar en pausa (`tiras-ph.py`, `carta_carton`).
 
 ## Ramas y carpetas (todo subido)
 
