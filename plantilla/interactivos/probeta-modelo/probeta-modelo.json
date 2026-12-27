@@ -935,6 +935,10 @@
       "id": "fin",
       "titulo": "Pruébalo en tu casa",
       "texto": "Marca hasta dónde llega el agua de un vaso. Mete el puño y marca otra vez. Lo que subió es lo que ocupa tu mano.",
+      "baja": [
+        "t3",
+        "t4"
+      ],
       "jala": [
         "t3",
         "t4"
