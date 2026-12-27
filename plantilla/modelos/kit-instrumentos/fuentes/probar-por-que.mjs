@@ -16,6 +16,7 @@ mkdirSync(SALIDA, { recursive: true });
 let n = 0; const mal = [];
 const ok = (c, que, detalle = "") => { n++; if (!c) mal.push(que); console.log(`${c ? "ok   " : "FALLA"} ${que}${detalle !== "" ? ` · ${detalle}` : ""}`); };
 const PIEZAS = ["microscopio", "estereoscopio", "balanza", "mechero", "separacion"];
+const YA = ["mechero", "separacion", "balanza"];           // ya traen el suyo (las conectó C); cada pieza nueva se agrega aquí
 const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(join(RAIZ, "contenido", "por-que", `${p}.json`), "utf8")).momentos]));
 
 // ---- un solo lugar para los textos
@@ -25,7 +26,6 @@ const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(
   const r = spawnSync(process.execPath, [join(RAIZ, "contenido", "por-que", "revisar.mjs")], { encoding: "utf8" });
   ok(r.status === 0, "contenido/por-que/revisar.mjs: textos completos, y quien hace bien un paso nunca lee que se equivocó", r.stdout.trim());
   const usan = readdirSync(INTER).filter((p) => !["kit", "por-que"].includes(p)).filter((p) => readdirSync(join(INTER, p)).some((f) => /\.(js|html)$/.test(f) && /kit\/por-que/.test(readFileSync(join(INTER, p, f), "utf8"))));
-  const YA = ["mechero", "separacion"];           // las conectó C (23 dic); cada pieza nueva se agrega aquí
   ok(usan.every((p) => YA.includes(p)), "solo están conectadas las piezas acordadas", usan.join());
 }
 
@@ -159,9 +159,11 @@ async function reales(W, H, movil = true) {
     await js(`document.getElementById("empezar").click()`); await hasta(`!document.getElementById("escena").hidden && document.getElementById("cargando").hidden`, `${p} arranca`, 900);
     await js(`document.getElementById("b-guia").click()`); await w(1800); await foto(`real-${p}-${W}-0`);
     await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
-      const m = await import("../kit/por-que.js"), suyo = window.__mechero ?? window.__separacion;   // 24 dic: si la página ya trae el suyo, se prueba ese; dos a la vez se estorban
-      for (let i = 0; suyo && !suyo.porque() && i < 100; i++) await new Promise((r) => setTimeout(r, 50));
-      window.__porque = { PQ: suyo?.porque() ?? m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
+      const m = await import("../kit/por-que.js"), suyo = () => document.querySelector(".cv-porque")?.porQue;   // si la página ya trae el suyo, se prueba ese; dos a la vez se estorban
+      for (let i = 0; ${YA.includes(ruta)} && !suyo() && i < 100; i++) await new Promise((r) => setTimeout(r, 50));
+      if (${YA.includes(ruta)} && !suyo()) throw new Error("${p}: su «¿Por qué?» no llegó");
+      window.__porque = { PQ: suyo() ?? m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
+    ok(await js(`document.querySelectorAll(".cv-porque").length`) === 1, `${p}: un solo «¿Por qué?» en la página`);
     const encima = () => js(`(() => { const c = document.querySelector(".cv-porque").getBoundingClientRect(), malos = [];
       for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido", "#pista", "#brazos", "#preparar > summary", "#preparar[open] > div", "#alternativos > summary", "#mini"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
       if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera");
