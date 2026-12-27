@@ -11,6 +11,7 @@ async function mide(A, ms) {
   const a = await m(); await A.w(ms); const b = await m(), s = (b.t - a.t) / 1000; return { dibujos: +((b.d - a.d) / s).toFixed(1), cuadros: +((b.c - a.c) / s).toFixed(1), codigo: +((b.codigo - a.codigo) * 1000 / s).toFixed(1), tarea: +((b.tarea - a.tarea) * 1000 / s).toFixed(1) };
 }
 const PIDE = `(() => { const T = __pieza.motores.Tlahcuilo, f = () => { if (window.__alto) return; T.pedir(); requestAnimationFrame(f); }; window.__alto = false; f(); })()`;
+const TAPA = `(() => { const d = document.createElement("div"); d.id = "tapa"; d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#101b2e"; document.body.append(d); })()`;
 const abreAjustes = `(() => { const b = document.querySelector("#barra button"); b.click(); return !!b; })()`;
 
 /** @type {Record<string, () => Promise<void>>} */
@@ -19,20 +20,20 @@ const CASOS = {
     const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8420, gpu: true }), R = /** @type {any} */ ({});
     try {
       await A.cdp("Performance.enable");
-      for (const [k, q] of [["sin", "v=1"], ["con", "yollotl=callado&v=1"]]) {
-        await abrir(A, q); const pedidos = await A.evalua(`performance.getEntriesByType("resource").filter((r) => /yollotl/.test(r.name)).length`); ok(k === "sin" ? pedidos === 0 : pedidos === 2, `${k}: ${pedidos} archivos de Yollotl`);
+      for (const [k, q] of [["antes", "v=0"], ["con", "yollotl=callado&v=1"], ["sin", "v=2"]]) {
+        await abrir(A, q); const pedidos = await A.evalua(`performance.getEntriesByType("resource").filter((r) => /yollotl/.test(r.name)).length`); ok(k !== "con" ? pedidos === 0 : pedidos === 2, `${k}: ${pedidos} archivos de Yollotl`);
         await A.w(9500); const r = R[k] = { quieta: await mide(A, 5000) }; await A.foto(`${k}.png`);
-        await A.evalua(PIDE); r.moviendo = await mide(A, 3000); await A.evalua(abreAjustes); await A.w(900); r.ajustes = await mide(A, 3000); await A.foto(`${k}-ajustes.png`);
+        await A.evalua(PIDE); r.moviendo = await mide(A, 3000); if (k !== "antes") { await A.evalua(TAPA); await A.w(700); r.cubierta = await mide(A, 2500); await A.evalua(`document.getElementById("tapa").remove()`); }
         if (k === "con") {
-          await A.evalua(`dispatchEvent(new Event("x")), document.querySelector("dialog[open]")?.close(), [...document.querySelectorAll("button")].find((b) => b.offsetParent && /^Listo$/.test(b.textContent.trim()))?.click()`); await A.w(700); const v = await mide(A, 1500); ok(v.dibujos > 30, `al cerrar Ajustes vuelve a dibujar (${v.dibujos} por segundo)`);
+          await A.w(400); const v = await mide(A, 1500); ok(v.dibujos > 30, `al quitarla vuelve a dibujar (${v.dibujos} por segundo)`); await A.evalua(abreAjustes); await A.w(900); const j = await mide(A, 1500); ok(j.dibujos > 30, `con Ajustes sigue dibujando: arriba se ve una franja de la pieza (${j.dibujos})`); await A.foto("con-ajustes.png");
           await A.evalua("__yollotl.tapar(true)"); await A.w(300); const t = await mide(A, 3000); ok(t.dibujos === 0 && t.codigo < 3, `tapada: ${t.dibujos} dibujos y ${t.codigo} ms de código por segundo`); const c = await A.evalua("__yollotl.cuenta()"); ok(c.andando === 0, `sus ${c.relojes} relojes, detenidos`);
           await A.evalua("__yollotl.tapar(false)"); await A.w(400); const d = await mide(A, 1500); ok(d.dibujos > 30, `al destaparla sigue (${d.dibujos} por segundo)`); await A.evalua("window.__alto = true"); await A.w(10500); ok(await A.evalua("__yollotlMolde.quieta"), "vuelve a quedarse quieta");
           const ms = await A.evalua(`new Promise((r) => { const t = performance.now(), T = __pieza.motores.Tlahcuilo, n = T.CAL.dibujados; document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); T.pedir(); (function f() { if (T.CAL.dibujados > n) r(performance.now() - t); else requestAnimationFrame(f); })(); })`); ok(ms < 40, `y un toque la despierta: dibuja a los ${ms.toFixed(0)} ms`);
           console.log("     por qué:", (await A.evalua(`__yollotlMolde.por.map((x) => x.que + ": " + x.razon).join(" | ")`))); console.log("     cuenta:", JSON.stringify(await A.evalua("__yollotlMolde.cuenta()")));
         }
       }
-      for (const k of ["quieta", "moviendo", "ajustes"]) console.log(`     ${k}: sin ${JSON.stringify(R.sin[k])} · con ${JSON.stringify(R.con[k])}`);
-      ok(R.con.quieta.dibujos === 0 && R.con.quieta.codigo < R.sin.quieta.codigo * 0.6, `quieta: ${R.sin.quieta.codigo} → ${R.con.quieta.codigo} ms de código por segundo`); ok(R.con.ajustes.dibujos === 0, `con Ajustes encima: ${R.sin.ajustes.dibujos} → ${R.con.ajustes.dibujos} dibujos por segundo`);
+      for (const k of ["quieta", "moviendo", "cubierta"]) console.log(`     ${k}: ${R.antes[k] ? `sin, primera vez ${JSON.stringify(R.antes[k])} · ` : ""}sin ${JSON.stringify(R.sin[k])} · con ${JSON.stringify(R.con[k])}`);
+      ok(R.con.quieta.dibujos === 0 && R.con.quieta.codigo < R.sin.quieta.codigo * 0.6, `quieta: ${R.sin.quieta.codigo} → ${R.con.quieta.codigo} ms de código por segundo`); ok(R.con.cubierta.dibujos === 0, `con algo opaco encima: ${R.sin.cubierta.dibujos} → ${R.con.cubierta.dibujos} dibujos por segundo, ${R.sin.cubierta.codigo} → ${R.con.cubierta.codigo} ms de código`);
       ok(R.con.moviendo.cuadros < 62 && R.con.moviendo.dibujos >= R.sin.moviendo.dibujos * 0.95, `en movimiento no pierde cuadros (${R.sin.moviendo.dibujos} → ${R.con.moviendo.dibujos}) ni pasa de 60`);
       ok(!A.consola.length, `consola limpia ${A.consola.slice(0, 3).join(" | ").slice(0, 300)}`);
     } finally { A.cerrar(); }
