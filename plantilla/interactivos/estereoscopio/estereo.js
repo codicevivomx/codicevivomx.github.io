@@ -175,7 +175,35 @@ function alejarATubos(/** @type {{ p: THREE.Vector3, t: THREE.Vector3 }} */ pose
   };
   return hace(1) <= d0 ? pose : { p: pose.t.clone().addScaledVector(u, hace(0.92)), t: pose.t };      // 0.92: siguen cabiendo con los tubos abiertos al tope (75 mm)
 }
+// Guíame, paso «tubos», en un cel bajito (360 × 640 y 360 × 740): bajo la tarjeta queda tan poco hueco que el kit encuadra sin contarla y los
+// tubos quedaban detrás del texto. Aquí se acomodan en ese hueco, desde la misma mirada. La flecha va arriba si cabe; si no, entra de lado
+let ladoTubos = "arriba";
+function poseTubosGuia() {
+  ladoTubos = "arriba";
+  const L = renderer.domElement.getBoundingClientRect(), T = $("pasos"), q = T.getBoundingClientRect(), g = CAM?.medirMarco();
+  if (E.modo !== "normal" || guiaActual?.control !== "tubos" || !realces.tubos || !g || !q.height || L.width >= L.height || T.classList.contains("minimizada")) return null;
+  const a = q.bottom - L.top, b = document.querySelector(".acciones").getBoundingClientRect().top - L.top, hueco = b - a;
+  if (g.a >= a || hueco < 60) return null;                    // el kit ya contó la tarjeta: la vista de siempre sirve
+  const AIRE = 10, conArriba = Math.min(hueco - AIRE, 2 * (hueco - 86));      // 86: la flecha mide 48 px, brinca 9 y va hasta 24 px arriba del centro de la pieza (kit/senal.js)
+  if (conArriba < (hueco - AIRE) * 0.85) ladoTubos = "izquierda";
+  const alto = ladoTubos === "arriba" ? conArriba : hueco - AIRE, ancho = L.width - (ladoTubos === "arriba" ? 90 : 185), cx = L.width / 2, cy = b - AIRE / 2 - alto / 2;
+  const u = new THREE.Vector3(...VISTAS.oculares.d).normalize(), der = new THREE.Vector3(0, 1, 0).cross(u).normalize(), arr = u.clone().cross(der);
+  const F = (g.b - g.a) / 2 / Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2), medio = (g.a + g.b) / 2, v = new THREE.Vector3(), puntos = [];
+  for (const m of mallasFlecha("tubos")) {
+    m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;      // la silueta de verdad: sus cajas miden casi el doble y los tubos salían chicos
+    for (let i = 0; i < P.count; i++) puntos.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld));
+  }
+  const t = new THREE.Box3().setFromPoints(puntos).getCenter(new THREE.Vector3()); let d = 0.4;
+  for (let k = 0; k < 24; k++) {                              // se mide dónde cae cada punto y se corrige: tamaño y lugar
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const e of puntos) { v.copy(e).sub(t); const z = Math.max(0.02, d - v.dot(u)), x = cx + v.dot(der) / z * F, y = medio - v.dot(arr) / z * F; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    t.addScaledVector(der, ((x0 + x1) / 2 - cx) / F * d).addScaledVector(arr, (cy - (y0 + y1) / 2) / F * d);
+    d *= Math.min(1.6, Math.max(0.7, Math.max((x1 - x0) / ancho, (y1 - y0) / alto)));
+  }
+  return { p: t.clone().addScaledVector(u, d), t };
+}
 function poseVista(n) {
+  if (n === "oculares") { const p = poseTubosGuia(); if (p) return p; }
   // «Ver todo»: el instrumento entero, con aire, en la franja que dejan libre los botones y el letrero de abajo (kit/camara.js)
   if (n === "completa" && CAM && tocables.length) { const p = CAM.verTodo({ objetos: tocables, dir: VISTAS.completa.d, margen: 0.93 }); if (p) return p; }
   // «Luces» en celular: de la mesa al letrero «20X · 40X» del cuerpo, que quedaba detrás del título. En PC no hace falta
@@ -979,7 +1007,7 @@ function cuadro(t) {
   actualizarModelo();
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   const cs = guiaActual?.control || (E.modo === "ocular" ? controlDePista(s) : null);   // sin Guíame, la flecha va a lo que pide la pista
-  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? mallasFlecha(cs) : null);
+  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? mallasFlecha(cs) : null, { lado: cs === "tubos" && E.modo === "normal" ? ladoTubos : "arriba" });
   const pg = E.modo === "ocular" && guiaActual ? GUIA_OCULAR[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : $(pg))?.classList.add("guiada");
@@ -1017,7 +1045,7 @@ function encuadrarPaso() {
   encuadreDe = clave;
   if (!c || REC.activo) return;
   if (E.modo === "ocular") { if (CERCA_PASO[c]) ponerCerca(false, 700); }
-  else if (E.modo === "normal" && VISTA_PASO[c] && VISTA_PASO[c] !== vistaNormal) irA(VISTA_PASO[c]);
+  else if (E.modo === "normal" && VISTA_PASO[c] && (VISTA_PASO[c] !== vistaNormal || poseTubosGuia())) irA(VISTA_PASO[c]);      // «tubos» comparte vista con el paso de antes, pero no el encuadre
 }
 // la flecha va a UNA pieza: de las dos perillas de enfoque (una a cada lado de la columna, hacen lo mismo), la que queda
 // de frente a la cámara; con las dos, la flecha caía entre ellas, sobre la cremallera (10 dic)
@@ -1193,9 +1221,10 @@ window.__estereo = {
       }
     });
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
-    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const deLado = SENAL?.el.style.getPropertyValue("--giro") === "-90deg";      // entra por la izquierda: la punta es su orilla derecha
+    const punta = f && (deLado ? { x: f.right, y: (f.top + f.bottom) / 2 } : { x: f.left + f.width / 2, y: f.bottom });
     // la punta, a lo ancho de la pieza y de su orilla de arriba hacia abajo (con 40 px de holgura arriba)
-    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    const flecha = punta ? deLado ? punta.x >= x0 - 40 && punta.x <= x1 && punta.y >= y0 && punta.y <= y1 : punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
     return { c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y), modo: E.modo };
   },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
