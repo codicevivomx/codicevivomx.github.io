@@ -27,6 +27,16 @@
     "sal_g": 10, "arena_g": 10, "agua_mL": 50,
     "nota": "Las de la práctica (propuestas para que todo quepa y se disuelva; no vienen de un manual): confirmarlas con el manual de la escuela."
   },
+  "ollin": {
+    "nota": "Lo que la mesa de Ollin (mesa.js) necesita saber de cada recipiente. No se le muestra al alumno. Los que dicen «supuesto» no tienen fuente: salen de la geometría de los modelos del kit o son un cálculo aproximado; hay que medirlos.",
+    "recipientes": {
+      "vaso": { "datos": { "material": "borosilicato", "masa_g": 100, "area_aire_cm2": 200, "capacidad_mL": 250, "area_superficie_cm2": 34, "area_mojada_cm2": 80, "radio_interior_mm": 33, "alto_mm": 90, "derrama_en": "mesa" }, "supuesto": true, "nota": "Supuesto, sin fuente: medidas del modelo. Lo usan los dos vasos." },
+      "papel": { "datos": { "material": "madera", "masa_g": 1, "area_aire_cm2": 100, "capacidad_mL": 60, "area_superficie_cm2": 30, "area_mojada_cm2": 60 }, "supuesto": true, "nota": "Supuesto, sin fuente: papel filtro; se calcula con el material «madera»." },
+      "capsula": { "datos": { "material": "porcelana", "masa_g": 51, "area_aire_cm2": 90, "capacidad_mL": 80, "area_superficie_cm2": 45, "area_mojada_cm2": 55 }, "supuesto": ["area_aire_cm2", "capacidad_mL", "area_superficie_cm2", "area_mojada_cm2"], "fuente": "masa: ficha Eisco CH0071C", "nota": "Solo la masa tiene fuente. Áreas y capacidad: medidas del modelo." },
+      "deposito": { "datos": { "material": "madera", "masa_g": 5000, "area_aire_cm2": 2000, "capacidad_mL": 5000, "area_superficie_cm2": 1, "area_mojada_cm2": 100 }, "supuesto": true, "nota": "No es un objeto real: es el lugar de la cuenta para lo que cae a la mesa, lo que se pierde y lo que va en el aire." }
+    },
+    "tela": { "potencia_W": 80, "baja_en_s": 60, "supuesto": true, "nota": "Supuesto, sin fuente: lo que la tela de alambre le sigue dando a la cápsula al apagar. Cálculo aproximado: 35 g de hierro (0.45 J/g·K), unos 300 °C arriba del agua que hierve. Pendiente: que lo calcule Ollin térmico con la tela como un objeto más." }
+  },
   "simplificaciones": {
     "balanza": "La balanza de tres brazos de la página de la balanza, con lo necesario aquí: las tres pesas se deslizan con el dedo (500 y 100 g en muescas; la de 10 g, continua), el fiel oscila y se frena. El papel para pesar ya está tarado (el cero se ajustó con el papel puesto). La lectura de los brazos sale en una tarjeta (no la lupa de la página de la balanza).",
     "probeta": "La probeta de 100 mL de su página: se llena con la piseta (rápido hasta 44 mL y luego despacio, como al apretar la piseta suave) y se lee de cerca en el 3D.",

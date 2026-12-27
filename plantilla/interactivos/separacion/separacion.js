@@ -34,7 +34,7 @@ import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente 
 import { conOrilla, orillaDe } from "./orilla.js";
 import { conTintaLimpia } from "./tinta-deluxe.js";
 import { indiceSustancias } from "../kit/mezcla.js";
-import { crearMesa, CAPSULA_G } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
+import { crearMesa } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -115,7 +115,7 @@ const E = { ...MECHERO0, ...INICIAL };
 let S = {}, MESA = null, cA = null, cP = null, cB = null, cC = null;      // MESA: el mundo de Ollin; contenidos: vaso de la mezcla, papel, vaso del filtrado, cápsula
 function nuevosContenidos() {
   if (MESA) return MESA.vaciar();                    // los líquidos (kit/liquido.js) guardan su contenido: es la misma mesa, vacía
-  MESA = crearMesa(S); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
+  MESA = crearMesa(S, L.ollin); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
 }
 const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0);   // como quemador.js: sin gas los primeros LLAVE_0 grados
 // el agua que se queda en la arena mojada del papel (no gotea)
@@ -125,7 +125,7 @@ const nivelPapel = () => (cP?.volumen || 0) + (cP?.solidos.arena || 0) / ARENA_G
 const retenido = () => (cP?.solidos.arena ? Math.min(RETIENE_ML, cP.solidos.arena * 0.4) : 0);
 function carga() {
   if (E.en_platillo === "papel_sal" || E.en_platillo === "papel_arena") return E.papel_g;      // el papel ya está tarado
-  if (E.en_platillo === "la_capsula") return MESA ? MESA.masaCapsula() : CAPSULA_G;
+  if (E.en_platillo === "la_capsula") return MESA ? MESA.masaCapsula() : 0;
   return 0;
 }
 let CERILLO = null;

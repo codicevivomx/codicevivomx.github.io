@@ -1355,7 +1355,7 @@ function cuadro(t) {
   }
   if (panoAnim) sucio = true;
   if (L) {
-    BRAZO ||= crearMesa(MUESTRAS.crisol_caliente.masa_g);
+    BRAZO ||= crearMesa(MUESTRAS.crisol_caliente);
     if (E.crisol_enfria && E.crisol_c > 23) { E.crisol_c = BRAZO.enfriar(ms, E.crisol_c); sucio = true; }   // se enfría solo (≈ 29 s hasta poder tocarlo)
     if (fiel(ms, t, estado())) sucio = true;
   }

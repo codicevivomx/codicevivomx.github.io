@@ -1,7 +1,9 @@
 // node plantilla/interactivos/balanza/probar-mesa.mjs   la mesa de Ollin de la balanza, sin navegador
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { crearMesa } from "./mesa.js";
-const MS = 1000 / 60, m = crearMesa(32.5), q = (x) => ({ carga: 0, pesas: 0, cero: 0, temblor: 0, golpe: 0, ...x });
+const CRISOL = JSON.parse(readFileSync(new URL("balanza.json", import.meta.url), "utf8")).resultado.muestras.find((m) => m.id === "crisol_caliente");
+const MS = 1000 / 60, m = crearMesa(CRISOL), q = (x) => ({ carga: 0, pesas: 0, cero: 0, temblor: 0, golpe: 0, ...x });
 const hasta = (x, listo, tope = 15) => { let t = 0, b, choque = 0; do { b = m.fiel(MS, q(t ? { ...x, golpe: 0 } : x)); choque = Math.max(choque, b.choque); t += MS / 1000; } while (!listo(b) && t < tope); return { ...b, choque, t }; };
 
 let r = hasta({}, (b) => b.quieto); assert(r.en_cero && r.ang === 0, "vacía: quieta y en su raya");
