@@ -8,7 +8,7 @@
 //   mira_bien ["escala", "nivel", "liga"] lo que nada puede tapar en ese paso: ni botón, ni texto, ni línea (dónde queda: protegidas(), en dibujo.js)
 import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
-import { hojaDelCuaderno, distancia } from "./hoja.js";
+import { hojaDelCuaderno, renglones } from "./hoja.js";
 
 const CM = 0.19128, LIBRE = [6.6, 25.15], QUIETO = [24.4, 25.05], CALMA_MS = 3600;
 
@@ -53,11 +53,10 @@ export const conPractica = () => (/** @type {any} */ P) => {
   function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of Object.keys(P.motores.hilos.COSAS)) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
   async function guardar() {
-    const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x)), creia = (id) => `${n(s["liga_" + id])} (${distancia(s["liga_" + id], s["nivel_" + id])})`;
+    const s = P.estado(), creyo = { t1: T.prediccion("nivel_piedra") !== null, t2: T.prediccion("nivel_tornillo") !== null };
     guardado = true; escribir(s);
-    const pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, D),
-      alt: `Dos probetas. Con la piedra, el agua subió de 50 a ${n(s.nivel_t1)}; con el tornillo, de 50 a ${n(s.nivel_t2)}. Una liga marca cada predicción.`,
-      datos: [...(hechos.has("ajusta_37") ? [["Medí 37 mL", `a la primera había ${n(s.primera)}`]] : []), ["Piedra, 24 g", `${n(s.nivel_t1)} − 50 = ${n(s.nivel_t1 - 50)} mL`], ["Tornillo, 31 g", `${n(s.nivel_t2)} − 50 = ${n(s.nivel_t2 - 50)} mL`], ["Yo creía", `piedra ${creia("t1")}; tornillo ${creia("t2")}`], ["Por qué", r("nivel_tornillo")?.porque ?? ""]] });
+    const pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, creyo),
+      ...renglones(s, creyo, hechos.has("ajusta_37"), T.resultado("nivel_tornillo")?.porque) });
     if (!pagina) { guardado = false; escribir(P.estado()); }
   }
   P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") { guardar(); return; } const s = P.estado(), no = v.no.find((q) => q.f?.(s)); if (no) { falta = { texto: P.llenar(no.texto, s), titulo: no.titulo, agua: s.agua }; escribir(s); } else sigue(); });

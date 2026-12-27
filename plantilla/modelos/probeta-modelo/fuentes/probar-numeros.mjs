@@ -4,7 +4,7 @@
 Object.assign(globalThis, { window: globalThis, addEventListener() {}, document: { addEventListener() {}, getElementById: () => null, querySelector: () => null, documentElement: { dataset: {} } } });
 const I = new URL("../../../interactivos/", import.meta.url), json = async (/** @type {string} */ f) => (await import(new URL(f, I).href, { with: { type: "json" } })).default, trae = (/** @type {string} */ f) => import(new URL(f, I).href);
 const D = await json("probeta-modelo/probeta-modelo.json"), TACTO = await json("probeta-modelo/tacto.json");
-const { conHilos } = await trae("probeta-modelo/hilos.js"), { distancia } = await trae("probeta-modelo/hoja.js"), { conOllin } = await trae("kit/pieza/ollin.js"), { fluidos } = await trae("kit/ollin/fluidos.js"), { crearControles } = await trae("kit/maitl-controles.js"), { leerTacto } = await trae("kit/tacto.js"), { compilar } = await trae("kit/condicion.js");
+const { conHilos } = await trae("probeta-modelo/hilos.js"), { distancia, renglones } = await trae("probeta-modelo/hoja.js"), { conOllin } = await trae("kit/pieza/ollin.js"), { fluidos } = await trae("kit/ollin/fluidos.js"), { crearControles } = await trae("kit/maitl-controles.js"), { leerTacto } = await trae("kit/tacto.js"), { compilar } = await trae("kit/condicion.js");
 let mal = 0; const anota = (/** @type {boolean} */ si, /** @type {string} */ q) => { console.log(si ? "ok   " : "MAL  ", q); if (!si) mal++; };
 
 /** baja un objeto con la mano a `cm` por cuadro y regresa cómo quedó y qué se avisó */
@@ -39,6 +39,10 @@ anota(!ciego.length, `${PASOS.length} pasos dicen qué no se puede tapar ${ciego
   let t = 0; while (E.agua < 36 && t++ < 900) { v.inclina(v.caudal < (E.agua < 28 ? 9 : 3) ? 1.2 : 0); v.paso(1000 / 60); } const antes = E.agua, a = v.grados; v.derecho(); corre(1); const sobra = E.agua - antes; anota(sobra < 1.2, `al soltar en 36 caen ${sobra.toFixed(2)} mL más; se inclinó ${a.toFixed(0)}° y tardó ${(t / 60).toFixed(1)} s`);
   const q = E.agua; corre(1); anota(E.agua === q && !v.vivo, "suelto, ya no cae nada y deja de pedir cuadros"); sirve = "gotero"; const g = E.agua; v.apreta(); v.suelta(); anota(cayo === 1 && Math.abs(E.agua - g - 0.1) < 1e-9, "un toque al gotero: una gota de 0.1 mL");
   const s0 = E.agua; v.apreta(); v.mueve(2); corre(1); v.suelta(); corre(0.5); anota(s0 - E.agua > 0.8 && s0 - E.agua < 1.8, `un segundo con el gotero adentro saca ${(s0 - E.agua).toFixed(2)} mL`); }
+// la hoja del cuaderno: lo que no se metió al agua no lleva número, ni la liga que nadie movió; por el camino de siempre dice lo mismo que antes
+{ const s = { primera: 35, nivel_t1: 50, nivel_t2: 50, liga_t1: 52, liga_t2: 52, cubierto_t1: false, cubierto_t2: false }, no = renglones(s, { t1: false, t2: false }, true), si = renglones({ ...s, nivel_t1: 59, nivel_t2: 53.98, liga_t1: 56, liga_t2: 64, cubierto_t1: true, cubierto_t2: true }, { t1: true, t2: true }, false, "Porque sí.");
+  anota(JSON.stringify(no.datos) === JSON.stringify([["Medí 37 mL", "a la primera había 35"], ["Piedra, 24 g", "No se midió en esta visita"], ["Tornillo, 31 g", "No se midió en esta visita"]]) && !/[0-9]/.test(no.alt), "por el atajo, la hoja dice que la piedra y el tornillo no se midieron, sin números");
+  anota(JSON.stringify(si.datos) === JSON.stringify([["Piedra, 24 g", "59 − 50 = 9 mL"], ["Tornillo, 31 g", "54 − 50 = 4 mL"], ["Yo creía", "piedra 56 (3 mL abajo); tornillo 64 (10 mL arriba)"], ["Por qué", "Porque sí."]]), "por el camino de siempre, la hoja trae sus restas, lo que creía y el porqué"); }
 // entrar directo con ?desde=… no se salta nada: al «Terminar», la pirita y el oro bajan solos; si ya estaban adentro, no se mueven
 { const pagina = globalThis.document; Reflect.deleteProperty(globalThis, "document"); const { conPractica } = await trae("probeta-modelo/practica.js"); globalThis.document = pagina;      // sin página, el kit no instala sus paneles
   /** abre en un paso y toca su segundo botón, «Terminar» */
