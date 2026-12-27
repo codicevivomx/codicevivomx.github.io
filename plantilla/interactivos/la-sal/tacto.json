@@ -12,8 +12,8 @@
   ],
   "inventario": [{ "id": "cucharadita", "zona": "trabajo", "casa": [-0.1, 0.075, 0.125] }, { "id": "agitador", "zona": "trabajo", "casa": [-0.14, 0.2525, 0] }],
   "objetos": {
-    "cucharadita": { "material": "metal", "masa_g": 12, "forma": { "tipo": "cilindro", "radio": 0.0142, "alto": 0.0145 }, "agarres": [{ "id": "mango", "en": [0, 0.014, 0], "postura": "lapiz" }] },
-    "agitador": { "material": "vidrio", "masa_g": 12.6, "forma": { "tipo": "cilindro", "radio": 0.003, "alto": 0.1 }, "agarres": [{ "id": "arriba", "en": [0, 0.07, 0], "postura": "lapiz" }] }
+    "cucharadita": { "material": "metal", "masa_g": 12, "forma": { "tipo": "cilindro", "radio": 0.0142, "alto": 0.0145 }, "agarres": [{ "id": "mango", "en": [0, 0.014, 0], "postura": "pellizco" }] },
+    "agitador": { "material": "vidrio", "masa_g": 12.6, "forma": { "tipo": "cilindro", "radio": 0.003, "alto": 0.1 }, "agarres": [{ "id": "arriba", "en": [0, 0.07, 0], "postura": "pellizco" }] }
   },
   "fijos": []
 }

@@ -10,7 +10,7 @@ import { crearEchar, crearRevolver } from "./manos.js";
 const V3 = THREE.Vector3, NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2;
 /** medidas de los modelos, en metros. La mesa las repite en la-sal.json («mano», «coloca») y en tacto.json (casa) */
 const VASO = { x: -0.14, y: 0.161, z: 0, piso: 0.0026, radio: 0.033, agua: 0.0159, boca: 0.0874, tabla: [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387]] };
-const FRASCO = { x: -0.1, y: 0.0535, z: 0.125 }, PALA = { hueco: 0.0134, fondo: 0.0142, mango: 0.06, giro: -0.9, metida: 1.05 }, VARILLA = { arriba: 0.164, mano: 0.021, recarga: 3.75, borde: 0.0292 };
+const FRASCO = { x: -0.1, y: 0.0535, z: 0.125 }, PALA = { hueco: 0.0134, fondo: 0.0142, mango: 0.072, giro: -0.9, metida: 1.05 }, VARILLA = { arriba: 0.164, mano: 0.021, recarga: 3.75, borde: 0.0292 };
 const DOS_G = 7.9, AGUA_ML = 50, VIAJE = { arriba: 0.262, abajo: 0.09, z: 0.055 };      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
 const f1 = (/** @type {number} */ v) => v.toFixed(1), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
@@ -43,12 +43,14 @@ export default (/** @type {any} */ P) => {
   const PEND = (VIAJE.abajo - VIAJE.arriba) / (FRASCO.z - VIAJE.z), alturaEn = (/** @type {number} */ z) => VIAJE.arriba + PEND * (limita(z, VIAJE.z, FRASCO.z) - VIAJE.z);
   function enCamino(/** @type {number} */ x, /** @type {number} */ y) { const R = lanza(x, y), a = corta(R, VIAJE.arriba); if (a && a.z <= VIAJE.z) return a; const b = corta(R, VIAJE.arriba - PEND * VIAJE.z, PEND); return b && b.z <= FRASCO.z ? b : corta(R, VIAJE.abajo); }
 
+  function alDedo() { const q = enCamino(viaje.x + viaje.dx, viaje.y + viaje.dy), M = MANO().M; if (q) { M.llevar(q.x, q.z); M.altura(alturaEn(q.z)); } }
+
   // ---------------------------------------------------------------- dónde va cada cosa
   const p0 = new V3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UNO = new V3(1, 1, 1), M4 = new THREE.Matrix4(), I4 = new THREE.Matrix4(), EJE_X = new V3(1, 0, 0), EJE_Y = new V3(0, 1, 0), EJE_Z = new V3(0, 0, 1);
   /** pone un nodo donde se le dice, en metros del mundo, cuelgue de donde cuelgue */
   function poner(/** @type {any} */ n, /** @type {any} */ p, /** @type {any} */ q) { n.parent.updateWorldMatrix(true, false); M4.compose(p, q, UNO).premultiply(I4.copy(n.parent.matrixWorld).invert()).decompose(n.position, n.quaternion, n.scale); }
   const baja = () => N().vaso.position.y - VASO.y;      // el platillo sube y baja un poco con la aguja
-  const pala = { p: new V3(FRASCO.x, FRASCO.y, FRASCO.z), q: new THREE.Quaternion(), mango: new V3(), eje: new V3(), boca: new V3() }, varilla = { punta: new V3(), arriba: new V3(), eje: new V3(0, 1, 0) };
+  const pala = { p: new V3(FRASCO.x, FRASCO.y, FRASCO.z), q: new THREE.Quaternion(), mango: new V3(), boca: new V3() }, varilla = { punta: new V3(), arriba: new V3(), eje: new V3(0, 1, 0) };
 
   function moverPala(/** @type {number} */ ms) {
     const M = MANO().M, o = M.nucleo.objeto("cucharadita"), enMano = lleva() === "cucharadita", ahora = performance.now();
@@ -57,7 +59,7 @@ export default (/** @type {any} */ P) => {
       if (enMano) llenar();      // sale del frasco ya con sal
     }
     if (!enMano && (o.estado === "cae" || (o.estado === "quieto" && o.sobre !== "frasco"))) M.nucleo.colocar("cucharadita", { x: FRASCO.x, y: 0.075, z: FRASCO.z, sobre: "frasco" }, { motivo: "rescate" });      // se suelta donde sea: regresa a su frasco
-    if (enMano && viaje) { const q = enCamino(viaje.x + viaje.dx, viaje.y + viaje.dy); if (q) { M.llevar(q.x, q.z); M.altura(alturaEn(q.z)); } } else if (enMano && Math.abs(M.nucleo.mano.meta - alturaEn(o.z)) > 5e-4) M.altura(alturaEn(o.z));
+    if (enMano && viaje) alDedo(); else if (enMano && Math.abs(M.nucleo.mano.meta - alturaEn(o.z)) > 5e-4) M.altura(alturaEn(o.z));
     const cerca = enMano ? Math.hypot(o.x - VASO.x, o.z - VASO.z) : 1; C.sobre = hacia(C.sobre, cerca < (C.sobre > 0.5 ? 0.044 : 0.034) ? 1 : 0, ms, 110);
     // otra vez al frasco, vacía: baja, se llena y sube
     if (enMano && C.recarga < 0 && !H.trae && H.enElAire === 0 && H.cayeron < DOS_G && ahora - C.desde > 500 && Math.hypot(o.x - FRASCO.x, o.z - FRASCO.z) < 0.024) C.recarga = 0;
@@ -69,7 +71,7 @@ export default (/** @type {any} */ P) => {
     C.grados = hacia(C.grados, C.presiona ? limita(66 * suave(limita((ahora - C.presiona) / 650, 0, 1)) + C.extra, 0, 85) : 0, ms, 90); if (C.grados < 0.2 && !C.presiona) C.grados = 0;
     const casa = p0.set(FRASCO.x, FRASCO.y, FRASCO.z); if (enMano) { pala.p.set(o.x, Math.max(o.y + PALA.fondo, FRASCO.y), o.z); pala.p.x += (VASO.x + 0.008 - pala.p.x) * C.sobre; pala.p.z += (VASO.z - 0.006 - pala.p.z) * C.sobre; pala.p.lerp(casa, C.k); } else if (C.de) { pala.p.lerpVectors(C.de, casa, C.k); pala.p.y += 0.05 * Math.sin(Math.PI * C.k); if (C.k >= 1) C.de = null; } else pala.p.copy(casa);
     pala.q.setFromAxisAngle(EJE_Y, PALA.giro).multiply(q0.setFromAxisAngle(EJE_Z, PALA.metida * C.k)).multiply(q1.setFromAxisAngle(EJE_X, C.grados * Math.PI / 180));
-    pala.mango.set(PALA.mango, 0, 0).applyQuaternion(pala.q).add(pala.p); pala.eje.copy(EJE_X).applyQuaternion(pala.q); pala.boca.set(0, 0, PALA.hueco).applyQuaternion(pala.q).add(pala.p);
+    pala.mango.set(PALA.mango, 0, 0).applyQuaternion(pala.q).add(pala.p); pala.boca.set(0, 0, PALA.hueco).applyQuaternion(pala.q).add(pala.p);
     poner(N().cucharadita_cuerpo, pala.p, pala.q);
 
     const { sale } = H.paso(ms, { grados: C.grados, sobre: puede }); if (sale > 0 && ahora - sonoSal > 420) { sonoSal = ahora; P.momento({ que: "cae_sal", fuerza: limita(H.caudal(C.grados) / 3, 0.15, 1) }); }
@@ -129,15 +131,15 @@ export default (/** @type {any} */ P) => {
       if (con === "agitador") { if (dedo === null) tomaVarilla(ev); else if (dedo === ev.pointerId) R.mueve(.../** @type {[number, number]} */ (enRadios(ev, plano))); return; }
       if (!viaje) { const o = MANO().M.nucleo.objeto(con), q = TL().px(o.x, o.y, o.z); viaje = { id: ev.pointerId, dx: q[0] - ev.clientX, dy: q[1] - ev.clientY }; } if (viaje.id === ev.pointerId) { viaje.x = ev.clientX; viaje.y = ev.clientY; }
     }, true);
-    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (viaje?.id === ev.pointerId) viaje = null; }, true);
+    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (viaje?.id !== ev.pointerId) return; if (lleva() === "cucharadita") alDedo(); viaje = null; }, true);
     for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (/** @type {any} */ ev) => { if (dedo === ev.pointerId) { dedo = null; R.suelta(); } }, true);
     P.$("soltar")?.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { if (lleva() === "agitador" && ev.key.startsWith("Arrow")) { ev.preventDefault(); ev.stopImmediatePropagation(); R.boton(); } }, true);      // con teclado: una flecha revuelve un rato
   }
   function armar() {
     const M = MANO()?.M; if (!M || armada) return !!M; armada = true; nuevo(); escuchar();
     // la mano del molde toma cada cosa por donde se toma de verdad: el mango y lo alto del agitador
-    const donde = M.puntoMano, D = { mango: [0.55, 0.25, 0.8], varilla: [0.78, 0.12, 0.62] };
-    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, eje, desde] = con === "agitador" ? [varilla.arriba, varilla.eje, D.varilla] : [pala.mango, pala.eje, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: eje.toArray(), desde, postura: "lapiz" }; };
+    const donde = M.puntoMano, D = { mango: [0.6, -0.42, 0.72], varilla: [0.72, -0.35, 0.6] };      // de lo que agarra a la muñeca: el brazo entra desde abajo y por la derecha
+    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, desde] = con === "agitador" ? [varilla.arriba, D.varilla] : [pala.mango, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: null, desde, postura: "pellizco" }; };
     if (AGUA.malla) { const g = new THREE.Group(); g.name = "agua_vaso"; g.position.copy(N().vaso.position); g.add(AGUA.malla); TL().escena.add(g); g.updateMatrixWorld(true); agua = crearLiquido(AGUA.malla, { tabla: VASO.tabla, raiz: g }); agua.volumen = AGUA_ML; agua.pintar({ color: "4F9FD8", opacidad: 0.5 }); agua.grupo = g; agua.actualizar(true); }
     vestir(); return true;
   }
@@ -164,6 +166,12 @@ export default (/** @type {any} */ P) => {
     // los números de la regla completa, en grande: ahí se deja la marca
     if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const q = P.motores.balanza.enRegla("jinete_10", g); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(q[1] + 52 * E)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
+    rotulo(E);
+  }
+  // shortcut: en celular, «La aguja, de cerca» caía sobre el vaso, donde cae la sal; aquí va en dos renglones, arriba de su círculo. Se quita cuando lo haga kit/pieza/balanza.js (pedido a D, 27 dic)
+  function rotulo(/** @type {number} */ E) {
+    if (innerWidth >= 900) return; const t = [...app.querySelectorAll(".pz-marcas text")].find((x) => x.textContent === "La aguja, de cerca"), c = t?.parentElement?.querySelector("circle.lente"); if (!t || !c || t.firstElementChild) return;
+    const x = c.getAttribute("cx"), y = Number(c.getAttribute("cy")) - Number(c.getAttribute("r")); t.setAttribute("text-anchor", "middle"); t.innerHTML = `<tspan x="${x}" y="${f1(y - 32 * E)}">La aguja,</tspan><tspan x="${x}" y="${f1(y - 13 * E)}"> de cerca</tspan>`;
   }
 
   return {
