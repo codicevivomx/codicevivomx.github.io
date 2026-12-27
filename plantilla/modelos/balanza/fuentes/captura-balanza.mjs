@@ -327,6 +327,10 @@ if (va("errores")) {
     anota("error «paralaje»: con el fiel quieto pero visto desde arriba no acepta la respuesta", r === false && (await errores("paralaje")) === e0 + 1 && /altura/.test(nota), { r, e0, e: await errores("paralaje"), nota, altura: await S("a_la_altura") }); }
   await aAltura();
   anota("con el fiel quieto y los ojos a su altura sí la acepta", (await evalua("__balanza.responder('10,3')")) === true && /Bien/.test(await aviso()), { aviso: await aviso() });
+  { const cuenta = async () => [await errores("paralaje"), await errores("leer_moviendose")].join(), antes = await cuenta();
+    await evalua("__balanza.ponerCam([0.2, 0.6, 0.6], [0.203, 0.108, 0.02])"); await pon({}); await w(500); const alta = !(await S("a_la_altura")), alSubir = await cuenta();
+    await aAltura(); await pon({ recargado: true }); await w(500); await pon({ recargado: false }); await w(300);
+    anota("después de contestar bien, subir la vista o recargarse no cuenta como error de lectura", alta && alSubir === antes && (await cuenta()) === antes, { antes, alSubir, luego: await cuenta() }); await quieto(); }
   await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); await evalua("__balanza.limpiarPlatillo()"); await w(800);
   // pesa fuera de su muesca (sin encaje automático, como en los retos)
   await pon({ encaje: false }); await evalua('__balanza.moverPesa("mover_100", 34, true)'); await w(400);
@@ -890,8 +894,11 @@ if (va("niveles")) for (const [AN, AL, CEL] of [[360, 800, true], [433, 872, tru
   anota(`niveles ${AN}: ligera, alta y deluxe entran sin recargar, se toca igual y solo uno está a la vista`, Object.values(se).every((x) => x.llego && x.tocable && !x.otras && !x.avisos), se);
   anota(`niveles ${AN}: en deluxe el aire sigue temblando sobre el crisol caliente (el Guíame pide mirarlo)`, se.deluxe.tiembla === true);
   anota(`niveles ${AN}: al cambiar no se pierde la pesada`, (await como()) === antes, { antes, luego: await como() });
+  const cuenta2s = () => evalua("new Promise((ok) => { const T = __balanza.tla(), d = T.dibujar; let k = 0; T.dibujar = (...a) => { k++; return d(...a); }; setTimeout(() => { T.dibujar = d; ok(k); }, 2000); })");
+  await vista("completa"); await quieto(); await pon({}); const aire = await cuenta2s(); await w(7000); const descansa = await cuenta2s();
+  anota(`niveles ${AN}: con el crisol a 600 °C sin tocarlo, el aire se mueve un momento y luego no se dibuja nada`, aire > 0 && descansa === 0 && (await E("crisol_c")) === 600, { aire, descansa });
   await pon({ crisol_c: 23 }); await vista("completa"); await quieto(); await w(1500);
-  const cuadros = await evalua("new Promise((ok) => { const T = __balanza.tla(), d = T.dibujar; let k = 0; T.dibujar = (...a) => { k++; return d(...a); }; setTimeout(() => { T.dibujar = d; ok(k); }, 2000); })");
+  const cuadros = await cuenta2s();
   anota(`niveles ${AN}: en reposo no se dibuja nada`, cuadros === 0, { cuadros });
   if (AN === 433) { const p = await (async () => { await vista("brazos"); return B('pantallaControl("mover_100")'); })(); await arrastrar(p.x, p.y, 60, 0); anota("niveles 433: en deluxe la pesa de 100 g se arrastra con el dedo", (await E("jinete_100")) > 40, { jinete: await E("jinete_100") }); }
 }
