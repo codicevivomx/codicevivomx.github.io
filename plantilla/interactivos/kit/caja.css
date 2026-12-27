@@ -55,7 +55,7 @@ body.ax .b-paso { grid-template-columns: var(--toque) auto var(--toque); border:
 body.ax :is(.t-altura, .m-altura, .m-pesa) { border: 0; background: var(--hoja-2); }
 
 /* la fila de abajo cae a veces sobre la mesa gris o el instrumento: su orilla empieza un poco antes, para que se distinga entera */
-body.ax .acciones { --v-luz: linear-gradient(148deg, color-mix(in srgb, var(--tema-sombra) 0%, #0000), color-mix(in srgb, var(--tema-sombra) 14%, #0000) 12%, color-mix(in srgb, var(--tema-sombra) 74%, #0000) 30%, color-mix(in srgb, var(--tema-sombra) 92%, #0000)); }
+body.ax .acciones { --v-cuerpo: var(--v-denso); --v-luz: linear-gradient(148deg, color-mix(in srgb, var(--tema-sombra) 0%, #0000), color-mix(in srgb, var(--tema-sombra) 14%, #0000) 12%, color-mix(in srgb, var(--tema-sombra) 74%, #0000) 30%, color-mix(in srgb, var(--tema-sombra) 92%, #0000)); }
 
 /* 3 · un solo azul: el botón principal. Si una hoja encima trae el suyo, el de atrás es de vidrio mientras tanto */
 body.ax :is(.boton.principal, .o-barra .boton.principal):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { background: var(--acento); color: var(--acento-tinta); box-shadow: none; font-weight: 700; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -148,7 +148,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax #app .pasos .paso-acciones .boton { padding-inline: 12px; }
   body.ax .pasos-min { right: 60px; }
   /* con una pregunta en la tarjeta, el aviso necesita ese lugar: sin él tapaba las respuestas. «Controles alternativos» regresa en cuanto el aviso se va */
-  body.ax .escena:has(.aviso:not([hidden])):has(#pasos[data-tlamatini]:not([hidden])) > .alternativos { display: none; }
+  body.ax .escena:has(.aviso:not([hidden])):has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton) > .alternativos { display: none; }
   body.ax .escena:not(:has(.mini)) .barra { right: 72px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
   body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
   body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
