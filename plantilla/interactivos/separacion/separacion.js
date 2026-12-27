@@ -81,7 +81,7 @@ const LUGAR = {
 const SOPORTE_BASE = 0.021, EMBUDO_ANILLO = 0.1122, TELA_Y = 0.2125, ANILLO0 = 0.30;
 const TALLO = [0.156, 0.212];                        // altura del anillo con la que el tallo queda dentro del vaso, junto a la pared
 const PAPEL_MAX = 45, CAPSULA_MAX = 80, DOS_TERCIOS = 80 * 2 / 3;   // mL (embudo.json · capsula.json)
-const RETIENE_ML = 4;                                // mL de agua que se queda en la arena mojada (verificar)
+const RETIENE_ML = 4;                                // mL de agua que se queda en la arena mojada: SUPUESTO, sin fuente; cómo medirlo: docs/propuestas/separacion-sal.md
 const RAPIDO = 30;                                   // el tiempo corre 30 veces más rápido al hervir y al enfriar (se dice en el paso)
 const RAPIDO_FINAL = 8, CASI_SECA = 15;              // con menos de 15 mL, solo 8 veces: el alumno alcanza a bajar la flama
 const RAPIDO_AGITA = 15, RAPIDO_ASIENTA = 3, AMBIENTE = 23;              // al agitar, 15 veces (se dice en el paso); al dejar de agitar, 3: la arena baja en unos 2 s, a la vista · °C: hasta aquí la cápsula ya está fría (el laboratorio de Ollin, a 22)
