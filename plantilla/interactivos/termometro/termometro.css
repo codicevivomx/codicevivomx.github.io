@@ -22,7 +22,7 @@
   font: 700 22px var(--ui); cursor: pointer; }
 .b-paso button:active { transform: scale(.96); }
 .b-paso span { min-width: 104px; text-align: center; font: 700 15px var(--ui); font-variant-numeric: tabular-nums; }
-.b-paso small { display: block; font-size: 11px; font-weight: 600; color: var(--tinta-3); }
+.b-paso small { display: block; font-size: 12px; font-weight: 600; color: var(--tinta-3); }
 .b-paso.guiada, .o-btn.guiada, .boton.guiada, .t-altura.guiada { box-shadow: 0 0 0 3px var(--coral); border-radius: 14px; }
 
 /* controles alternativos del montaje (accesibilidad): sin botones en el 3D; los mismos pasos que con las manos */
@@ -39,7 +39,7 @@
   background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
 .t-altura[hidden] { display: none; }
 .t-altura button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 16px var(--ui); cursor: pointer; }
-.t-altura span { max-width: 120px; text-align: center; font: 700 11px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.t-altura span { max-width: 120px; text-align: center; font: 700 12px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 
 /* respuesta escrita */
 .b-respuesta { display: grid; gap: 10px; }
@@ -86,12 +86,15 @@
   .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
   .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
   .escena .ficha .ficha-lineas dd { font-size: 15px; }
-  .t-alternativos summary { font-size: 14px; }
+  .t-alternativos summary, .t-altura span, .b-paso small, .t-lectura .mandos .ocular-nota { font-size: 14px; }
 }
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
-  .o-fila .o-btn span { font-size: 18px; }
+  /* 25 y no 24, lo que pide contenido/lectura: con 24 la medida da 23.9 */
+  .o-fila .o-btn span, .escena .t-alternativos > summary, .t-lectura .alternativos summary, .mandos .boton, .t-altura span, .b-paso span, .b-paso small, .t-lectura .mandos .ocular-nota { font-size: 25px; }
+  .t-lectura .o-fila { width: min(100%, 680px); }
+  .t-alternativos[open] .mandos { width: 430px; }
+  .t-altura span { max-width: 260px; }
   .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
   .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }
-  .alternativos summary, .t-lectura .alternativos summary { font-size: 18px; }
 }
