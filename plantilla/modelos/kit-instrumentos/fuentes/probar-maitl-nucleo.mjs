@@ -684,5 +684,24 @@ console.log(`== 16 · mono de tacto: ${GESTOS / 2} gestos al azar en la mesa de 
   ok(a.tomas > 100 && a.caidas > 100 && a.reinicios > 5, `el mono sí tomó (${a.tomas}), soltó (${a.caidas}) y reinició la mesa (${a.reinicios})`);
   ok(a.h === b.h, "misma semilla, mismos gestos, mismas posiciones (determinista)");
 }
+console.log("== el platillo baja con lo que tiene encima");
+{
+  // un platillo de balanza: baja 12 mm con peso y rebota. Con cuadros lentos baja varios milímetros entre dos cuadros (27 dic)
+  for (const fps of [6, 10, 30, 60, 120]) for (const conMas of [false, true]) {
+    const forma = { tipo: "cilindro", radio: 0.01, alto: 0.03 }, P = { id: "platillo", x: 0, y: 0.1, z: 0, radio: 0.05, varios: true }; let vy = 0, brincos = 0, separado = 0, caidas = 0, puesto = false;
+    const N = crearAgarre({ objetos: [{ id: "a", x: 0.01, y: 0.105, z: 0, radio: 0.01, forma }, { id: "b", x: 0.2, y: 0, z: 0, radio: 0.01, sobre: "mesa", forma }], mesa: { y: 0 }, limites: { x: [-0.4, 0.4], z: [-0.25, 0.25], yMax: 0.35 }, inventario: ["a", "b"], superficies: () => [{ ...P }], plano: () => 0.2, alCaer: () => caidas++ });
+    N.tomar("a"); N.llevar(0.01, 0); correr(N, 2, 1 / fps); N.soltar();
+    const dt = 1 / fps; let antes = "";
+    for (let t = 0; t < 6; t += dt) {
+      N.paso(Math.min(0.1, dt)); const a = N.objeto("a"), en = a.estado === "quieto" ? a.sobre : a.estado; if (puesto && en !== "platillo") brincos++; if (en === "platillo") puesto = true; antes = en;
+      for (let k = 0; k < 20; k++) { vy += (-90 * (P.y - 0.1) - (en === "platillo" ? 1.08 : 0) - 3 * vy) * dt / 20; P.y += vy * dt / 20; if (conMas) P.x = 0.01 * (0.1 - P.y) / 0.012; }
+      N.acompanar(); if (puesto) separado = Math.max(separado, Math.abs(N.objeto("a").y - P.y));
+    }
+    ok(antes === "platillo" && brincos === 0 && caidas <= 1, `a ${fps} cuadros por segundo${conMas ? ", de lado también" : ""}: se queda en el platillo (se salió ${brincos} veces)`);
+    ok(separado < 1e-9 && N.teletransportes.length === 0 && N.revisar().length === 0, `y siempre pegado a él (lo más separado: ${(separado * 1000).toFixed(2)} mm)${N.revisar().join("; ")}`);
+    ok(N.objeto("b").x === 0.2 && N.objeto("b").y === 0, "lo que está en la mesa no se mueve");
+    if (fps === 60 && !conMas) { P.x = 0.3; P.id = "otro"; correr(N, 2); ok(N.objeto("a").sobre === "mesa", "si se lo quitan, sí cae"); }
+  }
+}
 console.log(mal ? `FALLARON ${mal}` : "TODO BIEN");
 process.exit(mal ? 1 : 0);

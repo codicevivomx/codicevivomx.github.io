@@ -547,11 +547,13 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function cuadro(dt) {
     const movio = N.paso(dt);
-    for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio) { colocarNodo(o); o.sucio = vivo; } }
+    for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio || n.llevado) { n.llevado = false; colocarNodo(o); o.sucio = vivo; } }
     pintarAyudas(dt); pintarControles();
     return movio || !!N.mano;
   }
   const M = {
+    // la página acaba de mover una superficie (el platillo): lo que tiene encima va con ella en este mismo cuadro, antes de dibujar
+    acompanar() { const si = N.acompanar(); for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.llevado) { n.llevado = false; colocarNodo(o); } } return si; },
     nucleo: N, cuadro, objetoEn, pantallaDe, rayo,
     // el punto del plano de trabajo (a la altura de la mano) que queda bajo ese punto de la ventana: [x, z] o null
     enPlano(x, y) { const q = rayo(x, y), h = N.mano ? N.mano.meta : mesa.y, t = (h - q.o[1]) / q.d[1]; return q.d[1] < -0.02 && t > 0 ? [q.o[0] + q.d[0] * t, q.o[2] + q.d[2] * t] : null; },
