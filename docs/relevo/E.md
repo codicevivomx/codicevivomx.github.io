@@ -6,15 +6,29 @@
 
 **La fábrica abre el 31 de diciembre (margen, 3 de enero).** Desde el 4 de enero la probeta la trabaja A. El cuaderno, todavía no.
 
-Encargo vigente (27 dic). Nada se ha visto en Chrome desde aquí: lo prueba el coordinador en la nube.
+**Turno de noche del 27 dic, terminado.** Sus dos ramas están subidas y sin unir. Lo anterior (lectura, atajo, hoja, letra, pruebas, «Guardando…») ya está en ronda-4 (`0bfa04f5`).
 
-| Rama | Commit | Carpeta | Estado y comando |
+| Rama | Commit | Carpeta | Estado |
 |---|---|---|---|
-| `arreglo/probeta-hoja` | `56077145` | `.wt-hoja` | Ya en ronda-4 (`83e34b7d`) |
-| `arreglo/letra-proyector` | `1e3aafa6` | `.wt-letra` | Corregida y con ronda-4 (`83e34b7d`) adentro. `TAMANOS=1920 node plantilla/modelos/kit-instrumentos/fuentes/probar-lectura-kit.mjs capturas` y `revisar-lectura.mjs ph termometro` |
-| `arreglo/pruebas-e` | `766b29b4` | `.wt-pruebas` | Con ronda-4 (`83e34b7d`) adentro; solo cambia dos pruebas. `probar-mide.mjs 360,740,1,calidad=ligera` y `SOLO=separacion node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs` |
+| `interfaz/caja-comun` | `3a44b22b` | `.wt-caja` | Interfaz 1.3.1 en las ocho piezas del kit. Vista en Chrome a 360, 1366 y 1920. Gato no la ha visto |
+| `arreglo/medir-noche` | `15365000` | `.wt-guardando` | Probeta: al guardar, los textos y tiempos del molde. Jugada completa a 360 y 1920 |
 
-- **El botón «Guardado» sale antes de tiempo:** al tocarlo, no al guardar. Igual en `probeta-modelo/practica.js` y en `kit/pieza/practica.js`. Si falla, regresa. Lo decide Gato.
+### La caja común
+
+- Vive en `kit/caja.css`. Cada `index.html` la enlaza junto con `interfaz/luz.css` y dice su color. Para deshacerla en una pieza: quitar esos dos enlaces (y el `ax` del body si no lo tenía).
+- Se revisa con `captura-caja.mjs` (fotos, lugar y luz). Lo que marca y está bien sale como «nota», con su razón.
+- **Pasó con la hoja final:** lugar y luz de las ocho a 360, 1366 y 1920; `revisar-lectura` del pH. Guíame completo a 360: balanza (también a 390), pH, termómetro, mechero y prensa.
+- **Pasó antes de los últimos ajustes de celular:** `probar-lectura-kit` en las ocho a 360, 1366 y 1920; Guíame de separación y estereoscopio a 360 y del microscopio; pH y termómetro completos a 1920.
+- **Una medida sin confirmar:** `revisar-lectura termometro` a 360 en «guíame»: la imagen se movía al medir. Los 18 textos sí se leen.
+- **Trampa:** si la tarjeta de Guíame crece, la cámara se aleja. Con 13 px de más, la balanza ya no se podía guardar.
+
+Decidí yo y se puede deshacer:
+1. El mechero no está en la tabla de colores de F: le puse el azul neutro.
+2. Todos los avisos llevan la «i» de tinta. El kit usa el mismo aviso para «Guardado» y para «Así no se puede»; el triángulo naranja pide que el motor diga cuál es cuál.
+3. En celular, «Controles alternativos» se esconde mientras hay un aviso y respuestas en la tarjeta: sin eso, el aviso tapaba las respuestas.
+
+Visto y no tocado: la portada del mechero dice «Códice Vivo · demo» (regla 9, es de C); letra chica en proyector propia de mechero, separación, prensa, estereoscopio y microscopio; el aviso del microscopio a 360 sale angosto y en cinco renglones; el panel blanco vacío en PC espera al acomodo nuevo.
+
 - **Letra chica que falta en proyector:** la de cada pieza (mechero, separación, balanza, estereoscopio, prensa, dinamómetro). Después de abrir y con su dueño.
 - **Carta 3D del pH a blanco frío:** aprobada, cuando Blender deje de estar en pausa (`tiras-ph.py`, `carta_carton`).
 
