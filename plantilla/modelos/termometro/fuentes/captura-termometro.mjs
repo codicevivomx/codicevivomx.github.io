@@ -42,7 +42,7 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU === "si" ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);      // GPU=si: con la tarjeta gráfica, para jugarla aprisa en la PC
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -411,7 +411,8 @@ if (va("tlamatini")) {
   }
 }
 // 9 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
-for (const [AN, AL] of [...(va("guia") ? [[360, 800], [390, 844], [412, 915]] : []), ...(SOLO.includes("guia-pc") ? [[1366, 768]] : [])]) {
+// ANCHO=360 (o 1920, con guia-pc): solo esa pantalla
+for (const [AN, AL] of [...(va("guia") ? [[360, 800], [390, 844], [412, 915]] : []), ...(SOLO.includes("guia-pc") ? [[1366, 768], ...(process.env.ANCHO === "1920" ? [[1920, 1080]] : [])] : [])].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
   const R = crearRevisor({ cdp, evalua, gancho: "__termometro" });
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, AN < 600, undefined, AN < 600 ? 3 : 1);
