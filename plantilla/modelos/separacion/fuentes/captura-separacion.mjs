@@ -638,7 +638,9 @@ if (va("errores")) {
   // 11 · pesar caliente
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 180 }); await vista("pinzas");
   await arrastrarA("pinzas", "borde", 18); await vista("completa");
-  ag = await D.pellizcar(await P("centro_capsula"), { d0: 90, d1: 40 }); ag = await D.llevarPellizco(ag, await P("platillo"), { pasos: 20 }); await D.abrir(ag, 110);
+  ag = await D.pellizcar(await P("centro_capsula"), { d0: 90, d1: 40 });
+  await PON("C", { caliente: 180 });   // suelta se enfría a ×30 (de 180 a 40 °C en 22.5 s) y con la nube lenta podía llegar fría; ya tomada, el tiempo corre normal
+  ag = await D.llevarPellizco(ag, await P("platillo"), { pasos: 20 }); await D.abrir(ag, 110);
   anota("11 · pesar la cápsula caliente: el fiel tiembla, no se queda quieto y se cuenta", (await E("en_platillo")) === "la_capsula" && await hastaQue(async () => (await errores("pesar_caliente")) === 1, 4000) && !(await E("fiel_quieto")), { en: await E("en_platillo"), capsula: await E("capsula") });
   await foto("cel-error-pesar-caliente.png");
   // 12 · dejar el mechero solo
