@@ -380,9 +380,10 @@ const TEXTO_ERROR = {
   paralaje: () => "Desde arriba el fiel se ve corrido de la raya. Baja la vista a su altura y vuelve a leer.",
   tocar_caliente: () => "¡Quema! El crisol sigue muy caliente aunque ya no se vea rojo. No lo toques: espera a que el aire deje de temblar encima.",
 };
-function revisarErrores(s) {
+// los de contestar («respondio y …») solo se miran al contestar: con la respuesta ya aceptada, subir la vista o recargarse no es un error
+function revisarErrores(s, contesta = false) {
   for (const e of ERRORES) {
-    const pasa = !!e.f(s);
+    const pasa = (contesta || !/^respondio\b/.test(e.cuando)) && !!e.f(s);
     if (pasa && !e.activo) {
       if (e.cuenta) { sesion.error(e.id); E.errores_de_cuidado++; }
       PQ.ocurrio("error", e.id);
@@ -556,7 +557,7 @@ function responder(texto) {
   if (!Number.isFinite(v)) { nota("Escribe la masa con números, por ejemplo 12.4"); return false; }
   E.respuesta = v; E.respondio = true;
   const s = estado();
-  revisarErrores(s);
+  revisarErrores(s, true);
   if (!s.fiel_quieto) { E.respondio = false; nota("El fiel todavía se mueve: espera a que se detenga y vuelve a leer."); cambio(); return false; }
   if (!s.a_la_altura) { E.respondio = false; nota("Desde arriba el fiel se ve corrido: cierra, baja la vista a su altura y vuelve a leer."); cambio(); return false; }
   (sesion.datos().respuestas ||= []).push({ dif: +(v - s.masa_muestra).toFixed(2), reto: PRUEBA?.reto.activo ? RETO.id : null });
@@ -1326,6 +1327,7 @@ function sincronizarUI(s) {
   if (perillas.mover_10) sincronizarPerillas();
 }
 let tAnt = 0, remedir = false, vertical = false;
+let tiembla = false, tieneAire = 0;               // el aire del crisol se mueve 6 s después del último cambio y descansa: sin tocarlo, seguía a 600 °C y la balanza no dejaba de dibujar
 function cuadro(t) {
   const ms = t - (tAnt || t), dt = Math.min(50, ms); tAnt = t;
   if (remedir) {                                  // medir borra el lienzo: se hace aquí, justo antes de pintar
@@ -1365,7 +1367,8 @@ function cuadro(t) {
   if (guiaActual?.cadaCuadro) sucio = true;       // «… durante N s»: el kit la evalúa en cada cuadro
   if (GUIAME) vigilarAtoro(t);
   if (TLA?.cuadro(t)) sucio = true;               // cambio de nivel: entra en un cuadro sin dedo
-  if (!sucio) return;
+  if (sucio) tieneAire = t + 6000;
+  if (!sucio && !(tiembla && t < tieneAire)) return;
   sucio = false;
   const s = estado();
   if (GUIAME) {
@@ -1392,7 +1395,7 @@ function cuadro(t) {
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    if (TEMBLOR.pintar(escena, camara)) sucio = true;   // el aire sobre el crisol se sigue moviendo
+    tiembla = TEMBLOR.pintar(escena, camara);     // el aire sobre el crisol se sigue moviendo
     hallar?.(s);
     CAL.cuadro(t);
     vista3d(t);

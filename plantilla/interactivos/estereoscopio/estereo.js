@@ -175,21 +175,23 @@ function alejarATubos(/** @type {{ p: THREE.Vector3, t: THREE.Vector3 }} */ pose
   };
   return hace(1) <= d0 ? pose : { p: pose.t.clone().addScaledVector(u, hace(0.92)), t: pose.t };      // 0.92: siguen cabiendo con los tubos abiertos al tope (75 mm)
 }
-// Guíame, paso «tubos», en un cel bajito (360 × 640 y 360 × 740): bajo la tarjeta queda tan poco hueco que el kit encuadra sin contarla y los
-// tubos quedaban detrás del texto. Aquí se acomodan en ese hueco, desde la misma mirada. La flecha va arriba si cabe; si no, entra de lado
-let ladoTubos = "arriba";
-function poseTubosGuia() {
-  ladoTubos = "arriba";
+// Guíame en un cel bajito (360 × 640 y 360 × 740): bajo la tarjeta queda tan poco hueco que el kit encuadra sin contarla y la pieza quedaba
+// detrás del texto. Aquí se acomoda en ese hueco, desde la misma mirada. La flecha va arriba si cabe; si no, entra de lado.
+// El número es cuánto del hueco llena la pieza: las chicas dejan ver algo alrededor, para ubicarlas
+const EN_HUECO = { tubos: 1, placa: 0.8, enfoque: 0.62, dioptrias: 0.55 };
+let ladoGuia = "arriba";
+function poseGuia() {
+  ladoGuia = "arriba"; const c = guiaActual?.control;
   const L = renderer.domElement.getBoundingClientRect(), T = $("pasos"), q = T.getBoundingClientRect(), g = CAM?.medirMarco();
-  if (E.modo !== "normal" || guiaActual?.control !== "tubos" || !realces.tubos || !g || !q.height || L.width >= L.height || T.classList.contains("minimizada")) return null;
+  if (E.modo !== "normal" || !EN_HUECO[c] || !realces[c] || !g || !q.height || L.width >= L.height || T.classList.contains("minimizada")) return null;
   const a = q.bottom - L.top, b = document.querySelector(".acciones").getBoundingClientRect().top - L.top, hueco = b - a;
   if (g.a >= a || hueco < 60) return null;                    // el kit ya contó la tarjeta: la vista de siempre sirve
   const AIRE = 10, conArriba = Math.min(hueco - AIRE, 2 * (hueco - 86));      // 86: la flecha mide 48 px, brinca 9 y va hasta 24 px arriba del centro de la pieza (kit/senal.js)
-  if (conArriba < (hueco - AIRE) * 0.85) ladoTubos = "izquierda";
-  const alto = ladoTubos === "arriba" ? conArriba : hueco - AIRE, ancho = L.width - (ladoTubos === "arriba" ? 90 : 185), cx = L.width / 2, cy = b - AIRE / 2 - alto / 2;
-  const u = new THREE.Vector3(...VISTAS.oculares.d).normalize(), der = new THREE.Vector3(0, 1, 0).cross(u).normalize(), arr = u.clone().cross(der);
+  if (conArriba < (hueco - AIRE) * 0.85) ladoGuia = "izquierda";
+  const alto = ladoGuia === "arriba" ? conArriba : hueco - AIRE, ancho = L.width - (ladoGuia === "arriba" ? 90 : 185), cx = L.width / 2, cy = b - AIRE / 2 - alto / 2;
+  const u = new THREE.Vector3(...VISTAS[VISTA_PASO[c]].d).normalize(), der = new THREE.Vector3(0, 1, 0).cross(u).normalize(), arr = u.clone().cross(der);
   const F = (g.b - g.a) / 2 / Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2), medio = (g.a + g.b) / 2, v = new THREE.Vector3(), puntos = [];
-  for (const m of mallasFlecha("tubos")) {
+  for (const m of mallasFlecha(c, u)) {
     m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;      // la silueta de verdad: sus cajas miden casi el doble y los tubos salían chicos
     for (let i = 0; i < P.count; i++) puntos.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld));
   }
@@ -198,12 +200,12 @@ function poseTubosGuia() {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const e of puntos) { v.copy(e).sub(t); const z = Math.max(0.02, d - v.dot(u)), x = cx + v.dot(der) / z * F, y = medio - v.dot(arr) / z * F; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     t.addScaledVector(der, ((x0 + x1) / 2 - cx) / F * d).addScaledVector(arr, (cy - (y0 + y1) / 2) / F * d);
-    d *= Math.min(1.6, Math.max(0.7, Math.max((x1 - x0) / ancho, (y1 - y0) / alto)));
+    d *= Math.min(1.6, Math.max(0.7, Math.max((x1 - x0) / ancho, (y1 - y0) / alto) / EN_HUECO[c]));
   }
   return { p: t.clone().addScaledVector(u, d), t };
 }
 function poseVista(n) {
-  if (n === "oculares") { const p = poseTubosGuia(); if (p) return p; }
+  if (guiaActual && VISTA_PASO[guiaActual.control] === n) { const p = poseGuia(); if (p) return p; }
   // «Ver todo»: el instrumento entero, con aire, en la franja que dejan libre los botones y el letrero de abajo (kit/camara.js)
   if (n === "completa" && CAM && tocables.length) { const p = CAM.verTodo({ objetos: tocables, dir: VISTAS.completa.d, margen: 0.93 }); if (p) return p; }
   // «Luces» en celular: de la mesa al letrero «20X · 40X» del cuerpo, que quedaba detrás del título. En PC no hace falta
@@ -1007,7 +1009,7 @@ function cuadro(t) {
   actualizarModelo();
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   const cs = guiaActual?.control || (E.modo === "ocular" ? controlDePista(s) : null);   // sin Guíame, la flecha va a lo que pide la pista
-  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? mallasFlecha(cs) : null, { lado: cs === "tubos" && E.modo === "normal" ? ladoTubos : "arriba" });
+  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? mallasFlecha(cs) : null, { lado: E.modo === "normal" && EN_HUECO[cs] ? ladoGuia : "arriba" });
   const pg = E.modo === "ocular" && guiaActual ? GUIA_OCULAR[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : $(pg))?.classList.add("guiada");
@@ -1045,19 +1047,19 @@ function encuadrarPaso() {
   encuadreDe = clave;
   if (!c || REC.activo) return;
   if (E.modo === "ocular") { if (CERCA_PASO[c]) ponerCerca(false, 700); }
-  else if (E.modo === "normal" && VISTA_PASO[c] && (VISTA_PASO[c] !== vistaNormal || poseTubosGuia())) irA(VISTA_PASO[c]);      // «tubos» comparte vista con el paso de antes, pero no el encuadre
+  else if (E.modo === "normal" && VISTA_PASO[c] && (VISTA_PASO[c] !== vistaNormal || poseGuia())) irA(VISTA_PASO[c]);      // «tubos» comparte vista con el paso de antes, pero no el encuadre
 }
 // la flecha va a UNA pieza: de las dos perillas de enfoque (una a cada lado de la columna, hacen lo mismo), la que queda
 // de frente a la cámara; con las dos, la flecha caía entre ellas, sobre la cremallera (10 dic)
 const UNA_DE_DOS = new Set(["enfoque"]);
-function nodosFlecha(c) {
+function nodosFlecha(c, /** @type {THREE.Vector3 | null} */ mira = null) {      // mira: desde dónde se va a ver, si la cámara todavía no llega
   const nodos = Object.entries(CONTROL_DE_NODO).filter(([n, v]) => v === c && partes[n]).map(([n]) => n);
   if (!UNA_DE_DOS.has(c) || nodos.length < 2) return nodos;
-  const p = new THREE.Vector3(), dist = (n) => partes[n].getWorldPosition(p).distanceTo(camara.position);
+  const p = new THREE.Vector3(), dist = (n) => { partes[n].getWorldPosition(p); return mira ? -p.dot(mira) : p.distanceTo(camara.position); };
   return [nodos.reduce((a, b) => (dist(b) < dist(a) ? b : a))];
 }
-function mallasFlecha(c) {
-  const nodos = new Set(nodosFlecha(c)), ms = realces[c].mallas.filter((m) => nodos.has(m.userData.nodo));
+function mallasFlecha(c, /** @type {THREE.Vector3 | null} */ mira = null) {
+  const nodos = new Set(nodosFlecha(c, mira)), ms = realces[c].mallas.filter((m) => nodos.has(m.userData.nodo));
   return ms.length ? ms : realces[c].mallas;
 }
 // la pieza de la que habla la pista de los oculares (para la flecha): nunca se pide algo que no se señale
@@ -1182,6 +1184,7 @@ window.__estereo = {
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),
   paso: () => { const p = GUIAME?.G.activa && GUIAME.pasos[GUIAME.G.paso]; return p ? { id: p.id, control: guiaActual?.control || null, tlamatini: p.tlamatini || null } : null; },
+  pasoDe: (/** @type {string} */ id) => GUIAME.pasos.findIndex((p) => p.id === id),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   prueba: () => PRUEBA, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   pantallaControl(c) {                          // centro en pantalla de un control (pruebas con toques reales)

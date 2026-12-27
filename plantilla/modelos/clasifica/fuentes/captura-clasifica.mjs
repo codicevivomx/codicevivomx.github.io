@@ -480,6 +480,13 @@ if (va("extras")) {
   anota("compu: el marco de la foto toma su forma (sin franjas negras)", Math.abs(fm.foto - fm.marco) < 0.03, fm);
   await tocar('#vistas button[data-vista=grupos]'); await criteriosTres();
   const a = await centro('#sueltas .chip[data-id="humano"]'), b = await centro('.charola[data-n="2"]');
+  // de lado primero: la tarjeta sale con el mouse y no se suelta sola
+  await puntero("abajo", a.x, a.y); for (let k = 1; k <= 6; k++) { await puntero("mover", a.x + k * 12, a.y + k); await w(25); }
+  const sigue = await evalua(`(() => { const q = document.querySelector(".fantasma")?.getBoundingClientRect(); return q ? [q.left, q.right, q.top, q.bottom].map(Math.round) : null; })()`);
+  await foto("pc-arrastre-de-lado.png");
+  anota("compu: arrastrada de lado, la tarjeta sigue al mouse", !!sigue && a.x + 72 >= sigue[0] && a.x + 72 <= sigue[1], { sigue });
+  await puntero("arriba", a.x + 72, a.y + 6); await w(350);
+  anota("compu: soltada sobre la fila, se queda en la fila", (await T("lugar()")).humano === "mesa" && !await evalua("!!document.querySelector('.fantasma')"));
   await arrastrar(a.x, a.y, b.x - a.x, b.y - a.y, 16);
   anota("compu: con el mouse se arrastra una tarjeta a un grupo", (await T("lugar()")).humano === 2);
   await foto("pc-grupos.png");
