@@ -3,9 +3,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as V from "../../../interactivos/kit/versiones.js";
+import * as VERSIONES from "../../../interactivos/kit/versiones.js";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".."), KIT = join(RAIZ, "plantilla", "interactivos", "kit");
-const MOTORES = { MAITL: ["maitl.js", "maitl-controles.js"], TLAHCUILO: ["tlahcuilo.js"], CAQUIZTLI: ["caquiztli.js"] };
+const MOTORES = { MAITL: ["maitl.js", "maitl-controles.js"], TLAHCUILO: ["tlahcuilo.js"], CAQUIZTLI: ["caquiztli.js"], YOLLOTL: ["yollotl.js"] };
+// Yollotl todavía no está conectado: dice su versión en su propia puerta, para no cambiar el armado de ninguna pieza
+const V = { ...VERSIONES, YOLLOTL: readFileSync(join(KIT, "yollotl.js"), "utf8").match(/^const YOLLOTL = "([\d.]+)"/m)?.[1] };
 const mal = [], num = (v) => v.split(".").reduce((a, x) => a * 1000 + +x, 0);
 for (const [m, puertas] of Object.entries(MOTORES)) {
   const doc = `docs/${m.toLowerCase()}-cambios.md`, filas = [...readFileSync(join(RAIZ, doc), "utf8").matchAll(/^\| [^|]+ \| (\d+\.\d+\.\d+) \|/gm)].map((x) => x[1]);
