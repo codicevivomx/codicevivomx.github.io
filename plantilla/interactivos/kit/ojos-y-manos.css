@@ -46,6 +46,7 @@
 .om-titulo > .om-ic { display: none; width: 1.17em; height: 1.17em; stroke-width: 2.4; color: var(--bien); } .om-frase[data-que="logro"] .om-titulo > .om-ic { display: block; }
 .om-texto { display: block; margin-top: var(--s2); font-weight: 500; line-height: 1.35; color: var(--om-explica); text-wrap: pretty; } .om-texto:empty { display: none; }
 .om-texto[data-chico] { margin-top: calc(6.5px * var(--e)); font-size: calc(15px * var(--e)); }      /* el dónde y el aviso */
+.om-texto { transition: opacity .2s .17s; } .om-texto[data-listo] { opacity: 0; transition-delay: 0s; }      /* la parte ya quedó en su lugar: sobra el dónde. Guarda su hueco para que la frase no brinque */
 .om-texto > :is(b, span) { display: inline-block; max-width: 100%; } .om-texto > b { font-weight: 700; color: var(--om-marina); }      /* un aviso: qué pasó y qué hacer, cada parte entera en su renglón si no caben juntas */
 .om .om-aviso { font-size: var(--t-chica); max-width: none; text-wrap: balance; }
 .om-rayas { display: flex; gap: calc(4px * var(--e)); width: calc(120px * var(--e)); margin-top: calc(8px * var(--e)); } .om-rayas:empty { display: none; }
