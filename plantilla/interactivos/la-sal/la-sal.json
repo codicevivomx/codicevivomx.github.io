@@ -380,6 +380,7 @@
     ]
   },
   "mano": {
+    "modelo": "personaje",
     "objetos": {
       "cucharadita": {
         "nodo": "cucharadita",
