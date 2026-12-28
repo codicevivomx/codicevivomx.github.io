@@ -34,6 +34,22 @@ Dice cuatro cosas distintas: **bien**, **MAL**, **por ver** (se midió y decide 
 `--partes errores`. En cada paso que pide algo: mueve otra parte y toca lo vacío, se detiene a la mitad y suelta, y jala el control más allá de su tope. Falla si el paso ya no se puede hacer, si la práctica brinca a otro, si lo hecho se pierde solo, si el tope no dice su frase o si ahí se atora.
 No ve: dos dedos a la vez, girar el celular a medio paso, si la frase ayuda de verdad, ni una pieza que no declara su contrato.
 
+### Lo que ya regresó una vez (R1 a R9)
+
+De `errores-del-microscopio.md`, sección 1. Cada uno tiene una prueba que falla si vuelve, en cualquier pieza con contrato.
+
+| # | Qué regresó | Qué lo cuida | Qué no ve |
+|---|---|---|---|
+| R1 | El dedo mueve otra cosa | `uso`: en cada paso toca todo lo que se ve y mira qué valor cambió. Regla 4 | dos dedos a la vez |
+| R2 | No se puede explorar | `uso`: arrastra la imagen en cada paso de `dedo.imagen.pasos` y en el último. Regla 9 | si lo que se encuentra vale la pena |
+| R3 | El tope no tiene salida | `errores`: lleva el control a sus dos topes; lo dice, y de regreso responde. Regla 6 y 3 | si desde ahí se puede terminar el paso: eso es de cada pieza |
+| R4 | No se sabe qué tocar ni dónde | datos: la frase dice «dónde»; `uso`: se lee en pantalla; `ayuda`: la seña sale antes de 1.5 s. Regla 1 | si un alumno la entiende |
+| R5 | Un botón hace el paso | `uso`, con la tecla Tab y con «Mover con botones» prendido. Regla 2 | |
+| R6 | Lo que se lleva atraviesa cosas | `errores`: lo lleva en línea recta y rápido, y mira cada cuadro (`choque.js`). Regla 7 | la mano, y roces de menos de 1.5 mm |
+| R7 | Color crema | `revisar:reglas` en los estilos; `carga`: la imagen de portada, límite 5 %; datos: que sea del modelo de hoy. Reglas 7 y 8 | la pintura del modelo 3D y si el tono gusta |
+| R8 | Sonidos de otro objeto | datos: si el objeto tiene su grabación y suena otra, falla (`sonidos.mjs`). Regla 10 | cómo se oye. Eso lo dice Gato |
+| R9 | Pasa las pruebas y falla en el celular | `errores`: toca otra cosa, se detiene a la mitad y se pasa del tope | un celular de verdad, y lo que a nadie se le ocurrió |
+
 ## Pieza nueva
 
 ```
