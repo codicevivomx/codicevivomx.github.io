@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
+import { noAplica, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 import { leerAprobadas, revisarAprobadas } from "./comodidad/aprobadas.mjs";
 import { vigila } from "./comodidad/choque.js";
 import { revisar as revisarDedo } from "./comodidad/dedo.mjs";
@@ -46,6 +46,9 @@ ok(estadoDe([{ regla: 3, estado: "bien" }, { regla: 3, estado: "sin" }], 3) === 
   const lleva = (/** @type {number[][]} */ camino) => { const escena = new T.Scene(), vidrio = caja("vidrio", [0.075, 0.001, 0.026], camino[0]), mesa = caja("platina", [0.13, 0.01, 0.14], [0, 0.11, 0]), guarda = caja("caja", [0.09, 0.02, 0.04], camino[0]); escena.add(vidrio, mesa, guarda, caja("columna", [0.03, 0.4, 0.03], [0, 0.2, -0.12])); const V = vigila(T, { escena, objeto: vidrio, destino: mesa }); V.cuadro(); for (let i = 1; i < camino.length; i++) for (let k = 1; k <= 12; k++) { vidrio.position.fromArray(camino[i - 1].map((/** @type {number} */ a, /** @type {number} */ j) => a + (camino[i][j] - a) * k / 12)); V.cuadro(); } return V.r; };
   const arriba = lleva([[0.2, 0.02, 0.1], [0.2, 0.16, 0.1], [0, 0.16, 0], [0, 0.1155, 0]]), abajo = lleva([[0.2, 0.02, 0.1], [0, 0.06, 0]]), recto = lleva([[0.2, 0.02, 0.1], [0, 0.1155, 0]]), poste = lleva([[0.2, 0.02, -0.12], [0.2, 0.16, -0.12], [-0.2, 0.16, -0.12]]);
   ok(!arriba.bajo && !Object.keys(arriba.cruza).length, "llevarlo por arriba y dejarlo en su lugar no es falla", JSON.stringify(arriba)); ok(abajo.bajo > 0.04, "por debajo de su lugar, falla"); ok(recto.bajo > 0 || recto.cruza.platina > 0, "en línea recta, a través de la orilla, falla", JSON.stringify(recto)); ok(poste.cruza.columna > 0, "atravesar otra parte, falla"); ok(!arriba.cruza.caja, "salir de su propia caja no cuenta"); }
+
+// ---- «no aplica»: solo no estorba; nunca tapa una falla ni un dato que falta
+{ const r = (/** @type {string[]} */ ...e) => estadoDe(e.map((estado) => ({ regla: 9, estado })), 9); ok(r("na") === "na" && r("na", "mal") === "mal" && r("na", "sin") === "sin" && r("na", "bien") === "bien" && r() === "sin", "«no aplica» no tapa lo que falla ni lo que falta"); ok(noAplica({ no_aplica: "La práctica se resuelve con una sola medida" }) && !noAplica({ no_aplica: "" }) && !noAplica({ no_aplica: "no" }) && !noAplica({}), "«no aplica» sin su razón no vale"); }
 
 // ---- cada objeto, su sonido
 { const banco = [{ archivo: "a", origen: "microscopio/macro" }, { archivo: "b", origen: "mechero/collarin" }], E = { "microscopio/macro.gira": "metal · girar" };

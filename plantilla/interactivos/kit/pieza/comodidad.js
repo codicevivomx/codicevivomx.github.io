@@ -15,7 +15,7 @@ const PUNTOS = 3, RAZON = 20;
 
 const lista = (/** @type {any} */ x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 /** «no aplica» con su razón: no se vale dejarlo vacío */
-const noAplica = (/** @type {any} */ x) => !falta(x?.no_aplica) && x.no_aplica.trim().length >= RAZON;
+export const noAplica = (/** @type {any} */ x) => !falta(x?.no_aplica) && x.no_aplica.trim().length >= RAZON;
 
 /** @param {any} C lo que trae comodidad.json @returns {{ regla: number, dice: string }[]} */
 export function revisarContrato(C) {

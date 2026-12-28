@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { REGLAS, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
+import { noAplica, REGLAS, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 import { revisarAprobadas } from "./comodidad/aprobadas.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), PLANTILLA = resolve(AQUI, "..", "..", ".."), INTER = join(PLANTILLA, "interactivos"), REPO = resolve(PLANTILLA, "..");
@@ -24,6 +24,8 @@ const PROPIOS = ["aprobadas.mjs", "pantalla.mjs"];      // lo demás de comodida
 export async function datosDe(id, { inter = INTER, repo = REPO } = {}) {
   const dir = join(inter, id), C = json(join(dir, "comodidad.json")), r = revisarContrato(C).map((x) => ({ ...x, estado: "sin" }));      // lo que falta declarar no es «mal»: es que no se sabe
   if (C) for (const f of readdirSync(join(AQUI, "comodidad")).filter((x) => x.endsWith(".mjs") && !PROPIOS.includes(x))) { const m = await import(pathToFileURL(join(AQUI, "comodidad", f)).href); if (m.revisar) for (const x of await m.revisar({ id, dir, C })) r.push({ regla: x.regla, dice: x.dice, estado: x.sinDato ? "sin" : x.ver ? "ver" : "mal" }); }
+  // «no aplica» solo vale con su razón escrita, y en las dos partes: ni hay qué encontrar ni la imagen se explora. Si se mide algo más, manda lo medido
+  if (noAplica(C?.encontrar) && noAplica(C?.dedo?.imagen)) r.push({ regla: 9, estado: "na", dice: C.encontrar.no_aplica });
   // la misma falla dicha dos veces cuenta una, y manda la peor
   const G = new Map(); for (const x of r) { const k = `${x.regla}|${x.dice}`; if (!G.has(k) || x.estado === "mal") G.set(k, x); } r.splice(0, r.length, ...G.values());
   const A = revisarAprobadas(repo), suyas = A.mal.filter((x) => x.pieza === id || x.pieza === "kit"), avisos = A.avisos.filter((x) => x.pieza === id);
@@ -32,7 +34,7 @@ export async function datosDe(id, { inter = INTER, repo = REPO } = {}) {
   if (!suyas.length) r.push({ regla: 10, estado: "bien", dice: tiene ? "lo que Gato aprobó de esta pieza sigue ahí" : "no hay nada suyo anotado como aprobado que pueda perderse" });
   return { C, r };
 }
-const PEOR = ["bien", "sin", "ver", "mal"], SIGNO = /** @type {Record<string, string>} */ ({ bien: "bien", sin: "sin dato", ver: "por ver", mal: "**MAL**" });
+const PEOR = ["na", "bien", "sin", "ver", "mal"], SIGNO = /** @type {Record<string, string>} */ ({ na: "no aplica", bien: "bien", sin: "sin dato", ver: "por ver", mal: "**MAL**" });
 /** el estado de una regla: manda lo peor. Medida bien pero sin declarar, sigue «sin dato» @param {any[]} r @param {number} regla */
 export const estadoDe = (r, regla) => { const L = r.filter((x) => x.regla === regla); return L.length ? PEOR[Math.max(...L.map((x) => PEOR.indexOf(x.estado)))] : "sin"; };
 
@@ -40,7 +42,7 @@ export const estadoDe = (r, regla) => { const L = r.filter((x) => x.regla === re
 export function tabla(T) {
   const N = Object.keys(REGLAS).map(Number), n = (/** @type {string} */ e) => T.reduce((s, t) => s + N.filter((k) => estadoDe(t.r, k) === e).length, 0);
   const L = ["# Comodidad: piezas contra reglas", "", "Generado por `npm run revisar:comodidad -- --junta <carpeta> --escribir`. No se edita a mano. Las reglas y cómo se declara cada dato: `docs/comodidad.md`.", "",
-    "**MAL**: se midió y falla. **por ver**: se midió y una persona tiene que decidir. **sin dato**: la pieza no lo declara o no se pudo medir; no quiere decir que esté bien. **bien**: pasó lo que se mide, no que Gato la aprobó.", "",
+    "**MAL**: se midió y falla. **por ver**: se midió y una persona tiene que decidir. **sin dato**: la pieza no lo declara o no se pudo medir; no quiere decir que esté bien. **no aplica**: la pieza dice por qué esa regla no le toca. **bien**: pasó lo que se mide, no que Gato la aprobó.", "",
     `${T.length} piezas · ${n("mal")} casillas mal · ${n("ver")} por ver · ${n("sin")} sin dato · ${n("bien")} bien`, "",
     `| Pieza | ${N.map((k) => k).join(" | ")} |`, `|---|${N.map(() => "---").join("|")}|`, ...T.map((t) => `| \`${t.id}\` | ${N.map((k) => SIGNO[estadoDe(t.r, k)]).join(" | ")} |`), "",
     ...N.map((k) => `${k}. ${REGLAS[k]}`), "", "## Qué se midió", ""];
