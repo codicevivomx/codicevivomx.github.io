@@ -90,7 +90,7 @@ Todas las frases del ejemplo son borrador: la redacción es de E y la última pa
 |---|---|---|---|---|
 | `controles.*.tipo`, `nodo`, `sale`, `punto`, `dos_lados` | la pieza | mano (C), Maitl (A) | mano, postura y qué parte manda bajo el dedo | 4, 5 |
 | `controles.*.nombre`, `oficio.hace` | la pieza; palabras de E | interfaz (F) | el rótulo: qué hace, en 4 palabras | 5 |
-| `controles.*.oficio.mueve`, `para`, `cuando`, `distingue` | la pieza; palabras de E | Tlamatini (E), interfaz (F) | explicarlo la primera vez que se usa | 5 |
+| `controles.*.oficio.mueve`, `oficio.para`, `oficio.cuando`; `controles.*.distingue` | la pieza; palabras de E | Tlamatini (E), interfaz (F) | explicarlo la primera vez que se usa | 5 |
 | `dedo.vacio`, `dedo.imagen` | la pieza | Maitl (A) | qué hace el dedo en lo vacío y sobre lo que se ve | 3, 4, 9 |
 | `dedo.todavia_no` | la pieza; palabras de E | Maitl (A) lo sabe, F lo enseña | si algo espera, decir por qué | 3 |
 | `dedo.en_la_mano` | la pieza; palabras de E | Maitl (A) cuenta 2 s, F lo enseña | que nada parezca trabado | 6 |

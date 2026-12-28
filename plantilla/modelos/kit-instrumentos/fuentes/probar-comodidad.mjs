@@ -53,6 +53,8 @@ window.__comodidad = { nombre: {}, valores: { luz: ["luz"], vidrio: ["vx", "vy"]
   controles: () => Object.fromEntries(Object.entries(K).map(([k, f]) => [k, { ...f(), ve: paso !== "mira" }])), estado: () => ({ ...E }), lleva: () => lleva, tomar: () => ({ que: "vidrio", paso: "vidrio", ...K.vidrio() }), imagen: im, camara: () => String(cam), quieta: () => true, senal: () => performance.now() - desde > (F === "tarda-la-senal" ? 8000 : 300), rotulos: () => (paso === "mira" ? ["Perilla"] : []), principal: () => azul };
 window.__pieza = { abierta: true }; pinta();
 </script></body></html>`;
+/** una falla puede arrastrar otra, y es correcto: si se mueve otra parte, la tocada no se movió; si está tapada, no se puede tomar */
+const ADEMAS = /** @type {Record<string, number>} */ ({ "mueve-otro": 3, tapado: 3 });
 if (process.argv.includes("--chrome")) {
   const { arrancar } = await import("./probador.mjs"), { medir } = await import("./comodidad/pantalla.mjs");
   const solo = process.argv[process.argv.indexOf("--chrome") + 1]?.split(","); for (const f of ["buena", ...Object.keys(FALLAS)]) { mkdirSync(join(tmp, "interactivos", f), { recursive: true }); writeFileSync(join(tmp, "interactivos", f, "index.html"), pagina(f)); }
@@ -61,7 +63,7 @@ if (process.argv.includes("--chrome")) {
     const partes = f === "buena" ? ["carga", "uso", "ayuda"] : ["se-asoma", "vista-intermedia"].includes(f) ? ["carga"] : ["tarda-la-senal", "tab-lo-hace", "no-avisa", "se-suelta", "camara-sola"].includes(f) ? ["ayuda"] : ["uso"];
     const r = await medir({ A, id: f, ancho: 433, C, foto: false, partes }), malas = [...new Set(r.filter((x) => x.estado === "mal").map((x) => x.regla))];
     if (f === "buena") ok(!malas.length && [1, 2, 3, 4, 5, 6, 7, 8, 9].every((k) => estadoDe(r, k) === "bien"), "la pieza buena pasa las nueve reglas que se miden en pantalla", r.filter((x) => x.estado !== "bien").map((x) => `${x.regla} ${x.estado}: ${x.dice}`).join(" | "));
-    else ok(malas.join() === String(FALLAS[f]), `«${f}» falla en la regla ${FALLAS[f]}, y solo en esa`, r.filter((x) => x.estado === "mal").map((x) => `${x.regla}: ${x.dice}`).join(" | ") || "no falló");
+    else ok(malas.includes(FALLAS[f]) && malas.every((k) => k === FALLAS[f] || k === ADEMAS[f]), `«${f}» falla en la regla ${FALLAS[f]}, y solo en esa`, r.filter((x) => x.estado === "mal").map((x) => `${x.regla}: ${x.dice}`).join(" | ") || "no falló");
   } } finally { A.cerrar(); }
 }
 rmSync(tmp, { recursive: true, force: true });

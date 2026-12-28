@@ -31,13 +31,14 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
   const pc = (/** @type {number} */ x) => `${Math.round(x * 100)} %`;
   /** lo que tapa o se encima: solo eso de la revisión de lugar; botones chicos u orillas son de la interfaz y tienen su prueba */
   const tapa = async (/** @type {any[]} */ protegidas) => { if (!(await A.evalua("!!window.revisaLugar"))) await A.evalua(LUGAR + ";1"); const r = await J(`revisaLugar({ e: 1, regresar: false, protegidas: ${JSON.stringify(protegidas)} }).mal`); return r.filter((/** @type {string[]} */ m) => m[0] === "tapa").map((/** @type {string[]} */ m) => m[1]); };
-  const cuelga = async (/** @type {string} */ que, /** @type {number[]} */ reglas, /** @type {() => Promise<void>} */ f) => { try { await f(); } catch (e) { for (const r of reglas) di(r, "sin", `${que}: la prueba se cortó (${String(e instanceof Error ? e.message : e).slice(0, 120)})`); } };
+  const cuelga = async (/** @type {string} */ que, /** @type {number[]} */ reglas, /** @type {() => Promise<void>} */ f) => { try { await f(); } catch (e) { for (const r of reglas) di(r, "sin", `${que}: la prueba se cortó (${String(e instanceof Error ? e.message : e).split("\n")[0].slice(0, 120)})`); } };
 
   // ---- 7 y 8 · cómo abre, tal como la abre un alumno: sin nada en el enlace y con el equipo a la cuarta parte de su fuerza, como un celular
   if (partes.includes("carga")) await cuelga("al abrir", [7, 8], async () => {
     const V = /** @type {{ t: number, png: Buffer }[]} */ ([]), graba = async () => { A.escuchar((/** @type {any} */ m) => { if (m.method !== "Page.screencastFrame") return; V.push({ t: (m.params.metadata.timestamp || Date.now() / 1000) * 1000, png: Buffer.from(m.params.data, "base64") }); void A.cdp("Page.screencastFrameAck", { sessionId: m.params.sessionId }); }); await A.cdp("Page.startScreencast", { format: "png", maxWidth: 240, maxHeight: 420, everyNthFrame: 2 }); };
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 4 }); await abre("", "document.readyState !== 'loading'");
     const portada = await J("(() => { const b = document.querySelector('#empezar'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; })()");
+    if (!portada) { await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(400); }      // sin portada, se parte de la página en blanco
     await graba(); if (portada) { await A.evalua("(__mira.empieza(), 1)"); await A.toque(portada[0], portada[1], 0); } else { await abre("nada=1", "window.__mira && (__mira.desde || (__mira.empieza(), 1))"); }
     await A.w(8000); await A.cdp("Page.stopScreencast"); A.escuchar(null);
     { const E = await J("__mira.escenas"), sale = await J("__mira.interfaz()"), antes = vistasDePaso(V.map((v) => ({ ...v, g: grises(leerPNG(v.png)) }))).filter((v) => { const S = E.filter((/** @type {any} */ e) => e[0] >= v.a && e[0] <= v.b); return (sale === null || v.a < sale) && S.some((/** @type {any} */ e) => e[1]); }), ms = antes.reduce((s, v) => s + v.b - v.a, 0);
@@ -52,7 +53,7 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
   // ---- el resto, paso por paso
   await cuelga("al usarla", [1, 2, 3, 4, 5, 6, 9], async () => {
     if (!partes.includes("uso") && !partes.includes("ayuda")) return;
-    if (partes.includes("uso") || DIRECCION[id]) { await abre(DIRECCION[id] || "", id === "microscopio-demo" ? "!!window.__demo?.ojos?.()?.P.activa" : id.endsWith("-molde") || C ? "window.__pieza?.abierta === true" : "document.readyState === 'complete'"); }
+    { await abre(DIRECCION[id] || "", id === "microscopio-demo" ? "!!window.__demo?.ojos?.()?.P.activa" : id.endsWith("-molde") || C ? "window.__pieza?.abierta === true" : "document.readyState === 'complete'"); }
     if (!DIRECCION[id]) { const p = await J("(() => { const b = document.querySelector('#empezar'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; })()"); if (p) { await A.toque(p[0], p[1], 0); await hasta("!document.querySelector('#cargando:not([hidden])')", 9000); await A.w(1800); } }
     if (!(await A.evalua("!!__comodo.L"))) { const t = await tapa([]); di(7, t.length ? "mal" : "bien", t.length ? `se enciman: ${t.slice(0, 3).join(" · ")}` : "ningún texto ni botón encima de otro"); for (const r of [1, 2, 3, 4, 5, 6, 9]) di(r, "sin", "la pieza no presta su lector (window.__comodidad): no se pudo jugar"); return; }
     await A.evalua("(async () => { const q = __comodo.L; if (q.quieta) for (let k = 0; k < 60 && !q.quieta(); k++) await new Promise((r) => setTimeout(r, 50)); })()"); await A.w(500);
@@ -114,7 +115,8 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
           if (!sigue) di(6, "mal", `al levantar el dedo, ${nom(q.que)} se suelta sola`); else di(6, avisa ? "bien" : "mal", avisa ? `se queda en la mano y lo dice: «${n[0]}»` : `levantas el dedo y ${nom(q.que)} se queda en la mano; en ${LIMITES.ESPERA_MS / 1000} s nada lo dice${n.length ? ` (solo sale ${n.map((x) => `«${x}»`).join(", ")})` : ""}`); if (foto) await A.foto(`${id}-${ancho}-en-la-mano.png`); } }
     }
   });
-  { const e = [...new Set(A.consola.filter((/** @type {string} */ x) => x.startsWith("ERROR")).map((/** @type {string} */ x) => x.split("\n")[0].slice(6, 130)))]; if (e.length) di(3, "mal", `al usarla, la página da un error: ${e.slice(0, 3).join(" · ")}`); A.consola.length = 0; }
+  { const vistos = JSON.parse((await A.evalua("JSON.stringify((window.__avisosError || []).map((x) => typeof x === 'string' ? x : x?.message || JSON.stringify(x)))").catch(() => null)) || "[]");      // los que la página atrapa y enseña en su aviso
+    const e = [...new Set(vistos.map((/** @type {string} */ x) => x.split("\n")[0].slice(0, 130)).concat(A.consola.filter((/** @type {string} */ x) => x.startsWith("ERROR")).map((/** @type {string} */ x) => x.split("\n")[0].slice(6, 130))))]; if (e.length) di(3, "mal", `al usarla, la página da un error: ${e.slice(0, 3).join(" · ")}`); A.consola.length = 0; }
   await A.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: guion.result.identifier });
   return R;
 }

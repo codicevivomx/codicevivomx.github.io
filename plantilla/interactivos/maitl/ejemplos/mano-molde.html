@@ -23,12 +23,13 @@
 </main>
 <script type="module">
 // Ejemplo de kit/pieza/mano.js, con la mesa de ../../dinamometro-molde/ (no la cambia). Lo de la mano: la clave "mano", el tacto y conMano().
-//   ?mano=solida: otra mano del catálogo · ?otra=1: una mano registrada aquí mismo, como llegará la del personaje · ?sin=1: la misma pieza sin mano · ?sin_pedir=1: la pieza no pide la azul y sale la holograma
+//   ?mano=solida: otra mano del catálogo · ?otra=1: una mano registrada aquí mismo, como llegará la del personaje · ?sin=1: la misma pieza sin mano · ?lleva=1: el paso dice a dónde va (kit/pieza/lleva.js) · ?sin_pedir=1: la pieza no pide la azul y sale la holograma
 import { crearPieza } from "../../kit/pieza.js";
 import { conTlahcuilo } from "../../kit/pieza/tlahcuilo.js";
 import { conOllin } from "../../kit/pieza/ollin.js";
 import { conPractica } from "../../kit/pieza/practica.js";
 import { conMano } from "../../kit/pieza/mano.js";
+import { conLleva } from "../../kit/pieza/lleva.js";
 import { mecanica } from "../../kit/ollin/mecanica.js";
 import calibracion from "../../kit/ollin/datos/calibracion-mecanica.json" with { type: "json" };
 import mesa from "../../dinamometro-molde/dinamometro-molde.json" with { type: "json" };
@@ -55,7 +56,7 @@ const datos = {
   cuerpo: { fondo, coloca, sombra, oculta: ["cilindro_hierro"], mueve: mueve.filter((m) => m.con === "aguja_grados"), vistas: { mesa: { caja: [[-0.17, -0.02, -0.06], [0.17, 0.44, 0.17]], hacia: [0.1, 0.34, 1] } } },
   mesa: { cosas: [{ id: "pesas", tipo: "balanza", con: {} }], mano: [{ cosa: "pesas", pon: { carga_g: "masa_platillo_g" } }], lee: { aguja_grados: "pesas.angulo_grados" } },
   guia: [
-    { id: "lleva", titulo: "Lleva el aluminio al platillo", texto: "Tócalo para tomarlo.", vista: "mesa", toma: ["aluminio"], se_cumple: "aluminio_en == platillo", reposo_ms: 900,
+    { id: "lleva", titulo: "Lleva el aluminio al platillo", texto: "Tócalo para tomarlo.", vista: "mesa", ...(Q.get("lleva") ? { lleva: { que: "aluminio", a: "platillo" } } : { toma: ["aluminio"] }), se_cumple: "aluminio_en == platillo", reposo_ms: 900,
       textos: [{ si: "mano_lleva == aluminio", titulo: "Ya lo tienes en la mano", texto: "Ponlo sobre el platillo y toca «Soltar»." }] },
     { id: "libre", titulo: "La balanza sintió su peso", texto: "Prueba con el latón: mide lo mismo.", vista: "mesa", boton_2: "Otra vez", se_cumple: "laton_en == platillo" },
   ],
@@ -63,7 +64,7 @@ const datos = {
 };
 const manos = { prueba: { url: { ligera: "manos/mano2.glb", alta: "manos/mano2.glb" }, aspecto: "propio", color: "E0A07A", posturas: { pellizco: "pellizcar", "puño": "apretar" } } };
 crearPieza({ id: "mano-molde", datos, motores: [conTlahcuilo({ ...niveles, niveles: Object.fromEntries(Object.entries(niveles.niveles).map(([k, v]) => [k, { ...v, archivo: DE + v.archivo }])) }, { alArmar: dorado }),
-  conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conMano(tacto, { manos })] });
+  conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conMano(tacto, { manos }), ...(Q.get("lleva") ? [conLleva()] : [])] });
 </script>
 </body>
 </html>

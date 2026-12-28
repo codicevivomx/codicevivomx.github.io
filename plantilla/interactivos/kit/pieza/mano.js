@@ -34,7 +34,7 @@ import { crearManoPersonaje, MANO_PERSONAJE } from "./mano-personaje.js";
 const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01, CUADRO_S = 1 / 60, RADIO_M = 0.02;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado · un cuadro
 const CSS = `
 .pz-mano { position: absolute; inset: 0; pointer-events: none; --papel: #f4f8ff; --anil: #1b2942; }
-/* «Soltar»: de vidrio mientras se lleva algo; azul, sobre su lugar. El único azul a la vista: con algo en la mano, los demás botones van oscuros */
+/* «Soltar»: de vidrio mientras se lleva algo; azul, sobre su lugar, si soltarlo ahí es lo que toca. El único azul a la vista: con algo en la mano, los demás botones van oscuros */
 .pz-mano-suelta { background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .03) 52%, rgb(255 255 255 / .09)), rgb(44 62 96 / .72) !important; color: #fff !important; box-shadow: inset 0 0 0 1.5px rgb(206 224 255 / .62), inset 0 1.5px 0 1px rgb(255 255 255 / .3), 0 6px 20px rgb(4 9 20 / .34); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transition: background-color .22s ease-out, box-shadow .22s ease-out; }
 .pz-mano-suelta[data-lista] { background: var(--acento, #2f4bff) !important; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28), 0 6px 20px rgb(4 9 20 / .34); }
 #app[data-lleva-algo] :is(#sigue, #sigue2, #opciones button) { background: var(--pz-boton2, #1b2942); }
@@ -136,10 +136,17 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     const id = M?.sostiene(), o = id && M.nucleo.objeto(id), l = paso().lleva; if (!o) return null;
     return superficies().find((/** @type {any} */ s) => (!l || (l.que === id && l.a === s.id)) && Math.hypot(o.x - s.x, o.z - s.z) < (s.radio || RADIO_M) && (s.varios || !IDS.some((q) => q !== id && M.nucleo.objeto(q).estado === "quieto" && M.nucleo.objeto(q).sobre === s.id))) || null;
   }
+  /** ¿soltarlo ahí es lo que pide el paso? Si el paso habla de dónde queda, sí. Si no, solo cuando soltarlo en este instante lo cumpliría: con sal en la
+   *  cucharadita no, ya vacía sí. Mientras no lo sea, «Soltar» no invita: no va azul. Un paso puede decidirlo con "lleva": { …, "suelta": true | false } */
+  function cumple(/** @type {any} */ lugar) {
+    const p = paso(), l = p.lleva; if (l?.suelta !== undefined) return l.suelta !== false; if (!p.f || p.f.durante) return true;      // «durante» lleva su reloj: no se le pregunta de más
+    const id = M.sostiene(); if ([`${id}_en`, lugar.pesa].some((x) => x && new RegExp(`\\b${x}\\b`).test(p.se_cumple))) return true;
+    try { return !!p.f(P.L.derivar({ ...P.estado(), mano_lleva: "nada", en_mano: 0, [`${id}_en`]: lugar.id })); } catch { return true; }
+  }
   function pintarBoton() {
     const vacia = !M.sostiene(); if (suelta.hidden !== (vacia && !IDS.some(toma))) suelta.hidden = !suelta.hidden;
     if (("vacia" in suelta.dataset) !== vacia) { if (vacia) suelta.dataset.vacia = ""; else delete suelta.dataset.vacia; if (vacia) delete P.$("app").dataset.llevaAlgo; else P.$("app").dataset.llevaAlgo = ""; }
-    const lista = !vacia && !!sobre(); if (("lista" in suelta.dataset) !== lista) { if (lista) suelta.dataset.lista = ""; else delete suelta.dataset.lista; }
+    const ahi = vacia ? null : sobre(), lista = !!ahi && cumple(ahi); if (("lista" in suelta.dataset) !== lista) { if (lista) suelta.dataset.lista = ""; else delete suelta.dataset.lista; }
     TECLAS.forEach((b, k) => { const no = !vacia || !toma(IDS[k]); if (b.hidden !== no) b.hidden = no; });
   }
 

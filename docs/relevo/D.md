@@ -17,7 +17,15 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
-## Encargo vigente: la fábrica está ABIERTA (Gato, 27 dic)
+## Encargo vigente: «Cómoda a la primera» (Gato, 28 dic) · rama `arreglo/comodidad-d`, desde `cbd70278`
+- Fuente: `amoxtli-reunion/comodidad/COMODIDAD.md`. Lo mío: `D.md` (por qué se nos pasaron las siete fallas) y `CONTRATO.md` (borrador 4; falta el «de acuerdo» de F).
+- **Contrato:** `comodidad.json` en cada pieza, `kit/pieza/comodidad.js` lo revisa, `docs/comodidad.md` lo explica. `pieza:nueva` lo pide y no crea la pieza si falta algo.
+- **La prueba:** `npm run revisar:comodidad` (`fuentes/revisar-comodidad.mjs`; lo que mide en pantalla, `fuentes/comodidad/pantalla.mjs`; cómo lee cada pieza, `en-pagina.js`). La prueba de la prueba: `probar-comodidad.mjs`, con `--chrome` para la pieza de juguete.
+- **Lo aprobado:** `docs/aprobadas-por-gato.json` anota partes. «Por confirmar»: el sonido por dientes y la carga limpia (solo existen en `amoxtli-reunion/microscopio-tarde/cambios-de-la-tarde.diff`).
+- **No se mide todavía:** hacia dónde va la parte respecto al dedo, que siempre haya salida, y dos dedos (G, 28 dic; propuesto a A).
+- **Del molde, pendiente:** la página con la que nace una pieza sigue siendo la provisional (G, F2) y sus pasos se escriben a mano (F6).
+
+## Encargo anterior: la fábrica está ABIERTA (Gato, 27 dic)
 - **Parte 1, hecha:** el coordinador repitió en la nube `probar-molde` (88), `probar-panel` (33) y `captura-dinamometro` (131) sobre `49e8ca8e`: en verde.
 - **Unir seis ramas, hecho:** `8c9bb6a3`, con armados y las 12 revisiones. En Chrome solo se vio el dinamómetro (práctica completa y aguja a 433). Falta ver balanza, probeta, separación y mechero; la probeta f1c20b9a venía «SIN VER EN CHROME».
 - **Parte 2, para G (entrega el 2 ene): escrita.** Cómo se usa: `docs/molde.md`, «Llevar, equilibrar y mezclar». Ejemplo: `kit/ejemplos/balanza-molde.html`.
