@@ -4,8 +4,10 @@
 import MATERIA from "../kit/ollin/datos/calibracion-materia.json" with { type: "json" };
 import DATOS from "./la-sal.json" with { type: "json" };
 
-/** gramos con que «ya no se ve». Con 1 mg quedaban puntos de 0.12 mm en el fondo, y en agua quieta casi no se deshacen (27 dic) */
-export const NADA_G = 0.0005;
+/** gramos con que «ya no se ve»: menos de una milésima de lo que se echó. Con 0.0005 la sal ya no se veía y faltaban hasta ocho vueltas (S7, 28 dic) */
+export const NADA_G = 0.007;
+/** los gramos que se dibujan: van a cero justo con NADA_G, sin brinco. Sin esto, con 0.007 g quedaban 49 puntos de más de 0.1 mm y «ya no se ve» era mentira @param {number} quedan @param {number} echados */
+export const seDibujan = (quedan, echados) => (quedan <= NADA_G ? 0 : quedan - NADA_G * (1 - Math.min(1, quedan / Math.max(echados, NADA_G))));
 const limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
 /** El dedo lleva la varilla: avanza lo que avanza el dedo alrededor del centro del vaso.

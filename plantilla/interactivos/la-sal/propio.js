@@ -6,7 +6,7 @@ import { crearEscribe } from "../kit/escribe.js";
 import { crearLiquido } from "../kit/liquido.js";
 import { arrastra } from "../kit/pieza/marca.js";
 import { crearGranosEnAgua, crearSal, granosEnHueco, granosQueCaen, SAL } from "../kit/sal.js";
-import { crearEchar, crearRevolver } from "./manos.js";
+import { crearEchar, crearRevolver, NADA_G, seDibujan } from "./manos.js";
 import DATOS from "./la-sal.json" with { type: "json" };
 
 const V3 = THREE.Vector3, NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2;
@@ -108,7 +108,7 @@ export default (/** @type {any} */ P) => {
     { const k = ESCALAS.indexOf(0.5), falta = TL().CAL.nivel === "ligera"; if (falta && k < 0) ESCALAS.push(0.5); else if (!falta && k >= 0) ESCALAS.splice(k, 1); }      // en ligera, un escalón más: de dos puntos por píxel regresa a uno
     nivel = TL().TLA.nivel; for (const x of sal?.todas || []) x.soltar(); const nueva = (/** @type {number} */ gramos) => { const s = crearSal({ nivel: /** @type {any} */ (nivel), gramos }); TL().escena.add(s.grupo); return s; };
     const pala_ = nueva(4), cae = nueva(4), fondo = nueva(8); fondo.mojada(1); sal = { todas: [pala_, cae, fondo], pala: pala_, cae, fondo, vuelan: new Float32Array(4 * Math.ceil(4 * SAL.por_gramo[/** @type {"alta"} */ (nivel)] + 8)), agua: crearGranosEnAgua({ nivel: /** @type {any} */ (nivel), radio: VASO.radio - 0.0008, agua: VASO.agua, gramos: 8, semilla: 5 }), medida: -1 };
-    sal.agua.paso(1, { echados: H.cayeron, quedan: S.sal_a_la_vista_g || 0, giro: 0 }); ultimaSal = -1; sigueSal = performance.now() + 400;
+    sal.agua.paso(1, { echados: H.cayeron, quedan: seDibujan(S.sal_a_la_vista_g || 0, H.cayeron), giro: 0 }); ultimaSal = -1; sigueSal = performance.now() + 400;
   }
   const qs = new THREE.Quaternion(), REPOSO = 32;
   function moverSal(/** @type {number} */ ms) {
@@ -118,7 +118,7 @@ export default (/** @type {any} */ P) => {
     if (H.trae > 0) { const g = sal.pala.grupo; qs.setFromAxisAngle(EJE_X, -Math.max(0, C.grados - REPOSO) * Math.PI / 180); g.quaternion.copy(pala.q).multiply(qs); g.position.set(0, -PALA.hueco, 0).applyQuaternion(g.quaternion).add(pala.p); }
     if (ahora > sigueSal) return false;
     const piso = VASO.y + baja() + VASO.piso; sal.cae.pinta(sal.vuelan, granosQueCaen(H.vuelo, pala.boca, piso + 0.001, sal.vuelan, { vale: 1 / SAL.por_gramo[/** @type {"alta"} */ (nivel)] }));
-    sal.agua.paso(ms, { echados: H.cayeron, quedan, giro: Math.sign(R.sentido || 1) * R.giro }); sal.fondo.grupo.position.set(VASO.x, piso, VASO.z); sal.fondo.pinta(sal.agua.datos, sal.agua.cuantos, sal.agua.monton); ultimaSal = quedan; return true;
+    sal.agua.paso(ms, { echados: H.cayeron, quedan: seDibujan(quedan, H.cayeron), giro: Math.sign(R.sentido || 1) * R.giro }); sal.fondo.grupo.position.set(VASO.x, piso, VASO.z); sal.fondo.pinta(sal.agua.datos, sal.agua.cuantos, sal.agua.monton); ultimaSal = quedan; return true;
   }
 
   // ---------------------------------------------------------------- el dedo
@@ -169,7 +169,7 @@ export default (/** @type {any} */ P) => {
       const k = r * 0.46, g = (/** @type {number} */ w) => `${f1(x + Math.cos(w) * k)} ${f1(y + Math.sin(w) * k)}`, w0 = -0.35 * Math.PI, w1 = -1.25 * Math.PI, u = [x + Math.cos(w1) * k, y + Math.sin(w1) * k];
       h += `<circle class="aro-sombra" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 3 + (C.presiona ? 0 : late * 3))}" stroke-width="${f1(6 * E)}"/><circle class="boton" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * (C.presiona ? 0.93 : 1))}"/><g transform="rotate(${f1(-a * 40)} ${f1(x)} ${f1(y)})"><path class="boton-raya" stroke-width="${f1(5 * E)}" d="M${g(w0)}A${f1(k)} ${f1(k)} 0 0 0 ${g(w1)}M${f1(u[0] - 9 * E)} ${f1(u[1] - 5 * E)}L${f1(u[0])} ${f1(u[1] + 4 * E)}L${f1(u[0] + 9 * E)} ${f1(u[1] - 7 * E)}"/></g>`;
     }
-    if (v.revuelve && !viaja && (S.sal_a_la_vista_g ?? 1) >= 0.0005) {
+    if (v.revuelve && !viaja && (S.sal_a_la_vista_g ?? 1) >= NADA_G) {
       if (lleva() !== "agitador") { const [x, y] = px(varilla.arriba), r = f1((25 + late * 2) * E); h += `<circle class="aro-sombra" cx="${f1(x)}" cy="${f1(y)}" r="${r}" stroke-width="${f1(8 * E)}"/><circle class="aro" cx="${f1(x)}" cy="${f1(y)}" r="${r}" stroke-width="${f1(4.5 * E)}"/>`; }
       else if (!R.revuelve) {      // en círculos: la flecha gira alrededor de la boca hasta que el dedo empieza
         const a0 = quieto() ? 0.4 : P.pulso / 700, y = VASO.y + VASO.boca + 0.012, pt = (/** @type {number} */ a, k = 1) => TL().px(VASO.x + Math.cos(a) * 0.043 * k, y, VASO.z + Math.sin(a) * 0.043 * k), L = Array.from({ length: 25 }, (_, i) => pt(a0 + i / 24 * 4.4)), [b, c1, c2] = [L[24], pt(a0 + 4.14, 0.86), pt(a0 + 4.14, 1.14)];

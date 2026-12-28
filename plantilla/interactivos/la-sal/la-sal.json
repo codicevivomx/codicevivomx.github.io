@@ -748,11 +748,11 @@
         "agitador"
       ],
       "revuelve": true,
-      "se_cumple": "sal_a_la_vista_g < 0.0005 y en_mano == 0",
+      "se_cumple": "sal_a_la_vista_g < 0.007 y en_mano == 0",
       "reposo_ms": 500,
       "textos": [
         {
-          "si": "sal_a_la_vista_g < 0.0005",
+          "si": "sal_a_la_vista_g < 0.007",
           "titulo": "Ya no se ve. Suelta el agitador",
           "texto": "Y no toques la balanza."
         },
@@ -763,7 +763,7 @@
         },
         {
           "si": "en_mano == 1",
-          "texto": "Mientras revuelves, el tiempo corre 15 veces más rápido."
+          "texto": "En círculos. El tiempo corre 15 veces más rápido."
         }
       ]
     },
