@@ -14,7 +14,7 @@
 | `arreglo/medir-noche` | `15365000` | `.wt-guardando` | Probeta: al guardar, los textos y tiempos del molde. Jugada completa a 360 y 1920 |
 | `arreglo/reunion-e` | `aed0e947` | `.wt-guardando` | Probeta: la portada y la pestaña dicen «Amoxtli». Desde ronda-4, sin unir y SIN VER EN CHROME |
 
-**Comodidad (28 dic, vigente):** reglas 1 y 2, en Tlamatini. Rama `arreglo/comodidad-e`, commit `8afd5ed9`, carpeta `.wt-comodidad`; ya trae `motores/ver-por-dentro`. Formato y ritmo en `kit/frases.js`; prueba, `npm run revisar:frases`. Los 27 textos están aprobados y viven en `microscopio-demo/comodidad.json`; las respuestas también (`docs/propuestas/comodidad-respuestas.md`). Falta revisar las respuestas 7 a 10 cuando B suba las fotos recorridas de la cebolla. Los conecta A. Al conectarlo, sube Tlamatini a 1.4.0 con su fila y rearma.
+**Comodidad (28 dic, vigente):** reglas 1 y 2, en Tlamatini. Rama `arreglo/comodidad-e`, commit `77ecd6a6`, carpeta `.wt-comodidad`; ya trae `motores/ver-por-dentro`. Formato y ritmo en `kit/frases.js`; prueba, `npm run revisar:frases`. Los 27 textos están aprobados y viven en `microscopio-demo/comodidad.json`; las respuestas también (`docs/propuestas/comodidad-respuestas.md`). Falta revisar las respuestas 7 a 10 cuando B suba las fotos recorridas de la cebolla. Los conecta A. Al conectarlo, sube Tlamatini a 1.4.0 con su fila y rearma.
 
 **Textos del microscopio (28 dic):** revisados con fuentes en `docs/revision-textos-microscopio.md`, rama `arreglo/reunion-e`, commit `135168fc`. Nada se cambia hasta que Gato diga qué números aprueba; lo aplica A.
 
