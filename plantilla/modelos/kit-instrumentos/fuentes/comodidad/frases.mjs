@@ -73,13 +73,17 @@ export function nombradas(t, nombres) {
 
 /** las preguntas de «encontrar»: cada una con su respuesta corta y su fuente, que sale solo si se pide; si la imagen no basta, lo dice @param {any} C */
 export function revisaRespuestas(C) {
-  const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), Q = C.preguntas, P = Object.entries(C.encontrar || {}).flatMap(([m, x]) => (/** @type {any} */ (x)?.puntos || []).map((/** @type {any} */ p) => ({ ...p, de: `${m} · ${p.id}` })));
+  const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), Q = C.preguntas, P = Object.entries(C.encontrar || {}).flatMap(([m, x]) => (/** @type {any} */ (x)?.puntos || []).map((/** @type {any} */ p) => ({ ...p, de: `${m} · ${p.id}`, no: /** @type {any} */ (x).no_esta || [] })));
   if (!P.length) return mal; if (!Q) return [{ regla: 9, dice: "trae preguntas sin respuesta: falta «preguntas»", sinDato: true }];
   if (Q.respuesta !== "al_pedirla" || !Q.boton) mal.push({ regla: 9, dice: "la respuesta sale solo cuando el alumno la pide: falta «respuesta»: «al_pedirla», o su «boton»" });
   for (const p of P) {
     if (!p.respuesta) { mal.push({ regla: 9, dice: `${p.de}: no trae respuesta` }); continue; }
     if (palabras(p.respuesta) > LIMITES.para) mal.push({ regla: 9, dice: `${p.de}: la respuesta lleva ${palabras(p.respuesta)} palabras, máximo ${LIMITES.para}` });
     if (!p.fuente?.length || p.fuente.some((/** @type {string} */ f) => !Q.fuentes?.[f]?.url)) mal.push({ regla: 9, dice: `${p.de}: la respuesta no dice de dónde sale` });
+    for (const n of p.no) {      // no puede contar como visto algo que B anotó que ahí no se ve; «no tiene pared» sí se vale
+      const que = n.que.split(" ")[0].toLowerCase(), con = [...n.que.matchAll(/(\d+)×/g)].map((x) => +x[1]); if (!n.vista.includes(p.vista) || (con.length && !con.includes(p.aumento)) || p.alcanza === false) continue;
+      if (p.respuesta.split(/(?<=[.;])\s/).some((/** @type {string} */ f) => new RegExp(`(?<!\\p{L})${que}(?!\\p{L})`, "iu").test(f) && !/no (es|hay|tiene)/i.test(f))) mal.push({ regla: 9, dice: `${p.de}: la respuesta cuenta con «${que}», y en «no_esta» dice que ahí no se ve` });
+    }
     if ((p.alcanza === false) !== /no alcanza/.test(p.respuesta)) mal.push({ regla: 9, dice: `${p.de}: si la imagen no alcanza para contestar, se marca y se dice` });
   }
   return mal;

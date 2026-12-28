@@ -22,10 +22,10 @@ export const palabras = (t) => (t || "").trim().split(/\s+/).filter((x) => /[\p{
 /** el verbo, sin su terminación: «Prende» y «Prender» son el mismo */
 const raiz = (/** @type {string} */ t) => (t || "").toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").trim().split(" ")[0].replace(/(ar|er|ir|a|e)$/, "");
 
-/** lo que se lee en ese paso @param {any} p @param {{ zurdo?: boolean }} [o] */
-export function leePaso(p, { zurdo = false } = {}) {
+/** lo que se lee en ese paso. hacia: «arriba» o «abajo», si el paso cambia su acción según el lado que falta (accion_hacia) @param {any} p @param {{ zurdo?: boolean, hacia?: string }} [o] */
+export function leePaso(p, { zurdo = false, hacia = "" } = {}) {
   const l = p.lado && (zurdo && p.lado.espeja ? OTRO[p.lado.dice] : p.lado.dice), pon = (/** @type {string} */ t) => (t || "").replaceAll("{lado}", l || "");
-  return { accion: pon(p.accion), donde: pon(p.donde), para: pon(p.para), lado: l || null };
+  return { accion: pon(p.accion_hacia?.[hacia] || p.accion), donde: pon(p.donde), para: pon(p.para), lado: l || null };
 }
 /** el botón azul del paso, o nada: el que hace la acción no sale aquí aunque los datos lo pidan @param {any} p */
 export const principal = (p) => (p.boton && HACE.includes(p.boton.hace) ? p.boton : null);
@@ -60,6 +60,10 @@ export function revisaOficio(c) {
 }
 /** la explicación de cada control sale una vez, la primera que se usa @param {Record<string, any>} controles */
 export function crearOficios(controles) { const ya = new Set(); return { primera: (/** @type {string} */ id) => { const d = diceDe(controles[id]); if (ya.has(id) || !d) return null; ya.add(id); return d; }, olvida: () => ya.clear() }; }
+
+/** lo que se dice cuando un control ya no gira más. hacia: por dónde se regresa, si se sabe. alcanza: false si de ese lado ya no se puede terminar; entonces manda la lente
+ * @param {any} c el control @param {{ hacia?: string, alcanza?: boolean, lente?: string }} [o] */
+export const leeTope = (c, { hacia = "", alcanza = true, lente = "" } = {}) => (!alcanza && c.no_alcanza?.[lente]) || (typeof c.tope !== "string" ? "" : hacia ? c.tope.replace("al otro lado", `hacia ${hacia}`) : c.tope);
 
 /** cuánto falta en un paso con «meta»: «Faltan 3 mm», «Te pasaste 2 mm» o «En su lugar» (datos/meta.json) @param {number} mm lo que falta; negativo, si se pasó @param {boolean} [lista] la pieza ya lo da por bueno */
 export function leeMeta(mm, lista = false) {

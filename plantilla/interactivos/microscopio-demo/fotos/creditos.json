@@ -1,7 +1,7 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»). 12 dic (ronda 2): en cebolla, sangre, hoja y maguey la foto real ya es la muestra dentro del campo (modo «Foto» del selector): cada foto lleva «um» (µm por pixel del original) y «um_evidencia» (medida con barra, o estimada y por verificar); «en_el_campo» dice en qué objetivos se usa. El campo de cada objetivo (4500, 1800, 450 y 180 µm) enseña ese tanto de la foto; donde la foto cubre menos que el trozo de muestra, se repite en espejo. Las fotos sin «en_el_campo» siguen solo en la ficha.",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»). 12 dic (ronda 2): en cebolla, sangre, hoja y maguey la foto real ya es la muestra dentro del campo (modo «Foto» del selector): cada foto lleva «um» (µm por pixel del original) y «um_evidencia» (medida con barra, o estimada y por verificar); «en_el_campo» dice en qué objetivos se usa. El campo de cada objetivo (4500, 1800, 450 y 180 µm) enseña ese tanto de la foto; donde la foto cubre menos que el trozo de muestra, se repite en espejo. Las fotos sin «en_el_campo» siguen solo en la ficha. 28 dic: en la cebolla cada foto pasó al aumento siguiente para no repetirse en espejo; los archivos conservan su nombre (cebolla-4x es la que se ve a 10×; cebolla-10x, a 40×).",
   "fotos": {
-    "cebolla-4x": {
+    "cebolla-10x-rosa": {
       "archivo": "cebolla-4x.webp",
       "titulo": "Onion epidermis (microscopic image) 007533277M.jpg",
       "autor": "Juan Carlos Fonseca Mata",
@@ -9,7 +9,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg",
       "aumento_original": "no indicado (por el tamaño de las células es un campo de objetivo 4×; verificar)",
-      "aumento_pantalla": "≈ 40×",
+      "aumento_pantalla": "≈ 100×",
       "tincion": "colorante rosa (no lugol)",
       "cambios": "recorte cuadrado dentro del círculo del ocular (sin el borde negro), 1600 px, webp (sin datos GPS del original)",
       "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café.",
@@ -17,9 +17,9 @@
       "mosaico_px": "2690×2690 (del original)",
       "um": 1,
       "um_evidencia": "estimada, verificar (rango 0.75–1.2): sin objetivo ni barra en la página; núcleos ≈ 24 px y células ≈ 120 × 270 px del original. Con un objetivo 4× y ocular de campo 18 serían 1.18",
-      "en_el_campo": "4×"
+      "en_el_campo": "10×"
     },
-    "cebolla-10x": {
+    "cebolla-40x-hileras": {
       "archivo": "cebolla-10x.webp",
       "titulo": "Living cells of onion epidermis (33605021164).jpg",
       "autor": "Berkshire Community College Bioscience Image Library",
@@ -28,12 +28,13 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
       "aumento_original": "120×",
       "tincion": "sin teñir (no es lugol)",
+      "nota_pantalla": "Células vivas sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro.",
       "cambios": "foto completa, 1600×902 px, webp",
       "mosaico": "mosaicos/cebolla-10x",
       "mosaico_px": "3264×1840 (del original)",
       "um": 0.375,
       "um_evidencia": "estimada, verificar (±20 %): la página dice «magnification: 120x»; núcleo ≈ 46 px (≈ 17 µm); cuadra con la serie (µm/px ≈ 45 ÷ rótulo)",
-      "en_el_campo": "10×"
+      "en_el_campo": "40×"
     },
     "cebolla-40x": {
       "archivo": "cebolla-40x.webp",
@@ -340,7 +341,7 @@
       "um_evidencia": "estimada (0.19–0.21): el autor dice 400×; estoma ≈ 248 px (46–51 µm)",
       "en_el_campo": "40×"
     },
-    "cebolla-40x-campo": {
+    "cebolla-100x-campo": {
       "titulo": "Living cells of onion epidermis (34062338020).jpg",
       "autor": "Berkshire Community College Bioscience Image Library",
       "autor_corto": "Berkshire Community College",
@@ -350,13 +351,13 @@
       "original_px": "3264×1840",
       "aumento_original": "300× (lo dice la página del archivo)",
       "tincion": "sin teñir (células vivas)",
-      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo y se recorta con la orilla del tejido",
+      "cambios": "foto completa del original, en mosaico; a 100× llena el campo sin repetirse",
       "nota_pantalla": "Células vivas sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro.",
       "mosaico": "mosaicos/cebolla-40x-campo",
       "mosaico_px": "3264×1840 (del original)",
       "um": 0.15,
       "um_evidencia": "estimada, verificar (±25 %): núcleo ≈ 85 × 145 px (≈ 18 µm) y proporción de rótulos con la de «120x» (0.375 × 120 ÷ 300). Campo ≈ 490 × 276 µm",
-      "en_el_campo": "40× y 100×"
+      "en_el_campo": "100×"
     },
     "sangre-40x-campo": {
       "titulo": "Connective Tissue Human Blood Leukocyte Survey (41854906471).jpg",
@@ -460,7 +461,7 @@
     },
     "cebolla-grano": {
       "archivo": "texturas/cebolla-grano.webp",
-      "de": "cebolla-10x",
+      "de": "cebolla-40x-hileras",
       "que": "vetas del citoplasma a poco aumento (sin teñir)",
       "titulo": "Living cells of onion epidermis (33605021164).jpg",
       "autor": "Berkshire Community College Bioscience Image Library",
