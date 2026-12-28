@@ -29,6 +29,11 @@ Dice cuatro cosas distintas: **bien**, **MAL**, **por ver** (se midió y decide 
 «Sin dato» no es aprobado, y pasar todo tampoco: eso lo dice Gato. La tabla de todas las piezas está en `docs/comodidad-piezas.md`.
 `probar-comodidad.mjs --chrome` prueba la prueba: una pieza de juguete buena pasa, y con cada falla puesta a propósito falla justo esa regla.
 
+### Se equivoca a propósito
+
+`--partes errores`. En cada paso que pide algo: mueve otra parte y toca lo vacío, se detiene a la mitad y suelta, y jala el control más allá de su tope. Falla si el paso ya no se puede hacer, si la práctica brinca a otro, si lo hecho se pierde solo, si el tope no dice su frase o si ahí se atora.
+No ve: dos dedos a la vez, girar el celular a medio paso, si la frase ayuda de verdad, ni una pieza que no declara su contrato.
+
 ## Pieza nueva
 
 ```

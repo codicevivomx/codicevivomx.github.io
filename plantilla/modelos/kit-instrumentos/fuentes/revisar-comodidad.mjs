@@ -6,7 +6,7 @@
 //   [piezas…]            por omisión, todas
 //   --anchos 360,433     por omisión 360,433,1920          --datos    solo datos y aprobadas, sin Chrome
 //   --declaradas         solo las que ya traen comodidad.json (así corre en GitHub: las viejas solo se miden)
-//   --partes carga,uso,ayuda   para partir una pieza larga en turnos cortos       --salida <carpeta>   fotos y resultados
+//   --partes carga,uso,ayuda,errores   para partir una pieza larga en turnos cortos       --salida <carpeta>   fotos y resultados
 //   --junta <carpeta>    no mide: junta los resultados ya guardados ahí y escribe la tabla (docs/comodidad-piezas.md con --escribir)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -51,7 +51,7 @@ export function tabla(T) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), toma = (/** @type {string} */ k) => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, bandera = (/** @type {string} */ k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
-  const anchos = (toma("--anchos") || "360,433,1920").split(",").map(Number), partes = (toma("--partes") || "carga,uso,ayuda").split(","), junta = toma("--junta"), salida = resolve(toma("--salida") || junta || join(tmpdir(), "comodidad")), soloDatos = bandera("--datos"), declaradas = bandera("--declaradas"), escribe = bandera("--escribir");
+  const anchos = (toma("--anchos") || "360,433,1920").split(",").map(Number), partes = (toma("--partes") || "carga,uso,ayuda,errores").split(","), junta = toma("--junta"), salida = resolve(toma("--salida") || junta || join(tmpdir(), "comodidad")), soloDatos = bandera("--datos"), declaradas = bandera("--declaradas"), escribe = bandera("--escribir");
   const todas = JSON.parse(spawnSync(process.execPath, [join(AQUI, "revisar-motores.mjs"), "--json"], { encoding: "utf8" }).stdout).map((/** @type {any} */ p) => p.id), ids = args.length ? args : declaradas ? todas.filter((/** @type {string} */ id) => existsSync(join(INTER, id, "comodidad.json"))) : todas;
   for (const id of ids) if (!existsSync(join(INTER, id, "index.html"))) { console.error(`no existe la pieza «${id}»`); process.exit(2); }
   const T = /** @type {any[]} */ ([]); for (const id of ids) T.push({ id, ...(await datosDe(id)) });

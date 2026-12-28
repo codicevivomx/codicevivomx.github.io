@@ -4,11 +4,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CON_TOPE } from "../../../../interactivos/kit/contrato.js";
 import { leerPNG } from "../blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), DENTRO = readFileSync(join(AQUI, "en-pagina.js"), "utf8"), LUGAR = readFileSync(join(AQUI, "../../../../interfaz/pruebas/revisar-lugar.js"), "utf8");
 /** límites. SENAL_MS y ESPERA_MS salen de COMODIDAD.md (reglas 1 y 6); BLANCO es provisional: lo sustituye el medidor visual del Motor */
-export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25 };
+export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25, TOPE_MS: 2300 };
 /** una imagen en cuadritos de gris, para saber cuánto se parecen dos momentos @param {{ w: number, h: number, n: number, d: any }} p */
 const grises = (p) => { const X = 24, Y = Math.max(12, Math.round((24 * p.h) / p.w)), r = new Float64Array(X * Y), c = new Float64Array(X * Y); for (let y = 0; y < p.h; y += 2) for (let x = 0; x < p.w; x += 2) { const i = (y * p.w + x) * p.n, k = Math.floor((y * Y) / p.h) * X + Math.floor((x * X) / p.w); r[k] += (p.d[i] + p.d[i + 1] + p.d[i + 2]) / 3; c[k]++; } return r.map((v, k) => v / (c[k] || 1)); };
 const distinto = (/** @type {Float64Array} */ a, /** @type {Float64Array} */ b) => { if (a.length !== b.length) return 1; let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 14) n++; return n / a.length; };
@@ -20,7 +21,7 @@ const ALTO = /** @type {Record<number, number>} */ ({ 360: 740, 433: 872, 1366: 
 const DIRECCION = /** @type {Record<string, string>} */ ({ "microscopio-demo": "captura=1&ojos=1&calidad=alta", "dinamometro-molde": "calidad=alta" });
 
 /** @param {{ A: any, id: string, ancho: number, C: any, controles?: string[], foto?: boolean, salida?: string, partes?: string[] }} o @returns {Promise<{ regla: number, estado: string, dice: string }[]>} */
-export async function medir({ A, id, ancho, C, controles = [], foto = true, salida = "", partes = ["carga", "uso", "ayuda"] }) {
+export async function medir({ A, id, ancho, C, controles = [], foto = true, salida = "", partes = ["carga", "uso", "ayuda", "errores"] }) {
   const R = /** @type {{ regla: number, estado: string, dice: string }[]} */ ([]), di = (/** @type {number} */ regla, /** @type {string} */ estado, /** @type {string} */ dice) => { R.push({ regla, estado, dice }); };
   const J = async (/** @type {string} */ x) => JSON.parse((await A.evalua(`JSON.stringify(${x})`)) ?? "null"), L = (/** @type {string} */ x) => J(`__comodo.L.${x}`), movil = ancho < 900, pagina = `interactivos/${id}/index.html`, alto = ALTO[ancho] || 872;
   const hasta = async (/** @type {string} */ x, /** @type {number} */ ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${x})`).catch(() => false)) return Date.now() - t; await A.w(60); } return -1; };
@@ -52,7 +53,7 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
 
   // ---- el resto, paso por paso
   await cuelga("al usarla", [1, 2, 3, 4, 5, 6, 9], async () => {
-    if (!partes.includes("uso") && !partes.includes("ayuda")) return;
+    if (!["uso", "ayuda", "errores"].some((x) => partes.includes(x))) return;
     { await abre(DIRECCION[id] || "", id === "microscopio-demo" ? "!!window.__demo?.ojos?.()?.P.activa" : id.endsWith("-molde") || C ? "window.__pieza?.abierta === true" : "document.readyState === 'complete'"); }
     if (!DIRECCION[id]) { const p = await J("(() => { const b = document.querySelector('#empezar'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; })()"); if (p) { await A.toque(p[0], p[1], 0); await hasta("!document.querySelector('#cargando:not([hidden])')", 9000); await A.w(1800); } }
     if (!(await A.evalua("!!__comodo.L"))) { const t = await tapa([]); di(7, t.length ? "mal" : "bien", t.length ? `se enciman: ${t.slice(0, 3).join(" · ")}` : "ningún texto ni botón encima de otro"); for (const r of [1, 2, 3, 4, 5, 6, 9]) di(r, "sin", "la pieza no presta su lector (window.__comodidad): no se pudo jugar"); return; }
@@ -61,6 +62,7 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     const quieta = async () => { await hasta("__comodo.L.quieta()", 5000); await A.w(350); }, ir = async (/** @type {string} */ p) => { await A.evalua(`__comodo.L.irA(${JSON.stringify(p)})`); await quieta(); };
     /** qué valores cambiaron de verdad */
     const cambio = (/** @type {any} */ a, /** @type {any} */ b) => Object.keys(b).filter((k) => (typeof b[k] === "number" ? Math.abs(b[k] - (a[k] ?? 0)) > 1e-7 : a[k] !== b[k]));
+    const generica0 = () => acciones[0] === "libre" || !C;
     const deQuien = (/** @type {string} */ k) => Object.keys(valores).find((c) => valores[c].includes(k));
     if (partes.includes("uso")) {
     const sinMover = /** @type {Record<string, Set<string>>} */ ({}), otraCosa = /** @type {Record<string, Set<string>>} */ ({}), malDonde = /** @type {string[]} */ ([]), tapan = /** @type {string[]} */ ([]), hace = /** @type {string[]} */ ([]); let probados = 0, movidos = 0, vistos = 0;
@@ -100,6 +102,37 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     // por su cuenta, sin pasos: todo lo que se ve se toca una vez; aquí se busca que la página no falle
     if (partes.includes("uso") && (await A.evalua("typeof __comodo.L.libre === 'function'"))) { await A.evalua("__comodo.L.libre()"); await quieta(); const K = await L("controles()"), quietos = []; for (const c of Object.keys(K)) { const q = (await L("controles()"))[c]; if (!q?.ve) continue; const a = await L("estado()"); if ((await L("toca")).includes(c)) await A.toque(q.x, q.y, 350); else await A.arrastrar(q.x, q.y, q.x > ancho * 0.7 ? -40 : 40, -48, 8, 18); if (!cambio(a, await L("estado()")).some((k) => valores[c]?.includes(k))) quietos.push(nom(c)); await quieta(); }
       if (quietos.length) di(3, "ver", `por su cuenta, sin pasos, no respondió: ${quietos.join(", ")}. Puede que pida otro gesto`); }
+
+    // ---- equivocarse a propósito (28 dic): tocar otra cosa, detenerse a la mitad y pasarse del tope. En cada paso, con el control que pide
+    if (partes.includes("errores")) {
+      if (generica0()) { for (const r of [3, 6]) di(r, "sin", "sin contrato no se sabe qué control pide cada paso: no se pudo equivocar a propósito"); }
+      else {
+        const otraMata = /** @type {string[]} */ ([]), pasoSolo = /** @type {string[]} */ ([]), regresa = /** @type {string[]} */ ([]), noSigue = /** @type {string[]} */ ([]), topeMudo = /** @type {string[]} */ ([]), atora = /** @type {string[]} */ ([]), lejos = /** @type {string[]} */ ([]); let otras = 0, mitades = 0, topes = 0;
+        const valor = async (/** @type {string} */ c) => { const e = await L("estado()"); return Object.fromEntries((valores[c] || []).map((/** @type {string} */ k) => [k, e[k]])); }, igual = (/** @type {any} */ a, /** @type {any} */ b) => !cambio(a, b).length;
+        /** un jalón del control, hacia donde crece (s = 1) o de regreso; false: ya no se ve */
+        const jala = async (/** @type {string} */ c, s = 1, px = 90) => { const q = (await L("controles()"))[c]; if (!q?.ve) return false; const [dx, dy] = q.va || [q.x > ancho * 0.7 ? -0.7 : 0.7, -0.7]; await A.arrastrar(q.x, q.y, dx * px * s, dy * px * s, 8, 14); await A.w(90); return true; };
+        for (const p of acciones) {
+          await ir(p); const K = await L("controles()"), toca = await L("toca"), c = (await L("usa()")).find((/** @type {string} */ x) => K[x]?.ve && !toca.includes(x)); if (!c) continue; const tipo = C?.controles?.[c]?.tipo, frase = `«${await L("frase()")}»`;
+          // 1 · mueve otra cosa y toca lo vacío: el paso sigue ahí y su control responde
+          const o = Object.keys(K).find((x) => x !== c && K[x].ve && !toca.includes(x) && tipo !== "se_lleva" && C?.controles?.[x]?.tipo !== "se_lleva");
+          if (o) { otras++; await jala(o); await A.toque(ancho / 2, 6, 60); await quieta(); const ahora = await L("paso()"), pide = await L("usa()"); if (ahora !== p && !pide.includes(o)) pasoSolo.push(`${frase}: mueves ${nom(o)} y la práctica se va a otro paso`); else if (ahora === p) { const a = await valor(c); await jala(c); await jala(c, -1, 40); if (igual(a, await valor(c))) otraMata.push(`${nom(c)}, después de mover ${nom(o)}`); } }
+          if (tipo === "se_lleva" || (tipo && !CON_TOPE.includes(tipo) && tipo !== "desliza")) continue;      // lo que se lleva y se queda en la mano ya lo mide la regla 6; una corona no tiene «mitad»
+          // 2 · empieza, se detiene a la mitad y suelta: no se regresa ni se sigue moviendo solo, y se puede continuar
+          await ir(p); { const a = await valor(c); await jala(c, 1, 34); const b = await valor(c); if (!igual(a, b)) { mitades++; await A.w(1300); const d = await valor(c), k = cambio(a, b)[0], hizo = b[k] - a[k], solo = d[k] - b[k]; if ((await L("paso()")) === p) { if (Math.abs(solo) > Math.abs(hizo) * 0.6) regresa.push(`${nom(c)} (${p})`); await jala(c, 1, 50); if (igual(d, await valor(c)) && (await L("paso()")) === p) noSigue.push(`${nom(c)} (${p})`); } } }
+          // 3 · se pasa: jala hasta que ya no da más, y otra vez. Se lo dicen, y de regreso responde
+          if (!CON_TOPE.includes(tipo) && tipo !== "desliza") continue; await ir(p); const leido = new Set(await J("__comodo.leido()")); let quieto = 0, n = 0; for (; n < 18 && quieto < 2 && (await L("paso()")) === p; n++) { const a = await valor(c); if (!(await jala(c, 1, 130))) break; quieto = igual(a, await valor(c)) ? quieto + 1 : 0; }
+          if ((await L("paso()")) !== p) continue; if (quieto < 2) { lejos.push(`${nom(c)} (${p})`); continue; }      // cumplió el paso antes de llegar, o no llegó en 18 jalones
+          topes++; const nuevos = new Set(), t0 = Date.now(); while (Date.now() - t0 < LIMITES.TOPE_MS) { for (const x of await J("__comodo.leido()")) if (!leido.has(x)) nuevos.add(x); await A.w(150); }
+          const x = C?.controles?.[c], dice = x?.tope_en?.[p] || x?.tope; if (!CON_TOPE.includes(tipo) && !dice) { /* deslizar no está obligado a decir su tope */ } else if (typeof dice === "string" ? ![...nuevos].join(" ").includes(dice) : !dice?.no_aplica) topeMudo.push(`${nom(c)} (${p})`);
+          const a = await valor(c); await jala(c, -1, 130); await jala(c, -1, 130); if (igual(a, await valor(c))) atora.push(`${nom(c)} (${p})`);
+        }
+        const u = (/** @type {string[]} */ l) => l.join(", ");
+        if (otras) { di(3, otraMata.length ? "mal" : "bien", otraMata.length ? `te equivocas de parte y el paso ya no se puede hacer: ${u(otraMata)}` : `equivocarse de parte no impide seguir (${otras} pasos)`); if (pasoSolo.length) di(1, "mal", u(pasoSolo)); } else di(3, "sin", "no hubo otra parte que mover por error");
+        if (mitades) { di(6, regresa.length ? "mal" : "bien", regresa.length ? `te detienes a la mitad y se mueve solo, sin decir por qué: ${u(regresa)}` : `detenerse a la mitad no pierde lo hecho (${mitades} pasos)`); if (noSigue.length) di(3, "mal", `te detienes a la mitad y ya no se puede continuar: ${u(noSigue)}`); } else di(6, "sin", "ningún paso se pudo dejar a la mitad");
+        if (topes) { di(6, topeMudo.length ? "mal" : "bien", topeMudo.length ? `te pasas del tope y nada lo dice: ${u(topeMudo)}` : `al pasarse del tope lo dice (${topes} pasos)`); if (atora.length) di(3, "mal", `en el tope se atora: de regreso no responde ${u(atora)}`); }
+        if (lejos.length) di(6, "ver", `en 18 jalones no se llegó al tope: ${u(lejos)}`);
+      }
+    }
 
     // ---- lo que pasa sin tocar, y cuando algo se queda en la mano
     if (partes.includes("ayuda") && acciones[0] !== "libre") {
