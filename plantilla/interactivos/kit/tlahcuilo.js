@@ -22,6 +22,7 @@
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
 import { MARCO, TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
+import { TINTA_SUAVE, ponerSuave } from "./pintura-suave.js";
 import { materialNPR, contornoTinta, marcoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
@@ -52,7 +53,7 @@ const TRANSICION_MS = 300, TECHO_DIAS = 7, CLAVE_TECHO = "cv-tlahcuilo-techo", T
 /** @typedef {{ n: string, p: string | null, t?: number[], r?: number[], s?: number[] }} NodoEsqueleto */
 /** @typedef {{ archivo: string, pintura?: string, faltan?: string[], provisional?: boolean }} Paquete */
 /** @typedef {{ nodo: string, y?: number, radio: number }} PuntoLuz */
-/** @typedef {{ esqueleto: { de: string, nodos: NodoEsqueleto[] }, niveles: Record<string, Paquete>, luz?: { de: PuntoLuz, a: PuntoLuz } }} Manifiesto */
+/** @typedef {{ esqueleto: { de: string, nodos: NodoEsqueleto[] }, niveles: Record<string, Paquete>, pintura?: { suave?: boolean, mesa?: string, en?: number[], exposicion?: number }, luz?: { de: PuntoLuz, a: PuntoLuz } }} Manifiesto */
 
 /** Arma el esqueleto del manifiesto: un nodo vacío por cada nombre, con su pivote y su padre. */
 export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
@@ -87,7 +88,7 @@ export function crearTlahcuilo(op) {
   const traer = op.traer ?? ((url) => fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${url}: ${r.status}`)))));
   const { raiz, nodos } = armarEsqueleto(manifiesto);
   escena.add(raiz);
-  const tinta = { value: new THREE.Color(TINTA) };
+  const tinta = { value: new THREE.Color(ponerSuave(manifiesto.pintura) ? TINTA_SUAVE : TINTA) };      // la pintura suave: apagada si la pieza no la pide
   /** @type {Record<string, any>} los niveles ya vestidos */
   const vestidos = {};
   /** @type {Record<string, Promise<any>>} */

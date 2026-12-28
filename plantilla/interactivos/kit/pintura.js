@@ -2,6 +2,7 @@
 // Reemplaza al crema y al sepia. Cambian el cuerpo, el contorno, los brazos de la balanza y el metal del
 // mechero y su llave (gris apenas frío, sin beige; sigue siendo metal). Madera, hule, cerillos, vidrio y mesa siguen con su color.
 // La portada de la muestra no pasa por aquí: trae su propio perfil y su propia tinta (perfil.instrumento solo lo pone Tlahcuilo).
+import { suave } from "./pintura-suave.js";
 export const TINTA_FRIA = "#1B2433";
 /** luz: 1.9 pide la luz sin amarillo (npr.js); sombra: cuánto baja cada canal del lado oscuro
  * @typedef {{ hex: string, sombra?: number[], plano?: boolean }} Pintura */
@@ -22,12 +23,14 @@ const PINTURAS = [
   [/^grabado_marca$/, { hex: "2A3242", plano: true }],
   [/^balanza_tarjeta_fiel$/, { hex: CUERPO, sombra: IGUAL }],
 ];
+/** Con la pintura suave (kit/pintura-suave.js) cambian estos: los colores de Diseño. Los metales y el brazo negro de la balanza conservan el suyo: con los de Diseño parecían plástico blanco (Gato, 28 dic) @type {[RegExp, Pintura][]} */
+const SUAVES = [[/^crema_toon$/, { hex: "EEF2F7" }], [/^crema_gastado$/, { hex: "E3E9F0" }], [/negro_(mate|gastado)$/, { hex: "2A313D" }], [/^grabado_marca$/, { hex: "24344F", plano: true }]];
 /** @param {string} nombre @param {any} perfil @returns {Pintura | null} */
 export function pintura(nombre, perfil) {
   if (perfil && !perfil.instrumento) return null;
   if (nombre === "grabado_blanco" && !perfil) return { hex: "CFDCEC", plano: true };      // la balanza sin Tlahcuilo: ahí no se sabe el lugar, y la tarjeta del fiel salía crema
   if (nombre === "crema_gastado" && perfil && !perfil.conCrema) return null;      // en el mechero ese material es la caja de cerillos
-  return PINTURAS.find(([r]) => r.test(nombre))?.[1] || null;
+  return (suave() && SUAVES.find(([r]) => r.test(nombre))?.[1]) || PINTURAS.find(([r]) => r.test(nombre))?.[1] || null;
 }
 /** El grosor del contorno de una parte (metros) en ligera y alta. La balanza va más marcada: en celular se perdía contra el fondo (Gato, 25 dic).
  * En ligera hay un punto por pixel y sus brazos, más delgados que un punto, salían punteados: de ahí el mínimo. En deluxe la tinta va en pantalla

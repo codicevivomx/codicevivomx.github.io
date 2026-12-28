@@ -66,6 +66,8 @@ MANO.mostrar("girar_grande"); MANO.colocar(centro, giroEn("girar_grande", { eje:
 // vuelta: cuánto giró la mano sobre el eje, en radianes. desde: por dónde llega la muñeca; sin él, por donde se midió
 ```
 
+Con la pintura suave prendida (`kit/pintura-suave.js`, apagada mientras Gato no la apruebe) la mano sale en el azul de Diseño, sin rayas en el puño, y en `girar_grande` y `girar_grande_der` el brazo entra en diagonal (57° en pantalla). `modelos/manos/fuentes/medir-brazo.mjs` mide si ese brazo choca.
+
 Los números exactos de cada control: `modelos/manos/fuentes/controles.mjs`. Para verlas: `manos/posturas.html?p=girar_grande&gira=1`.
 Para medir otra vez cuánto se mete la piel: `node plantilla/modelos/manos/fuentes/medir-posturas.mjs`. Si cambia el microscopio o la mano, se buscan con `buscar-posturas.mjs`, sin Blender.
 

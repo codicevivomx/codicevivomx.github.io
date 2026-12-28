@@ -14,6 +14,7 @@
 // Los dedos llegan a la postura uno tras otro, se pasan tantito y se asientan. Sin el kit: vestirMano(raizDelGlb, { renderer, … }).
 import * as THREE from "three";
 import { uSolVista } from "../kit/npr.js";
+import { GLSL_FINAL, suave } from "../kit/pintura-suave.js";
 import { PERSONAS } from "../../pagina/personas.js";
 import CONTROLES from "./posturas.json" with { type: "json" };
 
@@ -46,6 +47,9 @@ export const ESTILOS = {
   holograma: { nombre: "Holograma", cuerpo: 0.10, orilla: 0.80, linea: [0.55, 1.0], tinte: ["#2fa4ff", 0.94], tinta: ["#58b8ff", 1.0], brillo: 0, rayas: 0.34 },
 };
 
+/** Con la pintura suave (kit/pintura-suave.js): el azul de Diseño, en tres tonos y sin rayas. La luz viene de arriba a la izquierda de la pantalla */
+export const AZUL_SUAVE = { cuerpo: 0.78, orilla: 0.96, linea: [1, 1], tinte: ["#4fb0ff", 0.94], tinta: ["#0a3f88", 1.0], rayas: 0, forma: 0 }, LUZ_SUAVE = new THREE.Vector3(-0.55, 0.62, 0.55).normalize();
+
 const VS = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
@@ -72,11 +76,16 @@ varying vec4 vQ; uniform vec2 uLienzo; uniform float uToda;
 uniform vec4 uZona[ZONAS]; uniform vec2 uZonaR[ZONAS];
 #endif
 uniform vec3 uSol, uBase, uTinte; uniform float uCuerpo, uOrilla, uMezcla, uBrillo, uRayas, uForma, uT; uniform int uParte;
+#ifdef SUAVE
+${GLSL_FINAL}
+#endif
 void main() {
   vec3 base = uBase, n = normalize(vN), v = normalize(vV); if (!gl_FrontFacing) n = -n;
   if (uParte == 0) base = mix(base, base * vec3(1.08, 0.86, 0.84), vC.y * 0.42);                 // las yemas, más rosadas
   float vuelta = atan(vP.x, vP.z * 1.22);
+  #ifndef SUAVE
   if (uParte == 2) { float s = cos(vuelta * 26.0), w = fwidth(vuelta) < 1.0 ? fwidth(vuelta) * 26.0 : 0.2; base *= mix(1.0, mix(0.74, 1.0, smoothstep(-0.55 - w, -0.55 + w, s)), (1.0 - smoothstep(-0.040, -0.037, vP.y)) * (1.0 - smoothstep(0.8, 1.8, w))); }      // el resorte
+  #endif
   if (uParte == 4) { float y = vP.y + 0.0765, w = fwidth(vP.y), d = abs(fract(vuelta * 7.6) - 0.5); base *= mix(1.0, 0.66, (1.0 - smoothstep(0.0006, 0.0006 + w, abs(y))) * (1.0 - smoothstep(0.30, 0.34, d))); }      // la costura del dobladillo
   base = mix(base, vec3(0.64, 0.035, 0.03), uPeligro * 0.86);
   // la misma pintura de los alumnos: tres tonos con orilla limpia, y los rincones en sombra
@@ -86,7 +95,9 @@ void main() {
   vec3 c = mix(mix(sombra, base, t1), luz, t2);
   c *= 0.97 + 0.05 * smoothstep(0.1, 0.9, l);
   float ndv = max(dot(n, v), 0.0), r = 1.0 - ndv;
+  #ifndef SUAVE
   c = mix(c, min(c * 1.2 + vec3(0.07, 0.05, 0.02), vec3(1.0)), smoothstep(0.66, 0.74, r) * smoothstep(0.55, 0.65, l) * 0.5);
+  #endif
   c += vec3(0.03, 0.06, 0.12) * smoothstep(0.62, 0.8, r) * smoothstep(0.2, 0.7, n.x);
   if (uParte == 1) c += 0.16 * smoothstep(0.90, 0.94, dot(n, normalize(uSol + v)));                 // la uña brilla tantito
   float t = visible(), a = 1.0;
@@ -94,7 +105,11 @@ void main() {
     float borde = pow(r, 2.2), esp = uBrillo * smoothstep(0.93, 0.97, dot(n, normalize(uSol + v))) * smoothstep(0.42, 0.66, r);      // solo en lo que da la vuelta: de frente taparía lo que hay que leer
     float yl = vP.y * 170.0 + uT * 1.4, ph = fract(yl), lw = max(fwidth(yl), 1e-4), raya = uRayas * (1.0 - smoothstep(0.0, lw * 1.4, min(ph, 1.0 - ph))) * (1.0 - smoothstep(0.2, 0.5, lw));
     float hondo = 1.0 - smoothstep(0.30, 0.66, l);                                                  // lo que queda en sombra y los rincones entre los dedos
+    #ifdef SUAVE
+    vec3 k = finalSuave(mix(c, mix(uTinte * vec3(0.42, 0.60, 0.86), mix(uTinte, vec3(1.0), 0.20), 0.5 * smoothstep(0.30 - aa, 0.34 + aa, l) + 0.5 * smoothstep(0.66 - aa, 0.70 + aa, l)), uMezcla) + esp, 0.8);      // sombra, medio y luz
+    #else
     vec3 k = mix(c, uTinte * (0.72 + 0.28 * smoothstep(0.2, 0.8, l)) * (1.0 - uForma * hondo), uMezcla) + esp;
+    #endif
     float lejos = 0.45 + 0.55 * smoothstep(-0.14, 0.02, vP.y);                                       // la manga se va más que los dedos
     c = mix(c, k, smoothstep(0.0, 0.7, t)); a = mix(1.0, clamp((uCuerpo + (uOrilla - uCuerpo) * max(borde, uForma * 0.6 * hondo) + raya) * lejos + esp, 0.0, 1.0), t);
     // lo que estorba: ahí casi no queda cuerpo. El contorno lo pone la tinta, que no se aclara
@@ -105,6 +120,9 @@ void main() {
     #endif
     a = mix(a, 0.05 + 0.20 * borde, libre * t);
   }
+  #ifdef SUAVE
+  if (linearToOutputTexel(vec4(0.5)).r < 0.6) a = 1.0 - pow(1.0 - a, 1.35);      // en deluxe la escena se mezcla en lineal y la mano salía celeste: así tapa casi lo mismo que en ligera y alta (con 2.2, más)
+  #endif
   gl_FragColor = vec4(c, a * uVida * uAparece);
   #include <colorspace_fragment>
 }`;
@@ -134,7 +152,7 @@ export function crearPersonaje({ renderer, persona = "chongo", prenda = "bata", 
     if (K) { Object.assign(U, { uClara: ESTILOS[V.modo]?.fija ? { value: 1 } : K.uClara, uVida: K.uVida, uAparece: K.uAparece }); rojo = K.uRojo; }
     if (!nodo) esqueleto(m);
     const n = m.material.name || m.name, u = { ...U, uBase: { value: new THREE.Color() }, uParte: { value: PARTE[n] ?? 3 } };
-    const cuerpo = new THREE.ShaderMaterial({ name: n, vertexShader: VS, fragmentShader: FS, uniforms: u, ...(zonas ? { defines: { ZONAS } } : {}) });
+    const cuerpo = new THREE.ShaderMaterial({ name: n, vertexShader: VS, fragmentShader: FS, uniforms: u, defines: { ...(zonas ? { ZONAS } : {}), ...(suave() ? { SUAVE: 1 } : {}) } });
     const otra = (mat, orden) => { const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.frustumCulled = false; s.renderOrder = orden; s.userData.pieza = n; m.parent.add(s); return s; };
     // «fondo» escribe solo la profundidad: así, transparente, no se ve un dedo a través de otro
     capas.fondo.push(otra(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u, colorWrite: false, transparent: true }), 19));
@@ -149,7 +167,7 @@ export function crearPersonaje({ renderer, persona = "chongo", prenda = "bata", 
   }
   V.persona = (id) => { quien = PERSONAS[id] || quien; colores(); V.estilo(V.modo); };
   V.prenda = (p) => { V.lleva = p; for (const o of [...capas.fondo, ...capas.cuerpo, ...capas.tinta]) { const n = o.userData.pieza; o.visible = n === "manga_ropa" ? p === "ropa" : n === "manga_bata" || n === "boton" ? p === "bata" : true; } mostrarFondo(); };
-  V.estilo = (n) => { const e = ESTILOS[n] || ESTILOS.suave; V.modo = ESTILOS[n] ? n : "suave"; U.uCuerpo.value = e.cuerpo; U.uOrilla.value = e.orilla; U.uMezcla.value = e.tinte[1]; U.uTinte.value.set(e.tinte[0]); U.uBrillo.value = e.brillo; U.uRayas.value = e.rayas; U.uForma.value = e.forma || 0; U.uLineaClara.value.set(...e.linea); U.uTintaClara.value.copy(mezcla(quien.colores[0], e.tinta[0], e.tinta[1])); };
+  V.estilo = (n) => { const e = n === "azul" && suave() ? { ...ESTILOS.azul, ...AZUL_SUAVE } : ESTILOS[n] || ESTILOS.suave; V.modo = ESTILOS[n] ? n : "suave"; U.uCuerpo.value = e.cuerpo; U.uOrilla.value = e.orilla; U.uMezcla.value = e.tinte[1]; U.uTinte.value.set(e.tinte[0]); U.uBrillo.value = e.brillo; U.uRayas.value = e.rayas; U.uForma.value = e.forma || 0; U.uLineaClara.value.set(...e.linea); U.uTintaClara.value.copy(mezcla(quien.colores[0], e.tinta[0], e.tinta[1])); };
   // sólida se dibuja con lo demás de la mesa; al transparentarse pasa al final, para que se vea lo que hay detrás
   function mostrarFondo() {
     const t = U.uClara.value > 0.004 || U.uVida.value * U.uAparece.value < 0.999;
