@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ojos y manos: la interfaz única · Amoxtli</title>
+<meta name="theme-color" content="#f2f2fb">
+<link rel="stylesheet" href="../../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../ojos-y-manos.css">
+<link rel="stylesheet" href="../../../interfaz/luz.css">
+<style>
+/* Lo de abajo es solo la escena de este ejemplo: fotos del microscopio de la práctica. La interfaz sale entera de ../ojos-y-manos.css */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f2f2fb; }
+#app { position: fixed; inset: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+#marco { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 866 / 1744; width: max(100vw, 100dvh * 866 / 1744); --ocular: 50% 33.5%; --punta: polygon(44.5% 49%, 55.5% 49%, 55.2% 51.2%, 53% 52.7%, 51% 53.4%, 48.5% 53.4%, 46.6% 52.7%, 44.9% 51.2%); }
+#marco img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#marco img, #noche, #campo, #laminilla { transition: opacity .5s ease-in-out, scale .5s ease-in-out; }
+:is(.nada, .puesta) { transform-origin: var(--ocular); } .punta { clip-path: var(--punta); }      /* la punta del objetivo va delante de la laminilla */
+.puesta, .lado, #noche { opacity: 0; }
+#app[data-puesta] .puesta { opacity: 1; } #app[data-vista="dentro"] .lado { opacity: 1; }
+/* al mirar, la vista se acerca al ocular y de su brillo sale el campo */
+#app[data-vista="dentro"] :is(.nada, .puesta) { scale: 1.5; }
+#noche { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0a1220 42%, #0a1220e6 46%, #0a122000 60%); } #app[data-vista="dentro"] #noche { opacity: 1; }
+#campo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 100px); width: min(88vw, 40dvh - 104px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; overflow: hidden; border: 3px solid #26313f; opacity: 0; scale: .4; pointer-events: none; transition: opacity .5s ease-in-out, scale .5s ease-out; }
+#campo img { width: 100%; height: 100%; display: block; scale: 1.06; } #app[data-vista="dentro"] #campo { opacity: 1; scale: 1; }
+#laminilla { position: absolute; left: 29.56%; top: 63.99%; width: 40.65%; aspect-ratio: 352 / 104; touch-action: none; cursor: grab; } #laminilla img { clip-path: polygon(2.9% 7.7%, 97.9% 7.7%, 99.2% 97%, 1.5% 97%); }
+#laminilla[data-mano] { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 8px #0008); cursor: grabbing; } #laminilla.sola { transition: opacity .5s ease-in-out, transform .32s ease-out; }
+#app[data-puesta] #laminilla { opacity: 0; pointer-events: none; }
+#perilla { position: absolute; left: 56.3%; top: 61.2%; width: 27%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; touch-action: none; cursor: ns-resize; pointer-events: none; } #app[data-vista="dentro"] #perilla { pointer-events: auto; }
+:is(#laminilla, #perilla):focus { outline: none; } :is(#laminilla, #perilla):focus-visible { outline: 3px solid #1d33d1; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+@media (min-width: 900px) {
+  #marco { aspect-ratio: 1920 / 1080; width: max(100vw, 100dvh * 1920 / 1080); --ocular: 79.8% 17.4%; --punta: polygon(66.2% 47%, 70% 47%, 69.9% 48.4%, 69.2% 50%, 68.6% 51.2%, 67.6% 51.2%, 67.1% 50.3%, 66.4% 48.8%); }
+  #campo { left: 70vw; top: 3dvh; width: 41dvh; }
+  #laminilla { left: 61.46%; top: 64.91%; width: 15.42%; aspect-ratio: 296 / 84; } #laminilla img { clip-path: polygon(1.4% 6%, 92.5% 6%, 98.6% 95%, 4.3% 95%); }
+  #perilla { left: 73.3%; top: 68.5%; width: 7.4%; }
+}
+html[data-movimiento-reducido="si"] :is(#marco img, #noche, #campo, #laminilla) { transition: opacity .25s; } html[data-movimiento-reducido="si"] #app :is(.nada, .puesta), html[data-movimiento-reducido="si"] #app #campo { scale: 1; transition: opacity .25s; }
+</style>
+</head>
+<body>
+<main id="app" class="ax" data-tema="claro" data-vista="mesa" style="--tema-sombra:#3a3570;--tema-velo:#f2f2fb">
+  <div id="marco">
+    <picture><source media="(min-width: 900px)" srcset="ojos-y-manos/nada-pc.webp"><img class="nada" src="ojos-y-manos/nada-cel.webp" alt="Un microscopio visto desde donde se sienta quien lo usa"></picture>
+    <picture><source media="(min-width: 900px)" srcset="ojos-y-manos/puesta-pc.webp"><img class="puesta" src="ojos-y-manos/puesta-cel.webp" alt=""></picture>
+    <div id="laminilla" class="agarre" role="button" tabindex="0" aria-label="Laminilla de cebolla. Con las flechas se mueve"><picture><source media="(min-width: 900px)" srcset="ojos-y-manos/laminilla-pc.webp"><img src="ojos-y-manos/laminilla-cel.webp" alt=""></picture></div>
+    <picture><source media="(min-width: 900px)" srcset="ojos-y-manos/nada-pc.webp"><img class="nada punta" src="ojos-y-manos/nada-cel.webp" alt=""></picture>
+    <picture><source media="(min-width: 900px)" srcset="ojos-y-manos/lado-pc.webp"><img class="lado" src="ojos-y-manos/lado-cel.webp" alt=""></picture>
+  </div>
+  <div id="noche"></div>
+  <div id="campo"><img src="ojos-y-manos/campo.webp" alt="Lo que se ve por el ocular: células de cebolla"></div>
+  <div id="perilla" class="agarre"></div>
+</main>
+<script type="module">
+// Ejemplo de la interfaz única (kit/ojos-y-manos.js). No es una práctica: es para copiar y probar. La escena son fotos; las manos, la cámara y
+// los instrumentos de verdad los pone cada pieza.
+import { ojosYManos, manos } from "../ojos-y-manos.js";
+const $ = (id) => document.getElementById(id), app = $("app"), lam = $("laminilla"), perilla = $("perilla");
+const DE = 5, ancha = matchMedia("(min-width: 900px)");
+let n = 1, x = 0, y = 0, foco = .9, G = null, C = null;
+
+const aqui = (nombre) => () => U.paso({ frase: `Aquí se abre «${nombre}»`, largo: "Esto es un ejemplo. En la práctica de verdad, este renglón abre su pantalla.", n, de: DE });
+const U = ojosYManos({
+  raiz: app,
+  menu: { partes: aqui("Conocer las partes"), dentro: aqui("Ver por dentro"), practicas: aqui("Prácticas"), muestras: aqui("Muestras"), prueba: aqui("Ponte a prueba"), trata: aqui("De qué trata"), salir: aqui("Salir") },
+  alCambiar: (clave) => { if (clave === "botones" && n < 3) toma(false); else rotulos(); },
+});
+
+// ---- en la mesa: la laminilla va de la orilla de la platina a sus pinzas
+const PASOS = {
+  1: { frase: "Toma la laminilla de cebolla", largo: "Es un vidrio delgado con una capa de cebolla teñida. Se toma de las orillas, para no ensuciar la muestra." },
+  2: { frase: "Llévala debajo del objetivo", largo: "El objetivo es el lente que mira hacia abajo. La cebolla va justo sobre el círculo por donde sube la luz." },
+  3: { frase: "Mira por el ocular", largo: "El ocular es el lente donde pones el ojo. Aumenta otra vez lo que ya aumentó el objetivo." },
+  4: { frase: "Gira el tornillo grande", largo: "El grande sube y baja mucho la platina. Sirve para encontrar la imagen; todavía no para verla bien." },
+  5: { frase: "Afina con el tornillo chico", largo: "El chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula." },
+};
+const paso = (k) => { n = k; U.paso({ ...PASOS[k], n: k, de: DE }); };
+// a dónde llega, medido en las fotos
+const meta = () => { const a = $("marco").clientWidth, h = $("marco").clientHeight; return ancha.matches ? { x: -.0178 * a, y: -.1525 * h, k: .92 } : { x: .0017 * a, y: -.1195 * h, k: .934 }; };
+const mueve = (nx, ny) => { x = nx; y = ny; const m = meta(), v = Math.max(0, Math.min(1, y / m.y)); lam.style.transform = `translate(${x}px, ${y}px) scale(${1 - (1 - m.k) * v})`; };
+const llego = () => { const m = meta(); return Math.hypot(x - m.x, y - m.y) < 22; };
+/** @param {boolean} si la tiene en la mano */
+function toma(si) {
+  lam.classList.toggle("sola", !si); lam.toggleAttribute("data-mano", si);
+  if (si) { paso(2); U.decide("Soltar", suelta, { lista: llego() }); }
+  else { mueve(0, 0); paso(1); if (manos().botones) U.decide("Poner la laminilla", pone); else U.decide(null); }
+}
+const suelta = (lista) => (lista ? pone() : toma(false));                          // en el camino, regresa a donde estaba
+function pone() {
+  const m = meta(); lam.classList.add("sola"); lam.removeAttribute("data-mano"); mueve(m.x, m.y);
+  U.decide("Mirar", entra); paso(3);
+  setTimeout(() => { app.dataset.puesta = ""; }, 320);
+}
+let dedo = null;
+lam.addEventListener("pointerdown", (e) => { if (n > 2) return; dedo = { id: e.pointerId, x: e.clientX - x, y: e.clientY - y }; lam.setPointerCapture(e.pointerId); if (n === 1) toma(true); });
+lam.addEventListener("pointermove", (e) => {
+  if (dedo?.id !== e.pointerId) return;
+  const a = $("marco").clientWidth * (ancha.matches ? .03 : .1), m = meta();         // no se sale de la platina
+  mueve(Math.max(-a, Math.min(a, e.clientX - dedo.x)), Math.max(m.y * 1.12, Math.min(0, e.clientY - dedo.y))); U.lista(llego());
+});
+for (const s of ["pointerup", "pointercancel"]) lam.addEventListener(s, () => { dedo = null; });      // levantar el dedo no la suelta
+lam.addEventListener("keydown", (e) => {
+  const d = { ArrowUp: [0, -8], ArrowDown: [0, 8], ArrowLeft: [-8, 0], ArrowRight: [8, 0] }[e.key];
+  if (!d || n > 2) return; e.preventDefault(); if (n === 1) toma(true); mueve(x + d[0], Math.min(0, y + d[1])); U.lista(llego());
+});
+
+// ---- por el ocular
+function entra() {
+  app.dataset.vista = "dentro"; app.dataset.tema = "oscuro"; foco = .9; enfoca(0);
+  U.adentro(sale); U.decide(null); paso(4);
+  G = U.rotulo("Grande", (h) => enfoca(-h * .06)); C = U.rotulo("Chico", (h) => enfoca(-h * .012)); rotulos();
+}
+function sale() {
+  app.dataset.vista = "mesa"; app.dataset.tema = "claro"; G?.quitar(); C?.quitar(); G = C = null;
+  U.adentro(null); paso(3); U.decide("Mirar", entra);
+}
+// a los lados del tornillo; con − y + no caben ahí a 360, y van juntos debajo
+function rotulos() {
+  if (!G) return;
+  const r = perilla.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, a = G.nodo.offsetWidth / 2, b = C.nodo.offsetWidth / 2;
+  if (manos().botones) { const y = r.bottom + 8 + G.nodo.offsetHeight / 2; G.poner(cx - a - 8, y); C.poner(cx + b + 8, y); }
+  else { G.poner(r.left - a - 8, cy); C.poner(r.right + b + 8, cy); }
+}
+addEventListener("resize", () => { rotulos(); if (n < 3) mueve(x, y); });
+function enfoca(cuanto) {
+  foco = Math.max(-1, Math.min(1, foco + cuanto));
+  $("campo").firstElementChild.style.filter = `blur(${(Math.abs(foco) * 13).toFixed(2)}px)`;
+  if (app.dataset.vista !== "dentro" || !G) return;
+  if (n === 4 && Math.abs(foco) < .2) paso(5);
+  if (n === 5) { if (Math.abs(foco) < .035) U.decide("Guardar lo que veo", guarda); else U.decide(null); }
+}
+function guarda() { U.paso({ frase: "¡Listo! Ya viste la cebolla", largo: "Cada cuadrito es una célula y el punto de adentro es su núcleo, donde guarda sus instrucciones.", n: DE + 1, de: DE }); U.decide("Otra vez", () => { sale(); delete app.dataset.puesta; toma(false); }); }
+let gira = null;
+perilla.addEventListener("pointerdown", (e) => { const r = perilla.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); gira = { y: e.clientY, k: d < r.width * .2 ? .0016 : .006 }; perilla.setPointerCapture(e.pointerId); });      // el de adentro es el chico
+perilla.addEventListener("pointermove", (e) => { if (!gira) return; enfoca((e.clientY - gira.y) * gira.k); gira.y = e.clientY; });
+for (const s of ["pointerup", "pointercancel"]) perilla.addEventListener(s, () => { gira = null; });
+toma(false);
+</script>
+</body>
+</html>

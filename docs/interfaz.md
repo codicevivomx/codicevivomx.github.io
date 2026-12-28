@@ -157,6 +157,23 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 
 **La portada de Amoxtli** va directo sobre el fondo, sin recuadro: título, frase, tres entradas del mismo nivel en vidrio y, abajo, el botón azul y «El salón».
 
+## La interfaz única: «Ojos y manos» (Gato, 27 dic 2026)
+
+Arriba se lee, en medio trabajan las manos, abajo se decide. Las piezas ya están hechas en `kit/ojos-y-manos.js` y `.css`; el dueño de cada práctica las coloca. Se copian de `kit/ejemplos/ojos-y-manos.html`, donde también se prueban. La página enlaza `luz.css` **después** de `ojos-y-manos.css`; al revés se pierden la orilla de escena clara y «Luz del salón». Todavía no están en ninguna práctica.
+
+| Pantalla | Se lee | Trabajan las manos | Se decide |
+|---|---|---|---|
+| Celular | Hasta 96 px | Del 40 % del alto a los últimos 84 px | Últimos 84 px |
+| PC y proyector (desde 900 px) | Columna izquierda, hasta el 40 % del ancho | Mitad de abajo de la escena | Al pie de la columna |
+
+- **Esquina:** Menú en la mesa, Regresar adentro de algo (`U.adentro`).
+- **Frase:** 8 palabras y dos renglones a 360. Con letra grande caben menos letras: unas 30. Al tocarla sale la explicación, de 25 palabras.
+- **Botón de abajo:** solo si hay algo que decidir (`U.decide`). «Soltar» es de vidrio en el camino y azul al llegar (`U.lista`); siempre se puede tocar.
+- **Menú:** un renglón sale solo si la pieza da su función.
+- **Ajustes:** «Tus manos» y «Luz del salón» se guardan aparte, en `codice-manos`. `manos()` dice qué eligió el alumno; esconder la mano o cambiarla de lado le toca a la pieza.
+- **Rótulos:** «Grande» y «Chico» (`U.rotulo`). Con «Mover con botones» traen − y +.
+- **En la zona de las manos** solo entra lo que lleva `data-manos`: los rótulos y el círculo «de cerca». `revisaLugar` falla con todo lo demás, y con una frase de tres renglones.
+
 ## Nada de cortes duros (Gato, 24 dic 2026, para todo Amoxtli)
 
 - **Todo cambio lleva difuminado:** de color, de sección, de imagen y de página. Nunca una raya recta entre dos fondos ni una imagen cortada contra el fondo.

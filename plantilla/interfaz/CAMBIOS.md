@@ -10,6 +10,10 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
 
+## Pruebas · 27 dic 2026
+
+La versión no cambia. Si la página trae la interfaz única (`kit/ojos-y-manos.js`), `revisar-lugar.js` falla también si algo entra en la zona de las manos o si la frase pasa de dos renglones en celular. Las demás páginas dan lo mismo que antes. Se prueba con `probar-ojos-y-manos.mjs`.
+
 ## 1.3.1 · 26 dic 2026
 
 Tres arreglos, todos en `luz.css`. Nada se renombra y no hay que tocar nada en las piezas.

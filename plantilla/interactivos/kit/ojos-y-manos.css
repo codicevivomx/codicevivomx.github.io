@@ -1,0 +1,127 @@
+/* Kit · la interfaz única de «Ojos y manos» (kit/ojos-y-manos.js). Todo sale de plantilla/interfaz/: el único color escrito aquí es el velo de las hojas.
+   La página enlaza interfaz/luz.css DESPUÉS de esta hoja; al revés, «Luz del salón» no llena el vidrio. Zonas: se lee arriba (celular, hasta 96 px) o en la columna izquierda (desde 900 px); las manos
+   trabajan en medio; se decide en los últimos 84 px o al pie de la columna. Lo revisa interfaz/pruebas/revisar-lugar.js. */
+@import url("interfaz.css");
+
+.om { --om-orilla: 12px; --om-va: .32s; --om-difumina: .5s; position: absolute; inset: 0; z-index: 7; pointer-events: none; font: var(--peso) calc(17px * var(--e))/1.29 Inter, system-ui, sans-serif; color: var(--v-tinta); }
+.om *, .om *::before { box-sizing: border-box; }
+.om :is(button, label, input, .om-v) { pointer-events: auto; }
+.om button { margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.om :is(b, h2, legend) { font-weight: inherit; }
+.om-ic { width: var(--ic); height: var(--ic); flex: none; fill: none; stroke: currentColor; stroke-width: var(--trazo); stroke-linecap: round; stroke-linejoin: round; } .om-ic .pt { fill: currentColor; stroke: none; }
+.om-oculto { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* el vidrio: los mismos valores que .sobre de piezas.css, que no se enlaza porque sus clases chocan con demo.css */
+.om .om-v { position: relative; border-radius: var(--r-control); color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra);
+  -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5);
+  transition: scale var(--largo) var(--resorte), opacity var(--om-difumina), translate var(--om-difumina) var(--suave), visibility var(--om-difumina), background-color var(--om-va), color var(--om-va), box-shadow var(--om-va); }
+.om .om-v::before { content: ""; position: absolute; inset: 0; z-index: 1; border: 1.5px solid #0000; border-radius: inherit; pointer-events: none; background: var(--v-luz) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+@media (max-resolution: 1.4dppx) { .om .om-v::before { border-width: 2px; } }      /* como luz.css: a un punto por píxel, 1.5 se vuelve 1 */
+.om [data-nitido] .om-v { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.om button.om-v:active { scale: .95 .91; transition-duration: .07s; }
+.om .om-v[data-fuera] { opacity: 0; visibility: hidden; }
+.om :is(button, input):focus-visible, .om label:has(:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; box-shadow: 0 0 0 2px var(--foco-aro); }
+.om label:has(:focus-visible) input { outline: none; box-shadow: none; }
+
+/* ---- arriba: la esquina, la frase y Ajustes */
+.om :is(.om-esquina, .om-frase, .om-ajustes) { position: absolute; top: calc(env(safe-area-inset-top) + var(--om-orilla)); }
+.om :is(.om-esquina, .om-ajustes) { min-width: var(--toque); height: var(--toque); }
+.om .om-esquina { left: calc(env(safe-area-inset-left) + var(--om-orilla)); display: grid; }
+.om .om-ajustes { right: calc(env(safe-area-inset-right) + var(--om-orilla)); display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+.om-esquina > span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: var(--s2); opacity: 0; transition: opacity .15s; }
+.om-esquina[data-modo="menu"] > [data-de="menu"], .om-esquina[data-modo="regresar"] > [data-de="regresar"] { opacity: 1; transition: opacity .3s .15s; }      /* uno se va y luego entra el otro */
+.om :is(.om-esquina, .om-ajustes) b { display: none; }
+
+.om .om-frase { left: calc(env(safe-area-inset-left) + var(--om-orilla) + var(--toque) + var(--s2)); right: calc(env(safe-area-inset-right) + var(--om-orilla) + var(--toque) + var(--s2)); max-width: calc(420px * var(--e)); }
+.om .om-frase[data-vacia] { opacity: 0; visibility: hidden; }
+.om .om-frase > button { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; width: 100%; min-height: calc(2.58em + 33px); padding: 7px var(--s3) 6px; border-radius: inherit; text-align: left; }
+.om .om-frase > button:disabled { cursor: default; }
+.om-dicho { margin-block: auto; text-wrap: pretty; }
+.om-rayas { display: flex; align-items: center; gap: var(--s2); height: 14px; }
+.om-rayas > span { flex: 1; display: flex; gap: 3px; }
+.om-rayas i { flex: 1; max-width: calc(34px * var(--e)); height: calc(4px * var(--e)); border-radius: 9px; background: currentColor; transition: opacity var(--om-difumina), flex-grow var(--om-difumina) var(--suave), max-width var(--om-difumina) var(--suave); }
+.om-rayas i[data-es="falta"] { opacity: .45; } .om-rayas i[data-es="ahora"] { flex-grow: 2; max-width: calc(68px * var(--e)); }
+.om-rayas .om-ic { width: calc(18px * var(--e)); height: calc(18px * var(--e)); stroke-width: 2.4; transition: rotate var(--om-va) var(--suave), opacity var(--om-va); }
+.om-frase > button:disabled .om-ic { opacity: 0; } .om-frase[data-abierta] .om-ic { rotate: 180deg; }
+.om-largo { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--om-va) var(--suave), opacity var(--om-va), visibility var(--om-va); }
+.om-largo > p { min-height: 0; margin: 0; padding: 0 var(--s3); overflow: hidden; font-weight: 500; font-size: calc(16px * var(--e)); line-height: 1.36; text-wrap: pretty; }
+.om-frase[data-abierta] .om-largo { grid-template-rows: 1fr; opacity: 1; visibility: visible; } .om-frase[data-abierta] .om-largo > p { padding-bottom: var(--s3); }
+
+/* ---- abajo: solo cuando hay algo que decidir. El azul es una capa que se difumina sobre el vidrio */
+.om .om-decide { position: absolute; left: calc(env(safe-area-inset-left) + var(--om-orilla)); right: calc(env(safe-area-inset-right) + var(--om-orilla)); bottom: calc(env(safe-area-inset-bottom) + max(var(--om-orilla), var(--s3))); min-height: calc(56px * var(--e)); padding: var(--s2) var(--s4); font-size: calc(18px * var(--e)); font-weight: 700; }
+.om .om-decide[data-fuera] { translate: 0 10px; }
+.om-decide > i { position: absolute; inset: 0; border-radius: inherit; background: var(--acento); opacity: 0; transition: opacity var(--om-va); }
+.om-decide > i::before { content: ""; position: absolute; inset: 0; border: 1.5px solid #0000; border-radius: inherit; background: var(--acento-luz) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+.om-decide > span { position: relative; display: block; }
+.om .om-decide.principal { color: var(--acento-tinta); } .om-decide.principal > i { opacity: 1; }
+
+/* ---- rótulos: van en la zona de las manos. Con «Mover con botones» se abren abajo − y + */
+.om .om-rotulo { position: absolute; translate: -50% -50%; display: grid; justify-items: center; padding: var(--s1) var(--s3); border-radius: var(--r-chico); pointer-events: none; white-space: nowrap; }
+.om-rotulo > div { display: none; }
+.om[data-botones="si"] .om-rotulo { padding: var(--s2) var(--s1) var(--s1); border-radius: var(--r-tarjeta); pointer-events: auto; } .om[data-botones="si"] .om-rotulo > div { display: flex; gap: var(--s1); }
+.om-rotulo button { display: grid; place-items: center; width: var(--toque); height: var(--toque); border-radius: var(--r-control); touch-action: none; transition: background-color var(--rapido), scale var(--largo) var(--resorte); } .om-rotulo button:hover { background: var(--v-hueco); } .om-rotulo button:active { background: var(--v-hueco-2); scale: .92; }
+
+/* ---- hojas: salen de la orilla donde se tocó y dejan ver la escena. Salen ya sólidas: a medio difuminar, su letra se encimaba con la frase de atrás */
+.om-hoja { position: fixed; inset: auto; width: min(calc(330px * var(--e)), 100vw - 44px); max-height: calc(100dvh - 2 * var(--om-orilla) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: 0; border: 0; padding: var(--s3); overflow: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: var(--borde) #0000;
+  border-radius: calc(var(--r-control) + var(--s3)); background: var(--hoja); color: var(--tinta); font: inherit; box-shadow: 0 0 0 1px color-mix(in srgb, var(--raya) 60%, #0000), 0 24px 60px -18px color-mix(in srgb, var(--tema-sombra, #0a1220) 70%, #0000);
+  translate: var(--om-desde) 0; transition: translate var(--om-va) var(--suave), overlay var(--om-va) allow-discrete, display var(--om-va) allow-discrete; }
+.om-hoja[data-lado="izquierda"] { left: calc(env(safe-area-inset-left) + var(--om-orilla)); --om-desde: calc(-100% - 24px); } .om-hoja[data-lado="derecha"] { right: calc(env(safe-area-inset-right) + var(--om-orilla)); --om-desde: calc(100% + 24px); }
+.om-hoja[data-alto="arriba"] { top: calc(env(safe-area-inset-top) + var(--om-orilla)); } .om-hoja[data-alto="abajo"] { bottom: calc(env(safe-area-inset-bottom) + var(--om-orilla)); }
+.om-hoja[open] { translate: 0 0; } @starting-style { .om-hoja[open] { translate: var(--om-desde) 0; } }
+.om-hoja::backdrop { background: rgb(10 18 32 / .42); opacity: 0; transition: opacity .32s, overlay .32s allow-discrete, display .32s allow-discrete; }
+.om-hoja[open]::backdrop { opacity: 1; } @starting-style { .om-hoja[open]::backdrop { opacity: 0; } }
+/* si la hoja sigue más abajo, su orilla se difumina en vez de cortar un renglón; al llegar al final se quita. shortcut: donde no hay scroll() no sale el difuminado, solo la barra */
+.om-hoja::after { content: ""; position: sticky; z-index: 1; bottom: calc(-1 * var(--s3)); display: block; height: calc(56px * var(--e)); margin: calc(-56px * var(--e)) calc(-1 * var(--s3)) 0; background: linear-gradient(#0000, var(--hoja)); pointer-events: none; opacity: 0; animation: om-sigue linear both; animation-timeline: scroll(nearest); }
+@supports not (animation-timeline: scroll()) { .om-hoja::after { animation: none; } }
+@keyframes om-sigue { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* el título y la × se quedan arriba al recorrer la hoja; lo que pasa por debajo se difumina */
+.om-hoja header { position: sticky; z-index: 2; top: calc(-1 * var(--s3)); display: flex; align-items: center; justify-content: space-between; margin: calc(-1 * var(--s3)) calc(-1 * var(--s3)) 0; padding: var(--s3) var(--s3) var(--s2); background: linear-gradient(var(--hoja) calc(100% - var(--s2)), #0000); }
+.om-hoja h2 { margin: 0 0 0 var(--s2); font-size: var(--t-titulo); font-weight: 750; line-height: 1.18; letter-spacing: -.018em; }
+.om .om-cierra { display: grid; place-items: center; width: var(--toque); height: var(--toque); }
+.om-lista { display: grid; gap: var(--s2); }
+.om-lista > button { display: flex; align-items: center; gap: var(--s3); min-height: calc(56px * var(--e)); padding: var(--s2) var(--s4) !important; text-align: left; }
+.om-pie { display: flex; gap: var(--s2); margin-top: var(--s2); } .om-pie > button { flex: 1 1 auto; min-height: var(--toque); padding: 0 var(--s3) !important; font-size: var(--t-chica) !important; }
+
+/* ---- ajustes */
+.om fieldset { position: relative; min-width: 0; margin: 0; border: 0; padding: 0; } .om fieldset + fieldset { margin-top: var(--s2); }
+.om legend { padding: 0 0 var(--s1) var(--s2); font-size: var(--t-chica); color: var(--tinta-2); }
+.om-cuatro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.om-cuatro > label { display: grid; place-items: center; min-height: var(--toque); cursor: pointer; } .om-cuatro input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.om .om-cuatro > label:has(:checked) { background: var(--tinta); color: var(--tinta-reves); box-shadow: none; } .om .om-cuatro > label:has(:checked)::before { display: none; }
+.om-nivel { position: absolute; top: 0; right: var(--s2); margin: 0; font-size: var(--t-chica); font-weight: 500; color: var(--tinta-2); }
+.om-inter { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: var(--toque); padding: 0 var(--s2); border-radius: var(--r-chico); cursor: pointer; } .om-inter > span { flex: 1; } .om-inter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.om-inter i { position: relative; flex: none; width: calc(62px * var(--e)); height: calc(34px * var(--e)); border-radius: 99px; box-shadow: inset 0 0 0 2px var(--borde); font: 700 calc(14px * var(--e))/calc(34px * var(--e)) Inter, sans-serif; transition: background-color var(--om-va), box-shadow var(--om-va); }
+.om-inter i::before { content: ""; position: absolute; top: calc(5px * var(--e)); left: calc(5px * var(--e)); width: calc(24px * var(--e)); height: calc(24px * var(--e)); border-radius: 99px; background: var(--borde); transition: translate var(--om-va) var(--suave), background-color var(--om-va); }
+.om-inter i::after { content: "No"; position: absolute; right: calc(9px * var(--e)); font-style: normal; } .om-inter :checked + i { background: var(--tinta); box-shadow: none; color: var(--tinta-reves); }
+.om-inter :checked + i::before { translate: calc(28px * var(--e)) 0; background: var(--tinta-reves); } .om-inter :checked + i::after { content: "Sí"; right: auto; left: calc(12px * var(--e)); }
+.om-volumen { display: grid; grid-template-columns: 1fr auto; padding: var(--s1) var(--s2) 0; border-radius: var(--r-chico); } .om-volumen output { font-weight: 750; }
+.om-volumen input { grid-column: 1 / -1; width: 100%; height: var(--toque); margin: 0; appearance: none; background: none; cursor: grab; }
+.om-volumen input::-webkit-slider-runnable-track { height: calc(8px * var(--e)); border-radius: 9px; background: linear-gradient(var(--tinta) 0 0) 0 / calc(var(--v) * 100%) no-repeat, var(--hoja-3); } .om-volumen input::-moz-range-track { height: calc(8px * var(--e)); border-radius: 9px; background: linear-gradient(var(--tinta) 0 0) 0 / calc(var(--v) * 100%) no-repeat, var(--hoja-3); }
+.om-volumen input::-webkit-slider-thumb { appearance: none; width: calc(34px * var(--e)); height: calc(26px * var(--e)); margin-top: calc(-9px * var(--e)); border-radius: 99px; background: var(--hoja); border: calc(3px * var(--e)) solid var(--tinta); } .om-volumen input::-moz-range-thumb { width: calc(28px * var(--e)); height: calc(20px * var(--e)); border-radius: 99px; background: var(--hoja); border: calc(3px * var(--e)) solid var(--tinta); }
+
+/* ---- PC y proyector: la columna izquierda se lee y a su pie se decide */
+@media (min-width: 900px) {
+  .om { --om-orilla: calc(16px * var(--e)); --om-columna: min(calc(400px * var(--e)), 34vw); }
+  .om :is(.om-esquina, .om-ajustes) { padding: 0 var(--s4) 0 var(--s3); } .om :is(.om-esquina, .om-ajustes) b { display: inline; }
+  .om-esquina > span { justify-content: flex-start; }
+  .om .om-frase { left: calc(env(safe-area-inset-left) + var(--om-orilla)); right: auto; top: calc(env(safe-area-inset-top) + var(--om-orilla) + var(--toque) + var(--s3)); width: var(--om-columna); max-width: none; font-size: calc(22px * var(--e)); }
+  .om .om-frase > button { gap: var(--s3); padding: var(--s3) var(--s4); min-height: 0; } .om-largo > p { padding: 0 var(--s4); font-size: calc(17px * var(--e)); } .om-frase[data-abierta] .om-largo > p { padding-bottom: var(--s4); }
+  .om .om-decide { right: auto; width: var(--om-columna); }
+  /* Ajustes cabe completo en el proyector: 1080 de alto a 1.65 */
+  .om-inter { min-height: calc(40px * var(--e)); }
+  .om-volumen { grid-template-columns: auto 1fr 5.2em; align-items: center; gap: var(--s3); } .om-volumen input { grid-area: 1 / 2; } .om-volumen output { grid-area: 1 / 3; text-align: right; }
+}
+
+/* con la luz del salón prendida la orilla se marca, igual que .sobre en luz.css */
+.ax[data-luz="prendida"] .om .om-v { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--v-tinta); } .ax[data-tema="oscuro"][data-luz="prendida"] .om-decide.principal > i { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--acento-tinta); }
+
+/* con menos movimiento nada se desliza: solo se difumina, en un cuarto de segundo */
+html[data-movimiento-reducido="si"] .om { --om-va: .25s; --om-difumina: .25s; }
+/* la hoja no viene de la orilla: aparece donde queda. Primero se va lo de arriba y luego entra ella, para que no se encimen letras */
+html[data-movimiento-reducido="si"] .om-hoja { --om-desde: 0px !important; opacity: 0; transition: opacity .12s, overlay .12s allow-discrete, display .12s allow-discrete; } html[data-movimiento-reducido="si"] .om-hoja[open] { opacity: 1; transition: opacity .15s .1s, overlay .25s allow-discrete, display .25s allow-discrete; }
+@starting-style { html[data-movimiento-reducido="si"] .om-hoja[open] { opacity: 0; } }
+html[data-movimiento-reducido="si"] .om > .om-v { transition: opacity .15s .1s, visibility .25s, background-color .25s, color .25s, box-shadow .25s; } html[data-movimiento-reducido="si"] .om:has(.om-hoja[open]) > .om-v { opacity: 0; transition: opacity .1s; }
+html[data-movimiento-reducido="si"] .om .om-decide[data-fuera] { translate: 0 0; }
+html[data-movimiento-reducido="si"] .om :is(.om-inter i::before, .om-rayas .om-ic, .om-rayas i, .om-largo) { transition: opacity .25s, visibility .25s; }
+@media (forced-colors: active) { .om :is(.om-v, .om-hoja, .om-inter i) { border: 2px solid ButtonText; } }

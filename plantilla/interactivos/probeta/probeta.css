@@ -33,3 +33,10 @@
 @media (orientation: landscape) and (min-width: 820px) {
   .t-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
 }
+
+/* en celular nada que se toca mide menos de 44 px (Gato, 27 dic). La hoja común (kit/demo.css) los deja en 40 */
+@media (max-width: 599px) {
+  .laminilla-btn, .vistas button, .conocer-banda button, .pasos-barra, .ficha .recorrido button:not(.cerrar), .pasos.minimizada .pasos-pastilla { min-height: 44px; }
+  .cerrar, .pasos-min { width: 44px; height: 44px; }
+  .escena .ficha { max-height: calc(33vh + 8px); padding-block: 6px; } .ficha .recorrido { margin-right: 6px; } /* lo que crecieron los botones no corta el último renglón ni pega la × a «Siguiente» */
+}
