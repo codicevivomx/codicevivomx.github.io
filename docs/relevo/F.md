@@ -1,12 +1,12 @@
 # Relevo F: muestra, interfaz, laboratorio y personajes
 
-27 dic 2026, noche. La historia completa está en `archivo/F.md` (no se lee al empezar).
+28 dic 2026, madrugada. La historia completa está en `archivo/F.md` (no se lee al empezar).
 
 ## Dónde se trabaja
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `6687f274` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `32426a03` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
