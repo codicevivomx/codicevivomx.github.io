@@ -25,7 +25,10 @@ carro y se desenfoca con el enfoque. El selector va de Dibujo a Realista a Foto.
 - **Microscopio.** La laminilla declara `foto: { fase, porFov: { 4500: {…}, 1800: {…}, 450: {…}, 180: {…} } }` en
   `celulas.js` (una foto por objetivo; a 100× se usa la de 40× si no hay otra). Cada foto es un mosaico
   (`hacer-mosaico.mjs`) con `um` (µm por pixel del original) y `tapiz: true` (se repite en espejo hasta la orilla
-  del trozo de muestra, que es la misma del dibujo).
+  del trozo de muestra, que es la misma del dibujo). El espejo se nota: si la foto llena el campo, declara también
+  `tope: [x, y]` (µm que se mueve a cada lado sin que salga; mitad de la foto menos medio campo) y `entrada: [x, y]`
+  (dónde se entra, sin manchas enfrente). Si no lo llena, ese objetivo va en `null` y quedan Dibujo y Realista.
+  `demo.js` los aplica al carro y `revisar:encontrar` los comprueba.
 - **Escala a la vista.** `um` sale de la barra de la foto (se mide en pixeles) o, si no hay barra, de una
   estructura de tamaño conocido (glóbulo rojo 7.5 µm, núcleo, estoma). `fotos/creditos.json` lleva `um`,
   `um_evidencia` (cómo se midió; «estimada, verificar» si no hubo barra) y `en_el_campo` (en qué objetivos se usa).

@@ -14,6 +14,7 @@ export const MIN = { mancha: 8, linea: 0.6 };   // px CSS: una bolita de menos d
 export const DISTINTO = 12;         // diferencia de color (ΔE de CIELAB) entre el punto y lo que lo rodea, ya al tamaño del celular
 const ORILLA = 4;                   // en una foto, cuántas veces más varía el color del lado con células que del lado vacío
 const RESALTA = 0.75;               // y una raya, además, se marca más que tres cuartas partes de su foto: ahí todo tiene grano
+const NEGRO = 22, MANCHA = 0.001;   // luminosidad de «casi negro» y qué parte del campo puede cubrir al entrar (los núcleos teñidos son oscuros, pero chicos)
 const DENTRO = 0.8;                 // parte del radio del campo hasta donde el punto se ve sin pegarse a la orilla
 const PUNTOS = 3, LETRAS = 60;      // mínimo de puntos por muestra; máximo de letras por pregunta
 const FORMA = { nucleo: "mancha", burbuja: "mancha", celula: "mancha", estoma: "mancha", pared: "linea", poro: "linea", orilla: "borde" };   // el borde no tiene grueso: solo se comprueba que esté
@@ -25,7 +26,8 @@ const girar = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) +
 const mediana = (l) => l.slice().sort((a, b) => a - b)[l.length >> 1];
 
 /** qué tan lejos queda el punto del último lugar a donde llega el carro (0 = se puede centrar), en µm */
-export function lejosDelCarro([x, y], m, tejido) {
+export function lejosDelCarro([x, y], m, tejido, foto = null) {
+  if (foto?.tope) return Math.hypot(Math.max(0, Math.abs(x) - foto.tope[0]), Math.max(0, Math.abs(y) - foto.tope[1]));   // la foto trae su propio tope
   const L = m.limite || { rx: tejido.rx * 0.7, ry: tejido.ry * 0.7 }, [qx, qy] = girar(x, y, -(m.giro || 0));   // el mismo tope que limitarCarro (demo.js)
   if (Math.hypot(qx / L.rx, qy / L.ry) <= 1) return 0;
   let d = Infinity;
@@ -76,6 +78,25 @@ export function contraste(foto, [x, y], mide, forma, fov) {
   return mejor;
 }
 
+/** parte del campo tapada por algo casi negro cuando el centro está en ese punto (una mancha de la foto) */
+export function manchado(foto, [x, y], fov) {
+  const s = LADO / fov, cx = foto.w / 2 + x * s, cy = foto.h / 2 + y * s, R = LADO / 2; let n = 0, negros = 0;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (Math.hypot(i, j) <= R) { n++; if (foto.en(Math.floor(cx + i), Math.floor(cy + j))[0] < NEGRO) negros++; }
+  return negros / n;
+}
+/** fotos con «tope»: moviéndose hasta ahí no se ve el espejo, se entra dentro del tope y sin una mancha negra enfrente. @returns {string[]} */
+export function revisarTopes(id, m, fotoDe, ffmpeg = true) {
+  const mal = [];
+  for (const [aum, fov] of Object.entries(CAMPO)) {
+    const f = m.foto?.porFov?.[fov]; if (!f?.tope) continue;
+    const { w, h } = JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), dice = (t) => mal.push(`${id} · foto a ${aum}×: ${t}`);
+    [w, h].forEach((l, i) => { const pasa = f.tope[i] + fov / 2 - l * f.um / 2; if (pasa > 0) dice(`con ese tope se ve el espejo ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
+    if (!f.entrada || f.entrada.some((v, i) => Math.abs(v) > f.tope[i])) dice("«entrada» falta o queda fuera del tope");
+    else if (ffmpeg) { const p = manchado(fotoChica(f, fov), f.entrada, fov); if (p > MANCHA) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${MANCHA * 100} %)`); }
+  }
+  return mal;
+}
+
 /** de qué contraste para arriba está el cuarto más marcado de la foto (rejilla de unos 300 lugares) */
 function marcado(foto, fov) {
   if (foto.marcado) return foto.marcado;
@@ -113,7 +134,7 @@ export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true
     if (!forma) { mal(`«es: ${q.es}» no está entre lo que se sabe comprobar (${Object.keys(FORMA).join(", ")})`); continue; }
     if (!fov) { mal(`no hay objetivo de ${q.aumento}×`); continue; }
     if (q.en?.length !== 2 || !q.en.every(Number.isFinite) || (forma !== "borde" && !(q.mide_um > 0))) { mal("faltan «en» o «mide_um»"); continue; }
-    const [x, y] = q.en, px = q.mide_um * LADO / fov, lejos = lejosDelCarro(q.en, m, tejido) - fov / 2 * DENTRO;
+    const [x, y] = q.en, px = q.mide_um * LADO / fov, lejos = lejosDelCarro(q.en, m, tejido, q.vista === "foto" ? fotoDe(m, fov) : null) - fov / 2 * DENTRO;
     if (lejos > 0) mal(`a ${q.aumento}× el carro no lo deja llegar al campo (le faltan ${Math.round(lejos)} µm)`);
     if (px < MIN[forma]) mal(`a ${q.aumento}× mide ${px.toFixed(1)} px en un celular de 360; hacen falta ${MIN[forma]}`);
     let nota = "";
@@ -164,7 +185,7 @@ export async function revisar({ id, dir, C }, salida = {}) {
     if (!E[x]) { if (PENDIENTES.includes(x)) di(`${x}: muestra de antes, todavía sin mapa`, { sinDato: true }); else di(`${x}: muestra sin «encontrar»`); continue; }
     if (PENDIENTES.includes(x)) di(`${x}: ya trae su mapa; quítala de PENDIENTES`);
     const r = revisarMuestra(x, E[x], { ...M, m: M.muestra(x), ffmpeg });
-    for (const f of r.fallas) di(f);
+    for (const f of [...r.fallas, ...revisarTopes(x, M.muestra(x), M.fotoDe, ffmpeg)]) di(f);
     if (r.sinMedir) di(`${x}: ${r.sinMedir} puntos de foto sin medir (no hay ffmpeg en esta máquina)`, { sinDato: true });
     (salida.medidas ||= []).push(...r.medidas);
   }
