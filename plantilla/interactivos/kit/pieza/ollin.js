@@ -57,9 +57,13 @@ export const conOllin = ({ modulos, calibracion = {}, semilla = 1, dtMs, aparte 
   }
   contar(); seguir();
   const inicio = cosas.some((/** @type {any} */ c) => c.trae && de[c.id]) ? M.guardar() : ""; let antes_s = 0;      // lo que se echó, se disolvió o se evaporó vuelve a su lugar
+  /** otro estado de la mesa sin que el reloj de la práctica brinque @param {string[]} T uno por mundo */
+  const poner = (T) => { const t = M.t_s; T.forEach((x, k) => MUNDOS[k].cargar(x)); antes_s += t - M.t_s; for (const x of SIGUE) x.dado = NaN; contar(); seguir(); };
   return {
     nombre: "Ollin", M, /** el mundo «aparte» */ F, control: contar, paso(/** @type {number} */ ms) { M.cuadro(ms); seguir(); F?.cuadro(ms); },
     reinicio() { if (!inicio) return; antes_s += M.t_s; M.cargar(inicio); for (const x of SIGUE) x.dado = NaN; contar(); seguir(); },
+    /** la mesa como está. De la bitácora, solo lo que falta por hacer («iBit» es por cuál va): lo ya hecho crece con cada movimiento y solo sirve para repetir una falla */
+    guarda: () => MUNDOS.map((W) => { const o = JSON.parse(W.guardar()); return { ...o, bitacora: o.bitacora.slice(o.iBit), iBit: 0 }; }), recuerda(/** @type {any[]} */ x) { poner(x.map((o) => JSON.stringify(o))); },
     estado() { return Object.assign(/** @type {Record<string, any>} */ ({ __t: (antes_s + M.t_s) * 1000 }), lecturas()); },
   };
 };

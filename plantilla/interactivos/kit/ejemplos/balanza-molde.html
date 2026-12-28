@@ -29,6 +29,7 @@ import { conTlahcuilo } from "../pieza/tlahcuilo.js";
 import { conMaitl } from "../pieza/maitl.js";
 import { conOllin } from "../pieza/ollin.js";
 import { conPractica } from "../pieza/practica.js";
+import { conSeguir } from "../pieza/seguir.js";
 import { conMano } from "../pieza/mano.js";
 import { conLleva } from "../pieza/lleva.js";
 import { conBalanza } from "../pieza/balanza.js";
@@ -70,7 +71,7 @@ const datos = {
   ],
 };
 crearPieza({ id: "balanza-molde", datos, motores: [conTlahcuilo({ ...niveles, niveles: Object.fromEntries(Object.entries(niveles.niveles).map(([k, v]) => [k, { ...v, archivo: DE + v.archivo }])) }, { alArmar: dorado }),
-  conMaitl(tacto), conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conLectura(), conMano(tacto), conLleva(), conBalanza()] });
+  conMaitl(tacto), conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conPractica(), conSeguir(), conLectura(), conMano(tacto), conLleva(), conBalanza()] });
 </script>
 </body>
 </html>

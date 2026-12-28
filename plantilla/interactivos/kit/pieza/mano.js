@@ -174,6 +174,17 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
       for (const id of IDS) if (id !== con) { aCasa(id); M.sincronizar(id, { motivo: "reinicio" }); }
       TL().pedir();
     },
+    /** dónde quedó cada cosa: sobre qué, y a qué distancia de su centro, porque un platillo se mueve */
+    guarda() { if (!M) return undefined; const L = superficies(); return Object.fromEntries(IDS.map((id) => { const o = M.nucleo.objeto(id), s = L.find((/** @type {any} */ x) => x.id === o.sobre); return [id, { sobre: s?.id || null, en: [o.x - (s?.x || 0), s ? 0 : o.y, o.z - (s?.z || 0)] }]; })); },
+    recuerda(/** @type {any} */ q) {
+      if (!M) return; const L = superficies();
+      for (const id of IDS) {      // desde su casa, donde ya se sabe cómo queda parado, hasta su lugar
+        const g = q[id], s = L.find((/** @type {any} */ x) => x.id === g?.sobre); if (!g || (g.sobre && !s)) continue;
+        aCasa(id); M.sincronizar(id, { motivo: "reinicio" }); const o = M.nucleo.objeto(id), n = nodo(D.objetos[id].nodo), p = n.getWorldPosition(new THREE.Vector3());
+        p.x += (s?.x || 0) + g.en[0] - o.x; p.y += (s?.y || 0) + g.en[1] - o.y; p.z += (s?.z || 0) + g.en[2] - o.z; n.position.copy(n.parent ? n.parent.worldToLocal(p) : p); M.sincronizar(id, { motivo: "reinicio" });
+      }
+      TL().pedir();
+    },
     revisar: () => [...problemas, ...(MANO && MANO.modelo() !== modelo ? [`la mano «${modelo}» no está registrada o no cargó`] : [])].map((x) => `mano: ${x}`),
   };
 };

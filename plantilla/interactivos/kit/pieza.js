@@ -5,7 +5,7 @@
 //
 // Cada motor entra por su conector (kit/pieza/<motor>.js) y la pieza importa solo los que usa: una actividad de tarjetas no baja three.
 // Un conector es una función (P) => { nombre, y lo que necesite de: estado(), poner(id, v, motivo), control(c), tope(id), accion(id), evaluar(s, nuevo),
-// momento(m), pausa(si), reinicio(), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
+// momento(m), pausa(si), reinicio(), guarda(), recuerda(x) (kit/pieza/seguir.js), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
 //
 // Ganchos de la página: [data-accion="<id>"] botones · [data-lectura="<id>"] textos que cambian · input[data-control="<id>"] deslizadores ·
 // #lienzo #cargando #nivel-sel #nivel-estado (Tlahcuilo) · #pasos y lo de adentro (Guíame) · #barra (cuaderno y Ajustes) · #aviso.
@@ -21,7 +21,7 @@ import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "seguir", "marca", "lectura", "lleva", "balanza", "minijuegos", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
 /** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
 const NADA = 5e-5;
 export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => {

@@ -107,7 +107,9 @@ export const conLectura = () => (/** @type {any} */ P) => {
     conectar() { escala = Object.values(P.motores).find((/** @type {any} */ c) => c.enEscala); },
     estado: () => ({ ...guardado, ...fallas }),
     reinicio() { for (const o of [guardado, fallas]) for (const k of Object.keys(o)) delete o[k]; primera = true; },
-    alEntrar(/** @type {any} */ v) { lee = v.lee || null; estado = "lee"; veces = 0; alcance = 0; lejos = false; pintado = ""; clearTimeout(rep); if (lee) P.poner(lee.control, lee.empieza ?? V[lee.control].min, "reinicio"); caja.hidden = !lee; },
+    guarda: () => ({ guardado: { ...guardado }, fallas: { ...fallas } }), recuerda(/** @type {any} */ x) { Object.assign(guardado, x.guardado); Object.assign(fallas, x.fallas); primera = !Object.keys(guardado).length; },
+    /** ya: regresa a una lectura a medias; la cinta se queda donde la dejó */
+    alEntrar(/** @type {any} */ v, /** @type {string} */ _id, /** @type {boolean} */ ya) { lee = v.lee || null; estado = "lee"; veces = 0; alcance = 0; lejos = false; pintado = ""; clearTimeout(rep); if (lee && !ya) P.poner(lee.control, lee.empieza ?? V[lee.control].min, "reinicio"); caja.hidden = !lee; },
     /** lo que dice el paso mientras se lee; null: lo que trae escrito */
     dice(/** @type {any} */ v) {
       if (!v.lee) return null;

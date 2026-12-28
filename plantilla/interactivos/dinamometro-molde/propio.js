@@ -168,7 +168,11 @@ export default (/** @type {any} */ P) => {
   }
 
   return {
-    nombre: "propio", pon, base, px, OBJ, BRAZOS, enPesita, largoPx,
+    nombre: "propio",
+    /** si el resorte ya topó, sigue topado; y cada cosa aparece en su lugar, sin volar hasta ahí */
+    guarda: () => ({ topo }), recuerda(/** @type {any} */ x) { topo = !!x.topo; for (const id of Object.keys(OBJ)) Object.assign(O[id], { lugar: lugarDe(id), de: null }); },
+    reinicio() { topo = false; lleva = null; },
+    pon, base, px, OBJ, BRAZOS, enPesita, largoPx,
     /** qué hay por delante de lo que se lleva (para la prueba): nada debe taparlo */
     tapan() { if (!lleva) return null; const c = TL().camara, n = nodoDe(lleva.que), alto = altoDe(lleva.que), suyo = (/** @type {any} */ o) => { for (; o; o = o.parent) if (o === n) return true; return false; }, S = new Set(), ojo = c.getWorldPosition(new THREE.Vector3());
       for (const y of [0.1, 0.5, 0.8]) { const p = n.getWorldPosition(new THREE.Vector3()); p.y += alto * y; const R = new THREE.Raycaster(ojo, p.clone().sub(ojo).normalize(), 0.01, p.distanceTo(ojo)); for (const h of R.intersectObject(TL().escena, true)) if (h.object.visible && !suyo(h.object)) S.add(h.object.name || h.object.type); }

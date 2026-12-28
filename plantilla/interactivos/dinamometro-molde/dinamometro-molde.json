@@ -36,6 +36,7 @@
     },
     {
       "id": "jalon_N",
+      "al_recargar": "inicial",
       "nombre": "cuánto jalas del gancho",
       "unidad": "N",
       "inicial": 0,
@@ -106,6 +107,7 @@
     },
     {
       "id": "en_mano",
+      "al_recargar": "inicial",
       "inicial": 0,
       "min": 0,
       "max": 1

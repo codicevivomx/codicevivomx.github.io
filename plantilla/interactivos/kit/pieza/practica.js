@@ -21,13 +21,15 @@
 //   "al_salir": [{ "si": "abs(cero_mm) > 1", "ve_a": "quita" }]                                    al terminarlo, en vez del siguiente
 // Un desvío termina con "ve_a": otro desvío, un paso de la guía (se repite desde ahí; lo que ya predijo se queda) o "regresa" (a donde estaba).
 //
-// Avisa a los demás conectores, si los tienen: alEntrar(v, id) antes de escribir el paso, dice(v, s) si quiere cambiar lo escrito, boton(v) si el botón es suyo, alPaso(v, id) al entrar a un paso, alTexto() cuando cambia lo escrito (el hueco para dibujar es otro).
+// Con conSeguir() (kit/pieza/seguir.js), al recargar pregunta si sigue donde se quedó; esa pregunta es un paso más, sin número: «seguir».
+//
+// Avisa a los demás conectores, si los tienen: alEntrar(v, id, ya) antes de escribir el paso, dice(v, s) si quiere cambiar lo escrito, boton(v) si el botón es suyo, alPaso(v, id) al entrar a un paso, alTexto() cuando cambia lo escrito (el hueco para dibujar es otro).
 import { compilar } from "../condicion.js";
 import { crearTlamatini } from "../guiame.js";
 import { alTocar } from "./marca.js";
 import { hojaDe, redondo } from "./hoja.js";
 
-const CALMA_MS = 3600, AVISO_MS = 2600, GUARDA_MS = 450, TARDA_MS = 10000;      // «Guardando…» se alcanza a leer aunque sea rápido · si tarda más, se dice y se puede intentar otra vez
+const PREGUNTA = "Hay una práctica sin terminar", CALMA_MS = 3600, AVISO_MS = 2600, GUARDA_MS = 450, TARDA_MS = 10000;      // «Guardando…» se alcanza a leer aunque sea rápido · si tarda más, se dice y se puede intentar otra vez
 
 export const conPractica = () => (/** @type {any} */ P) => {
   const D = P.datos, PR = D.tlamatini?.predicciones || [], app = P.$("app"), problemas = /** @type {string[]} */ ([]);
@@ -38,7 +40,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
   const entiende = (/** @type {string} */ t, /** @type {string} */ donde) => { const f = compilar(t); if (!f) problemas.push(`${donde}: no se entiende «${t}»`); return f; };
   const lee = (/** @type {any} */ v, /** @type {string} */ id) => ({ ...v, f: v.se_cumple ? entiende(v.se_cumple, id) : null, sale: v.boton_si ? entiende(v.boton_si, id) : null, textos: (v.textos || []).map((/** @type {any} */ x) => ({ ...x, f: entiende(x.si, id) })), ...Object.fromEntries(["desvia", "al_salir"].map((k) => [k, (v[k] || []).map((/** @type {any} */ x) => ({ ...x, f: entiende(x.si, id), desde: 0 }))])) });
 
-  const hechos = new Set(), salio = /** @type {Record<string, any>} */ ({});
+  const hechos = new Set(), salio = /** @type {Record<string, any>} */ ({}), /** cómo estaba todo al comparar cada predicción */ vio = /** @type {Record<string, any>} */ ({});
   const GUIA = Object.fromEntries((D.guia || []).map((/** @type {any} */ g) => [g.id, lee(g, g.id)]));
   const LISTA = T.conPasos((D.guia || []).map((/** @type {any} */ g) => ({ id: g.id, hecho: () => hechos.has(g.id) }))).map((/** @type {any} */ x) => {
     const p = x.tlamatini && PR.find((/** @type {any} */ q) => x.id === `${x.tlamatini}_${q.id}`);
@@ -49,6 +51,10 @@ export const conPractica = () => (/** @type {any} */ P) => {
   const GUIADOS = LISTA.length; for (const d of D.desvios || []) LISTA.push({ motor: { id: d.id }, id: d.id, p: null, v: lee(d, d.id) });
   for (const d of D.instrumentos || []) LISTA.push({ motor: { id: `conoce_${d.id}` }, id: `conoce_${d.id}`, p: null, v: { ...lee({}, d.id), ...d.paso, presenta: d.id, titulo: d.titulo, texto: d.texto, vista: d.vista, boton: "Seguir", ve_a: "regresa" } });
   const FORMULA = Object.fromEntries(PR.filter((/** @type {any} */ p) => p.marca).map((/** @type {any} */ p) => [p.id, entiende(p.resultado, `predicción ${p.id}`)]));
+
+  /** la pregunta al recargar. Solo entra a la lista con conSeguir() */
+  const RETOMA = { motor: { id: "seguir" }, id: "seguir", p: null, v: /** @type {any} */ ({ ...lee({}, "seguir"), retoma: true, titulo: PREGUNTA, boton: "Seguir", boton_2: "Empezar de nuevo" }) };
+  /** a dónde regresa «Seguir» */ let pendiente = /** @type {{ n: number, ya: boolean, directo: boolean } | null} */ (null);
 
   let i = 0, desde = 0, dicho = "", huboCalma = false, salioBoton = false, reloj = 0, vista = "", vuelve = 0, deDonde = 0, aMedias = false;
   /** la hoja: "" (sin guardar), "guardando", "guardada" o "fallo", con su motivo */
@@ -72,13 +78,13 @@ export const conPractica = () => (/** @type {any} */ P) => {
     const o = actual().v.opciones || []; caja.hidden = !o.length;
     caja.replaceChildren(...o.map((/** @type {string} */ t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; alTocar(b, () => responder(t)); return b; }));
   }
-  /** ya: regresa a un paso que dejó a medias; nada de lo que hizo se mueve ni se vuelve a comparar */
-  function entra(/** @type {number} */ n, ya = false) {
-    const nuevo = pregunta("antes", LISTA[n].v); if (nuevo) { conoce(nuevo, n, ya); return; }      // primero se presenta lo que va a usar
+  /** ya: regresa a un paso que dejó a medias; nada de lo que hizo se mueve ni se vuelve a comparar · directo: sin presentar el instrumento, porque ya lo estaba usando */
+  function entra(/** @type {number} */ n, ya = false, directo = false) {
+    const nuevo = directo ? null : pregunta("antes", LISTA[n].v); if (nuevo) { conoce(nuevo, n, ya); return; }      // primero se presenta lo que va a usar
     i = n; desde = 0; salioBoton = false; const { v, motor, p } = actual(); for (const x of v.desvia) x.desde = 0;
-    if (!ya) pon(v.al_empezar); avisar("alEntrar", v, actual().id);
+    if (!ya) pon(v.al_empezar); avisar("alEntrar", v, actual().id, ya);
     if (motor.tlamatini === "compara" && !ya) {                                  // se compara aquí y una sola vez: lo que se mueva después ya no cambia lo que pasó
-      const s = P.estado(); motor.hecho(s);
+      const s = P.estado(); motor.hecho(s); vio[p.id] = Object.fromEntries(Object.entries(s).filter(([, x]) => typeof x !== "number" || Number.isFinite(x)));
       if (p.marca) { const cada = p.cada || 1, r = +FORMULA[p.id]?.(s); salio[`salio_${p.id}`] = r; salio[`lejos_${p.id}`] = Math.abs(redondo(r, cada) - redondo(s[p.marca], cada)); salio[`arriba_${p.id}`] = redondo(s[p.marca], cada) > redondo(r, cada); }
       else salio[`acerto_${p.id}`] = T.resultado(p.id)?.coincide === true;
     }
@@ -103,7 +109,26 @@ export const conPractica = () => (/** @type {any} */ P) => {
   }
   /** @param {any} valor */
   function responder(valor) { const a = actual(); if (a.motor.tlamatini !== "predice") return false; a.motor.responder(null, valor); sigue(); return true; }
-  function otraVez() { hechos.clear(); T.olvidar(); for (const k of Object.keys(salio)) delete salio[k]; huboCalma = false; hoja = motivo = dicho = ""; intento++; enCamino = null; i = 0; P.reiniciar(); entra(0); }
+  function otraVez() { hechos.clear(); T.olvidar(); for (const o of [salio, vio]) for (const k of Object.keys(o)) delete o[k]; pendiente = null; huboCalma = false; hoja = motivo = dicho = ""; intento++; enCamino = null; i = 0; P.reiniciar(); entra(0); }
+
+  /** para seguir después: en qué paso va y lo que ya hizo. null: no hay nada que seguir; undefined: todavía no contesta si sigue */
+  function guarda() {
+    const a = actual(), conoce = !!a.v.presenta; if (a === RETOMA) return undefined;
+    if (hoja === "guardada" || !LISTA.slice(0, GUIADOS).some((x) => hechos.has(x.id)) || (i === GUIADOS - 1 && a.v.boton_hace !== "guardar")) return null;
+    const dijo = Object.fromEntries(PR.map((/** @type {any} */ p) => [p.id, T.prediccion(p.id)]).filter(([, x]) => x !== null));
+    return { paso: conoce ? LISTA[deDonde].id : a.id, ya: conoce ? aMedias : true, directo: !conoce, vuelve: LISTA[vuelve].id, hechos: [...hechos], salio: { ...salio }, dijo, vio: { ...vio }, calma: huboCalma };
+  }
+  /** todo como lo dejó, y la pregunta. Lo que predijo y lo que pasó se le vuelve a decir al motor, tal cual @param {any} g */
+  function recuerda(g) {
+    const donde = (/** @type {string} */ id) => { const n = LISTA.findIndex((x) => x.id === id); if (n < 0) throw new Error(`ya no hay un paso «${id}»`); return n; };
+    pendiente = { n: donde(g.paso), ya: g.ya, directo: g.directo }; vuelve = donde(g.vuelve); huboCalma = !!g.calma;
+    for (const x of g.hechos) hechos.add(x); Object.assign(salio, g.salio); Object.assign(vio, g.vio);
+    for (const x of LISTA) if (x.motor.tlamatini === "predice" && x.p.id in g.dijo) x.motor.responder(null, g.dijo[x.p.id]);
+    for (const x of LISTA) if (x.motor.tlamatini === "compara" && vio[x.p.id]) x.motor.hecho(vio[x.p.id]);
+    Object.assign(RETOMA.v, { vista: LISTA[pendiente.n].v.vista, texto: `Va en el paso ${(pendiente.n < GUIADOS ? pendiente.n : vuelve) + 1} de ${GUIADOS}. Si no es tuya, empieza de nuevo.` });
+    entra(LISTA.indexOf(RETOMA));
+  }
+  function retoma() { if (!pendiente) return; const { n, ya, directo } = pendiente; pendiente = null; entra(n, ya, directo); }
 
   async function guardar() {
     const C = P.motores.Amatl?.C, nota = P.$("aviso"); if (!C || hoja === "guardando" || hoja === "guardada") return;
@@ -121,7 +146,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
       if (nota && este === intento) { clearTimeout(reloj); verde(); delete nota.dataset.ver; nota.textContent = ""; }      // el motivo ya está arriba y ahí se queda: no se dice dos veces
     } catch (err) { console.warn("guardar la hoja:", err); await minimo; queda("fallo", "No se pudo guardar. Inténtalo otra vez."); }
   }
-  alTocar(P.$("sigue"), () => { const v = actual().v; if (!salioBoton) return; if (v.boton_hace === "guardar") guardar(); else if (!pregunta("boton", v)) sigue(); });
+  alTocar(P.$("sigue"), () => { const v = actual().v; if (!salioBoton) return; if (v.retoma) retoma(); else if (v.boton_hace === "guardar") guardar(); else if (!pregunta("boton", v)) sigue(); });
   alTocar(P.$("sigue2"), otraVez);
 
   // el aviso: se ve un rato y se va. «Guardado» no tapa nada: lo dice el botón del cuaderno, que se pone verde
@@ -135,7 +160,8 @@ export const conPractica = () => (/** @type {any} */ P) => {
   }).observe(nota, { childList: true });
 
   return {
-    nombre: "Tlamatini", T, LISTA, GUIADOS, responder, sigue, irA, conoce, guardar, otraVez, get hoja() { return hoja; },
+    nombre: "Tlamatini", T, LISTA, GUIADOS, PREGUNTA, responder, sigue, irA, conoce, guardar, otraVez, guarda, recuerda, retoma,
+    conectar() { if (P.motores.seguir) LISTA.push(RETOMA); }, get hoja() { return hoja; },
     get v() { return actual().v; }, get id() { return actual().id; }, /** desde dónde se mira (cuerpo.vistas) */ get vista() { return vista; }, get prediccion() { return actual().p; },
     pasoActual: () => actual().v.titulo, pasoId: () => actual().id, urge: () => true,
     /** una ayuda corta en el lugar del texto; el siguiente cambio del paso la quita @param {string} t */
@@ -152,7 +178,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
       if (!v.f(s)) { desde = 0; return; }
       desde ||= t; if (t - desde >= (v.reposo_ms || 0)) sigue();
     },
-    abre() { app.dataset.listo = "si"; entra(0); },
+    abre() { app.dataset.listo = "si"; if (!P.motores.seguir?.retoma()) entra(0); },
     revisar: () => [...problemas, ...(D.instrumentos?.length && !P.motores.presenta ? ["hay \"instrumentos\" y falta conPresenta()"] : []), ...T.faltan, ...T.sinEntender].map((x) => `Tlamatini: ${x}`),
   };
 };
