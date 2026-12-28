@@ -1,0 +1,44 @@
+/* INTERFAZ DE AMOXTLI 1.3.0 · LUZ. Va después de ayudante.css. Quien no la enlaza se queda como en la 1.2.1.
+   En lo oscuro el vidrio se dibuja con luz; en lo claro, con sombra. La luz viene de arriba a la izquierda, igual que en --v-luz oscuro y --acento-luz. */
+
+/* 1 · escena clara. Cada pieza da sus dos colores (--tema-sombra y --tema-velo) en el mismo elemento que lleva .ax; si no los da, quedan estos */
+.ax {
+  --tema-sombra: #1d2f50; --tema-velo: #eef3f9;
+  --v-luz: linear-gradient(148deg, color-mix(in srgb, var(--tema-sombra) 0%, #0000), color-mix(in srgb, var(--tema-sombra) 6%, #0000) 20%, color-mix(in srgb, var(--tema-sombra) 74%, #0000) 40%, color-mix(in srgb, var(--tema-sombra) 92%, #0000));
+  --v-sombra: inset 1.5px 2px 1px #fff, inset -2px -3px 5px -1px color-mix(in srgb, var(--tema-sombra) 44%, #0000), 1px 1px 2px color-mix(in srgb, var(--tema-sombra) 18%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000);
+  --v-dedo: color-mix(in srgb, var(--tema-sombra) 46%, #0000); --v-mezcla: multiply; --v-encima: .22;
+}
+.ax[data-tema="oscuro"], .ax [data-tema="oscuro"] { --tema-sombra: #0a1220; --tema-velo: #0a1220; --v-dedo: #ffffffb3; --v-mezcla: soft-light; --v-encima: .75; }
+/* en pantallas de un punto por píxel, 1.5 px se vuelve 1 y la orilla clara se pierde */
+@media (max-resolution: 1.4dppx) { .ax:not([data-tema="oscuro"]) .sobre:not(.ayudante, [aria-busy="true"])::before { border-width: 2px; } }
+/* en proyector la orilla crece con todo lo demás: 2.5 px, o 2 si la pantalla es de un punto por píxel. 1.55 y no 1.5: el navegador recorta a puntos enteros y se quedaba en 2 */
+.ax[data-tamano="proyector"] .sobre:not([aria-busy="true"])::before { border-width: calc(1.55px * var(--e)); }
+
+/* 2 · velo detrás del texto: del color del tema, en ocho pasos para que no se vea dónde acaba. --hacia dice a qué lado se pierde */
+.velo { position: absolute; pointer-events: none; background: linear-gradient(var(--hacia, to bottom), var(--tema-velo) 34%, color-mix(in srgb, var(--tema-velo) 90%, #0000) 46%, color-mix(in srgb, var(--tema-velo) 74%, #0000) 56%, color-mix(in srgb, var(--tema-velo) 52%, #0000) 66%, color-mix(in srgb, var(--tema-velo) 31%, #0000) 76%, color-mix(in srgb, var(--tema-velo) 14%, #0000) 86%, color-mix(in srgb, var(--tema-velo) 4%, #0000) 94%, #0000); }
+
+/* 3 · tocado: en lo claro la luz no se nota, así que el dedo deja sombra */
+.ax .boton:not(.principal)::after { background: radial-gradient(circle at var(--x, 50%) var(--y, 0%), var(--v-dedo), #0000 72%); mix-blend-mode: var(--v-mezcla); }
+.ax .boton:is(:hover, .es-encima):not(.principal, :active, .es-presionada)::after { opacity: var(--v-encima); }      /* el ratón que solo pasa no mancha el botón claro */
+/* elegido: sin la luz interior, que dejaba un filo claro. Apagado: plano */
+.ax .boton.sobre[aria-pressed="true"] { box-shadow: 4px 10px 22px -14px color-mix(in srgb, var(--tema-sombra) 80%, #0000); }
+.ax .boton.sobre:disabled { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 45%, #0000); }
+
+/* 4 · estados de un botón. Cada uno trae color, figura y palabra: bien, triángulo, octágono o eslabón roto */
+.ax .boton[data-estado]:not(.ayudante, [aria-busy="true"])::before { display: none; }
+.ax .boton[data-estado="logrado"]:not(.ayudante) { background: var(--bien-suave); color: var(--tinta); box-shadow: inset 0 0 0 calc(2.5px * var(--e)) var(--bien); }
+.ax .boton[data-estado="logrado"]:not(.ayudante) .ic { color: var(--bien); }
+.ax .boton[data-estado="cuidado"] { background: var(--ojo); color: #0d1015; box-shadow: inset 0 0 0 calc(2px * var(--e)) #0d1015; }
+.ax .boton[data-estado="peligro"] { background: #a80d27; color: #fff; box-shadow: inset 0 0 0 calc(2px * var(--e)) #fff, 0 0 0 calc(1.5px * var(--e)) #a80d27; }
+.ax .boton[data-estado="error"] { background: var(--hoja); color: var(--tinta); box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--tinta); }
+/* aviso de error: algo de la página falló. Tinta, no rojo: el alumno no hizo nada mal */
+.aviso.error { --c: var(--tinta); --ct: var(--tinta-reves); box-shadow: inset 0 0 0 2px var(--tinta), var(--v-sombra); }
+
+/* 5 · proyector con la luz del salón prendida: sin transparencias ni grises, trazos más gruesos */
+.ax[data-luz="prendida"], .ax[data-luz="prendida"] [data-tema] { --v-cuerpo: var(--v-lleno); --v-denso: var(--v-lleno); --v-desenfoque: 0px; --tinta-2: var(--tinta); --v-tinta-2: var(--v-tinta); --borde: var(--tinta); --raya: var(--tinta); --peso: 750; --trazo: 2.5; }
+.ax[data-luz="prendida"] .sobre:not(.ayudante, [data-estado]) { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--v-tinta); }
+/* en lo oscuro el filo de luz se borra: el ayudante y el azul ganan un aro blanco. El azul es el mismo */
+.ax[data-tema="oscuro"][data-luz="prendida"] :is(.ayudante:not([data-estado="logrado"]), .boton.principal) { box-shadow: inset 0 0 0 calc(2px * var(--e)) #fff; }
+
+/* 6 · al cambiar de lugar, el vidrio cambia dentro del fundido de la escena. Al oprimir manda la respuesta rápida de piezas.css, y la transición que ponga cada pieza gana siempre */
+.ax :where(.sobre:not(:active, .es-presionada)) { transition: scale var(--largo) var(--resorte), opacity var(--rapido), background-color var(--normal), color var(--normal), box-shadow var(--normal); }

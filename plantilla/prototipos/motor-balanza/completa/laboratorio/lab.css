@@ -1,0 +1,25 @@
+/* El laboratorio: seis letreros con su línea y «Rápido». Como en laboratorio-corregido de la Galería */
+/* entre un cuarto y otro: la última imagen, desenfocada */ #lab-foto { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 19; background: #c3cfde; pointer-events: none; will-change: opacity; } #lab-foto[hidden] { display: none; }
+#lab-mesas { position: absolute; inset: 0; pointer-events: none; } #lab-mesas[hidden] { display: none; } #lab-mesas > * { pointer-events: auto; }
+#lab-hilos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none !important; } #lab-hilos path { stroke: #1d2c44; stroke-width: calc(2.25px * var(--e, 1)); fill: none; } #lab-hilos circle { fill: #16243a; stroke: #fff; stroke-width: calc(2px * var(--e, 1)); }
+.cara .mesa-l.boton { position: absolute; left: 0; top: 0; width: auto; min-height: calc(44px * var(--e, 1)); padding: 0 calc(15px * var(--e, 1)); font: 650 calc(16px * var(--e, 1))/1.1 Inter, system-ui, sans-serif; white-space: nowrap; border-radius: calc(14px * var(--e, 1)); }
+.cara .mesa-l[data-pronto] { color: #33445c; }
+#lab-mesas .rapido { position: absolute; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; justify-items: start; gap: 8px; pointer-events: none; } #lab-mesas .rapido h2 { margin: 0 4px; font: 700 calc(17px * var(--e, 1))/1.2 Inter, system-ui, sans-serif; color: #0f1520; } #lab-mesas .rapido .boton { pointer-events: auto; }
+.cara .tarjeta.boton { display: grid; justify-items: center; align-content: end; gap: 2px; width: calc(116px * var(--e, 1)); height: calc(96px * var(--e, 1)); padding: 6px 6px 9px; border-radius: calc(16px * var(--e, 1)); font: 650 calc(14.5px * var(--e, 1))/1.1 Inter, system-ui, sans-serif; } .tarjeta img { width: 92%; height: auto; display: block; }
+/* mientras se ve el cuarto o se camina, nada más estorba */
+.cara:is([data-lab="cuarto"], [data-lab="camino"], [data-lab="entra"], [data-lab="fin"]) :is(#c-aros, #c-ayuda, #p-todo) { visibility: hidden !important; } .cara:is([data-lab="camino"], [data-lab="entra"]) .q { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+body:is([data-lab="cuarto"], [data-lab="camino"], [data-lab="entra"], [data-lab="fin"]) :is(.maitl-flecha, .maitl-soltar) { display: none !important; }
+.cara:is([data-lab="cuarto"], [data-lab="fin"]) .tira { top: auto; bottom: calc(84px * var(--e, 1) + env(safe-area-inset-bottom)); } .cara[data-lab="cuarto"] .tira { bottom: calc(148px * var(--e, 1) + env(safe-area-inset-bottom)); } .cara:is([data-lab="camino"], [data-lab="entra"]) .tira { display: none; }
+.cara:is([data-lab="cuarto"], [data-lab="camino"], [data-lab="fin"]) .tira :is([data-t="vista"], [data-t="mano"], [data-t="pintura"], [data-t="son"]) { display: none; }
+.cara:is([data-lab="camino"], [data-lab="entra"]) .velo { opacity: 0; } .estacion .cara[data-lab="cuarto"] .velo:not(.abajo) { height: 108px; }
+.estacion .cara[data-lab="fin"] .cab p { display: block; }
+.lab-abajo { display: none; } .cara[data-lab="cuarto"]::after { content: ""; position: absolute; inset: auto 0 0; height: 210px; background: linear-gradient(to top, #e9eff7f2 38%, #e9eff700); pointer-events: none; z-index: 0; } #lab-mesas { z-index: 1; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .cara[data-lab="cuarto"]::after { display: none; } .estacion .cara[data-lab="cuarto"] .velo:not(.abajo) { height: auto; }
+  #lab-mesas .rapido { left: 5vw; right: auto; bottom: auto; top: 53vh; } .estacion .cara[data-lab="cuarto"] .cab { top: 40vh; width: 24vw; }
+  .cara:is([data-lab="cuarto"], [data-lab="fin"]) .tira { bottom: 14px; right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #lab-foto { transition: none; } }
+/* dos botones que no caben a 360 en un renglón de letra normal */
+@media (max-width: 400px) { .cara[data-lab="fin"] .pie .boton { padding-inline: 8px; font-size: 16px; white-space: normal; text-wrap: balance; } }
+/* aquí la explicación ya está a la vista: no hace falta la punta de flecha */ .estacion .cara[data-lab="fin"] #c-tit::after { display: none; }

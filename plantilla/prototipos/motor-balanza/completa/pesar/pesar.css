@@ -1,0 +1,47 @@
+/* La estación: la portada es la mesa de verdad, así que mientras llega solo se ve su imagen */
+#p-todo { position: absolute; z-index: 5; right: calc(12px * var(--e, 1)); bottom: calc(80px + env(safe-area-inset-bottom)); }
+#p-todo[hidden] { display: none; }
+.cara.fuera #p-todo { display: none; }
+@media (min-width: 900px) and (orientation: landscape) { #p-todo { bottom: 20px; } }
+.portada.de-mesa .velo { background: none; }
+.portada.de-mesa picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* Soltar manda: de vidrio mientras la llevas; azul cuando ya está sobre su lugar */
+body[data-soltar="lejos"].con-cara .maitl-soltar:not([hidden]) { background: linear-gradient(#ffffffe6, #eaf1fae6) !important; color: #0f1520 !important; box-shadow: inset 0 0 0 1.5px #3f5f86a8, 0 3px 10px #16305433 !important; }
+.con-cara .maitl-soltar { transition: background-color .18s, color .18s; }
+.cara .capa .menu .lista { margin-top: 0; } .cara .capa .menu .chicos { display: flex; gap: var(--s2); } .cara .capa .menu .chicos .boton { flex: 1 1 0; min-height: calc(48px * var(--e)); font: 600 calc(16px * var(--e))/1.2 Inter, system-ui, sans-serif; }
+/* la tira de prueba, abajo donde se ve el móvil completo */
+.cara[data-vista="llegada"] .tira, .cara[data-vista="movil"] .tira, .cara[data-vista="mesa"] .tira { top: auto; bottom: calc(76px * var(--e) + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) and (orientation: landscape) { .cara:is([data-vista="llegada"], [data-vista="movil"], [data-vista="mesa"]) .tira { bottom: 14px; right: 14px; } }
+.cara:is([data-vista="llegada"], [data-vista="movil"], [data-vista="mesa"]) .velo:not(.abajo) { height: 108px; }
+@media (min-width: 900px) and (orientation: landscape) { .cara:is([data-vista="llegada"], [data-vista="movil"], [data-vista="mesa"]) .velo:not(.abajo) { height: auto; } }
+
+/* ---- la interfaz de la Galería de Diseño (pesar-trabaja-corregido-433, pesar-momento-433) */
+/* arriba: botones redondos, y no se van al llevar algo */
+.estacion .cara .q { border-radius: 50%; top: calc(12px + env(safe-area-inset-top)); } .estacion #c-regresar { left: 12px; } .estacion .cara #c-cuaderno, .estacion .cara #c-ajustes { right: 12px; } .estacion .cara #c-ajustes { top: calc(12px + 56px * var(--e) + env(safe-area-inset-top)); }
+.estacion .cara .q::after { border-radius: 50%; } .estacion .cara.arrastra .q { opacity: 1; visibility: visible; }
+/* una sola frase; lo demás, al tocarla */
+.estacion .cara .cab { left: calc(72px * var(--e)); right: calc(72px * var(--e)); top: calc(12px + env(safe-area-inset-top)); }
+.estacion .cara .cab h1 { min-height: calc(48px * var(--e)); display: grid; align-items: center; } #c-tit { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; text-wrap: balance; background: none; border: 0; margin: 0; padding: 4px 0; min-height: calc(48px * var(--e)); cursor: pointer; } #c-tit:disabled { cursor: default; color: inherit; } #c-tit:empty { visibility: hidden; }
+#c-tit:not(:disabled)::after { content: ""; display: inline-block; width: .36em; height: .36em; margin-left: .42em; vertical-align: .22em; border: solid currentColor; border-width: 0 .11em .11em 0; rotate: 45deg; opacity: .55; transition: rotate .2s, translate .2s; } .cara.explica #c-tit::after { rotate: 225deg; translate: 0 .16em; } #c-tit:focus-visible { outline: 3px solid var(--foco, #2b47ff); outline-offset: 2px; border-radius: 8px; }
+.estacion .cara .cab p { display: none; margin-top: 0; } .estacion .cara.explica .cab p { display: block; animation: c-entra .2s both; }
+.estacion .cara .velo:not(.abajo) { height: 118px; } .estacion .cara.explica .velo:not(.abajo) { height: 214px; }
+/* los círculos: anillo verde al llegar, y su línea */
+#c-hilos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } #c-hilos path { fill: none; stroke: #24405f; stroke-opacity: .62; stroke-width: calc(1.75px * var(--e, 1)); stroke-linecap: round; }
+.cara .aro { transition: border-color .2s, border-width .2s; } .cara .aro.logrado { border-color: #25b67a; border-width: calc(8px * var(--e)); box-shadow: 0 0 0 1.5px #0c6b45, inset 0 0 0 1.5px #0c6b4566, 0 14px 30px -10px color-mix(in srgb, var(--tema-sombra) 70%, #0000); }
+.estacion .cara .rot { padding: calc(6px * var(--e)) calc(11px * var(--e)); box-shadow: 0 0 0 1px #24405f38, 0 6px 14px -8px #24405f99; }
+/* el momento del móvil: suben los ojos y todo lo demás se va. Al nivelarse sale su frase */
+.cara:is([data-momento="2"], [data-momento="3"]) :is(.q, .pie, .tira, .nota, .ayuda, #p-todo) { opacity: 0 !important; visibility: hidden !important; transition: opacity .2s, visibility .2s; } .cara .cab, .cara .velo { transition: opacity .25s; } .cara[data-momento="2"] :is(.cab, .velo) { opacity: 0; }
+/* subir y bajar: de vidrio, como lo demás. El azul es solo del botón */
+.con-cara .maitl-flecha svg { filter: none; } .con-cara .maitl-flecha::before { content: ""; position: absolute; left: 6px; top: 0; width: 32px; height: 68px; border-radius: 16px; background: linear-gradient(#ffffffd9, #e6eef8d9); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 1.5px #3f5f86a8, 0 4px 12px #16305440; }
+.con-cara .maitl-flecha .fondo { fill: none !important; stroke: none !important; } .con-cara .maitl-flecha :is(.punta, .asta) { fill: #22324a !important; } .con-cara .maitl-flecha.dentro::before { box-shadow: inset 0 0 0 2.5px #25b67a, 0 4px 12px #16305440; } .con-cara .maitl-flecha.activa::before { background: #fff; }
+/* el ojo, en verde: la aguja está en la raya */
+.estacion .cara .ayuda > .ayudante[data-estado="logrado"] { color: #86f3c6 !important; box-shadow: 0 0 0 calc(2px * var(--e, 1)) #5fe3ab, 0 0 0 calc(3.5px * var(--e, 1)) #0c6b45, 0 0 calc(20px * var(--e, 1)) #5fe3ab73, 0 10px 22px -10px #0009 !important; }
+/* la línea de la mirada, del ojo a la torre: solo en el hueco, nunca encima del 0 */
+.cara .ayuda > .mirada { translate: 0 -50%; z-index: -1; left: calc(-28px * var(--e, 1) - min(18px * var(--e, 1), var(--hueco, 18px))); top: 0; width: calc(18px * var(--e, 1)); height: calc(8px * var(--e, 1)); border-radius: 9px; background: radial-gradient(circle calc(1.8px * var(--e, 1)) at 33% 50%, #14202f 92%, #0000), radial-gradient(circle calc(1.8px * var(--e, 1)) at 80% 50%, #14202f 92%, #0000), #f4f8fd; box-shadow: 0 1px 3px #16305455; pointer-events: none; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .estacion .cara .velo:not(.abajo), .estacion .cara.explica .velo:not(.abajo) { inset: 0 auto 0 0; width: 34vw; height: auto; background: linear-gradient(to right, var(--tema-velo) 38%, color-mix(in srgb, var(--tema-velo) 88%, #0000) 50%, color-mix(in srgb, var(--tema-velo) 62%, #0000) 62%, color-mix(in srgb, var(--tema-velo) 34%, #0000) 75%, color-mix(in srgb, var(--tema-velo) 12%, #0000) 88%, #0000); }
+  .estacion .cara .q { top: calc(20px * var(--e)); } .estacion #c-regresar { left: calc(20px * var(--e)); } .estacion .cara #c-cuaderno, .estacion .cara #c-ajustes { right: calc(20px * var(--e)); } .estacion .cara #c-ajustes { top: calc(78px * var(--e)); }
+  .estacion .cara .cab { left: 5vw; right: auto; top: 39vh; width: min(21vw, calc(420px * var(--e))); } .estacion .cara.hoja .cab { top: calc(80px * var(--e)); } .estacion .cara .cab h1 { font-size: clamp(27px, 3vw, 92px); line-height: 1.1; letter-spacing: -.028em; }
+  .estacion .cara .pie { left: 5vw; right: auto; bottom: 11vh; width: auto; max-width: 24vw; flex-wrap: wrap; } .estacion .cara .pie .boton { flex: 0 1 auto; padding-inline: calc(26px * var(--e)); }
+  .estacion.con-cara .maitl-soltar:not([hidden]) { left: 5vw !important; right: auto !important; bottom: 11vh !important; width: auto !important; min-width: calc(170px * var(--e)) !important; }
+}

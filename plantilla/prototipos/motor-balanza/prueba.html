@@ -1,0 +1,15 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#dde6f0}#l,#l canvas{position:fixed;inset:0;width:100%;height:100%}</style><div id="l"></div>
+<script type="importmap">{"imports":{"three":"../../interactivos/microscopio-demo/vendor/three.module.min.js","three/addons/":"../../interactivos/microscopio-demo/vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from "three";
+const q=new URLSearchParams(location.search),g=(k,d)=>q.get(k)??d;const pieza=g("pieza","farol"),nivel=g("nivel","alta"),motor=g("motor","hoy"),noche=g("noche","0")==="1",mundo=g("mundo",noche?"noche":"tierra");
+const F=await import(`./formas/${pieza}.js`),hacer=pieza==="balanza"?F.conBalanza(F.abreGrabados((await import("./formas/grabados.js")).default)):F[pieza];
+const DPR=+g("dpr",Math.min(devicePixelRatio,2)),renderer=new THREE.WebGLRenderer({antialias:motor==="hoy"?nivel!=="ligera":nivel==="ligera",alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(DPR);renderer.setSize(innerWidth,innerHeight,false);l.appendChild(renderer.domElement);
+const E=motor==="hoy"?(await import("./motor/hoy.js")).motorHoy({renderer,hacer,nivel,noche,mundo:pieza==="balanza"?mundo:null}):await (await import("./motor/mejorado.js")).motorMejorado({renderer,hacer,nivel,mundo});
+const V=E.modelo.vista,cam=new THREE.PerspectiveCamera(+g("ang",V.angulo),innerWidth/innerHeight,.02,8),mira=new THREE.Vector3(...(g("mira","")?g("mira").split(",").map(Number):V.mira)),dir=new THREE.Vector3(...(g("desde","")?g("desde").split(",").map(Number):V.desde)).normalize();
+const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(V.alto/2/t,(V.ancho||V.alto*.62)/2/t/cam.aspect)/(+g("zoom",1));cam.position.copy(mira).addScaledVector(dir,d);if(g("ojo",""))cam.position.copy(mira).add(new THREE.Vector3(...g("ojo").split(",").map(Number)));cam.lookAt(mira);cam.updateMatrixWorld();
+if(+g("burbujas",0))(E.modelo.burbujas||[]).forEach((b,i)=>{const n=E.nodos[b],[x,y,z]=E.modelo.boca;n.scale.setScalar(.55+(i*37%10)/9);n.position.set(x-.005+[.0,.03,.012,.046,-.02,.0,-.045][i],y+[.0,.02,.05,.066,.075,.10,.055][i],z+[0,.01,-.02,.005,.02,0,.03][i])});else(E.modelo.burbujas||[]).forEach(b=>{E.nodos[b].visible=false});if(+g("luz",0))E.luz?.(+g("luz"));if(+g("corte",0))E.corte(+g("corte"));window.__E=E;window.__cam=cam;window.__r=renderer;
+E.foco=mira;if(g("ap",""))E.apertura=+g("ap");const n=+g("afina",0);renderer.info.autoReset=false;const t0=performance.now();E.pinta(cam,0,0);for(let i=1;i<=n;i++)E.pinta(cam,0,i);const px=new Uint8Array(4);renderer.getContext().readPixels(0,0,1,1,renderer.getContext().RGBA,renderer.getContext().UNSIGNED_BYTE,px);
+window.__listo={ms:Math.round(performance.now()-t0),tri:renderer.info.render.triangles,llamadas:renderer.info.render.calls};
+</script></html>

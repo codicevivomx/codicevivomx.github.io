@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8"><title>Prueba del motor de Amoxtli</title>
+<meta name="claude:search" content="Prueba 3D del motor gráfico de Amoxtli: un farol de cuarzo y una pistola de burbujas ficticia que se giran con el dedo, se abren para ver su mecanismo y se comparan con el motor de hoy y uno mejorado, en tres calidades. Estilo ilustrado, de día y de noche. Mide cuadros por segundo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="interfaz/fundamentos.css"><link rel="stylesheet" href="interfaz/piezas.css"><link rel="stylesheet" href="interfaz/luz.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b1424}body{position:fixed;inset:0}
+body.ax{--tema-sombra:#24405f;--tema-velo:#eef3f9}body.ax[data-tema=oscuro]{--tema-sombra:#0a1220;--tema-velo:#0a1220}
+#lienzo,#lienzo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.velo{inset:0 0 auto;height:130px;--hacia:to bottom}
+header{position:absolute;left:16px;right:76px;top:calc(14px + env(safe-area-inset-top));pointer-events:none}h1{margin:0;font-size:24px;line-height:1.12;letter-spacing:-.02em;font-weight:750;text-wrap:balance}#dato{margin:5px 0 0;font-size:15px;line-height:1.35;color:var(--tinta-2);font-weight:550;min-height:20px}
+#noche{position:absolute!important;right:12px;top:calc(12px + env(safe-area-inset-top))}
+#panel{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;max-width:560px;margin:auto}
+.fila{display:flex;gap:8px}.fila>*{flex:1;min-width:0}#panel .pestana{flex:1 1 0;padding:0 6px;min-height:44px}#panel .pestanas{width:100%}
+#panel .desliza{grid-template-columns:auto 1fr;align-items:center;padding:0 16px;min-height:52px}#panel .desliza input{grid-column:2;height:44px}
+.fila .principal{flex:2}
+#panel,#noche{transition:opacity .2s}.moviendo #panel,.moviendo #noche{opacity:.12}
+#mide{position:absolute;inset:0;display:grid;place-items:end center;padding:8px;background:#0a122099}#mide .superficie{width:100%;max-width:560px;display:grid;gap:12px;max-height:calc(100% - 16px);overflow:auto}#mide h2{font-size:21px;margin:0}#mide p{font-size:16px;margin:0}
+#mide .tabla{font-size:15px}#mide .tabla :is(th,td){padding:7px 4px}
+#carga{position:absolute;left:50%;top:38%;translate:-50% 0;padding:10px 18px;border-radius:14px;font-size:16px;font-weight:650;pointer-events:none}
+[hidden]{display:none!important}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:900px){#panel{left:auto;right:24px;bottom:24px;width:400px;margin:0}}
+</style>
+<script type="importmap">{"imports":{"three":"../../interactivos/microscopio-demo/vendor/three.module.min.js","three/addons/":"../../interactivos/microscopio-demo/vendor/addons/"}}</script></head>
+<body class="ax" data-tema="oscuro">
+<div id="lienzo" role="img" aria-label="Objeto en 3D. Arrástralo para girarlo; con dos dedos te acercas"></div><div class="velo"></div>
+<header><h1 id="tit">Farol de cuarzo</h1><p id="dato">Preparando…</p></header>
+<button id="noche" class="boton sobre icono" type="button" aria-label="Cambiar entre día y noche"></button>
+<div id="carga" class="sobre">Armando…</div>
+<div id="panel">
+  <div class="pestanas sobre" role="tablist" aria-label="Objeto" id="s-pieza"><button type="button" role="tab" class="pestana" data-v="farol">Farol</button><button type="button" role="tab" class="pestana" data-v="soplaluz">Soplaluz</button></div>
+  <div class="pestanas sobre" role="tablist" aria-label="Motor" id="s-motor"><button type="button" role="tab" class="pestana" data-v="hoy">Motor de hoy</button><button type="button" role="tab" class="pestana" data-v="mejorado">Mejorado</button></div>
+  <div class="pestanas sobre" role="tablist" aria-label="Calidad" id="s-nivel"><button type="button" role="tab" class="pestana" data-v="ligera">Ligera</button><button type="button" role="tab" class="pestana" data-v="alta">Alta</button><button type="button" role="tab" class="pestana" data-v="deluxe">Deluxe</button></div>
+  <label class="desliza sobre"><span>Abrir</span><input id="corte" type="range" min="0" max="100" value="0" style="--v:0"></label>
+  <div class="fila"><button class="boton sobre" id="medir" type="button">Medir</button><button class="boton principal" id="accion" type="button">Girar la llave</button></div>
+</div>
+<div id="mide" hidden><div class="superficie" role="dialog" aria-modal="true" aria-labelledby="m-tit"><h2 id="m-tit">Midiendo…</h2><p id="m-txt"></p><table class="tabla" id="m-tabla"><thead><tr><th>Motor y calidad</th><th>Cuadros por segundo</th><th>El más lento</th><th>Triángulos</th></tr></thead><tbody></tbody></table><div class="fila"><button class="boton" id="m-copia" type="button">Copiar</button><button class="boton principal" id="m-cierra" type="button">Cerrar</button></div></div></div>
+<script src="interfaz/iconos.js"></script><script type="module" src="comparador.js"></script></body></html>

@@ -1,0 +1,60 @@
+// La luz del laboratorio, trazada por caminos y guardada: una imagen para piso, paredes y jardín, y un color por vértice para lo demás. Por código, sin Blender.
+//   gcc -O3 -march=native -ffast-math -fopenmp hornea.c -o hornea -lm ;  ./hornea malla.bin salida muestrasVertice muestrasImagen
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+#include <omp.h>
+typedef struct { float x, y, z; } V; static inline V v(float x, float y, float z) { return (V){x,y,z}; } static inline V mas(V a, V b) { return v(a.x+b.x,a.y+b.y,a.z+b.z); } static inline V men(V a, V b) { return v(a.x-b.x,a.y-b.y,a.z-b.z); } static inline V por(V a, float k) { return v(a.x*k,a.y*k,a.z*k); } static inline V mul(V a, V b) { return v(a.x*b.x,a.y*b.y,a.z*b.z); } static inline float pu(V a, V b) { return a.x*b.x+a.y*b.y+a.z*b.z; } static inline V cru(V a, V b) { return v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x); } static inline V nor(V a) { return por(a, 1.f/sqrtf(pu(a,a)+1e-20f)); }
+typedef struct { V a, e1, e2, n, co; int m; } T;      // m: 2 foco y 7 vista de la ventana (no tapan) · 3 techo y 12 pared del frente (solo tapan al sol) · 5 jardín · lo demás, mate
+typedef struct { float lo[3], hi[3]; int izq, n; } N;
+typedef struct { T *t; int nt; N *b; int nb; } A;
+static uint32_t xs(uint32_t *s) { uint32_t x = *s; x ^= x<<13; x ^= x>>17; x ^= x<<5; return *s = x; } static inline float al(uint32_t *s) { return (xs(s)>>8)*(1.f/16777216.f); }
+static float *Ce; static int Ej; static int cmp(const void *a, const void *b) { float x = Ce[*(int*)a*3+Ej], y = Ce[*(int*)b*3+Ej]; return x < y ? -1 : x > y; }
+static void caja(A *k, int *id, int n, float *lo, float *hi) { for (int j = 0; j < 3; j++) { lo[j] = 1e9f; hi[j] = -1e9f; } for (int i = 0; i < n; i++) { T *t = &k->t[id[i]]; V p[3] = { t->a, mas(t->a, t->e1), mas(t->a, t->e2) }; for (int q = 0; q < 3; q++) { float f[3] = { p[q].x, p[q].y, p[q].z }; for (int j = 0; j < 3; j++) { lo[j] = fminf(lo[j], f[j]); hi[j] = fmaxf(hi[j], f[j]); } } } }
+static void parte(A *k, int *id, int nodo, int ini, int n) {
+  N *b = &k->b[nodo]; caja(k, id+ini, n, b->lo, b->hi); if (n <= 4) { b->izq = ini; b->n = n; return; }
+  float cl[3] = {1e9f,1e9f,1e9f}, ch[3] = {-1e9f,-1e9f,-1e9f}; for (int i = 0; i < n; i++) for (int j = 0; j < 3; j++) { float c = Ce[id[ini+i]*3+j]; cl[j] = fminf(cl[j], c); ch[j] = fmaxf(ch[j], c); }
+  int e = 0; for (int j = 1; j < 3; j++) if (ch[j]-cl[j] > ch[e]-cl[e]) e = j; Ej = e; int mejor = n/2; qsort(id+ini, n, sizeof(int), cmp);
+  { float *ar = malloc(n*4), lo[3] = {1e9f,1e9f,1e9f}, hi[3] = {-1e9f,-1e9f,-1e9f}, l1[3], h1[3], cos = 1e30f; for (int i = n-1; i > 0; i--) { caja(k, id+ini+i, 1, l1, h1); for (int j = 0; j < 3; j++) { lo[j] = fminf(lo[j], l1[j]); hi[j] = fmaxf(hi[j], h1[j]); } float x = hi[0]-lo[0], y = hi[1]-lo[1], z = hi[2]-lo[2]; ar[i] = (x*y+y*z+z*x)*(n-i); } for (int j = 0; j < 3; j++) { lo[j] = 1e9f; hi[j] = -1e9f; } for (int i = 1; i < n; i++) { caja(k, id+ini+i-1, 1, l1, h1); for (int j = 0; j < 3; j++) { lo[j] = fminf(lo[j], l1[j]); hi[j] = fmaxf(hi[j], h1[j]); } float x = hi[0]-lo[0], y = hi[1]-lo[1], z = hi[2]-lo[2], c = (x*y+y*z+z*x)*i + ar[i]; if (c < cos) { cos = c; mejor = i; } } free(ar); }
+  int q = k->nb; k->nb += 2; k->b[nodo].izq = q; k->b[nodo].n = 0; parte(k, id, q, ini, mejor); parte(k, id, q+1, ini+mejor, n-mejor);
+}
+static void arbol(A *k) { int *id = malloc(k->nt*4); Ce = malloc(k->nt*12); for (int i = 0; i < k->nt; i++) { id[i] = i; V c = mas(k->t[i].a, por(mas(k->t[i].e1, k->t[i].e2), 1.f/3)); Ce[i*3] = c.x; Ce[i*3+1] = c.y; Ce[i*3+2] = c.z; } k->b = malloc(sizeof(N)*(k->nt*2+4)); k->nb = 1; parte(k, id, 0, 0, k->nt); T *o = malloc(sizeof(T)*k->nt); for (int i = 0; i < k->nt; i++) o[i] = k->t[id[i]]; free(k->t); k->t = o; free(id); free(Ce); }
+static inline float entra(const N *b, V o, V i, float tm) { float a = (b->lo[0]-o.x)*i.x, c = (b->hi[0]-o.x)*i.x, d = (b->lo[1]-o.y)*i.y, e = (b->hi[1]-o.y)*i.y, f = (b->lo[2]-o.z)*i.z, g = (b->hi[2]-o.z)*i.z; float t0 = fmaxf(fmaxf(fminf(a,c), fminf(d,e)), fminf(f,g)), t1 = fminf(fminf(fmaxf(a,c), fmaxf(d,e)), fmaxf(f,g)); return t0 <= t1 && t1 > 0 && t0 < tm ? t0 : 1e30f; }
+static inline float ch(float x) { return fabsf(x) < 1e-9f ? (x < 0 ? -1e-9f : 1e-9f) : x; }
+static int pega(const A *k, V o, V d, float *tm, int cual) {      // cual 1: basta con saber si algo tapa
+  int pila[64], n = 0, r = -1; V i = v(1/ch(d.x), 1/ch(d.y), 1/ch(d.z)); pila[n++] = 0; while (n) { const N *b = &k->b[pila[--n]]; if (entra(b, o, i, *tm) > 1e29f) continue;
+    if (b->n) { for (int q = b->izq; q < b->izq+b->n; q++) { const T *t = &k->t[q]; V p = cru(d, t->e2); float de = pu(t->e1, p); if (fabsf(de) < 1e-12f) continue; float f = 1/de; V s = men(o, t->a); float u = f*pu(s, p); if (u < 0 || u > 1) continue; V w = cru(s, t->e1); float z = f*pu(d, w); if (z < 0 || u+z > 1) continue; float x = f*pu(t->e2, w); if (x > 1e-4f && x < *tm) { if (t->m == 7 || (cual && (t->m == 2 || (cual == 2 && (t->m == 3 || t->m == 12))))) continue; *tm = x; r = q; if (cual) return r; } } }
+    else { float a = entra(&k->b[b->izq], o, i, *tm), c = entra(&k->b[b->izq+1], o, i, *tm); if (a < c) { if (c < 1e29f) pila[n++] = b->izq+1; if (a < 1e29f) pila[n++] = b->izq; } else { if (a < 1e29f) pila[n++] = b->izq; if (c < 1e29f) pila[n++] = b->izq+1; } } } return r; }
+static A todo, fuera; static int nL; typedef struct { int t; V c, p, d; float r, c0, c1; } F; static F LU[32]; static V CIELO, TE;      // t: 0 sol (lo tapa todo) · 1 luz de arriba (entra por el techo) · 2 foco · 3 punto
+static inline V mitad(V n, uint32_t *s) { float u = 6.2831853f*al(s), r = al(s), h = sqrtf(r); V a = fabsf(n.y) < .9f ? nor(v(n.z,0,-n.x)) : v(1,0,0), e = cru(n, a); return nor(mas(mas(por(a, cosf(u)*h), por(e, sinf(u)*h)), por(n, sqrtf(1-r)))); }
+static V cielo(V d) { float k = fmaxf(0, d.y); return mul(CIELO, v(1.10f-.25f*k, 1.08f-.14f*k, 1.03f)); }
+/** la luz que le llega a un punto mate, ya dividida entre pi: las 19 luces de Diseño, más lo que rebota */
+static V luz(V p, V n, int afuera, uint32_t *s) {
+  V L = v(0,0,0), W = v(1,1,1); const A *k = afuera ? &fuera : &todo; int nd = 0; while (nd < nL && LU[nd].t < 2) nd++;
+  for (int b = 0; b < 5; b++) {
+    for (int q = 0; q < nd; q++) { V sd = nor(mas(LU[q].d, v((al(s)-.5f)*.05f,(al(s)-.5f)*.05f,(al(s)-.5f)*.05f))); float c = pu(n, sd); if (c <= 0) continue; float t = 1e9f; if (pega(k, p, sd, &t, LU[q].t+1) < 0) L = mas(L, mul(W, por(LU[q].c, c*.3183f))); }
+    if (!afuera) for (int z = 0; z < (b ? 1 : 3); z++) { int m = nL-nd, q = nd+(int)(al(s)*m); q = q >= nL ? nL-1 : q; F *f = &LU[q]; V l = mas(f->p, v((al(s)-.5f)*.16f,(al(s)-.5f)*.04f,(al(s)-.5f)*.16f)), d = men(l, p); float t2 = pu(d,d), t = sqrtf(t2); if (t > f->r) continue; d = por(d, 1/t); float c = pu(n, d); if (c <= 0) continue; float g = 1; if (f->t == 2) { float a = -pu(d, f->d), u = (a-f->c0)/(f->c1-f->c0); if (u <= 0) continue; if (u < 1) g = u*u*(3-2*u); } float e = t/f->r; e *= e; e *= e; g *= (1-e)*(1-e)/fmaxf(t2, .04f); float tm = t-.03f; if (pega(k, p, d, &tm, 2) >= 0) continue; V x = mul(W, por(f->c, c*g*.3183f*m/(b ? 1 : 3))); if (b) { float r = fmaxf(x.x, fmaxf(x.y, x.z)); if (r > 1.2f) x = por(x, 1.2f/r); } L = mas(L, x); }
+    V d = mitad(n, s); float t = 1e9f; int q = pega(k, p, d, &t, 0); if (q < 0) { L = mas(L, mul(W, cielo(d))); break; } const T *f = &k->t[q]; if (f->m == 2) break; if (f->m == 3 || f->m == 12) { L = mas(L, mul(W, TE)); break; } V m = f->n; if (pu(m, d) > 0) m = por(m, -1); W = mul(W, f->co); if (b > 1) { float r = fmaxf(W.x, fmaxf(W.y, W.z)); if (al(s) > r) break; W = por(W, 1/r); }
+    p = mas(mas(p, por(d, t)), por(m, 1e-3f)); n = m; }
+  return L; }
+static float *lee(FILE *f, int n) { float *a = malloc(n*4); if (fread(a, 4, n, f) != (size_t)n) exit(3); return a; }
+int main(int c, char **a) {
+  FILE *f = fopen(a[1], "rb"); int H[4]; if (fread(H, 4, 4, f) != 4) return 2; int nv = H[0], ni = H[1]; nL = H[2]; int nr = H[3]; float *g = lee(f, 6); CIELO = v(g[0], g[1], g[2]); TE = v(g[3], g[4], g[5]); g = lee(f, nL*13); for (int i = 0; i < nL; i++) { float *x = g+i*13; LU[i] = (F){ (int)x[0], v(x[1],x[2],x[3]), v(x[4],x[5],x[6]), v(x[7],x[8],x[9]), x[10], x[11], x[12] }; }
+  float *P = lee(f, nv*3), *Q = lee(f, nv*3), *C = lee(f, nv*3), *M = lee(f, nv); int *I = (int*)lee(f, ni); float *R = lee(f, nr*12); fclose(f);
+  todo.nt = ni/3 + 2; todo.t = malloc(sizeof(T)*todo.nt); fuera.t = malloc(sizeof(T)*todo.nt); fuera.nt = 0; int q = 0;
+  for (int i = 0; i < ni; i += 3) { T *t = &todo.t[q++]; V p[3]; for (int k = 0; k < 3; k++) p[k] = v(P[I[i+k]*3], P[I[i+k]*3+1], P[I[i+k]*3+2]); t->a = p[0]; t->e1 = men(p[1], p[0]); t->e2 = men(p[2], p[0]); t->n = nor(cru(t->e1, t->e2)); t->co = v(C[I[i]*3], C[I[i]*3+1], C[I[i]*3+2]); t->m = (int)M[I[i]]; if (t->m == 5) fuera.t[fuera.nt++] = *t; }
+  { V p[4] = { v(-.2f,-.2f,8), v(-.2f,3.3f,8), v(9.6f,3.3f,8), v(9.6f,-.2f,8) }; for (int k = 0; k < 2; k++) { T *t = &todo.t[q++]; t->a = p[0]; t->e1 = men(p[k+1], p[0]); t->e2 = men(p[k+2], p[0]); t->n = v(0,0,-1); t->co = v(.6f,.68f,.77f); t->m = 12; } }
+  arbol(&todo); arbol(&fuera); fprintf(stderr, "%d triángulos, %d afuera\n", todo.nt, fuera.nt);
+  // de cada vértice, hacia el centro de sus triángulos: en la pura esquina casi siempre hay otra cosa pegada
+  float *D = calloc(nv*4, 4); for (int i = 0; i < ni; i += 3) { V s = v(0,0,0); for (int k = 0; k < 3; k++) s = mas(s, v(P[I[i+k]*3], P[I[i+k]*3+1], P[I[i+k]*3+2])); s = por(s, 1.f/3); for (int k = 0; k < 3; k++) { int j = I[i+k]; D[j*4] += s.x; D[j*4+1] += s.y; D[j*4+2] += s.z; D[j*4+3]++; } }
+  int sv = atoi(a[3]), si = atoi(a[4]); float *S = malloc(nv*12); char nom[300];
+  #pragma omp parallel for schedule(dynamic, 64)
+  for (int i = 0; i < nv; i++) { uint32_t s = (i*7919u+13u)*2654435761u|1u; V p = v(P[i*3], P[i*3+1], P[i*3+2]), n = nor(v(Q[i*3], Q[i*3+1], Q[i*3+2])), L = v(0,0,0); if (D[i*4+3] > 0) { V o = men(por(v(D[i*4], D[i*4+1], D[i*4+2]), 1/D[i*4+3]), p); o = men(o, por(n, pu(o, n))); float l = sqrtf(pu(o,o)); p = mas(p, por(o, fminf(.18f, .035f/(l+1e-6f)))); } p = mas(p, por(n, 3e-3f)); for (int k = 0; k < sv; k++) L = mas(L, luz(p, n, M[i] == 5.f, &s)); L = por(L, 1.f/sv); if (M[i] < 2 && L.y < .06f) { /* piezas de dos caras: la luz le llega por la otra */ V p2 = mas(p, por(n, -6e-3f)), n2 = por(n, -1), L2 = v(0,0,0); for (int k = 0; k < sv; k++) L2 = mas(L2, luz(p2, n2, 0, &s)); L2 = por(L2, 1.f/sv); if (L2.y > L.y) L = L2; if (L.y < .06f && D[i*4+3] > 0) { p2 = mas(por(v(D[i*4], D[i*4+1], D[i*4+2]), 1/D[i*4+3]), por(n, 4e-3f)); L2 = v(0,0,0); for (int k = 0; k < sv; k++) L2 = mas(L2, luz(p2, n, 0, &s)); L2 = por(L2, 1.f/sv); if (L2.y > L.y) L = L2; } } if (M[i] == 4) { V p2 = mas(p, por(n, -.03f)), n2 = por(n, -1), L2 = v(0,0,0); for (int k = 0; k < sv; k++) L2 = mas(L2, luz(p2, n2, 0, &s)); L = mas(por(mas(L, por(L2, 1.f/sv)), .55f), v(.30f,.32f,.36f)); } if (M[i] == 2.f) L = v(1,1,1); S[i*3] = L.x; S[i*3+1] = L.y; S[i*3+2] = L.z; }
+  sprintf(nom, "%s.vertices", a[2]); f = fopen(nom, "wb"); fwrite(S, 12, nv, f); fclose(f);
+  for (int z = 0; z < nr; z++) { float *r = R+z*12; int w = (int)r[0], h = (int)r[1], es = (int)r[2], et = (int)r[5], af = (int)r[11]; V n = v(r[8], r[9], r[10]); float fijo = es != 0 && et != 0 ? (n.x > 0 ? 0 : 9.45f) : es != 1 && et != 1 ? (af ? -.165f : 0) : 0; float *O = malloc(w*h*12);
+    #pragma omp parallel for schedule(dynamic, 2)
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { uint32_t s = ((y*w+x)*7919u+z*977u+7u)*2654435761u|1u; V L = v(0,0,0); for (int k = 0; k < si; k++) { float q[3] = {fijo,fijo,fijo}; if (es != 0 && et != 0) q[0] = fijo; q[es] = r[3]+r[4]*(x+al(&s))/w; q[et] = r[6]+r[7]*(y+al(&s))/h; V p = mas(v(q[0], q[1], q[2]), por(n, af ? 2e-3f : .009f)); L = mas(L, luz(p, n, af, &s)); } L = por(L, 1.f/si); O[(y*w+x)*3] = L.x; O[(y*w+x)*3+1] = L.y; O[(y*w+x)*3+2] = L.z; }
+    sprintf(nom, "%s.plano%d", a[2], z); f = fopen(nom, "wb"); int di[2] = {w, h}; fwrite(di, 4, 2, f); fwrite(O, 12, w*h, f); fclose(f); free(O); }
+  return 0; }
