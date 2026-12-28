@@ -20,6 +20,7 @@ const META = /** @type {Record<string, any>} */ ({
   // por los cantos largos, junto al extremo: pulgar del lado del alumno, índice atrás. Por las caras, el índice queda abajo del vidrio y choca con la platina
   laminilla: { x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], toca: ["indice", "pulgar"], cantos: true, llega: [0.93, 0.15, 0.33], de: [[0.93, 0.1, 0.35], [0.95, 0.3, 0.1], [0.85, 0.1, 0.5], [0.95, 0, 0]], vueltas_eje: [0] },
 });
+META.girar_grande_der = META.girar_grande;
 
 /** @param {(x: number[]) => number} f @param {number[]} x0 @param {number[]} s0 */
 function cma(f, x0, s0, vueltas = 700, azar = Math.random) {
@@ -99,7 +100,10 @@ function segmentos(/** @type {number[]} */ p, /** @type {number[]} */ p2, /** @t
   return dist(mas(p, d1, s), mas(q, d2, t));
 }
 
-const MANO = /** @type {any} */ (await mano(process.env.MALLA || "ligera")), S = MANO.posar({}), ids = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const MANO = /** @type {any} */ (await mano(process.env.MALLA || "ligera", { densa: process.env.MALLA === "alta" }));
+// en la malla fina también se miran los puntos medios de cada cara, como el medidor: un canto del control cabía entre dos vértices (daba 0.2 mm y eran 1.0)
+if (MANO.medios.length) { const posar = MANO.posar, L = MANO.medios, n = MANO.posar({}).length, R = new Float64Array(n + L.length * 3); MANO.posar = (/** @type {any} */ G) => { const P = posar(G); R.set(P); L.forEach((/** @type {number[]} */ l, /** @type {number} */ i) => { for (let e = 0; e < 3; e++) { let t = 0; for (const k of l) t += P[k * 3 + e]; R[n + i * 3 + e] = t / l.length; } }); return R; }; }
+const S = MANO.posar({}), ids = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 MANO.dedoDe = Array.from({ length: S.length / 3 }, (_, k) => { const p = [S[k * 3], S[k * 3 + 1], S[k * 3 + 2]], R = armar(null); let m = 9, n = null; for (const d of DEDOS) { const e = segmentos(p, mas(p, [1e-6, 0, 0]), R[d].pts[2], R[d].pts[3]); if (e < radioDe(d) * 1.35 && e < m) { m = e; n = d; } } return n; });
 MANO.palma = Array.from({ length: S.length / 3 }, (_, k) => S[k * 3 + 1] > -0.022);
 const todo = existsSync(SALIDA) ? JSON.parse(readFileSync(SALIDA, "utf8")) : { nota: "Posturas de la mano de los personajes para controles chicos. Las escribe modelos/manos/fuentes/buscar-posturas.mjs y las lee manos/personaje.js. En metros y en el sistema de la mano: punto, el centro del control; eje, su eje hacia afuera; hacia, de ese eje a la muñeca. desde: por dónde llega la muñeca en el microscopio, con la mano derecha.", posturas: {} };

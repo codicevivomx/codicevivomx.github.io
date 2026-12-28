@@ -15,11 +15,11 @@ for (const n of ["personaje", "personaje-ligera"]) { let suyas = /** @type {any}
 for (const nivel of ["alta", "ligera"]) {
   const H = /** @type {any} */ (await mano(nivel, { densa: true })), micro = (micros[nivel] = await cargar(`interactivos/microscopio-demo/microscopio-${nivel}.glb`)), N = (/** @type {string} */ n) => micro.getObjectByName(n), rev0 = N("micro_revolver").quaternion.clone(); H.dedos = deQuien(H); H.reposo = H.posar({}).slice();
   for (const id of ids.length ? ids : Object.keys(CONTROLES)) for (const lado of ["izq", "der"]) {
-    if (id === "girar_grande" && lado === "der") { console.log("—     girar_grande der no se usa: para que el brazo entre desde abajo, de ese lado estorban la platina y las perillas del carro (se mete 3 mm)"); continue; }
+    if ((id === "girar_grande" && lado === "der") || (id === "girar_grande_der" && lado === "izq")) { console.log(`—     ${id} ${lado} no se usa: la platina no es igual de los dos lados y cada mano lleva la suya`); continue; }
     if (id === "senalar" && lado === "izq") { console.log("—     senalar      izq no se usa: el interruptor está a la derecha y la izquierda tendría que entrar por detrás"); continue; }
     const C = CONTROLES[id], S = H.posar(DATOS.posturas[id].giros), sg = lado === "izq" ? 1 : -1, p0 = MANO_PERSONAJE.puntos[id], piel = /** @type {number[][]} */ ([]); let peor = 0, donde = "", otro = 0, donde2 = "", toca = /** @type {Record<string, number>} */ ({});
     const v = (/** @type {number} */ k) => [S[k * 3], S[k * 3 + 1], S[k * 3 + 2]]; for (let k = 0; k < S.length / 3; k++) piel.push(v(k)); for (const l of H.medios) { const q = [0, 0, 0]; for (const k of l) for (let e = 0; e < 3; e++) q[e] += S[k * 3 + e] / l.length; piel.push(q); }
-    const casos = id === "girar_grande" || id === "girar_chico" ? VUELTAS.map((g) => ({ g, r: 0 })) : id === "girar_orilla" ? [0, 0.52, 1.05].map((r) => ({ g: 0, r })) : [{ g: 0, r: 0 }];
+    const casos = /^girar_(grande|chico)/.test(id) ? VUELTAS.map((g) => ({ g, r: 0 })) : id === "girar_orilla" ? [0, 0.52, 1.05].map((r) => ({ g: 0, r })) : [{ g: 0, r: 0 }];
     for (const { g, r } of casos) {
       N("micro_revolver").quaternion.copy(rev0).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r)); micro.updateMatrixWorld(true);
       const L = lugar(id, lado, g), W = piel.map((p) => { const w = gira(L.q, [(p[0] - p0[0]) * sg * ESCALA, (p[1] - p0[1]) * ESCALA, (p[2] - p0[2]) * ESCALA]); return [w[0] + L.centro[0], w[1] + L.centro[1], w[2] + L.centro[2]]; });

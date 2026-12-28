@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Posturas de la mano</title>
 <!-- Página del taller: cada postura de posturas.json en su control del microscopio, con los ojos de Diseño (27 dic).
-     ?p=girar_grande|girar_chico|girar_orilla|senalar|laminilla · ?lado=izq|der · ?calidad=alta|ligera · ?cerca=1 · ?sin_mano · ?solida · ?gira=1 (la mano y el tornillo van y vienen) -->
+     ?p=girar_grande|girar_grande_der|girar_chico|girar_orilla|senalar|laminilla · ?lado=izq|der · ?calidad=alta|ligera · ?cerca=1 · ?sin_mano · ?solida · ?gira=1 (la mano y el tornillo van y vienen) -->
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
@@ -29,6 +29,7 @@ import POSTURAS from "./posturas.json" with { type: "json" };
 // centro y eje de cada control, ojos y a dónde miran; corre: cuánto se recorre la imagen [derecha, abajo] · de_lado: para ?cerca, desde donde sí se ve el control
 const C = {
   girar_grande: { nombre: "Tornillo grande", lado: "izq", centro: [0.0265, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0.42, 0.20, 0.36], [-0.018, 0.186, 0.016]], gira: "micro_tornillo_macro", par: true },
+  girar_grande_der: { nombre: "Tornillo grande, mano derecha", lado: "der", centro: [0.0265, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0.42, 0.20, 0.36], [-0.018, 0.186, 0.016]], gira: "micro_tornillo_macro", par: true },
   girar_chico: { nombre: "Tornillo chico", lado: "der", centro: [0.0342, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0, 0.481, 0.346], [0, 0.08, -0.03]], corre: [0, 0.2], de_lado: [0.26, 0.17, 0.12], gira: "micro_tornillo_micro", par: true },
   girar_orilla: { nombre: "Revólver", lado: "der", centro: [0, 0.176914, -0.0168], eje: [0, 0.965926, 0.258819], ojos: [[-0.15, 0.31, 0.52], [0.012, 0.172, 0]] },
   senalar: { nombre: "Interruptor", lado: "der", centro: [0.0705, 0.016, -0.045], eje: [1, 0, 0], ojos: [[0.36, 0.37, 0.54], [0.03, 0.165, 0]], uno: true },
@@ -39,7 +40,7 @@ const q = new URLSearchParams(location.search), id = C[q.get("p")] ? q.get("p") 
 document.getElementById("r").textContent = `${K.nombre} · mano ${lado === "izq" ? "izquierda" : "derecha"} · ${calidad}`;
 if (!q.has("foto")) document.getElementById("n").innerHTML = Object.entries(C).map(([k, c]) => `<a href="?p=${k}&gira=1"${k === id ? " aria-current=page" : ""}>${c.nombre}</a>`).join("");
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.prepend(renderer.domElement);
-const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(46, 1, 0.01, 10), centro = e(K.centro), mira = id === "girar_grande" || !K.par ? new THREE.Vector3(K.ojos[1][0] * s, K.ojos[1][1], K.ojos[1][2]) : e(K.ojos[1]);
+const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(46, 1, 0.01, 10), centro = e(K.centro), mira = id.startsWith("girar_grande") || !K.par ? new THREE.Vector3(K.ojos[1][0] * s, K.ojos[1][1], K.ojos[1][2]) : e(K.ojos[1]);
 function medida() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camara.aspect = w / h; camara.position.copy(e(K.ojos[0])); if (cerca) { if (K.de_lado) camara.position.copy(e(K.de_lado)); else camara.position.lerp(centro, 0.45); camara.lookAt(centro); } else camara.lookAt(mira);
   if (K.corre && !cerca) camara.setViewOffset(w, h, -K.corre[0] * w, -K.corre[1] * h, w, h); camara.updateProjectionMatrix(); camara.updateMatrixWorld(true);
