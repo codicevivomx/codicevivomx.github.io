@@ -293,6 +293,8 @@ los paquetes de C no se volvió a correr sin tarjeta.
 Rama `motores/tlahcuilo-2` (sale de main `54804bc` y trae mezclado main `5810644`). Trae los arreglos de la revisión del
 coordinador, el nivel deluxe, los paquetes de C con moleteado y «célula encontrada» conectada.
 
+**Peso del microscopio (28 dic):** ligera 184 KB y alta 265 KB, con el piñón que engrana. Se volvieron a empacar con `kit-instrumentos/fuentes/compactar-glb.mjs` (misma forma y mismos triángulos; un visor sin `KHR_meshopt_compression` no los abre). `micro_aceite` va en (−0.115, −0.0035, −0.12) en el modelo y en `niveles.json`.
+
 **Paquetes de C (22 dic, `piezas/microscopio-moleteado` `71f4165`)**: ligera 190 KB / 24 976 triángulos, alta 278 KB /
 49 534, deluxe 531 KB / 135 839; ligera y alta van a 14 y 8 bits. Topes del manifiesto: 190, 280 y 600 KB. Con ellos
 vienen `microscopio-demo/encontrada.js` y su prueba (son de C) y `revisar-niveles.mjs` con los topes propios del
