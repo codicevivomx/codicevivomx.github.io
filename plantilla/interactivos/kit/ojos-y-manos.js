@@ -589,8 +589,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
       for (const q of numeros) seVa(q.nodo, q.guia);
       numeros = (que?.posiciones || []).map(({ es, se_reconoce: raya = "" }) => {
         const color = RAYA.find(([c]) => raya.includes(c))?.[1], nodo = crea(`<p class="om-numero" data-manos="rotulo" data-fuera>${color ? `<i style="background: ${color}"></i>` : ""}<b>${letra(es)}</b>${ic("hecho")}<span class="om-oculto"></span></p>`), guia = traza(`<path class="om-guia-orilla"/><path class="om-guia"/><circle class="om-guia"/>`);
-        trazos.after(nodo); return { es, nodo, guia, c: null, va: null, lado: "", x: 0, y: 0, hasta: 0, pide: new RegExp(`(^|[^\\p{L}\\d])${es.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d])`, "u") };
+        return { es, nodo, guia, c: null, va: null, lado: "", x: 0, y: 0, hasta: 0, pide: new RegExp(`(^|[^\\p{L}\\d])${es.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d])`, "u") };
       });
+      trazos.after(...numeros.map((q) => q.nodo));
     }
     corona = que; senalaPaso();
   }
@@ -630,6 +631,6 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
 
   refleja();
   // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
-  U.mide = () => ({ senala: delPaso().senala, mira: [...new Set([...(delPaso().mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: delPaso().frase, posiciones: numeros.filter((q) => q.c).map((q) => q.es), enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : lugarDe(que)), declara: !!enPantalla });
+  U.mide = () => ({ senala: delPaso().senala, mira: [...new Set([...(delPaso().mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: delPaso().frase, posiciones: numeros.filter((q) => q.c).map((q) => ({ es: q.es, lugar: enPantalla?.(q.es, corona?.control), numero: !q.nodo.hasAttribute("data-fuera") })), enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : lugarDe(que)), declara: !!enPantalla });
   return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }

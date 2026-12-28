@@ -123,7 +123,7 @@ function suelta() { irA(3); U.logro("¡Quedó en su lugar!"); }
 function asoma() { limpia(); mira("lado"); n = 5; U.paso({ frase: "Ya está cerca", largo: "El ocular es el lente donde pones el ojo. Aumenta otra vez lo que ya aumentó el objetivo.", n, de: DE }); U.decide("Mirar por el ocular", entra); }
 let izquierda, grueso = false;
 function entra() {
-  limpia(); mira("ocular"); foco = .9; corre = [0, 0]; nitida = grueso = false;
+  limpia(); mira("ocular"); foco = .9; corre = [0, 0]; nitida = grueso = false; topes = 0;
   const foto = Object.assign(new Image(), { src: F + "campo.webp", alt: "Lo que se ve por el ocular: células de cebolla" }); foto.id = "vista"; const pc = innerWidth >= 900;
   U.ocular(foto, { x: innerWidth * (pc ? .625 : .5), y: innerHeight * (pc ? .4 : .37), d: innerHeight * .05 }); U.adentro(asoma);
   // la izquierda enfoca y la derecha recorre, igual para zurdos (Gato, 28 dic). Los controles no se ven desde aquí: el kit señala su letrero
@@ -137,13 +137,13 @@ const LUZ = [.7, .67];      // de 0 a 1: el foco y el diafragma
 function seVe() { const f = $("vista"); if (f) { f.style.filter = `blur(${(Math.abs(foco) * 13).toFixed(2)}px) brightness(${(.3 + LUZ[0]).toFixed(2)}) contrast(${(.33 + LUZ[1]).toFixed(2)})`; f.style.scale = "1.4"; f.style.translate = corre.map((v) => v.toFixed(1) + "px").join(" "); } }
 function recorre(dx, dy) { const tope = $("vista").offsetWidth * .19; corre = [corre[0] + dx, corre[1] + dy].map((v) => Math.max(-tope, Math.min(tope, v))); seVe(); if (nitida && Math.hypot(...corre) > 24) pide(); }
 // el chico topa a los dos lados. Hacia abajo basta con regresarlo; hacia arriba, a la segunda, hace falta el grande: cambia el letrero y, ya cerca, regresa el chico
-let topes = 0;
+let topes = 0, topo = 0;
 function enfoca(cuanto) {
   const antes = foco; foco = Math.max(-1, Math.min(1, foco + cuanto * (grueso ? 3 : 1))); nitida = !grueso && Math.abs(foco) < .04; seVe();
-  if (grueso) { if (Math.abs(foco) < .5) ponGrueso(false); else return; } pide();
-  if (cuanto && foco === antes && Math.abs(foco) === 1) { if (foco > 0 && ++topes % 2 === 0) ponGrueso(true); else topa(); }
+  if (grueso) { if (Math.abs(foco) < .5) ponGrueso(false); else return; } pide(foco === 1 ? "arriba" : foco === -1 ? "abajo" : undefined);
+  if (cuanto && Math.abs(foco) === 1 && (foco !== antes || performance.now() - topo > 5000)) { topo = performance.now(); if (foco > 0 && ++topes % 2 === 0) ponGrueso(true); else topa(); }
 }
-function topa() { const hacia = foco > 0 ? "arriba" : "abajo"; pide(hacia); U.aviso(`Hasta aquí gira. Regrésalo hacia ${hacia}.`); }
+const topa = () => U.aviso(`Hasta aquí gira. Regrésalo hacia ${foco > 0 ? "arriba" : "abajo"}.`);
 function ponGrueso(si) { grueso = si; izquierda.cambia(LETREROS[si ? "grande" : "chico"]); if (si) { U.paso({ frase: "Baja un poco la platina", senala: "grande", ayuda: { hacia: "abajo" }, n, de: DE }); U.aviso("El chico ya no gira más. Sigue con el tornillo grande."); } }
 // algo que encontrar: la pregunta y su respuesta vienen de comodidad.json, tal cual
 const ENCONTRAR = { pregunta: "¿Todas las células tienen uno?", respuesta: "Sí, cada célula de la cebolla tiene uno. Si no lo ves, puede estar fuera del círculo." };
@@ -153,8 +153,9 @@ function pide(hacia) {
     : nitida ? { frase: "Recorre la cebolla con la derecha", largo: "Arrastra la imagen. La laminilla se mueve al revés de lo que ves, porque las lentes voltean todo.", senala: "carroX", n, de: DE }
       : { frase: "Enfoca con la mano izquierda", largo: "El tornillo chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula.", senala: "chico", ayuda: hacia && { hacia }, n, de: DE });
 }
+const enSuLente = (e) => !!alTocar && PASOS[n - 1]?.[4] === "revolver" && CORONA.some(({ es }) => toca(e, es));      // el número de una lente lleva el toque a ella
 let y = null, x = 0, de0 = [0, 0];      // tocar el control del paso, arrastrar, o las flechas
-lienzo.addEventListener("click", (e) => { if (toca(e)) alTocar(); else if (n === 4 && toca(e, "platina")) U.aviso("Déjala ahí: ya está sobre la luz."); });
+lienzo.addEventListener("click", (e) => { if (toca(e) || enSuLente(e)) alTocar(); else if (n === 4 && toca(e, "platina")) U.aviso("Déjala ahí: ya está sobre la luz."); });
 lienzo.addEventListener("pointerdown", (e) => { if (n === 2 && toca(e)) { alTocar(); alTocar = null; } if (!alMoverse) return; de0 = [x = e.clientX, y = e.clientY]; lienzo.setPointerCapture(e.pointerId); });
 lienzo.addEventListener("pointermove", (e) => { if (y === null) return; const d = e.clientY - y, dx = e.clientX - x; y = e.clientY; x = e.clientX; alMoverse?.(de0[0], d, dx, de0[1]); });      // cuenta dónde empezó el dedo: la mano no cambia de control a medio camino
 for (const s of ["pointerup", "pointercancel"]) lienzo.addEventListener(s, () => { y = null; });
@@ -182,7 +183,7 @@ function pregunta(k) {
 }
 const contesta = (i) => () => { pregunta(0); document.querySelectorAll(".om-respuestas button")[i].click(); };
 const enCero = () => { entra(); enfoca(-foco); };
-const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); foco = 1; seVe(); topa(); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); U.pregunta(ENCONTRAR); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
+const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); enfoca(1); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); U.pregunta(ENCONTRAR); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
 (ABRE[new URLSearchParams(location.search).get("pantalla")] || mesa)();
 </script>
 </body>

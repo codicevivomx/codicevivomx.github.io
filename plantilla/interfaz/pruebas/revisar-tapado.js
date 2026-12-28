@@ -2,12 +2,13 @@
 // Corre dentro de la página, en una pieza con kit/ojos-y-manos.js. Lo que hay que cuidar lo declara la pieza: `senala` y `mira` en el paso, y `enPantalla(id)`; la mano es "mano". El campo del ocular cuenta siempre.
 //   revisaTapado()                 con la vista quieta. Regresa { mide: { "control interruptor": { tapado: 0, por: [] }, … }, mal }: pasa si «mal» está vacío
 //   vigilaTapado()                 mide en cada cuadro, para un movimiento o un cambio. termina() regresa lo peor de cada cosa, en qué cuadro y en cuántos la midió
-// Si la pieza no declara nada, falla: no sale bien callada. Límites, en % de su superficie: lo que se mira y el control, 2 (la orilla de una letra); la mano, 15.
+// Las posiciones de un control («4×», «10×»…) cuentan solas si su número está puesto: ninguno las tapa, y la que se ve sin número sale como «sin número».
+// Si la pieza no declara nada, falla: no sale bien callada. Límites, en % de su superficie: lo que se mira, el control y una posición, 2 (la orilla de una letra); la mano, 15.
 // La mano son los dedos de la que trabaja, en puntos o cajas: nada si no hay ninguna puesta o si ya se va. El antebrazo no cuenta: entra por la orilla y siempre pasa por debajo de lo de abajo.
 // Al revés, si la frase se lee sobre lo que tiene detrás, lo mide revisar-luz.js.
 // No ve lo que no es de la interfaz única, ni lo que tapa la propia mano: eso lo cuida `ve` en las manos.
 {
-  const LIMITE = { mira: 2, control: 2, mano: 15 }, k = document.createElement("canvas").getContext("2d");
+  const LIMITE = { mira: 2, control: 2, posicion: 2, mano: 15 }, k = document.createElement("canvas").getContext("2d");
   const om = () => /** @type {any} */ (document.querySelector("[data-om]"));
   const declara = () => om().mide?.() || { mira: [], enPantalla: () => null };      // un kit de antes del 28 dic no dice nada: falla por falta de datos
   const caja = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
@@ -26,7 +27,7 @@
   function encima() {
     const U = om(), L = []; const pon = (x, que, r = x.getBoundingClientRect(), redondo = false) => { if (r.width > 1 && r.height > 1 && seVe(x) > .1) L.push({ que, redondo, nodo: x, ...caja(r) }); };
     const dice = (x) => (x.getAttribute("aria-label") || x.textContent).trim().replace(/\s+/g, " ").slice(0, 30);
-    for (const x of U.querySelectorAll(".om-v, .om-senal, .om-ficha, .om-largo, .om-hoja[open]")) if (!x.closest("dialog") || x.matches("dialog")) pon(x, `«${dice(x)}»`, undefined, x.matches(".om-redondo"));
+    for (const x of U.querySelectorAll(".om-v, .om-senal, .om-numero, .om-ficha, .om-largo, .om-hoja[open]")) if (!x.closest("dialog") || x.matches("dialog")) pon(x, `«${dice(x)}»`, undefined, x.matches(".om-redondo"));
     for (const x of U.querySelectorAll(".om-cerca > div")) pon(x, "el círculo «de cerca»", undefined, true);
     for (const x of U.querySelectorAll(".om-campo")) pon(x, "el campo del ocular", undefined, true);
     const t = document.createRange(); for (const x of U.querySelectorAll(".om-dicho, .om-frase .om-texto")) { t.selectNodeContents(x); for (const r of t.getClientRects()) pon(x, `la frase «${dice(x)}»`, r); }
@@ -40,11 +41,11 @@
   const trazos = () => [...om().querySelectorAll(".om-trazos > g:not([data-fuera])")].map((g) => ({ de: g.dataset.senal, d: g.querySelector(".om-orilla-blanca")?.getAttribute("d"), a: parseFloat(getComputedStyle(g.querySelector(".om-orilla-blanca") || g).strokeWidth) })).filter((x) => x.d);
   function mide() {
     const D = declara(), mira = D.mira, E = encima(), T = trazos(), R = {};
-    const cosas = [...mira.map((q) => ["mira", q]), ...(D.senala ? [["control", D.senala]] : []), ["mano", "mano"]];
-    for (const [tipo, id] of cosas) {
-      const sitio = D.enPantalla(id), P = puntos(sitio); if (!P.length) { R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = null; continue; }
+    const cosas = [...mira.map((q) => ["mira", q]), ...(D.senala ? [["control", D.senala]] : []), ...(D.posiciones || []).map((q) => ["posicion", q.es, q.lugar]), ["mano", "mano"]];
+    for (const [tipo, id, lugar] of cosas) {
+      const sitio = lugar || D.enPantalla(id), P = puntos(sitio); if (!P.length) { R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = null; continue; }
       const por = {}; let n = 0;
-      for (const p of P) { let si = false; for (const e of E) if (e.nodo !== sitio && cubre(e, p)) { por[e.que] = (por[e.que] || 0) + 1; si = true; } for (const x of T) if (x.de !== id) { const d = new Path2D(x.d); k.lineWidth = x.a; if (k.isPointInStroke(d, p.x, p.y) && !k.isPointInPath(d, p.x, p.y, "evenodd")) { por["la señal"] = (por["la señal"] || 0) + 1; si = true; } } if (si) n++; }
+      for (const p of P) { let si = false; for (const e of E) if (e.nodo !== sitio && cubre(e, p)) { por[e.que] = (por[e.que] || 0) + 1; si = true; } if (tipo !== "posicion") for (const x of T) if (x.de !== id) { const d = new Path2D(x.d); k.lineWidth = x.a; if (k.isPointInStroke(d, p.x, p.y) && !k.isPointInPath(d, p.x, p.y, "evenodd")) { por["la señal"] = (por["la señal"] || 0) + 1; si = true; } } if (si) n++; }
       R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = { tapado: Math.round(n / P.length * 1000) / 10, por: Object.entries(por).sort((a, b) => b[1] - a[1]).map(([q, c]) => `${q} ${Math.round(c / P.length * 100)} %`) };
     }
     return R;
@@ -56,6 +57,7 @@
     if (!D.declara) mal.push(["sin datos", "la pieza no trae enPantalla: no se puede saber qué se tapa"]);
     for (const [q, r] of Object.entries(R)) if (!r && q !== "mano") mal.push(["sin datos", `${q} no dice dónde está en la pantalla`]);
     if (D.senala && !abierta && !masMenos && !U.querySelector(`.om-trazos > g[data-senal="${D.senala}"]:not([data-fuera])`)) mal.push(["sin señal", `«${D.frase}» pide ${D.senala} y no está señalado`]);
+    if (!abierta) for (const q of D.posiciones || []) if (!q.numero) mal.push(["sin número", `«${q.es}» se ve y no dice cuál es`]);
     if (D.senala && azul) mal.push(["lo hace el azul", `«${azul.textContent.trim()}» es azul mientras el paso pide ${D.senala}`]);
     for (const x of U.querySelectorAll(".om-rotulo:not([data-fuera])")) { const h = x.getAttribute("aria-label")?.split(": ")[1] || ""; if (!h) mal.push(["sin oficio", `«${x.querySelector("b").textContent}» no dice qué hace`]); else if (h.split(/\s+/).length > 4) mal.push(["oficio largo", h]); }
     return mal;
