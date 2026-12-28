@@ -420,6 +420,7 @@ function viajar(pose, dur, alTerminar) {
 const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
 // de frente, el resplandor se cortaba en línea recta contra la base: mirando desde los ojos va acostado sobre ella
+/** @type {(sinFrasco: boolean) => void} */ let pisadas = () => {};
 const COMO_BRILLA = { map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 const brillo = CON_OJOS ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(COMO_BRILLA)) : new THREE.Sprite(new THREE.SpriteMaterial(COMO_BRILLA));
 brillo.scale.set(0.07, 0.07, 1);
@@ -524,10 +525,10 @@ function crearPintor() {
       escena.userData.trasTinta = RAYO?.luces || []; escena.userData.trasManos = V.datos.cable || [];      // en deluxe la mano va después de la tinta (kit/tinta.js)
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
       OJ?.dentro?.reviste();
-      if (CUARTO) {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
-        const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
-        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...pisa((o) => parteDe(o) === "micro_aceite")]);
-      }
+      pisadas = (sinFrasco) => {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
+        if (!CUARTO) return; const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
+        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...(sinFrasco ? [] : pisa((o) => parteDe(o) === "micro_aceite"))]);
+      }; pisadas(!!OJ?.dentro?.de()?.abierto());
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
       marcarNivel();
@@ -2220,7 +2221,7 @@ function conectarOjos() {
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
     diafragma: (/** @type {number} */ d) => { E.diafragma = Math.max(0, Math.min(1, E.diafragma + d)); ajustar(); cambio(); },
-    porDentro: () => crearPorDentro({ escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
+    porDentro: () => crearPorDentro({ sombras: (/** @type {boolean} */ sin) => { pisadas(sin); TLA.sombra(); }, brillos: () => { const l = /** @type {any[]} */ ([]); escena.traverse((/** @type {any} */ o) => { if ((o.isMesh || o.isSprite) && o.material.blending === THREE.AdditiveBlending) l.push(o); }); return l; }, escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
       mallas: () => { const V = TLA.vestidos[TLA.nivel], l = /** @type {any[]} */ ([]); for (const p of V?.perchas.values() || []) p.traverseVisible((/** @type {any} */ o) => { if (o.isMesh) l.push(o); }); return l; },
       // qué se vuelve vidrio: el instrumento. La laminilla, el foco y lo que está en la mesa siguen igual
       queEs: (/** @type {any} */ o) => (bajo(o, "micro_aceite") ? "fuera" : deMesa(o) || ["micro_aceite", "micro_laminilla", "micro_luz_led"].some((n) => bajo(o, n)) ? "igual" : o.userData.cvContorno || o.userData.cvContornoJunto ? "contorno" : o.material.isMeshBasicMaterial || o.isLine || o.material.userData?.tipo === "vidrio" || o.userData.cvVidrio ? "igual" : bajo(o, "micro_pinon") || bajo(o, "micro_cremallera") ? "engrane" : "vidrio") }),

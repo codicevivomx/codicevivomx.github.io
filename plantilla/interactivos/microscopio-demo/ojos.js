@@ -132,9 +132,9 @@ export function crearPractica(X) {
     { id: "pinon", cuadro: "platina", frase: () => "El piñón sube la platina", texto: () => "Empuja la cremallera.", mas: "Gira el tornillo grande y míralo. El piñón y la cremallera también son un esquema.", rotulos: () => [["Grande", (/** @type {number} */ h) => X.arrastrar("macro", 0, -20 * h), "izquierda"]] },
     { id: "luz", cuadro: "luz", frase: () => (E.luz ? "La luz sube hasta tu ojo" : "Prende la luz"), texto: () => (E.luz ? "Pasa por la muestra y las lentes." : "Así ves su camino."), mas: ESQUEMA, senala: ["Prisma (esquema)", "prisma"], rotulos: () => [["Luz", (/** @type {number} */ h) => X.luz(h > 0), "derecha"]] },
     { id: "diafragma", get cuadro() { return innerWidth < 900 ? { p: [0.33, 0.27, 0.585], t: [0.03, 0.16, 0] } : { p: [0.2, 0.17, 0.36], t: [0.004, 0.082, 0.004] }; },      // en celular, más lejos: el cabezal quedaba detrás de la frase
-      cerca: () => VID.nodoHaz, frase: () => "El diafragma angosta la luz", texto: () => (E.luz ? "Mueve su palanca y mira el haz." : "Prende la luz para verlo."), mas: ESQUEMA, senala: ["Condensador (esquema)", "condensador"], rotulos: () => [["Luz", (/** @type {number} */ h) => X.luz(h > 0), "izquierda"], ["Diafragma", (/** @type {number} */ h) => X.diafragma(h * 0.12), "derecha"]] },
+      cerca: () => VID.nodoHaz, frase: () => "El diafragma angosta la luz", texto: () => (E.luz ? "Mueve su palanca y mira el haz." : "Prende la luz para verlo."), mas: ESQUEMA, senala: ["Condensador (esquema)", "condensador"], rotulos: () => [E.luz ? ["Diafragma", (/** @type {number} */ h) => X.diafragma(h * 0.12), "izquierda"] : ["Luz", (/** @type {number} */ h) => X.luz(h > 0), "izquierda"]] },      // uno solo, del lado libre: el círculo va del otro
   ]);
-  /** @type {any} */ let VID = null; let vistaD = 0, masD = false, yaD = false, dichoD = "", senal = /** @type {any} */ (null), cualSenal = "", rotulosD = /** @type {any[]} */ ([]), yendo = 0;
+  /** @type {any} */ let VID = null; let vistaD = 0, masD = false, yaD = false, conLuz = false, dichoD = "", senal = /** @type {any} */ (null), cualSenal = "", rotulosD = /** @type {any[]} */ ([]), yendo = 0;
   const enDentro = () => P.modo === "dentro";
   async function verDentro() {
     if (E.modo !== "normal") return; VID ||= X.porDentro(); modo("dentro"); U.adentro(regresar); VID.abre();
@@ -151,7 +151,7 @@ export function crearPractica(X) {
     if (!quieto) { quitaSenal(); return; }
     const p3 = VID.punto(q.senala ? q.senala[1] : "pinon"); if (!p3) return; const p = en(p3), PC = innerWidth >= 900, lado = zurdo() && q.id === "pinon" ? -1 : 1, donde = { x: p.x + lado * (PC ? 190 : innerWidth * 0.25), y: p.y + (PC ? -46 : 52) };
     if (cualSenal !== q.id) { quitaSenal(); cualSenal = q.id; senal = q.senala && !q.cerca ? U.senala(q.senala[0], p, donde) : U.cerca(q.senala ? q.senala[0] : "Piñón y cremallera", q.cerca ? q.cerca() : VID.nodo, p); } else senal.mueve(p, q.senala && !q.cerca ? donde : undefined);
-    const pide = conBotones(); if (pide !== !!rotulosD.length) { for (const x of rotulosD) x.quitar(); rotulosD = pide ? q.rotulos().map((/** @type {any[]} */ a) => U.rotulo(a[0], a[1], a[2])) : []; }
+    const pide = conBotones(); if (pide !== !!rotulosD.length || (pide && q.id === "diafragma" && conLuz !== E.luz)) { conLuz = E.luz; for (const x of rotulosD) x.quitar(); rotulosD = pide ? q.rotulos().map((/** @type {any[]} */ a) => U.rotulo(a[0], a[1], a[2])) : []; }
   }
   /** de Conocer o de la prueba, a lo que se estaba haciendo */
   function regresar() { const p = venia, d = enDentro(); if (d) { modo("libre"); O.detener?.(); window.setTimeout(() => { if (P.modo !== "libre") return; if (p !== "pasos") O.verTodo(); else if (P.paso && !P.guardada) siguiente(0); else irAPaso(0); }, VID.VELO_MS); return; } modo("libre"); if (p !== "pasos") return; if (P.paso && !P.guardada) siguiente(0); else irAPaso(0); }

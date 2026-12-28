@@ -27,7 +27,7 @@ void main() { float d = abs(dot(normalize(vN), normalize(vV))), a = smoothstep(0
 const LADOS = 28;
 
 /** @param {Record<string, any>} op lo que presta demo.js */
-export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, dibuja, mallas, queEs, rayo, objetivo, girando, cambio }) {
+export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, dibuja, mallas, queEs, sombras, brillos, rayo, objetivo, girando, cambio }) {
   const color = (/** @type {string} */ c) => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace);      // estos programas escriben el color tal como sale en pantalla
   const nuevo = (/** @type {string} */ frag, /** @type {any} */ mas = {}, /** @type {string} */ c = "#ffffff") => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms: { uColor: { value: color(c) }, uF: { value: 1 } }, ...mas });
   const claro = { transparent: true, depthWrite: false, side: THREE.FrontSide }, junto = nuevo(VIDRIO, { ...claro, defines: { JUNTO: 1 } }), ambar = nuevo(SOLIDO, { side: THREE.DoubleSide }, AMBAR), sueltos = new Map();
@@ -46,7 +46,7 @@ export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, di
   const velo = document.createElement("canvas"); velo.id = "velo-dentro"; velo.setAttribute("aria-hidden", "true"); velo.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0"; lienzo.after(velo);
   const P = { puesto: false, camino: /** @type {Record<string, any>} */ ({}), nodo: document.createElement("canvas"), nodoHaz: document.createElement("canvas"), abre, cierra, reviste, antes, punto, abierto: () => P.puesto };
   for (const n of [P.nodo, P.nodoHaz]) { n.setAttribute("aria-hidden", "true"); n.style.cssText = "display:block;width:100%;height:100%"; }
-  let pide = /** @type {boolean | null} */ (null), guardado = /** @type {any[]} */ ([]), f = 0, arriba = 1, era = "", reloj = 0, luces = /** @type {any[] | null} */ (null), dientes = /** @type {any[]} */ ([]), vista = "";
+  let pide = /** @type {boolean | null} */ (null), guardado = /** @type {any[]} */ ([]), f = 0, arriba = 1, era = "", reloj = 0, luces = /** @type {any[] | null} */ (null), manos = /** @type {any[]} */ ([]), dientes = /** @type {any[]} */ ([]), vista = "";
   function abre() { pide = true; cambio(); } function cierra() { if (P.puesto || pide) { pide = false; cambio(); } }
 
   const delCondensador = (/** @type {any} */ o) => { for (; o; o = o.parent) if (o === partes.micro_condensador || o === partes.micro_diafragma_palanca) return true; return false; };
@@ -60,13 +60,14 @@ export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, di
       const junta = !!o.geometry.attributes.aColor; let m = junta ? junto : null;
       if (!m) { const c = o.material.uniforms?.uColor?.value || o.material.color || new THREE.Color(0.8, 0.8, 0.8), k = c.getHexString(); if (!sueltos.has(k)) { const n = nuevo(VIDRIO, claro); n.uniforms.uColor.value = c.clone(); sueltos.set(k, n); } m = sueltos.get(k); }
       if (delCondensador(o)) o.layers.enable(2);
-      o.material = m; if (o.userData.cable) continue; o.renderOrder = 5; vidrio.push(o);
+      o.material = m; if (!o.userData.cable) o.renderOrder = 5; vidrio.push(o);
     }
-    rayo?.solo(true); g.visible = true; luces = escena.userData.trasTinta || []; escena.userData.trasTinta = [...luces, haz, ...Object.values(L), prisma, ...vidrio];      // deluxe: la tinta no se dibuja sobre el vidrio
+    rayo?.solo(true); g.visible = true; luces = escena.userData.trasTinta || []; manos = escena.userData.trasManos || []; escena.userData.trasManos = []; escena.userData.trasTinta = [...luces, ...brillos(), ...dientes, haz, ...Object.values(L), prisma, ...vidrio];      // deluxe: la tinta no se dibuja sobre el vidrio, ni sobre el resplandor y el piñón que se ven a través
+    sombras(true);
   }
-  function desviste() { for (const [o, m, v, r, l] of guardado) { o.material = m; o.visible = v; o.renderOrder = r; o.layers.mask = l; } guardado = []; dientes = []; g.visible = false; rayo?.solo(false); if (luces) escena.userData.trasTinta = luces; luces = null; }
+  function desviste() { for (const [o, m, v, r, l] of guardado) { o.material = m; o.visible = v; o.renderOrder = r; o.layers.mask = l; } guardado = []; dientes = []; g.visible = false; rayo?.solo(false); if (luces) { escena.userData.trasTinta = luces; escena.userData.trasManos = manos; } luces = null; sombras(false); }
   /** cambió la calidad estando adentro: se viste lo nuevo y lo de antes queda como estaba */
-  function reviste() { if (!P.puesto) return; const l = escena.userData.trasTinta; desviste(); escena.userData.trasTinta = l; viste(); era = ""; }
+  function reviste() { if (!P.puesto) return; const l = escena.userData.trasTinta, c = escena.userData.trasManos; desviste(); escena.userData.trasTinta = l; escena.userData.trasManos = c; viste(); era = ""; }
 
   /** el camino de la luz, con las piezas donde están ahora */
   function traza() {

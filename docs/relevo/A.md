@@ -151,3 +151,13 @@
 - **Pruebas:** `probar-ocho-cuadros.mjs` acepta 1366; `medir-laminilla.mjs` mide el viaje; `sonda-encuadre.mjs` compara encuadres.
 - **Falta de la revisión de F:** 7 (las dos manos en espera: no hay postura medida, C), 19 (el dedo del tornillo chico, postura de C), 20 a medias (el logro del kit no lleva explicación, F), 21 (la mano y el revólver en PC), 25 (imagen nueva de la portada, con Diseño), 29 y 30.
 - **`motores/ver-por-dentro`:** armada y sin probar. Hay que traerle esta vuelta antes de seguir.
+
+### «Ver por dentro» (rama `motores/ver-por-dentro`, 28 dic, madrugada)
+
+- **`por-dentro.js`:** cambia el material de cada malla por vidrio y al salir los regresa. No toca el modelo. Tres vistas: piñón, luz y diafragma.
+- **Dos círculos:** el piñón casi de frente (capa 1) y el haz al cruzar el condensador (capa 2). Se redibujan solo si algo cambió.
+- **El frasco de aceite se oculta adentro,** con su sombra (`pisadas` en `demo.js`): quedaba detrás del vidrio y confundía el camino de la luz.
+- **Deluxe:** cable, piñón, resplandor y vidrio van después de la tinta (`trasTinta`). Si se agrega algo que se vea a través, va ahí.
+- **Ojo:** `O.actual` queda vacío cuando el encuadre es un objeto y no un nombre. Por eso no salía el rótulo del diafragma y la prueba no lo decía.
+- **Prueba:** `probar-por-dentro.mjs` (ANCHO, CALIDAD, MODO). Al salir compara punto por punto con antes de entrar.
+- **Esquema, sin fuente:** lentes, prisma, rayo, piñón y cremallera.
