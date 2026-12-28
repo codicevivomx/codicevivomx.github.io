@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { IMPRESIONES, MOTORES, TIPOS } from "../../../interactivos/kit/pieza/datos.js";
+import { completa } from "../../../interactivos/kit/contrato.js";
 import { hojaEnBlanco, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 import { datosDelContrato, modeloDe, pendientes, tactoDe } from "./molde-contrato.mjs";
 import { revisar } from "./revisar-manifiesto.mjs";
@@ -165,8 +166,8 @@ export function comodidadDeEjemplo(id, conMesa = true) {
   const C = JSON.parse(readFileSync(join(PLANTILLA, "comodidad.json"), "utf8").replaceAll("__ID__", id).replaceAll("__CONTROL__", conMesa ? "perilla_N" : "lado")); if (conMesa) return C;
   // sin mesa, el ejemplo es un cuadrado que crece (datos/sin-mesa.json)
   C.controles.lado.oficio = { hace: "Agranda el cuadrado", mueve: "el lado del cuadrado", para: "ver cuántos cuadritos caben", cuando: "en los dos pasos" };
-  Object.assign(C.pasos[0], { id: "crece", accion: "Haz más grande el cuadrado", donde: "Con la perilla del centro.", para: "Al crecer el lado caben más cuadritos." });
-  Object.assign(C.pasos[1], { id: "doble", accion: "Lleva el lado hasta 4", donde: "Con la misma perilla.", para: "Cuenta los cuadritos: el lado creció 4 veces y ellos más." });
+  Object.assign(C.pasos[0], { id: "crece", accion: "Haz más grande el cuadrado", donde: "Con la perilla, al centro.", para: "Al crecer el lado caben más cuadritos." });
+  Object.assign(C.pasos[1], { id: "doble", accion: "Lleva el lado hasta 4", donde: "Con la misma, al centro.", para: "Cuenta los cuadritos: el lado creció 4 veces y ellos más." });
   C.encontrar.no_aplica = "Es un cuadrado de muestra: lo que se descubre es cuántas veces crece, no un lugar."; return C;
 }
 
@@ -190,7 +191,7 @@ export function generar({ id, comodidad, nombre, tipo = "instrumento", impresion
   if (!existsSync(join(raiz, "kit"))) throw new Error(`no encuentro ${join(raiz, "kit")}: la raíz debe traer el kit (copia plantilla/interactivos/kit)`);
 
   if (!comodidad) throw new Error("falta el contrato de comodidad: --comodidad <archivo.json>. La hoja en blanco sale con: npm run pieza:nueva -- --hoja comodidad.json (docs/comodidad.md)");
-  const huecos = revisarContrato(comodidad);
+  comodidad = completa(comodidad); const huecos = revisarContrato(comodidad);      // la cámara y el nombre de cada control salen solos
   if (huecos.length) throw new Error(`al contrato de comodidad le falta (${huecos.length}); la pieza no se creó:\n` + huecos.map((x) => `  regla ${x.regla} · ${x.dice}`).join("\n"));
 
   // la pieza de prueba del molde es el resorte (o el cuadrado, sin mesa); cualquier otra nace de su contrato

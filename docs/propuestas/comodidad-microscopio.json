@@ -1,7 +1,84 @@
 {
-  "nota": "Lo que hay hoy y los avisos propuestos (E). Las frases propuestas están en plantilla/interactivos/microscopio-demo/comodidad.json, una sola vez. «hoy» es el texto que está puesto; la prueba revisa que siga ahí. La lista para leer, comodidad-microscopio.md, sale de los dos con «npm run revisar:frases -- --lista».",
+  "nota": "PUNTO DE COMPARACIÓN, no se cambia: los textos que había en la pieza («hoy»), los 27 que aprobó Gato el 28 dic y las preguntas de B antes de pulirlas. Los vigentes están en microscopio-demo/comodidad.json; lo que cambió, en comodidad-cambios.md",
   "contrato": 1,
   "pieza": "microscopio-demo",
+  "vista": {
+    "modelo": "microscopio-ligera.glb",
+    "cuadros_de": "ojos.js",
+    "escondidos": ["micro_funda"],
+    "posiciones": {
+      "antes": { "micro_revolver": { "gira_y": -90 }, "micro_platina": { "y": 0.11 }, "micro_laminilla": { "ve": false } },
+      "puesta": { "micro_revolver": { "gira_y": -90 }, "micro_platina": { "y": 0.11 } },
+      "despues": { "micro_platina": { "y": 0.1194 } }
+    }
+  },
+  "nombres": {
+    "base": "micro_base", "interruptor": "micro_interruptor", "perilla": "micro_perilla_luz",
+    "caja azul": "micro_caja_laminillas", "laminilla": "micro_laminilla", "platina": "micro_platina", "mesita negra": "micro_platina", "pinza": "micro_pinza",
+    "disco": "micro_revolver", "4×": "micro_objetivo_4x", "10×": "micro_objetivo_10x", "raya roja": "micro_objetivo_4x",
+    "tornillo grande": "micro_tornillo_macro", "tornillo chico": "micro_tornillo_micro", "diafragma": "micro_diafragma_palanca", "ocular": "micro_ocular"
+  },
+  "controles": {
+    "interruptor": { "nombre": "Interruptor", "tipo": "boton", "nodo": "micro_interruptor", "dice": "Interruptor: prende y apaga la luz.",
+      "oficio": { "hace": "Prende la luz", "mueve": "la luz", "para": "prenderla y apagarla", "cuando": "al empezar y al terminar" } },
+    "intensidad": { "nombre": "Perilla de intensidad", "tipo": "perilla", "nodo": "micro_perilla_luz", "dice": "Perilla de intensidad: cambia cuánta luz sale.",
+      "oficio": { "hace": "Cambia la luz", "mueve": "la luz", "para": "ver bien, sin que lastime", "cuando": "al prender y al subir de aumento" } },
+    "laminilla": { "nombre": "Laminilla", "tipo": "se_lleva", "nodo": "micro_laminilla", "dice": "Laminilla: el vidrio con la muestra. Se toma por la orilla.",
+      "oficio": { "hace": "Lleva la muestra", "mueve": "la muestra", "para": "ponerla sobre la luz", "cuando": "antes de enfocar" } },
+    "revolver": { "nombre": "Revólver", "tipo": "corona", "nodo": "micro_revolver", "dice": "Revólver: el disco que cambia de lente. Cada lente aumenta distinto.",
+      "oficio": { "hace": "Cambia el aumento", "mueve": "las lentes", "para": "ver más muestra o más de cerca", "cuando": "ya enfocada la imagen" } },
+    "macro": { "nombre": "Tornillo grande", "tecnico": "macrométrico", "tipo": "tornillo_grande", "nodo": "micro_tornillo_macro",
+      "dice": "Tornillo grande (macrométrico): acerca rápido. Úsalo mirando de lado.",
+      "oficio": { "hace": "Acerca rápido", "mueve": "la platina, rápido", "para": "acercar la muestra a la lente", "cuando": "mirando de lado" }, "distingue": { "micro": "El grande acerca; el chico afina." } },
+    "micro": { "nombre": "Tornillo chico", "tecnico": "micrométrico", "tipo": "tornillo_chico", "nodo": "micro_tornillo_micro",
+      "dice": "Tornillo chico (micrométrico): afina. Úsalo mirando por el ocular.",
+      "oficio": { "hace": "Afina la imagen", "mueve": "la platina, muy poquito", "para": "que la imagen quede clara", "cuando": "mirando por el ocular" }, "distingue": { "macro": "El grande acerca; el chico afina." } },
+    "diafragma": { "nombre": "Diafragma", "tipo": "palanca", "nodo": "micro_diafragma_palanca", "dice": "Diafragma: cambia el contraste, qué tan marcadas se ven las orillas.",
+      "oficio": { "hace": "Marca las orillas", "mueve": "la abertura por donde pasa la luz", "para": "cambiar el contraste", "cuando": "ya enfocada la imagen" }, "distingue": { "intensidad": "La perilla cambia cuánta luz sale; el diafragma, el contraste." } }
+  },
+  "dedo": {
+    "en_la_mano": { "laminilla": "Sigue en tu mano. Llévala a la platina, a la izquierda." },
+    "todavia_no": [ { "control": "laminilla", "pasos": ["objetivo", "platina", "enfocar"], "dice": "Déjala ahí: ya está sobre la luz." } ]
+  },
+  "pasos": [
+    { "id": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "momento": "Llega a la mesa",
+      "accion": "¿De qué está hecha una cebolla?", "donde": "", "para": "Cada capa de la cebolla tiene una piel transparente. Vas a verla muy de cerca.",
+      "senala": null, "usa": [], "boton": { "dice": "Empezar", "hace": "empieza" }, "alternativo": null },
+    { "id": "luz", "tipo": "accion", "cuadro": "luz", "posicion": "antes", "momento": "Prender la luz",
+      "accion": "Prende la luz", "donde": "Interruptor naranja, a la {lado} de la base.", "para": "La luz sale de la base, atraviesa la muestra y llega a tu ojo. El rayo es un dibujo: en el aire no se ve.",
+      "senala": "interruptor", "usa": ["interruptor"], "mira": ["micro_interruptor"], "lado": { "dice": "derecha", "de": "base" }, "boton": null, "alternativo": "Prender la luz" },
+    { "id": "toma", "tipo": "accion", "cuadro": "laminilla", "posicion": "antes", "momento": "Tomar la laminilla",
+      "accion": "Toma la laminilla", "donde": "En la caja azul, abajo a la {lado}.", "para": "La laminilla es el vidrio con la muestra. Tómala por una orilla para no dejar huellas.",
+      "senala": "laminilla", "usa": ["laminilla"], "mira": ["micro_caja_laminillas"], "lado": { "dice": "derecha", "de": "platina", "parte": "caja azul" }, "nombra": { "laminilla": "caja azul" }, "boton": null, "alternativo": "Tomar la laminilla" },
+    { "id": "lleva", "tipo": "accion", "cuadro": "laminilla", "posicion": "antes", "momento": "Con la laminilla en la mano",
+      "accion": "Llévala a la platina", "donde": "Es la mesita negra, a la {lado}.", "para": "La muestra tiene que quedar sobre el hueco por donde pasa la luz. Si levantas el dedo, sigue en tu mano.",
+      "senala": "laminilla", "usa": ["laminilla"], "mira": ["micro_platina"], "lado": { "dice": "izquierda", "de": "caja azul", "parte": "platina" }, "boton": null, "alternativo": null },
+    { "id": "suelta", "tipo": "logro", "cuadro": "pones", "posicion": "puesta", "momento": "La laminilla llegó a su lugar",
+      "accion": "Ya está sobre la luz", "donde": "Toca «Soltar», abajo, para dejarla.", "para": "Al soltarla se queda en su lugar, detenida por la pinza.",
+      "senala": null, "usa": [], "mira": ["micro_laminilla"], "boton": { "dice": "Soltar", "hace": "confirma" }, "alternativo": null },
+    { "id": "objetivo", "tipo": "accion", "cuadro": "objetivo", "posicion": "puesta", "momento": "Elegir el objetivo",
+      "accion": "Gira hasta el 4×", "donde": "Lente de raya roja, a la {lado}.", "para": "Las lentes se llaman objetivos y se cambian girando su disco. El de 4× enseña más muestra: así la encuentras fácil.",
+      "senala": "revolver", "usa": ["revolver"], "mira": ["micro_revolver"], "lado": { "dice": "izquierda", "de": "10×", "parte": "4×" }, "boton": null, "alternativo": "Girar" },
+    { "id": "platina", "tipo": "accion", "cuadro": "platina", "posicion": "despues", "momento": "Subir la platina",
+      "accion": "Sube la platina", "donde": "Tornillo grande, a la {lado}. Mira de lado.", "para": "Mirar de lado cuida el vidrio. Con el 4× sobra espacio; con los de más aumento, la lente puede romperlo.",
+      "senala": "macro", "usa": ["macro"], "mira": ["micro_laminilla", "micro_objetivo_4x"], "lado": { "dice": "izquierda", "de": "platina", "espeja": true, "parte": "tornillo grande" }, "boton": null, "alternativo": null },
+    { "id": "te_pasaste", "tipo": "accion", "cuadro": "platina", "posicion": "despues", "momento": "Se pasó de altura",
+      "accion": "Baja un poco la platina", "donde": "Tornillo grande, a la {lado}.", "para": "Es el mismo tornillo: gíralo hacia el otro lado.",
+      "senala": "macro", "usa": ["macro"], "mira": ["micro_laminilla", "micro_objetivo_4x"], "lado": { "dice": "izquierda", "de": "platina", "espeja": true, "parte": "tornillo grande" }, "boton": null, "alternativo": null },
+    { "id": "cerca", "tipo": "logro", "cuadro": "platina", "posicion": "despues", "momento": "La platina llegó",
+      "accion": "Ya está cerca", "donde": "Toca «Mirar por el ocular», abajo.", "para": "El ocular es la lente de arriba, por donde se mira.",
+      "senala": null, "usa": [], "mira": ["micro_laminilla", "micro_objetivo_4x"], "boton": { "dice": "Mirar por el ocular", "hace": "sigue" }, "alternativo": null },
+    { "id": "enfocar", "tipo": "accion", "cuadro": "enfocas", "posicion": "despues", "momento": "Enfocar, mirando por el ocular",
+      "accion": "Gira el tornillo chico", "donde": "A la {lado}, donde dice «Chico».", "para": "Gira despacio hasta que las orillas se vean bien marcadas.",
+      "senala": "micro", "usa": ["micro"], "lado": { "dice": "derecha", "de": "pantalla", "espeja": true, "parte": "«Chico»" }, "nombra": { "tornillo chico": "«Chico»" }, "boton": null, "alternativo": null },
+    { "id": "celulas", "tipo": "logro", "cuadro": "enfocas", "posicion": "despues", "momento": "Quedó enfocada (cebolla)",
+      "accion": "¡Ya se ven las células!", "donde": "Son los rectángulos largos.", "para": "Las líneas que las separan son sus paredes. Un círculo de borde negro es una burbuja de aire, no una célula.",
+      "senala": null, "usa": [], "boton": { "dice": "Guardar lo que veo", "hace": "confirma" }, "alternativo": null },
+    { "id": "guardado", "tipo": "logro", "cuadro": "enfocas", "posicion": "despues", "momento": "Guardó",
+      "accion": "Guardado en tu cuaderno", "donde": "", "para": "", "senala": null, "usa": [], "boton": { "dice": "Dejar de mirar", "hace": "sigue" }, "alternativo": null },
+    { "id": "cierre", "tipo": "logro", "cuadro": "llegas", "posicion": "despues", "momento": "Dejó de mirar",
+      "accion": "Está hecha de células", "donde": "", "para": "Cada rectángulo que viste es una célula. Tu foto quedó en el cuaderno.", "senala": null, "usa": [], "boton": { "dice": "Ver otra muestra", "hace": "sigue" }, "alternativo": null }
+  ],
   "hoy": {
     "archivo": "ojos.js",
     "controles": { "macro": { "nombre": "Tornillo grande" }, "micro": { "nombre": "Tornillo chico" } },
@@ -26,5 +103,17 @@
     { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "hoy": "Primero abre la pinza.", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     { "cuando": "La lente choca con la laminilla", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La lente tocó el vidrio. Usa solo el tornillo chico." },
     { "cuando": "La platina baja sola al cambiar de lente", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La platina bajó sola para que la lente no choque." }
-  ]
+  ],
+  "preguntas_de_b": {
+    "burbuja-dibujo-4": "¿Esto es una célula?",
+    "burbuja-grande-dibujo-4": "¿Cómo llegó aire hasta aquí?",
+    "orilla-dibujo-4": "¿Qué hay después de la orilla?",
+    "burbuja-dibujo-10": "¿En qué se distingue de una célula?",
+    "nucleo-dibujo-40": "¿Todas las células tienen uno?",
+    "pared-dibujo-40": "¿Dónde acaba una célula y empieza la otra?",
+    "pared-foto-10": "¿Dónde acaba una célula y empieza la otra?",
+    "nucleo-foto-40": "¿Todas las células tienen uno?",
+    "nucleo-de-lado-foto-40": "¿Por qué este se ve alargado?",
+    "pared-foto-40": "¿Dónde acaba una célula y empieza la otra?"
+  }
 }

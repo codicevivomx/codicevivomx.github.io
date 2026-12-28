@@ -65,7 +65,9 @@ const FUERA = [
   { suite: "plantilla/interfaz/pruebas/probar-contraste.mjs", node: true, cuando: /^plantilla\/interfaz\// },
   // las piezas hechas con el molde (docs/molde.md): cada una trae su prueba y aquí entra sola
   ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
-  { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+  { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|molde-contrato|conectores|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/(pieza[./]|contrato\.js$))/ },
+  { suite: K("probar-comodidad.mjs"), node: true, cuando: /^(docs\/aprobadas-por-gato\.json$|plantilla\/(modelos\/kit-instrumentos\/fuentes\/(comodidad\/|(revisar|probar)-comodidad\.mjs$)|interactivos\/kit\/(pieza[./]|contrato\.js$)))/ },
+  { suite: K("probar-maitl-dedo.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-maitl-dedo\.mjs$|interactivos\/(kit\/(maitl-dedo|contrato)\.js$|microscopio-demo\/(comodidad|tacto)\.json$))/ },
   { suite: K("probar-momento.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-momento\.mjs$|interactivos\/kit\/(pieza[./]|ollin\/(nucleo|fluidos)\.js$))/ },
   { suite: K("probar-practica.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-practica\.mjs$|interactivos\/kit\/pieza[./])/ },
   { suite: K("probar-liquido.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-liquido\.mjs$|interactivos\/kit\/liquido\.js$)/ },

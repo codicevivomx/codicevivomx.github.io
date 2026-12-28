@@ -7,15 +7,15 @@
 //   const R = crearRitmo();  en cada cuadro: const { senala, ensena, k } = R.paso(t, { clave, gesto, llego, dedo, hecho, ocupado });
 //   const O = crearOficios(controles);  O.primera("macro") → «Tornillo grande (macrométrico): acerca rápido…», una sola vez; después, null
 
-/** Primero de secundaria lee de 135 a 144 palabras por minuto (SEP, Plan 2011): en 5 s, unas 11. Las letras: lo que cabe en dos renglones a 360 px */
-export const LIMITES = { palabras: 11, accion: 6, para: 25, hace: 4, letras_accion: 34, letras_donde: 50 };
+import { HACE, LIMITES, TIPOS_PASO } from "./contrato.js";      // qué se acepta: la misma lista para todos
+
+export { HACE, LIMITES };
 /** ms. mano: lo que tarda en leerse la acción (6 palabras). La atención se va cerca de los 10 s: antes de eso la mano ya enseñó una vez y va por la segunda */
 export const RITMO = { mano: 2500, repite: [6000, 12000, 24000], sabe: 6000, intento: 4000, gesto: 1900 };
-export const HACE = ["empieza", "confirma", "sigue"], TIPOS = ["pregunta", "accion", "logro"];
 
 const OTRO = /** @type {Record<string, string>} */ ({ derecha: "izquierda", izquierda: "derecha" });
 // «Mira de lado» dice cómo, no dónde
-const LUGAR = /(derecha|izquierda|arriba|abajo|al centro|en medio|junto a|al lado de|encima de|debajo de|atrás de|adelante de|donde dice)(?![\p{L}])/iu;
+const LUGAR = /(derecha|izquierda|arriba|abajo|al centro|en medio|junto al?|al lado del?|encima del?|debajo del?|atrás del?|adelante del?|donde dice)(?![\p{L}])/iu;
 /** @param {string} [t] */
 export const palabras = (t) => (t || "").trim().split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 /** el verbo, sin su terminación: «Prende» y «Prender» son el mismo */
@@ -32,7 +32,7 @@ export const principal = (p) => (p.boton && HACE.includes(p.boton.hace) ? p.boto
 /** lo que está mal en un paso, sin mirar el modelo @param {any} p @returns {string[]} */
 export function revisaPaso(p) {
   const mal = /** @type {string[]} */ ([]), L = LIMITES, t = leePaso(p), n = palabras(t.accion) + palabras(t.donde), pide = p.tipo === "accion";
-  if (!TIPOS.includes(p.tipo)) mal.push(`el tipo «${p.tipo}» no existe`);
+  if (!TIPOS_PASO.includes(p.tipo)) mal.push(`el tipo «${p.tipo}» no existe`);
   if (!t.accion) mal.push("no dice nada");
   if (pide && !LUGAR.test(`${t.accion} ${t.donde}`)) mal.push("no dice dónde");
   if (n > L.palabras) mal.push(`muy larga: ${n} palabras a la vista, y en 5 s se leen ${L.palabras}`);

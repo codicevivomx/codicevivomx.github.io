@@ -12,11 +12,11 @@
 //     gira: cuánto se ha torcido la mano con él, en radianes, sobre «sale» · ve: lo que además no debe tapar
 //   OF.problemas: lo que falta declarar o no tiene postura de su tamaño.
 import * as THREE from "three";
+import { CON_MANO, SIN_MANO } from "./contrato.js";
 import TABLA from "./datos/oficios.json" with { type: "json" };
 
 export { TABLA };
 /** controles del contrato que no llevan mano. «pantalla» es una tarjeta o un botón de la práctica; «desliza» todavía no tiene postura medida, y se avisa */
-const SIN_MANO = ["pantalla", "desliza"];
 /** @param {any} C */ export const llevaMano = (C) => !SIN_MANO.includes(C?.tipo);
 const LADO_M = 0.04 /* a partir de aquí, algo ya está de un lado */, HACIA = { de_lado: [1, 0, 0], abajo: [0, -1, 0], arriba: [0, 1, 0] };      // cómo estaba el control donde se midió
 const largo = (/** @type {any} */ v) => Math.hypot(...v), uni = (/** @type {number[]} */ v) => { const l = largo(v) || 1; return v.map((x) => x / l); };
@@ -45,7 +45,7 @@ export function revisarControles(controles) {
   if (!L.length) mal.push("no declara ningún control");
   for (const [id, C] of L) {
     if (C.tipo === "pantalla") continue; if (C.tipo === "desliza") { mal.push(`«${id}» se desliza y todavía no hay una postura medida para eso: se queda sin mano`); continue; }
-    if (!(C.tipo in TABLA.tipos)) { mal.push(`«${id}»: su tipo es «${C.tipo}»; usa uno de ${Object.keys(TABLA.tipos).join(", ")}`); continue; }
+    if (!CON_MANO.includes(C.tipo) || !(C.tipo in TABLA.tipos)) { mal.push(`«${id}»: su tipo es «${C.tipo}»; usa uno de ${CON_MANO.join(", ")}`); continue; }
     if (!tiene(C.nombre)) mal.push(`«${id}» no tiene nombre`); if (!tiene(C.nodo)) mal.push(`«${id}» no dice qué parte del modelo es (nodo)`);
     if (!Array.isArray(C.sale) || C.sale.length !== 3 || !C.sale.every(Number.isFinite) || !largo(C.sale)) mal.push(`«${id}» no dice hacia dónde sale`); else { const { aviso } = manoDe(C); if (aviso) mal.push(`«${id}»: ${aviso}`); }
     for (const [k, que] of [["hace", "qué hace"], ["mueve", "qué mueve"], ["para", "para qué"], ["cuando", "cuándo se usa"]]) if (!tiene(C.oficio?.[k])) mal.push(`«${id}» no dice ${que}`);

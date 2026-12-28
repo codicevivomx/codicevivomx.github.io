@@ -9,11 +9,18 @@ const { parse } = createRequire(createRequire(import.meta.url).resolve("eslint")
 /** los nombres que el molde llama: se leen de su código, para no tener dos listas @param {string} pieza kit/pieza.js */
 export const funcionesDe = (pieza) => { const m = /export const FUNCIONES = (\[[^\]]+\])/.exec(readFileSync(pieza, "utf8")); if (!m) throw new Error(`no encontré FUNCIONES en ${pieza}`); return /** @type {string[]} */ (JSON.parse(m[1])); };
 
+/** el código como árbol @param {string} codigo */
+export const leerCodigo = (codigo) => parse(codigo, { ecmaVersion: "latest", sourceType: "module" });
+/** pasa por cada parte del árbol, con las que la contienen @param {any} n @param {any[]} de @param {(n: any, de: any[]) => void} f */
+export function recorre(n, de, f) {
+  if (!n || typeof n !== "object") return; if (Array.isArray(n)) { for (const x of n) recorre(x, de, f); return; }
+  if (typeof n.type !== "string") return; f(n, de); for (const [k, v] of Object.entries(n)) if (k !== "loc" && k !== "range") recorre(v, [...de, n], f);
+}
+
 /** @param {string} codigo @param {string[]} funciones @returns {string[]} */
 export function tapadosEn(codigo, funciones) {
   const mal = /** @type {string[]} */ ([]), hechas = new Set(), esFuncion = (/** @type {any} */ e) => /^(ArrowFunction|Function)Expression$/.test(e?.type);
-  const recorre = (/** @type {any} */ n, /** @type {any[]} */ de, /** @type {(n: any, de: any[]) => void} */ f) => { if (!n || typeof n !== "object") return; if (Array.isArray(n)) { for (const x of n) recorre(x, de, f); return; } if (typeof n.type !== "string") return; f(n, de); for (const [k, v] of Object.entries(n)) if (k !== "loc" && k !== "range") recorre(v, [...de, n], f); };
-  const S = parse(codigo, { ecmaVersion: "latest", sourceType: "module" });
+  const S = leerCodigo(codigo);
   recorre(S, [], (n) => { if (n.type === "FunctionDeclaration" && n.id) hechas.add(n.id.name); if (n.type === "VariableDeclarator" && n.id.type === "Identifier" && esFuncion(n.init)) hechas.add(n.id.name); });
   /** lo que un valor puede ser: función, nada, o una de las dos según el caso @type {(e: any) => boolean} */
   const sirve = (e) => esFuncion(e) || (e.type === "Identifier" && (hechas.has(e.name) || e.name === "undefined")) || (e.type === "Literal" && e.value === null) || (e.type === "ConditionalExpression" && sirve(e.consequent) && sirve(e.alternate));

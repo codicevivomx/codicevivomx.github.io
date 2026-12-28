@@ -75,7 +75,7 @@ try {
   await llega(); await A.w(400);
   ok(await frase() === "Gira hasta el objetivo de 4×", "cuadro 5", await frase());
   if (MODO === "botones") { await foto("5-objetivo"); for (let k = 0; k < 4 && await paso() === "objetivo"; k++) { await pulsa("Girar"); await A.w(1500); } }
-  else { const p = await J("__demo.pantallaControl('revolver')"), c = [p.x, p.y]; await A.puntero("abajo", ...c); for (let k = 0; k < 11; k++) { c[0] -= 10; await A.puntero("mover", ...c); await A.w(40); if (k === 5) await foto("5-objetivo"); } ok(await A.evalua("__demo.ojos().paso()") === "objetivo", "no avanza con el dedo abajo"); await A.puntero("arriba", ...c); }
+  else { const p = await J("__demo.pantallaControl('revolver')"), c = [p.x, p.y]; await A.puntero("abajo", ...c); for (let k = 0; k < 11; k++) { c[0] += 10; await A.puntero("mover", ...c); await A.w(40); if (k === 5) await foto("5-objetivo"); } ok(await A.evalua("__demo.ojos().paso()") === "objetivo", "no avanza con el dedo abajo"); await A.puntero("arriba", ...c); }
   avanza(await hasta("__demo.ojos().paso() === 'platina'", 6000), "queda en 4×", await A.evalua("__demo.E.rev")); await llega(); await A.w(300);
 
   // 6 · la platina, con la mitad del tornillo grande

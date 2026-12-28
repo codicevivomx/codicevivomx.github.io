@@ -51,6 +51,8 @@ export function datosDelContrato(C, { id, nombre, tipo, impresion, oculta = [] }
 /** lo que hace falta de una pieza para usar su modelo: sus niveles, con la ruta a su carpeta, y qué se esconde porque el contrato no lo nombra
  * @param {string} de @param {any} N su niveles.json @param {any} C */
 export function modeloDe(de, N, C) {
+  // una pieza que dibuja su modelo por código (como el agua de la probeta) no trae partes que nombrar ni archivos que compartir
+  if (!N.esqueleto?.nodos) throw new Error(`«${de}» no se puede prestar: no tiene un modelo con partes (su niveles.json no trae «esqueleto»), se dibuja con su propio código. El molde todavía no trae un conector para eso.`);
   const nodos = N.esqueleto.nodos, padre = new Map(nodos.map((/** @type {any} */ n) => [n.n, n.p])), hay = new Set(padre.keys()), raiz = (/** @type {string} */ n) => { while (padre.get(n)) n = padre.get(n); return n; };
   const piden = [...new Set([...Object.values(C.controles).map((/** @type {any} */ c) => c.nodo), ...lista(C.dedo?.parece).map((x) => x.nodo), ...lista(C.pasos).flatMap((p) => [p.senala, ...lista(p.mira)])].filter((x) => x && !(x in C.controles)))], faltan = piden.filter((x) => !hay.has(x));
   if (faltan.length) throw new Error(`el modelo de «${de}» no tiene ${faltan.map((x) => `«${x}»`).join(", ")}. Tiene: ${[...hay].join(", ")}`);

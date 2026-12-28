@@ -12,12 +12,13 @@ export const CAMPO = { 4: 4500, 10: 1800, 40: 450, 100: 180 };   // µm que se v
 export const LADO = 295;            // px CSS del campo en un celular de 360 (docs/estandar/muestras.md §17.8)
 export const MIN = { mancha: 8, linea: 0.6 };   // px CSS: una bolita de menos de 8 es un punto; una raya se ve delgada, pero no de menos de 0.6
 export const DISTINTO = 12;         // diferencia de color (ΔE de CIELAB) entre el punto y lo que lo rodea, ya al tamaño del celular
+const ORILLA = 4;                   // en una foto, cuántas veces más varía el color del lado con células que del lado vacío
 const RESALTA = 0.75;               // y una raya, además, se marca más que tres cuartas partes de su foto: ahí todo tiene grano
 const DENTRO = 0.8;                 // parte del radio del campo hasta donde el punto se ve sin pegarse a la orilla
 const PUNTOS = 3, LETRAS = 60;      // mínimo de puntos por muestra; máximo de letras por pregunta
-const FORMA = { nucleo: "mancha", burbuja: "mancha", pared: "linea", orilla: "borde" };   // el borde no tiene grueso: solo se comprueba que esté
+const FORMA = { nucleo: "mancha", burbuja: "mancha", celula: "mancha", estoma: "mancha", pared: "linea", poro: "linea", orilla: "borde" };   // el borde no tiene grueso: solo se comprueba que esté
 // muestras del microscopio que ya existían sin mapa el 28 dic. De aquí solo se quita: una muestra nueva sin «encontrar» falla
-export const PENDIENTES = ["charco", "diatomeas", "hoja", "maguey", "mejilla", "raiz", "sangre", "yogur"];
+export const PENDIENTES = ["charco", "diatomeas", "maguey", "raiz", "sangre", "yogur"];
 
 const MICRO = fileURLToPath(new URL("../../../../interactivos/microscopio-demo/", import.meta.url));
 const girar = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -52,6 +53,13 @@ export function fotoChica(f, fov) {
   return foto;
 }
 const color = (l) => [0, 1, 2].map((c) => mediana(l.map((p) => p[c]))), dif = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** borde: de un lado hay dibujo (células) y del otro ya no: cuántas veces más varía el color de un lado que del otro */
+export function borde(foto, [x, y], fov) {
+  const s = LADO / fov, cx = foto.w / 2 + x * s, cy = foto.h / 2 + y * s; let mejor = 0;
+  const grano = (px, py) => { const l = []; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) if (Math.hypot(i, j) <= 6) l.push(foto.en(Math.floor(px + i), Math.floor(py + j))[0]); const m = l.reduce((a, b) => a + b, 0) / l.length; return Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length); };
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, X = Math.cos(a) * 9, Y = Math.sin(a) * 9; mejor = Math.max(mejor, grano(cx + X, cy + Y) / Math.max(0.3, grano(cx - X, cy - Y))); }
+  return mejor;
+}
 /** mancha: lo de adentro contra el anillo que la rodea. línea: la raya contra sus dos lados, en la dirección en que más se marca */
 export function contraste(foto, [x, y], mide, forma, fov) {
   const s = LADO / fov, cx = foto.w / 2 + x * s, cy = foto.h / 2 + y * s, d = mide * s, en = (i, j) => foto.en(Math.floor(cx + i), Math.floor(cy + j));
@@ -78,9 +86,13 @@ function marcado(foto, fov) {
 
 // ---- dibujo: se busca la estructura en la misma muestra que pinta el microscopio. En la imagen todo sale volteado: p = −en
 const alSegmento = (px, py, [ax, ay], [bx, by]) => { const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)); };
+const enMedio = (m, c) => !m.capaDe || m.capaDe(c, "dibujo") === 0;      // en el plano que se enfoca primero
 const HAY = {
+  // una célula suelta: con ese tamaño y sin otra encima
+  celula: (m, x, y, q) => { const c = m.celulas.find((o) => o.pts && Math.hypot(o.wx - x, o.wy - y) < 8), l = (k) => Math.max(...c.pts.map((p) => p[k])) - Math.min(...c.pts.map((p) => p[k])); return !!c && enMedio(m, c) && Math.abs(Math.sqrt(l(0) * l(1)) - q.mide_um) < 6 && !m.celulas.some((o) => o !== c && Math.hypot(o.wx - x, o.wy - y) < q.mide_um); },
+  estoma: (m, x, y, q) => (m.estomas || []).some((e) => Math.hypot(e.wx - x, e.wy - y) < 5) && Math.abs(q.mide_um - 28) < 5,
   burbuja: (m, x, y, q) => (m.burbujas || []).some((b) => Math.hypot(b.wx - x, b.wy - y) < b.R * 0.3 && Math.abs(2 * b.R - q.mide_um) < b.R * 0.2),
-  nucleo: (m, x, y, q) => m.celulas.some((c) => { const [nx, ny] = girar(c.nx, c.ny, m.giro); return Math.hypot(nx - x, ny - y) < c.nr * 0.5 && Math.abs(2 * c.nr - q.mide_um) < 3; }),
+  nucleo: (m, x, y, q) => m.celulas.some((c) => { if (c.nr === undefined || !enMedio(m, c)) return false; const [nx, ny] = girar(c.nx, c.ny, m.giro); return Math.hypot(nx - x, ny - y) < c.nr * 0.5 && Math.abs(2 * c.nr - q.mide_um) < 3; }),
   pared: (m, x, y) => { const [u, v] = girar(x, y, -m.giro); return m.celulas.some((c) => c.pts?.some((p, i) => alSegmento(u, v, p, c.pts[(i + 1) % c.pts.length]) < 3)); },
   // de un lado hay células y del otro ya no
   orilla: (m, x, y) => { const r = Math.hypot(x, y), hay = (k) => m.celulas.some((c) => Math.hypot(c.wx - x * k, c.wy - y * k) < 170); return hay(1 - 150 / r) && !hay(1 + 250 / r); },
@@ -106,16 +118,17 @@ export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true
     if (px < MIN[forma]) mal(`a ${q.aumento}× mide ${px.toFixed(1)} px en un celular de 360; hacen falta ${MIN[forma]}`);
     let nota = "";
     if (q.vista === "dibujo") {
-      if (!HAY[q.es](m, -x, -y, q)) mal("en el dibujo no hay eso en ese lugar, o no mide eso");
+      if (!HAY[q.es]?.(m, -x, -y, q)) mal("en el dibujo no hay eso en ese lugar, o no mide eso");
       if (q.es !== "burbuja" && tapado(m, -x, -y)) mal("una burbuja lo tapa");
     } else {
       const f = fotoDe(m, fov);
       if (!f?.mosaico) { mal(`a ${q.aumento}× no hay foto`); continue; }
-      if (forma === "borde") { mal("un borde no se sabe comprobar en una foto"); continue; }
-      const { w, h } = JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), r = q.mide_um / 2;
+      const { w, h } = JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), r = (q.mide_um || 0) / 2;
       if (Math.abs(x) + r > w * f.um / 2 || Math.abs(y) + r > h * f.um / 2) { mal("queda fuera de la foto"); continue; }
       if (!ffmpeg) { sinMedir++; nota = " · color sin medir"; } else {
-        const foto = fotoChica(f, fov), c = contraste(foto, q.en, q.mide_um, forma, fov), pide = forma === "linea" ? Math.max(DISTINTO, marcado(foto, fov)) : DISTINTO;
+        const foto = fotoChica(f, fov);
+        if (forma === "borde") { const b = borde(foto, q.en, fov); medidas.push(`${id} · ${q.id}: borde · un lado varía ${b.toFixed(1)} veces más (pide ${ORILLA})`); if (b < ORILLA) mal(`a ${q.aumento}× no se nota que ahí se acabe (${b.toFixed(1)}; hace falta ${ORILLA})`); continue; }
+        const c = contraste(foto, q.en, q.mide_um, forma, fov), pide = forma === "linea" ? Math.max(DISTINTO, marcado(foto, fov)) : DISTINTO;
         nota = ` · color ${c.toFixed(1)} (pide ${pide.toFixed(1)})`;
         if (c < pide) mal(`a ${q.aumento}× no se distingue de lo que lo rodea (${c.toFixed(1)}; hace falta ${pide.toFixed(1)})`);
       }

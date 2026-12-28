@@ -39,9 +39,19 @@ jobs:
       - run: node plantilla/modelos/kit-instrumentos/fuentes/pr-abierto.mjs --probar   # la regla que decide si el PR ya corre las suites
       - run: npm run revisar:motores        # tablero de piezas por motores: va al resumen de la corrida
       - run: npm run revisar:piezas         # piezas hechas con el molde: datos, motores, fuentes y nada del ejemplo
+      # comodidad (28 dic 2026): que una falla de una no esconda las demás. Sin Chrome; solo las piezas que ya traen comodidad.json
+      - run: npm run revisar:comodidad -- --datos --declaradas      # el contrato, los pasos de un lado y del otro, que Maitl lo pueda leer y lo aprobado por Gato
+        if: ${{ !cancelled() }}
+      - run: npm run revisar:frases         # que cada frase diga dónde, se lea en 5 s y nombre algo que se ve
+        if: ${{ !cancelled() }}
+      - run: npm run revisar:encontrar      # que lo que hay que encontrar esté de verdad en la muestra
+        if: ${{ !cancelled() }}
       - run: npm run revisar:reglas         # reglas 4 y 9 de CLAUDE.md: lo nuevo falla; lo viejo sale como pendiente en el resumen
+        if: ${{ !cancelled() }}
       - run: npm run tipos
+        if: ${{ !cancelled() }}
       - run: npm run lint
+        if: ${{ !cancelled() }}
 
   # Qué suites tocan: en un PR a main, todas; en un push a main, las de lo que cambió desde el push anterior; en un push a
   # otra rama, las de TODO lo que la rama cambió contra main (así un push posterior no «olvida» una falla anterior).

@@ -7,6 +7,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { comodidadDeEjemplo, generar } from "./pieza-nueva.mjs";
+import TABLA from "../../../interactivos/kit/datos/oficios.json" with { type: "json" };
+import { completa, CON_MANO, revisarPasos, VACIO } from "../../../interactivos/kit/contrato.js";
+import { leerDedo } from "../../../interactivos/kit/maitl-dedo.js";
+import { pasosEn } from "./comodidad/pasos.mjs";
 import { funcionesDe, revisarConectores, tapadosEn } from "./conectores.mjs";
 import { delMolde, revisarLectura, revisarPieza } from "./revisar-piezas.mjs";
 import { revisar } from "./revisar-manifiesto.mjs";
@@ -46,7 +50,8 @@ try {
   for (const [que, regla, espera, daña] of /** @type {[string, number, RegExp, (c: any) => void][]} */ ([
     ["una frase sin su lugar", 1, /no dónde/, (c) => { delete c.pasos[0].donde; }], ["una frase que no se lee en 5 segundos", 1, /palabras/, (c) => { c.pasos[0].donde = "Está arriba, en medio del aparato, junto a la base negra de metal."; }],
     ["un botón que hace la acción", 2, /control alternativo/, (c) => { c.pasos[0].boton = { dice: "Un poco más", hace: "confirma" }; }], ["un botón que «hace» otra cosa", 2, /solo puede ser/, (c) => { c.pasos[0].boton = { dice: "Girar", hace: "gira" }; }],
-    ["algo que no se mueve y no dice por qué", 3, /no dice por qué/, (c) => { c.dedo.todavia_no.push({ control: "perilla_N", pasos: ["tope"] }); }], ["un control que no se sabe dónde está", 4, /«nodo»/, (c) => { delete c.controles.perilla_N.nodo; }],
+    ["algo que no se mueve y no dice por qué", 3, /por qué no se mueve/, (c) => { c.dedo.todavia_no.push({ control: "perilla_N", pasos: ["tope"] }); }], ["una zona vacía que mueve un control por su nombre", 4, /no se conoce «perilla_N»/, (c) => { c.dedo.vacio.tope = "perilla_N"; }], ["una frase sin decir qué parte es cada palabra", 1, /«nombres»/, (c) => { delete c.nombres; }], ["una palabra del lado que nadie sabe qué es", 1, /no está en «nombres»/, (c) => { c.pasos[0].donde = "A la {lado} de la base."; c.pasos[0].lado = { dice: "derecha", de: "base" }; }],
+    ["un control que no se sabe dónde está", 4, /«nodo»/, (c) => { delete c.controles.perilla_N.nodo; }],
     ["un control sin decir para qué", 5, /«para»/, (c) => { delete c.controles.perilla_N.oficio.para; }], ["dos perillas iguales", 5, /se parecen/, (c) => { c.controles.otra = structuredClone(c.controles.perilla_N); }],
     ["dos tornillos sin en qué se distinguen", 5, /se parecen/, (c) => { const k = c.controles, p = structuredClone(k.perilla_N); k.a = { ...p, tipo: "tornillo_grande" }; k.b = { ...p, tipo: "tornillo_chico" }; }],
     ["un control que no dice hacia dónde sale", 5, /«sale»/, (c) => { delete c.controles.perilla_N.sale; }],
@@ -55,6 +60,11 @@ try {
     ["un «no aplica» sin razón", 9, /di por qué/, (c) => { c.encontrar = { no_aplica: "no" }; }]])) {
     const c = comodidadDeEjemplo(ID); daña(c); const x = revisarContrato(c); ok(x.some((m) => m.regla === regla && espera.test(m.dice)), `se nota: ${que} (regla ${regla})`, x[0]?.dice || "nada"); niega({ id: ID, raiz, comodidad: c }, `y no crea la pieza: ${que}`);
   }
+  { const c = comodidadDeEjemplo(ID); delete c.vista; delete c.nombres; ok(!revisarContrato(completa(c)).length && completa(c).nombres.perilla === `${ID}_perilla`, "la cámara y el nombre de cada control los pone la fábrica"); }
+  // una sola lista: quien crea, quien revisa, quien mueve y quien pone la mano aceptan lo mismo
+  { const T = { controles: { a: {}, b: {} }, objetos: {} }, abre = (q) => { try { leerDedo({ vacio: { p: q } }, T); return true; } catch { return false; } }; ok(VACIO.every(abre) && !abre("a"), "Maitl abre con lo mismo que acepta el contrato"); ok(CON_MANO.slice().sort().join() === Object.keys(TABLA.tipos).sort().join(), "cada tipo que lleva mano está en la tabla de oficios, y ninguno sobra", Object.keys(TABLA.tipos).join(" ")); }
+  { const C = comodidadDeEjemplo(ID), ids = C.pasos.map((p) => p.id); ok(!revisarPasos(C, ids).length && revisarPasos(C, ids.slice(1)).length === 1 && revisarPasos(C, [...ids, "otro"]).length === 1 && !revisarPasos({ pasos: [{ id: "x", de: ids[0] }, { id: ids[1] }] }, ids).length, "un paso que está en un lado y no en el otro es falla"); }
+  ok(pasosEn('const f = () => { const PASOS = [{ id: "a" }, { id: "b" }]; return { paso: () => (z() ? "dentro" : PASOS[0].id) }; };')?.join() === "a,b,dentro" && pasosEn("const x = 1;") === null, "los pasos de una pieza vieja se leen de su código");
   ok(!existsSync(join(raiz, ID)) && lee(EV) === EV0, "al negarse no escribe nada");
 
   const r = generar({ id: ID, comodidad: comodidadDeEjemplo(ID), nombre: "Pieza de prueba", raiz }), dir = r.dir;

@@ -53,6 +53,14 @@ Un ejemplo completo: `plantilla/modelos/kit-instrumentos/plantilla-pieza/comodid
 - Si Gato pide cambiarla, se cambia el registro en el mismo commit, con lo que dijo.
 - La prueba ve que la parte siga en el código. No ve ni oye si quedó igual.
 
+## Una sola lista de reglas
+
+Qué valores se aceptan vive en `kit/contrato.js` y en ningún otro lado. La leen `pieza:nueva` (crea), `revisar:comodidad`, `revisar:frases` y `revisar:piezas` (revisan) y Maitl, la mano y la guía (mueven). Un valor nuevo se agrega ahí.
+
+- `dedo.vacio`: `mitades`, `nada` o `gira_la_vista`. No acepta el nombre de un control. Si las mitades no son los dos tornillos, `dedo.mitades`: `{ "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } }`.
+- `nombres`: qué parte del modelo es cada palabra de las frases. `vista`: desde dónde se mira cada paso, con su `cuadro` y su `posicion`; en una pieza del molde, `{ "molde": true }`. Son obligatorios; en una pieza nueva los pone la fábrica si faltan.
+- Un paso que está en `comodidad.json` y no en la práctica, o al revés, es falla. `de` dice a qué paso de la práctica pertenece un texto.
+
 ## Dónde vive
 Un solo archivo por pieza: `plantilla/interactivos/<pieza>/comodidad.json`. En el molde, los motores lo leen en `P.comodidad`.
 

@@ -13,6 +13,8 @@ import { revisarPieza } from "./revisar-piezas.mjs";
 export const PANTALLAS = [{ n: "360", ancho: 360, alto: 640, movil: true, letra: 13 }, { n: "433", ancho: 433, alto: 940, movil: true, letra: 13 },
   { n: "pc", ancho: 1366, alto: 768, movil: false, letra: 14 }, { n: "proyector", ancho: 1920, alto: 1080, movil: false, letra: 24 }];
 const cad = JSON.stringify;
+/** al fallar una espera: qué se estaba viendo */
+const SE_VE = '(() => { const i = window.__pieza?.motores.interfaz; return i ? " · se ve «" + (document.querySelector(".om-titulo")?.textContent.trim() || "") + "», modo " + i.modo + ", paso " + i.pasoId + ", " + JSON.stringify(__pieza.estado()) : ""; })()';
 
 /** en la página: textos chicos o de poco contraste, cosas fuera de la pantalla y botones tapados o chicos */
 export const LECTURA = (/** @type {number} */ letra) => `(() => {
@@ -43,7 +45,7 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
 
   const tope = setTimeout(() => { console.log("tiempo agotado (4 min)"); process.exit(1); }, 240000);      // si Chrome se muere, se suelta el turno
   const A = await arrancar({ raiz, salida, puerto }), js = A.evalua;
-  const hasta = async (/** @type {string} */ expr, que = expr, ms = 20000) => { for (let t = 0; t < ms; t += 100) { if (await js(expr).catch(() => false)) return true; await A.w(100); } throw new Error(`no llegó: ${que}`); };
+  const hasta = async (/** @type {string} */ expr, que = expr, ms = 20000) => { for (let t = 0; t < ms; t += 100) { if (await js(expr).catch(() => false)) return true; await A.w(100); } throw new Error(`no llegó: ${que}${await js(SE_VE).catch(() => "")}`); };
   const LISTA = "window.__pieza?.abierta === true", errores = () => A.consola.filter((c) => /^(ERROR|HTTP|RED|error)/.test(c));
   const abrir = async (/** @type {any} */ p, captura = true) => { await A.abrir(`${id}/index.html${captura ? "?captura=1" : ""}`, { ...p, dpr: 1, listo: LISTA }); await hasta(LISTA, "la pieza abre", 40000); };
   const limpiar = () => js(`(async () => { localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase("cv-amatl"); q.onsuccess = q.onerror = q.onblocked = r; }); })()`);
@@ -51,6 +53,8 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
   async function tocar(/** @type {string} */ sel, texto = "") {
     const busca = `[...document.querySelectorAll(${cad(sel)})].find((x) => x.getClientRects().length && !x.disabled && (!${cad(texto)} || x.textContent.trim() === ${cad(texto)}))`;
     await hasta(`!!${busca}`, `botón ${texto || sel}`); await js(`${busca}.scrollIntoView({ block: "nearest" })`);
+    // lo que sale difuminado todavía no se puede tocar (visibility): se espera a que termine de aparecer, él y lo que lo contiene. Si no termina, se dice
+    const listo = `(() => { for (let e = ${busca}; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.visibility !== "visible" || +s.opacity < 0.99) return false; } return true; })()`; await hasta(listo, `termina de aparecer: ${texto || sel}`, 5000);
     const p = await js(`(() => { const b = ${busca}, r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, e = document.elementFromPoint(x, y); return { x, y, libre: !!e && b.contains(e) }; })()`);
     if (!p.libre) throw new Error(`tapado o fuera de la pantalla: ${texto || sel}`);
     await A.toque(p.x, p.y, 120);
@@ -58,7 +62,8 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
   const hace = async (/** @type {string} */ id) => { if (await NUEVA()) await js(`(__pieza.hacer(${cad(id)}), 0)`); else await tocar(`[data-accion="${id}"]`); };
   const E = () => js("__pieza.estado()"), sonaron = () => js("window.__caquiztli ? __caquiztli.registro().length : 0"), paginas = () => js("__pieza.motores.Amatl ? __pieza.motores.Amatl.C.paginas().then((ps) => ps.map((p) => p.tipo)) : []");
   // las piezas que nacen con la interfaz de «Ojos y manos» (kit/pieza/interfaz.js): lo mismo, con sus botones
-  const NUEVA = () => js("!!window.__pieza?.motores.interfaz"), frase = () => js(`[...document.querySelectorAll(".om-dicho, .om-texto:not(.om-aviso)")].map((x) => x.textContent).join(". ")`);
+  const NUEVA = () => js("!!window.__pieza?.motores.interfaz"), frase = () => js(`[...document.querySelectorAll(".om-titulo, .om-texto:not(.om-aviso)")].map((x) => x.textContent.trim()).join(". ")`);
+  const TITULO = `(document.querySelector(".om-titulo")?.textContent.trim() || "")`;
   const D = await (await import("node:fs/promises")).readFile(join(raiz, id, `${id}.json`), "utf8").then(JSON.parse);
 
   try {
@@ -108,7 +113,7 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     await limpiar(); await abrir(PANTALLAS[0], false);
     const nueva = await NUEVA();
     if (nueva && D.tlamatini) {
-      await hasta(`document.querySelector(".om-dicho")?.textContent === ${cad(D.tlamatini.misterio.titulo)}`, "abre con la pregunta"); await A.w(900); const m = await js(LECTURA(13)); ok(!m.length, "la pregunta se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
+      await hasta(`${TITULO} === ${cad(D.tlamatini.misterio.titulo)}`, "abre con la pregunta"); await A.w(900); const m = await js(LECTURA(13)); ok(!m.length, "la pregunta se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
       await tocar(".om-decide.principal", "Empezar"); await hasta("!!__pieza.motores.interfaz.pasoId", "empieza la práctica"); await A.w(900);
       const x = await js("__pieza.comodidad.pasos.find((p) => p.id === __pieza.motores.interfaz.pasoId)"), t = await frase(); ok(t.includes(x.accion) && t.includes(x.donde), "el paso dice qué hacer y dónde", t);
       if (D.cuerpo && x.senala) { await hasta("!!document.querySelector('.om-trazos > g[data-senal]:not([data-fuera])')", "se señala la parte", 3000); ok(true, "la parte se señala desde el principio"); await A.foto(`${id}-paso.png`); }
@@ -120,12 +125,12 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     }
     for (const x of D.recorrido) {
       if (x.toca) await hace(x.toca);
-      if (x.predice && nueva) { await tocar(".om-respuestas button", x.predice); await A.w(700); continue; }
+      if (x.predice && nueva) { await hasta(`__pieza.motores.interfaz.modo === "predice"`, `sale la predicción con «${x.predice}»`); await tocar(".om-respuestas button", x.predice); await A.w(700); continue; }
       if (x.predice) { await hasta(`[...document.querySelectorAll("#paso-acciones button")].some((b) => b.textContent.trim() === ${cad(x.predice)})`, `sale la predicción con «${x.predice}»`); const m = await js(LECTURA(13)); ok(!m.length, "la predicción se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-prediccion.png`); await tocar("#paso-acciones button", x.predice); }
       if (x.lleva) for (const [k, v] of Object.entries(x.lleva)) await js(`__pieza.poner(${cad(k)}, ${cad(v)})`);
     }
     if (nueva && D.tlamatini) {
-      for (const p of D.tlamatini.predicciones || []) { await hasta(`__pieza.motores.interfaz.modo === "compara" && /^(¡Así fue!|Pasó otra cosa)/.test(document.querySelector(".om-dicho").textContent)`, `Tlamatini compara «${p.id}» con lo que pasó`); await A.w(700); const m = await js(LECTURA(13)); ok(!m.length, "la comparación se lee en 360", m.slice(0, 4).join(" | ") || await frase()); await A.foto(`${id}-comparacion.png`); await tocar(".om-decide.principal", "Seguir"); }
+      for (const p of D.tlamatini.predicciones || []) { await hasta(`__pieza.motores.interfaz.modo === "compara" && /^(¡Así fue!|Pasó otra cosa)/.test(${TITULO})`, `Tlamatini compara «${p.id}» con lo que pasó`); await A.w(700); const m = await js(LECTURA(13)); ok(!m.length, "la comparación se lee en 360", m.slice(0, 4).join(" | ") || await frase()); await A.foto(`${id}-comparacion.png`); await tocar(".om-decide.principal", "Seguir"); }
       await hasta(`__pieza.motores.interfaz.modo === "fin"`, "la práctica termina"); await A.w(700); ok(true, "la práctica se completa con «recorrido»", await frase()); await A.foto(`${id}-fin.png`);
     } else if (D.tlamatini) {
       await hasta(`/Predijiste/.test(document.getElementById("paso-texto").textContent)`, "Tlamatini compara lo predicho con lo que pasó"); ok(true, "la comparación sale", await js(`document.getElementById("paso-texto").textContent`)); await A.foto(`${id}-comparacion.png`);
