@@ -6,7 +6,7 @@
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `4135be2e` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `e79c7ccb` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
@@ -14,14 +14,22 @@
 
 Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**; es idéntica a la de `prototipos/f-laboratorio-oscuro` (`be29217c`).
 
-## Encargo vigente: la hoja de Diseño en el kit (28 dic, tarde)
+## Encargo vigente: secciones 15 a 18 (28 dic, noche)
+
+Gato aprobó las secciones 15 a 18 de Diseño. Los cinco puntos están en el kit, en `interfaz/ojos-y-manos` (de `340e245e` a `e79c7ccb`): número de cada lente (`U.posiciones`), cuatro flechas, letrero que cambia (`cambia()`), «Ver la respuesta» (`U.pregunta`) y aviso de tope en dos partes. También un segundo botón de vidrio (`otro` en `U.decide`), que pidió A para el cierre. Cómo se usa: cabecera de `kit/ojos-y-manos.js` y `comodidad/F.md`.
+
+- **Falta:** la prueba completa del kit a 433, 360 y 1920; las fotos junto a las imágenes de Diseño; medir qué se tapa en una copia del microscopio con el kit nuevo (guiones en la carpeta temporal: `com/cadena2.sh` y `com/cadena3.sh`), y el reporte.
+- «Ver la respuesta» y el segundo botón no tienen dibujo de Diseño.
+- La unión con `motores/ver-por-dentro`, `integracion/comodidad`, `arreglo/comodidad-e`, `arreglo/comodidad-d` y `piezas/oficio-manos` sale sin choques (ensayada, no hecha).
+
+## Encargo anterior: la hoja de Diseño en el kit (28 dic, tarde)
 
 Gato aprobó la hoja de Diseño «Cómoda a la primera» (Galería). Reglas 2, 5 y 7 de `amoxtli-reunion/comodidad/COMODIDAD.md`. Mi hoja, con cómo se usa cada pieza y qué pido a cada quien: `comodidad/F.md`. Todo va en `interfaz/ojos-y-manos`: `50f0e14b`, `17c567f0`, `ebb0784f` y `4135be2e`.
 
 - **Hecho en el kit:** mano ayudante y gesto a los 2.5 s, letrero del oficio (lee `letreros` de E), `U.sol` con Luz y Contraste, `U.tienes`, − y + dentro del letrero, y Tab ya no prende nada. El ejemplo, la prueba, el revisor y `docs/interfaz.md` van al día.
-- **Falta:** correr `probar-ojos-y-manos.mjs` a 433, 360 y 1920 con el kit de `4135be2e`; medir la copia del microscopio y justificar los límites de `revisar-tapado.js` (hoy 2, 2 y 15 %, provisionales); y entregar la comparación con cada imagen a 360, 433 y 1920.
+- **Falta:** justificar los límites de `revisar-tapado.js` (hoy 2, 2 y 15 %, provisionales) y entregar la comparación con cada imagen a 360, 433 y 1920.
 - **La hoja `claude/comodidad-diseno.md` no se pudo abrir:** las medidas salieron de las imágenes. Falta comparar con su sección 11.
-- **Espera a otros:** el dibujo de Diseño para «cuál lente es» y «cuánto falta»; A une y rearma, porque las páginas cargan `armado/`.
+- **Espera a otros:** A une y rearma, porque las páginas cargan `armado/`. El círculo «de cerca» es de A.
 - **Ojos y manos en la copia:** `ojos.js` y `demo.js` son de A; lo que probé con ellos vive en una copia fuera del repo.
 
 ## Encargo del 28 dic: kit corregido, cuaderno y reunión
