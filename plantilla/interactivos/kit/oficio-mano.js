@@ -5,6 +5,7 @@
 //     "controles": { "luz": { "nombre": "Perilla de la luz", "tipo": "perilla", "nodo": "x_perilla", "sale": [1, 0, 0],
 //                             "oficio": { "hace": "Cambia la luz", "mueve": "la luz", "para": "…", "cuando": "…" } } }
 //     sale: hacia dónde sale el control, en el mundo (una palanca, hacia dónde apunta) · dos_lados: true si hay uno igual en cada lado
+//     forma: "hoja" si es delgado y se dobla (un papel): se pellizca por las caras · lo que se lleva gira con la mano: su «sale» va en el sistema de su nodo
 //     punto: dónde se toma, en su nodo, si no es donde sale solo · distingue: { "otro": "en qué se distinguen" }
 //
 //   const OF = crearOficios({ controles, nodo: (n) => TLA.nodos[n], zurdo });
@@ -31,12 +32,12 @@ export function manoDe(C, { x = 0, radio = null, zurdo = false, ocular = false }
   // de qué lado está: por hacia dónde sale, y si no sale a un lado, por dónde queda
   const de = Math.abs(sale0[0]) > 0.5 ? sale0[0] : Math.abs(x) > LADO_M ? x : 0, lado = C.dos_lados || !de ? costumbre : de > 0 ? "der" : "izq";
   const volteado = !!C.dos_lados && Math.sign(sale0[0]) === (lado === "der" ? -1 : 1), sale = volteado ? [-sale0[0], sale0[1], sale0[2]] : sale0, s = lado === "der" ? 1 : -1, cara = caraDe(sale);
-  const lejos = (/** @type {any} */ p) => (radio && p.radio_mm ? Math.abs(radio * 1000 - p.radio_mm) : 0), sirven = T.posturas.filter((/** @type {any} */ p) => (!p.mano || p.mano === lado) && (p.eje === "punta" || p.eje === cara)).sort((/** @type {any} */ a, /** @type {any} */ b) => lejos(a) - lejos(b));
+  const lejos = (/** @type {any} */ p) => (radio && p.radio_mm ? Math.abs(radio * 1000 - p.radio_mm) : 0), sirven = T.posturas.filter((/** @type {any} */ p) => (p.forma || "") === (C.forma || "") && (!p.mano || p.mano === lado) && (p.eje === "punta" || p.eje === cara)).sort((/** @type {any} */ a, /** @type {any} */ b) => lejos(a) - lejos(b));
   const postura = sirven[0] || T.posturas.find((/** @type {any} */ p) => !p.mano || p.mano === lado) || T.posturas[0], eje = postura.llega ? uni([postura.llega[0] * s, postura.llega[1], postura.llega[2]]) : sale;
   const aviso = !sirven.length ? `«${T.nombre}» que sale hacia ${cara.replace("_", " ")}: no hay postura medida` : lejos(postura) > TABLA.radio_tolera_mm ? `mide ${(radio * 1000).toFixed(0)} mm de radio y la postura más cercana (${postura.id}) es de ${postura.radio_mm}` : "";
   // la muñeca llega por donde se midió; si el control mira hacia otro lado, por abajo y del lado de esa mano
   const como = /** @type {any} */ (HACIA)[postura.eje], medida = como && sale[0] * como[0] * s + sale[1] * como[1] > 0.8;
-  return { lado, sale, volteado, postura, eje, desde: medida ? null : postura.muneca ? [postura.muneca[0] * s, postura.muneca[1], postura.muneca[2]] : [0.7 * s, -0.5, 0.5], aviso };
+  return { lado, sale, volteado, postura, eje, desde: medida && !postura.muneca ? null : postura.muneca ? [postura.muneca[0] * s, postura.muneca[1], postura.muneca[2]] : [0.7 * s, -0.5, 0.5], aviso };
 }
 
 /** Lo que falta declarar. Sin 3D: también la corre la prueba de datos. @param {Record<string, any>} controles @returns {string[]} */
@@ -82,8 +83,8 @@ export function crearOficios({ controles, nodo, zurdo = () => false }) {
     problemas, tabla: TABLA, lista,
     /** Listo para D.poner(…); null si el modelo no tiene esa parte @param {string} id @param {{ gira?: number, ve?: any[], queda_s?: number, ocular?: boolean }} [o] */
     de(id, { gira = 0, ve = [], queda_s = 0.4, ocular = false } = {}) {
-      const L = lista(id, ocular); if (!L) return null; const { M, C } = L, e = M.eje, sep = (M.postura.separa_mm || 0) / 1000; L.n.localToWorld(p.copy(L.punto)); const el = { id, x: p.x, y: p.y, z: p.z, radio: Math.min(0.016, Math.max(0.009, L.radio || 0)) };
-      return { lado: M.lado, mide: true, postura: M.postura.id, tipo: C.tipo, punto: p.clone().addScaledVector(new THREE.Vector3(...e), -sep), eje: e, llega: M.desde, gira: M.volteado ? -gira : gira, queda_s, ve: [el, ...ve] };
+      const L = lista(id, ocular); if (!L) return null; const { M, C } = L, lleva = C.tipo === "se_lleva", gq = lleva && L.n.getWorldQuaternion(new THREE.Quaternion()), con = (/** @type {number[]} */ u) => (gq ? new THREE.Vector3(...u).applyQuaternion(gq).toArray() : u), e = con(M.eje), sep = (M.postura.separa_mm || 0) / 1000; L.n.localToWorld(p.copy(L.punto)); const el = { id, x: p.x, y: p.y, z: p.z, radio: Math.min(0.016, Math.max(0.009, L.radio || 0)) };
+      return { lado: M.lado, mide: true, postura: M.postura.id, tipo: C.tipo, punto: p.clone().addScaledVector(new THREE.Vector3(...e), -sep), eje: e, llega: M.desde && (C.forma ? con(M.desde) : M.desde), gira: M.volteado ? -gira : gira, queda_s, ve: [el, ...ve] };
     },
   };
 }

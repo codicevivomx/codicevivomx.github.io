@@ -96,7 +96,7 @@ export async function mano(/** @type {string} */ nivel, { piezas = ["mano", "una
     const orden = nombres.slice().sort((a, b) => prof(a) - prof(b)), rep = /** @type {any} */ ({}); function prof(/** @type {string} */ n) { let d = 0; for (let q = huesos[n]; q.padre; q = huesos[q.padre]) d++; return d; }
     for (const n of orden) { const h = huesos[n]; rep[n] = h.padre ? h.en.map((/** @type {number} */ v, /** @type {number} */ i) => v + rep[h.padre][i]) : h.en; }
     const M = new Float64Array(nombres.length * 12), S = new Float64Array(P.length);
-    return { reposo: rep, deDedo: (/** @type {string} */ d) => { const h = nombres.indexOf(d + "3"), l = new Set(); for (let k = 0; k < J.length; k += 4) for (let i = 0; i < 4; i++) if (J[k + i] === h && W[k + i] > 0.5) l.add(k / 4); return l; }, posar(/** @type {Record<string, number[]>} */ giros) {
+    return { reposo: rep, dominante: (/** @type {number} */ k) => { let m = 0; for (let i = 1; i < 4; i++) if (W[k * 4 + i] > W[k * 4 + m]) m = i; return nombres[J[k * 4 + m]]; }, deDedo: (/** @type {string} */ d) => { const h = nombres.indexOf(d + "3"), l = new Set(); for (let k = 0; k < J.length; k += 4) for (let i = 0; i < 4; i++) if (J[k + i] === h && W[k + i] > 0.5) l.add(k / 4); return l; }, posar(/** @type {Record<string, number[]>} */ giros) {
       const Q = /** @type {any} */ ({}), O = /** @type {any} */ ({});
       for (const n of orden) {
         const h = huesos[n]; Q[n] = giros[n] || (h.padre ? Q[h.padre] : [0, 0, 0, 1]); O[n] = h.padre ? gira(Q[h.padre], h.en).map((v, i) => v + O[h.padre][i]) : h.en;
