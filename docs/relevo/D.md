@@ -17,11 +17,14 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
-## Encargo vigente (Gato, 28 dic, tarde) · rama `integracion/comodidad`
-- **Hecho:** la caída al tocar «Empezar» (`e8d426ed`), las uniones de E, F y C, una sola lista de reglas (`kit/contrato.js`), tres revisiones más en GitHub (vistas en rojo en `9af7b7bf`, un commit de demostración que no se toma) y la parte `errores` de la prueba en pantalla.
-- **Falta:** las pruebas de R1 a R8. El archivo `errores-del-microscopio.md` no está en la PC: lo tiene Gato.
-- Qué le toca a cada quien: `amoxtli-reunion/comodidad/CONTRATO.md`, sección «28 dic, tarde».
-- El commit que cierra una unión va sin [skip ci]; los de paso, con él.
+## Encargo vigente (Gato, 28 dic, 17:05) · rama `integracion/comodidad`
+1. Segunda unión: A (`61a64c70`), E (`22df714a`), F (`e79c7ccb`) y C (`e4089698`). **Unidas.** En `comodidad.json` valen las frases de E y el `dedo.arrastre_px` de A.
+2. Ese commit es el definitivo para A. Va sin `[skip ci]` y solo después de jugar el microscopio a 360 y 433.
+3. Rojos de GitHub: `docs/rojos-de-github.md`, con causa, dueño y si ya fallaban. No se tapan.
+4. La crema de la portada (R7) es de Diseño y los sonidos de otro objeto (R8) son de A. Sus pruebas se quedan en rojo.
+5. **Después del commit definitivo, y no antes:** F21 de G, las herramientas que le faltan a la interfaz nueva para La sal (lectura, marca, presenta, lleva y balanza). Tope, 17 de enero. F16, poner agua a partir de datos, solo está anotado.
+- R1 a R9: qué prueba cuida cada uno y qué no ve, en `docs/comodidad.md`.
+- Pinza, gotero y papel: las medidas de C están en `manos/controles-microscopio.json` («medidas_nuevas»). A las pasa a `comodidad.json` al conectarlas.
 
 ## Encargo anterior: «Cómoda a la primera» (Gato, 28 dic) · rama `arreglo/comodidad-d`, desde `cbd70278`
 - Fuente: `amoxtli-reunion/comodidad/COMODIDAD.md`. Lo mío: `D.md` (por qué se nos pasaron las siete fallas) y `CONTRATO.md` (borrador 4; falta el «de acuerdo» de F).
