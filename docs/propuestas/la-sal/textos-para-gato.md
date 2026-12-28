@@ -8,6 +8,7 @@ Lo que está entre « » es un botón.
 | 1 | Pregunta | Echas sal en agua, revuelves y ya no la ves | ¿La balanza también deja de notarla? «Averiguarlo» |
 | 2 | Conoce | Esta es una balanza | Mide la masa, en gramos. |
 | 3 | Echa | Echa una cucharadita de sal | Toma la cucharadita del frasco. → Llévala sobre el vaso. |
+| | **Nuevo (28 dic):** junto al frasco | Cloruro de sodio · NaCl | Lo mismo que dice su etiqueta impresa, que mide unos 45 px y no se leía. |
 | | ya sobre el vaso | Ahora ladéala | Deja el dedo en la flecha. |
 | 4 | **Nuevo:** otra | Mira la aguja: ya subió | Regresa la cucharadita al frasco, por otra. |
 | 5 | **Nuevo:** la segunda | Échala también | Llévala sobre el vaso. |

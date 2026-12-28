@@ -410,7 +410,22 @@
         "radio": 0.036
       }
     ],
-    "altura": 0.262
+    "altura": 0.262,
+    "ve": [
+      {
+        "de": [
+          -0.14,
+          0.168,
+          0
+        ],
+        "a": [
+          -0.14,
+          0.24,
+          0
+        ],
+        "radio": 0.034
+      }
+    ]
   },
   "instrumentos": [
     {
@@ -462,6 +477,10 @@
     ],
     "vista": "fina"
   },
+  "etiqueta": [
+    "Cloruro de sodio",
+    "NaCl"
+  ],
   "echar": {
     "gramos": 4,
     "desde_grados": 25,

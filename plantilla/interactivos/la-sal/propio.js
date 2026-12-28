@@ -1,6 +1,7 @@
 // La sal que ya no se ve · lo que no cabe en datos: ladear la cucharadita, revolver, los granos, la regla de la predicción y la caja de escribir.
 // Tomar, llevar y «Soltar» son de kit/pieza/mano.js, y la mano también: aquí solo se le dice por dónde agarra. Lo que pasa lo calcula Ollin.
 import * as THREE from "three";
+import { ESCALAS } from "../kit/calidad.js";
 import { crearEscribe } from "../kit/escribe.js";
 import { crearLiquido } from "../kit/liquido.js";
 import { arrastra } from "../kit/pieza/marca.js";
@@ -104,6 +105,7 @@ export default (/** @type {any} */ P) => {
 
   // ---------------------------------------------------------------- la sal y el agua: se rehacen al cambiar de calidad
   function vestir() {
+    { const k = ESCALAS.indexOf(0.5), falta = TL().CAL.nivel === "ligera"; if (falta && k < 0) ESCALAS.push(0.5); else if (!falta && k >= 0) ESCALAS.splice(k, 1); }      // en ligera, un escalón más: de dos puntos por píxel regresa a uno
     nivel = TL().TLA.nivel; for (const x of sal?.todas || []) x.soltar(); const nueva = (/** @type {number} */ gramos) => { const s = crearSal({ nivel: /** @type {any} */ (nivel), gramos }); TL().escena.add(s.grupo); return s; };
     const pala_ = nueva(4), cae = nueva(4), fondo = nueva(8); fondo.mojada(1); sal = { todas: [pala_, cae, fondo], pala: pala_, cae, fondo, vuelan: new Float32Array(4 * Math.ceil(4 * SAL.por_gramo[/** @type {"alta"} */ (nivel)] + 8)), agua: crearGranosEnAgua({ nivel: /** @type {any} */ (nivel), radio: VASO.radio - 0.0008, agua: VASO.agua, gramos: 8, semilla: 5 }), medida: -1 };
     sal.agua.paso(1, { echados: H.cayeron, quedan: S.sal_a_la_vista_g || 0, giro: 0 }); ultimaSal = -1; sigueSal = performance.now() + 400;
@@ -142,7 +144,15 @@ export default (/** @type {any} */ P) => {
     const M = MANO()?.M; if (!M || armada) return !!M; armada = true; nuevo(); escuchar(M.nucleo);
     // la mano del molde toma cada cosa por donde se toma de verdad: el mango y lo alto del agitador
     const donde = M.puntoMano, D = { mango: [0.6, -0.42, 0.72], varilla: [0.72, -0.35, 0.6] };      // de lo que agarra a la muñeca: el brazo entra desde abajo y por la derecha
-    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; const [q, desde] = con === "agitador" ? [varilla.arriba, D.varilla] : [pala.mango, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: null, desde, postura: "pellizco" }; };
+    // La azul es más gruesa y con ese giro el mango le atravesaba los dedos. Aquí va hacia dónde aprietan sus yemas y de qué lado queda la muñeca, buscado sobre su malla:
+    // nada atraviesa un dedo, se ve el pellizco, el brazo sale de abajo y ni la mano ni la manga tapan el vaso, tampoco al revolver (a 360, 433 y 1280). corre: metros más atrás en el mango. shortcut: se quita si el kit gira «pellizco» según lo que toma
+    const AZUL = { mango: { corre: 0.008, eje: [-0.238, 0.486, -0.841], desde: [-0.156, -0.744, 0.65] }, varilla: { corre: 0, eje: [-0.949, -0.035, -0.312], desde: [0.712, -0.255, 0.655] } }, qi = new THREE.Quaternion(), vl = new V3(), ve = new V3(), vd = new V3();
+    const deAzul = (/** @type {any} */ p, /** @type {boolean} */ esVarilla) => {
+      const { corre, eje, desde } = esVarilla ? AZUL.varilla : AZUL.mango, q = esVarilla ? varilla.arriba : pala.mango; ve.fromArray(eje); vd.fromArray(desde); vl.set(0, 0, 0);
+      if (!esVarilla) { vl.copy(pala.mango).sub(pala.p).setLength(corre); qi.setFromAxisAngle(EJE_Y, PALA.giro); qi.setFromAxisAngle(new V3(0, 0, 1).applyQuaternion(qi), PALA.metida * C.k); ve.applyQuaternion(qi); vd.applyQuaternion(qi); }      // al meterla al frasco, la mano se inclina con el mango
+      return { ...p, x: q.x + vl.x, y: q.y + vl.y, z: q.z + vl.z, eje: ve.toArray(), desde: vd.toArray(), postura: "lapiz" };
+    };
+    M.puntoMano = () => { const p = donde(), con = lleva(); if (!p || !con) return p; if (MANO().YO) return deAzul(p, con === "agitador"); const [q, desde] = con === "agitador" ? [varilla.arriba, D.varilla] : [pala.mango, D.mango]; return { ...p, x: q.x, y: q.y, z: q.z, eje: null, desde, postura: "pellizco" }; };
     { const g = new THREE.Group(), m = new THREE.Mesh(interior(), new THREE.MeshBasicMaterial()); g.name = "agua_vaso"; m.position.y = VASO.piso; m.raycast = () => {}; g.position.copy(N().vaso.position); g.add(m); TL().escena.add(g); g.updateMatrixWorld(true); agua = crearLiquido(m, { tabla: VASO.tabla, raiz: g }); agua.volumen = AGUA_ML; agua.pintar({ color: "4F9FD8", opacidad: 0.5 }); agua.grupo = g; agua.actualizar(true); }
     vestir(); return true;
   }
@@ -168,6 +178,8 @@ export default (/** @type {any} */ P) => {
     }
     // los números de la regla completa, en grande: ahí se deja la marca
     if (TM().vista === "regla" && !viaja) for (let g = 0; g <= 10; g += 2) { const R = P.motores.balanza.enRegla, q = R("jinete_10", g), y = Math.max(q[1] + 52 * E, R("jinete_10", g, -0.0155)[1] + 20 * E); h += `<text class="palabra" x="${f1(q[0])}" y="${f1(y)}" text-anchor="middle" font-size="${f1(17 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
+    // la etiqueta impresa mide unos 45 px: lo mismo que dice, a su lado y en letra que se lee
+    if (TM().vista === "mesa" && !viaja) { const [x, y] = TL().px(FRASCO.x - 0.031, 0.026, FRASCO.z); DATOS.etiqueta.forEach((t, i) => { h += `<text class="palabra" x="${f1(x - 8 * E)}" y="${f1(y + (i * 19 - 4) * E)}" text-anchor="end" font-size="${f1(15 * E)}" stroke-width="${f1(4 * E)}">${t}</text>`; }); }
     // ya echó las dos: al soltar la cucharadita, el camino de puntos no vuelve a salir (parpadeaba un instante)
     const guia = app.querySelector(".pz-lleva"), sobra = H.cayeron > DOS_G && !lleva() ? "hidden" : ""; if (guia && guia.style.visibility !== sobra) guia.style.visibility = sobra;
     h += marca(E, late);
