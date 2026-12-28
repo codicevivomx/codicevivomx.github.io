@@ -33,7 +33,7 @@ html, body { margin: 0; height: 100%; background: var(--pz-fondo); overflow: hid
 #botones button { pointer-events: auto; flex: 1; min-height: calc(56px * var(--e)); padding: 6px 14px; border: 0; border-radius: calc(18px * var(--e)); font: 700 calc(18px * var(--e))/1.15 Inter, system-ui, sans-serif; color: #fff; background: var(--acento, #2f4bff); cursor: pointer; }
 #botones #sigue2 { flex: .55; background: var(--pz-boton2); }
 /* «Seguir» y «Empezar de nuevo»: del mismo tamaño y color. Ninguno es el bueno: quien llega puede ser otro (kit/pieza/seguir.js) */
-#app[data-paso="seguir"] #botones { display: grid; grid-auto-columns: 1fr; }
+#app[data-paso="seguir"] #botones { display: grid; }
 #app[data-paso="seguir"] #botones :is(#sigue, #sigue2) { background: var(--acento, #2f4bff); }
 #app[data-paso="seguir"] #botones #sigue { order: -1; }
 #botones button[data-espera] { visibility: hidden; }      /* "boton_si": todavía no; su lugar ya está apartado */
@@ -71,7 +71,6 @@ html, body { margin: 0; height: 100%; background: var(--pz-fondo); overflow: hid
   #opciones { left: 5vw; right: auto; width: 31vw; bottom: 12vh; }
   #botones { left: 5vw; right: auto; bottom: 16vh; }
   #botones button, #botones #sigue2 { flex: none; padding: 0 calc(28px * var(--e)); }
-  #app[data-paso="seguir"] #botones { grid-auto-flow: column; }
   #barra { flex-direction: row; right: 20px; top: 20px; }
   #barra button.cv-aj-boton, #barra button.cv-amatl-boton { width: auto; padding: 0 calc(18px * var(--e)); font: 650 calc(15px * var(--e)) Inter, system-ui, sans-serif; }
   #aviso { left: 5vw; transform: translate(0, 12px); bottom: 8vh; max-width: 34vw; }

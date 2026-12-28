@@ -53,7 +53,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
   const FORMULA = Object.fromEntries(PR.filter((/** @type {any} */ p) => p.marca).map((/** @type {any} */ p) => [p.id, entiende(p.resultado, `predicción ${p.id}`)]));
 
   /** la pregunta al recargar. Solo entra a la lista con conSeguir() */
-  const RETOMA = { motor: { id: "seguir" }, id: "seguir", p: null, v: /** @type {any} */ ({ ...lee({}, "seguir"), retoma: true, titulo: PREGUNTA, boton: "Seguir", boton_2: "Empezar de nuevo" }) };
+  const RETOMA = { motor: { id: "seguir" }, id: "seguir", p: null, v: /** @type {any} */ ({ ...lee({}, "seguir"), retoma: true, toma: [], titulo: PREGUNTA, boton: "Seguir", boton_2: "Empezar de nuevo" }) };
   /** a dónde regresa «Seguir» */ let pendiente = /** @type {{ n: number, ya: boolean, directo: boolean } | null} */ (null);
 
   let i = 0, desde = 0, dicho = "", huboCalma = false, salioBoton = false, reloj = 0, vista = "", vuelve = 0, deDonde = 0, aMedias = false;
