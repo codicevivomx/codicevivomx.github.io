@@ -32,8 +32,9 @@ export function crearRayo({ led, platina, muestra, condensador }) {
   rayo.renderOrder = 3; foco.renderOrder = 3; foco.visible = false;
   for (const [o, n] of /** @type {[THREE.Mesh, string][]} */ ([[foco, "luz_foco"], [hueco, "luz_orificio"], [rayo, "luz_rayo"]])) { o.name = n; o.raycast = () => {}; }
   led.add(foco); platina.add(hueco, rayo);
-  let f = 0, antes = 0;
+  const luces = [foco, hueco, haz, rayo]; let f = 0, antes = 0;
   return {
+    /** para la tinta de deluxe: se dibujan después de ella (kit/tinta.js) */ luces,
     /** el foco mide lo que mide la lente del nivel que se ve */
     medir(/** @type {THREE.Object3D[]} */ mallas) {
       const c = new THREE.Box3(); for (const m of mallas) { m.updateWorldMatrix(true, false); c.expandByObject(m); }

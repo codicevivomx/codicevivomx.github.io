@@ -490,7 +490,8 @@ function cuidarMesa() {
 let OBJETOS = null;
 function crearPintor() {
   TLA = crearTlahcuilo({
-    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, sol: SOL, pedirCuadro: () => cambio(),
+    manifiesto: CON_OJOS ? { ...manifiesto, luz: null } : manifiesto,      // el rayo de la práctica (rayo.js) reemplaza al cono de deluxe: los dos encimados se veían con picos
+    renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, sol: SOL, pedirCuadro: () => cambio(),
     leer: (datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
     // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
@@ -519,6 +520,7 @@ function crearPintor() {
     alCambiar(nivel, V) {
       listarTocables(V);
       if (CON_OJOS && !V.datos.cable) { const l = /** @type {any[]} */ ([]); for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (o.isMesh && !deMesa(o) && !bajo(o, "micro_aceite")) l.push(o); }); V.datos.cable = separaCable(l); }
+      escena.userData.trasTinta = RAYO?.luces || []; escena.userData.trasManos = V.datos.cable || [];      // en deluxe la mano va después de la tinta (kit/tinta.js)
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
       if (CUARTO) {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
         const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };

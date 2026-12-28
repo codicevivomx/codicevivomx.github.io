@@ -121,18 +121,19 @@ export function crearTinta(renderer, op) {
     dibujar(escena, camara, lado = 0) {
       renderer.getDrawingBufferSize(tam); if (lado) tam.set(lado, lado);
       // con la pintura suave la mano va después de la tinta, con su contorno azul: la tinta le ponía raya negra y picos en los dedos
-      const manos = !lado && suave() ? escena.children.filter((/** @type {any} */ o) => o.name === "mano_holograma" && o.visible) : [], pasa = manos.length > 0;
+      const manos = !lado && suave() ? escena.children.filter((/** @type {any} */ o) => o.name === "mano_holograma" && o.visible) : [], luces = suave() ? (escena.userData.trasTinta || []).filter((/** @type {any} */ o) => o.visible) : [], pasa = manos.length + luces.length > 0;      // luces: lo translúcido que brilla (el rayo); con la tinta salía blanco y con picos
+      const tras = manos.length ? (escena.userData.trasManos || []).filter((/** @type {any} */ o) => o.visible) : [];      // lo que la mano sí tapa del todo (el cable): va después de ella, y su profundidad lo recorta
       material.depthTest = !!lado || pasa; material.depthWrite = pasa; material.depthFunc = pasa ? THREE.AlwaysDepth : THREE.LessEqualDepth;
       const k = escala(tam.x, tam.y), t = textura(Math.max(1, tam.x * k), Math.max(1, tam.y * k), k > 1), u = material.uniforms, antes = renderer.getRenderTarget();
-      for (const m of manos) m.visible = false;
+      const luego = [...luces, ...manos, ...tras]; for (const m of luego) m.visible = false;
       renderer.setRenderTarget(t); renderer.clear(); renderer.render(escena, camara);
-      for (const m of manos) m.visible = true;
+      for (const m of luego) m.visible = true;
       u.tColor.value = t.texture; u.tProf.value = t.depthTexture; u.uPx.value.set(1 / t.width, 1 / t.height); u.uFina.value = k;
       u.uCerca.value = camara.near; u.uLejos.value = camara.far; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
       u.uAltoMundo.value = camara.isOrthographicCamera ? (camara.top - camara.bottom) / camara.zoom : 2 * Math.tan(camara.fov * Math.PI / 360) / camara.zoom;
       u.uInvProy.value.copy(camara.projectionMatrixInverse); u.uVistaMundo.value.copy(camara.matrixWorld);
       renderer.setRenderTarget(antes); renderer.render(lienzo, camPlana);
-      if (pasa) { const limpia = renderer.autoClear; renderer.autoClear = false; for (const m of manos) renderer.render(m, camara); renderer.autoClear = limpia; }
+      if (pasa) { const limpia = renderer.autoClear; renderer.autoClear = false; for (const m of luego) renderer.render(m, camara); renderer.autoClear = limpia; }
     },
     soltar() { rt?.dispose(); rt = null; material.dispose(); lienzo.geometry.dispose(); },
   };

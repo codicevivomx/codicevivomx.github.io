@@ -3,9 +3,9 @@
 import * as THREE from "three";
 
 const DESPUES = 22;      // la mano va en 19 y 20 (manos/personaje.js)
-/** @param {any[]} mallas las del nivel que se ve, con sus juntas y contornos @returns {number} cuántas se separaron */
+/** @param {any[]} mallas las del nivel que se ve, con sus juntas y contornos @returns {any[]} las del cable */
 export function separaCable(mallas) {
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), hechas = new Map(); let k = 0;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), hechas = new Map(), suyas = /** @type {any[]} */ ([]);
   const esCable = (/** @type {THREE.Vector3} */ p) => p.y < 0.02 && p.z < -0.108 && (p.z < -0.13 || Math.abs(p.x - 0.034) < 0.007);
   for (const o of mallas) {
     if (o.userData.cable || o.material.visible === false) continue;
@@ -19,7 +19,7 @@ export function separaCable(mallas) {
     const r = hechas.get(g.index); if (!r) continue;
     let c = o;
     if (r.queda) { const suya = new THREE.BufferGeometry(); for (const q of Object.keys(g.attributes)) suya.setAttribute(q, g.attributes[q]); suya.setIndex(r.de); suya.boundingSphere = g.boundingSphere?.clone() ?? null; c = new THREE.Mesh(suya, o.material); c.raycast = () => {}; Object.assign(c.userData, o.userData); c.name = `${o.name}_cable`; o.add(c); g.setIndex(r.queda); }
-    const m = o.material.clone(); if (o.material.uniforms) m.uniforms = o.material.uniforms; m.transparent = true; c.material = m; c.renderOrder = DESPUES; c.userData.cable = true; k++;
+    const m = o.material.clone(); if (o.material.uniforms) m.uniforms = o.material.uniforms; m.transparent = true; c.material = m; c.renderOrder = DESPUES; c.userData.cable = true; suyas.push(c);
   }
-  return k;
+  return suyas;
 }
