@@ -18,7 +18,7 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 Commit `5c7525e5` de `motores/ojos-y-manos`. Solo se mira y se apunta. Entrega: `docs/revision-interfaz-microscopio.md` en `interfaz/ojos-y-manos` y las capturas en `amoxtli-reunion/ojos-y-manos/revision-microscopio/`. Modo noche: solo mi rama, nadie une a main.
 
-**Hecho:** 360, 433 y 1366 mirados uno por uno (102 fotos) y la tabla subida con 14 fallas. **Falta:** 1920; 433 en zurdo, con botones, con «Más contraste», con letra grande y con «Menos movimiento»; foco del teclado y hojas; segunda pasada y reporte. Las pruebas corren solas en turnos cortos; las fotos quedan en el borrador `scratchpad/rev/` y las notas en `notas.md`.
+**Hecho:** 203 fotos vistas una por una: 360, 433, 1366 y 1920 completos, y 433 en zurdo y con letra grande; también el foco del teclado a 433. Tabla subida con 27 fallas (2 graves). El número de cada fila es el de su captura. **Falta:** 433 con botones, con «Más contraste» y con «Menos movimiento»; hojas y pistas; foco y hojas a 360, 1366 y 1920; segunda pasada y reporte. Las pruebas corren solas en turnos cortos; las fotos quedan en el borrador `scratchpad/rev/` y las notas en `notas.md`. En zurdo, la laminilla y el interruptor van con la derecha por decisión de Gato (27 dic): no es falla.
 
 ## Después de la revisión (encargo del 28 dic): «Mi cuaderno» con la interfaz nueva
 
