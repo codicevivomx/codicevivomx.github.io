@@ -1,0 +1,25 @@
+{
+  "contrato": 1,
+  "encontrar": {
+    "cebolla": {
+      "nota": "Preguntas por aprobar (Gato). «en»: µm de la imagen desde su centro, con el carro centrado (x a la derecha, y hacia abajo); es también lo que se mueve el carro para dejar el punto al centro. «mide_um» en las fotos sale de contar pixeles y de la escala estimada de fotos/creditos.json (±25 %): no se le dice al alumno. Dibujo y Realista son la misma muestra; las fotos de 4×, 10× y 40× son tres tejidos distintos y sus puntos no se corresponden.",
+      "puntos": [
+        { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84, 4], "mide_um": 164, "pregunta": "¿Esto es una célula?" },
+        { "id": "burbuja-grande-dibujo-4", "es": "burbuja", "nombre": "Una burbuja grande", "vista": "dibujo", "aumento": 4, "en": [-1326, -1256], "mide_um": 708, "pregunta": "¿Cómo llegó aire hasta aquí?" },
+        { "id": "orilla-dibujo-4", "es": "orilla", "nombre": "La orilla de la piel", "vista": "dibujo", "aumento": 4, "en": [395, 2594], "pregunta": "¿Qué hay después de la orilla?" },
+        { "id": "burbuja-dibujo-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 10, "en": [-84, 4], "mide_um": 164, "pregunta": "¿En qué se distingue de una célula?" },
+        { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "El núcleo", "vista": "dibujo", "aumento": 40, "en": [186.4, 34.1], "mide_um": 17.8, "pregunta": "¿Todas las células tienen uno?" },
+        { "id": "pared-dibujo-40", "es": "pared", "nombre": "La pared", "vista": "dibujo", "aumento": 40, "en": [125.3, 0.4], "mide_um": 2.6, "pregunta": "¿Dónde acaba una célula y empieza la otra?" },
+        { "id": "pared-foto-10", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 10, "en": [-8.3, 63.8], "mide_um": 4.5, "pregunta": "¿Dónde acaba una célula y empieza la otra?" },
+        { "id": "nucleo-foto-40", "es": "nucleo", "nombre": "El núcleo", "vista": "foto", "aumento": 40, "en": [63, 54.9], "mide_um": 14, "pregunta": "¿Todas las células tienen uno?" },
+        { "id": "nucleo-de-lado-foto-40", "es": "nucleo", "nombre": "Un núcleo junto a la pared", "vista": "foto", "aumento": 40, "en": [13.9, 14.3], "mide_um": 12.7, "pregunta": "¿Por qué este se ve alargado?" },
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-42, 56], "mide_um": 3, "pregunta": "¿Dónde acaba una célula y empieza la otra?" }
+      ],
+      "no_esta": [
+        { "que": "burbuja de aire", "vista": "foto", "porque": "En ninguna de las tres fotos hay una que se reconozca. La de 4× y la de 10× traen manchas negras, pero nada dice que sean aire." },
+        { "que": "orilla de la piel", "vista": "foto", "porque": "Ninguna foto llega a la orilla. El borde que se ve en «Foto» lo recorta el simulador con la forma del dibujo; no es de la foto." },
+        { "que": "núcleo a 4× y a 10×", "vista": "foto y dibujo", "porque": "Sale de 1 a 3 px en un celular de 360: se nota un punto, no se distingue un núcleo." }
+      ]
+    }
+  }
+}

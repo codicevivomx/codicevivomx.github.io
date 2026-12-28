@@ -29,7 +29,7 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs"), K("probar-pagina-larga.mjs"), K("probar-panel.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs"), K("probar-pagina-larga.mjs"), K("probar-panel.mjs"), K("probar-encontrada.mjs"), K("probar-encontrar.mjs"), K("probar-sin-reloj.mjs")];
 
 // 23 dic 2026 (pedidos de B y de F): suites que viven junto a su página y no en modelos/. Reciben la carpeta de capturas como primer
 // argumento. Las de tres anchos (360, 390 y 412) van una tanda por ancho, para no frenar cada subida; todas con SIN_MEDIR=1 (en la
@@ -79,7 +79,7 @@ const args = process.argv.slice(2), todas = args.includes("--todas"), correr = a
 const base = args[args.indexOf("--base") + 1];
 const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-osmosis.mjs"), K("probar-ollin-laminilla.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
 const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES), ...FUERA.map((x) => x.suite)];
-const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-osmosis.mjs"), K("probar-ollin-laminilla.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs"), ...FUERA.filter((x) => x.node).map((x) => x.suite)];      // sin Chrome y de segundos: van juntas en un trabajo
+const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-osmosis.mjs"), K("probar-ollin-laminilla.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-encontrada.mjs"), K("probar-encontrar.mjs"), K("probar-sin-reloj.mjs"), ...FUERA.filter((x) => x.node).map((x) => x.suite)];      // sin Chrome y de segundos: van juntas en un trabajo
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {
