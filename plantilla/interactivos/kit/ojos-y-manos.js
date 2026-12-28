@@ -424,7 +424,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @type {Partial<Record<"luz" | "contraste", { lee: () => number, pon: (v: number) => void }>> | null} */ let luces = null;
   /** @param {typeof luces} que de 0 a 1. El renglón que no trae la suya no sale */
   function ponSol(que) {
-    luces = que; luz.replaceChildren(...Object.entries(LUCES).filter(([k]) => que?.[/** @type {"luz"} */ (k)]).flatMap(([k, [dice, dibujo]]) => [...crea(`<div>${ic(dibujo)}<label for="${id}-${k}">${dice}</label><input id="${id}-${k}" type="range" min="0" max="100" data-de="${k}"></div>`).children]));
+    luces = que; luz.replaceChildren(...Object.entries(LUCES).filter(([k]) => que?.[/** @type {"luz"} */ (k)]).flatMap(([k, [dice, dibujo]]) => [...crea(`<div>${ic(dibujo)}<label for="${id}-riel-${k}">${dice}</label><input id="${id}-riel-${k}" type="range" min="0" max="100" data-de="${k}"></div>`).children]));
     for (const i of luz.querySelectorAll("input")) i.oninput = () => { pintaLuz(i); que?.[/** @type {"luz"} */ (i.dataset.de)]?.pon(i.value / 100); }; veSol();
   }
   const pintaLuz = (/** @type {any} */ i) => { i.style.setProperty("--v", String(i.value / 100)); i.setAttribute("aria-valuetext", `${i.value} %`); };
