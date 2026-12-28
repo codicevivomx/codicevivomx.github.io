@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import * as nodo from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { leePaso, revisaOficio, revisaPaso } from "../../../../interactivos/kit/frases.js";
+import { leePaso, LIMITES, palabras, revisaOficio, revisaPaso } from "../../../../interactivos/kit/frases.js";
 
 const VENDOR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "interactivos", "microscopio-demo", "vendor");
 export const PANTALLAS = [[360, 740], [433, 872], [1920, 1080]];
@@ -71,6 +71,20 @@ export function nombradas(t, nombres) {
   return r;
 }
 
+/** las preguntas de «encontrar»: cada una con su respuesta corta y su fuente, que sale solo si se pide; si la imagen no basta, lo dice @param {any} C */
+export function revisaRespuestas(C) {
+  const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), Q = C.preguntas, P = Object.entries(C.encontrar || {}).flatMap(([m, x]) => (/** @type {any} */ (x)?.puntos || []).map((/** @type {any} */ p) => ({ ...p, de: `${m} · ${p.id}` })));
+  if (!P.length) return mal; if (!Q) return [{ regla: 9, dice: "trae preguntas sin respuesta: falta «preguntas»", sinDato: true }];
+  if (Q.respuesta !== "al_pedirla" || !Q.boton) mal.push({ regla: 9, dice: "la respuesta sale solo cuando el alumno la pide: falta «respuesta»: «al_pedirla», o su «boton»" });
+  for (const p of P) {
+    if (!p.respuesta) { mal.push({ regla: 9, dice: `${p.de}: no trae respuesta` }); continue; }
+    if (palabras(p.respuesta) > LIMITES.para) mal.push({ regla: 9, dice: `${p.de}: la respuesta lleva ${palabras(p.respuesta)} palabras, máximo ${LIMITES.para}` });
+    if (!p.fuente?.length || p.fuente.some((/** @type {string} */ f) => !Q.fuentes?.[f]?.url)) mal.push({ regla: 9, dice: `${p.de}: la respuesta no dice de dónde sale` });
+    if ((p.alcanza === false) !== /no alcanza/.test(p.respuesta)) mal.push({ regla: 9, dice: `${p.de}: si la imagen no alcanza para contestar, se marca y se dice` });
+  }
+  return mal;
+}
+
 /** @param {{ id: string, dir: string, C: any }} o @returns {Promise<{ regla: number, dice: string, sinDato?: boolean }[]>} */
 export async function revisar({ dir, C }) {
   const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), pasos = C.pasos || [], controles = C.controles || {}, ya = new Set();
@@ -80,6 +94,9 @@ export async function revisar({ dir, C }) {
     for (const c of p.usa || []) { if (ya.has(c)) continue; ya.add(c); if (!controles[c]) mal.push({ regla: 5, dice: `«${p.accion}»: usa «${c}», que no está en controles` }); else for (const d of revisaOficio(controles[c])) mal.push({ regla: 5, dice: `«${p.accion}»: ${controles[c].nombre || c}, ${d}` }); }
   }
   for (const [id, c] of Object.entries(controles)) if (!ya.has(id)) for (const d of revisaOficio(c)) mal.push({ regla: 5, dice: `${c.nombre || id}: ${d}` });
+  for (const [id, V] of Object.entries(C.por_muestra || {})) { const p = pasos.find((/** @type {any} */ x) => x.id === id); if (id === "nota") continue; if (!p) { mal.push({ regla: 1, dice: `por_muestra: el paso «${id}» no existe` }); continue; }
+    for (const [m, v] of Object.entries(/** @type {any} */ (V))) for (const d of revisaPaso({ ...p, .../** @type {any} */ (V).otras, .../** @type {any} */ (v) })) mal.push({ regla: 1, dice: `${id}, con ${m}: ${d}` }); }
+  mal.push(...revisaRespuestas(C));
   if (!C.vista || !C.nombres) return [...mal, { regla: 1, dice: "no trae «vista» ni «nombres»: no se puede medir si lo que nombra se ve", sinDato: true }];
   const mide = await crearVista(dir, C.vista), fuente = readFileSync(join(dir, C.vista.cuadros_de), "utf8");
   for (const p of pasos) for (const zurdo of p.lado?.espeja ? [false, true] : [false]) {
