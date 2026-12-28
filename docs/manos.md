@@ -45,6 +45,31 @@ Se aclara completa solo si el paso es de leer (`"lee": true`) o si tapa casi tod
 La postura «cilindro» sale de la del puño, con los dedos más abiertos (`DERIVA` en `manos/personaje.js`), y está medida para un cilindro de 25 mm.
 **Falta:** para algo mucho más grueso o más delgado hay que medir otra.
 
+## Posturas para controles chicos (27 dic, de C)
+
+Se midieron contra el microscopio real. Los ángulos están en `manos/posturas.json`; `manos/personaje.js` las suma solo a la mano de los personajes.
+
+| Postura | Para qué | `punto` | `eje` (hacia afuera) | Giro medido |
+|---|---|---|---|---|
+| `girar` | tornillo grande, 45 mm | centro del tornillo, a 26.5 mm del centro del microscopio | hacia afuera del brazo | ±20° |
+| `girar_chico` | tornillo chico, 26 mm | su centro, a 34.2 mm | hacia afuera del brazo | ±20° |
+| `girar_orilla` | orilla del revólver, 71 mm | centro del disco | su eje, hacia arriba | la mano quieta y el disco girando |
+| `senalar` | interruptor y Conocer: un solo índice | lo que toca la punta | de la pieza hacia el dedo | |
+| `laminilla` | de 1.2 mm, por el extremo | centro del extremo | de la muestra hacia el extremo | |
+
+```js
+import { giroEn } from "../manos/personaje.js";
+MANO.mostrar("girar"); MANO.colocar(centro, giroEn("girar", { eje: [-1, 0, 0], lado: "izq", vuelta }));
+// vuelta: cuánto giró la mano sobre el eje, en radianes. desde: por dónde llega la muñeca; sin él, por donde se midió
+```
+
+Los números exactos de cada control: `modelos/manos/fuentes/controles.mjs`. Para verlas: `manos/posturas.html?p=girar&gira=1`.
+Para medir otra vez cuánto se mete la piel: `node plantilla/modelos/manos/fuentes/medir-posturas.mjs`. Si cambia el microscopio o la mano, se buscan con `buscar-posturas.mjs`, sin Blender.
+
+**Cuidado:** valen para la mano a escala 1. Más chica o más grande, los dedos ya no llegan igual.
+
+El bote del pH se usa en otra mesa con `crearBote({ r, alto })`, de `ph/bote.js`.
+
 ## Qué dice cada campo
 
 | Campo | Qué es |
