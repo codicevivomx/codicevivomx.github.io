@@ -35,7 +35,7 @@ let predTla = false;                                            // la predicció
 let ultimoPatio = null;                                         // el patio al terminar el último brote, para el cuaderno
 
 let L = null, AG = {}, TARJ = [], sesion = null, GUIAME = null, PRUEBA = null, ERRORES = null, VISOR = null;
-let GUIAS_LISTAS = 0, tListo = 0, tAviso = 0, guiaActual = null, ultimoBlanco = null, posBlanco = { scroll: 0, top: 0 };
+let GUIAS_LISTAS = 0, tListo = 0, tAviso = 0, guiaActual = null, ultimoBlanco = null, posBlanco = { scroll: 0, top: 0, fondo: 0 };
 const E = {};
 let brote = null, corridas = [], puestas = {}, selTarjeta = null, hipotesis = null, agenteAbierto = null, micro = null, rafBrote = 0, tGota = 0;
 const pulsos = {};
@@ -81,8 +81,11 @@ function pintarAgentes() {
     const dt = document.createElement("dt"); dt.textContent = t; const dd = document.createElement("dd"); dd.textContent = a.corto[k]; dl.append(dt, dd);
     mas.append(Object.assign(document.createElement("p"), { textContent: a[k] }));
   }
-  if (a.verificar) mas.append(Object.assign(document.createElement("p"), { textContent: "Datos de libro de texto de Biología, por verificar con la fuente." }));
-  f.append(dl, mas);
+  f.append(dl);
+  if (!a.fuentes?.length) return;                                   // sin fuente, «Saber más» no se le muestra al alumno (regla 5)
+  const p = document.createElement("p"); p.append("Fuentes: ");
+  a.fuentes.forEach((q, i) => p.append(i ? "; " : "", Object.assign(document.createElement("a"), { href: q.url, textContent: q.texto, target: "_blank", rel: "noopener" })));
+  p.append("."); mas.append(p); f.append(mas);
 }
 function abrirAgente(id) {
   agenteAbierto = agenteAbierto === id ? null : id;
@@ -447,20 +450,25 @@ SENAL.className = "kit-senal"; SENAL.hidden = true; SENAL.setAttribute("aria-hid
 let dedoAbajo = false, soltoEn = 0;
 document.addEventListener("pointerdown", () => { dedoAbajo = true; }, true);
 for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { dedoAbajo = false; soltoEn = performance.now(); }, true);
+/** en vertical el patio se queda fijo arriba y lo demás pasa por debajo: cuánto tapa de la mesa sobre ese control */
+function tapaPatio(/** @type {Element} */ el) {
+  const m = document.querySelector(".patio-marco"), c = document.querySelector(".brote-controles"); if (!m || !c?.contains(el) || !m.getClientRects().length) return 0;
+  const a = m.getBoundingClientRect(), b = c.firstElementChild.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? a.height + 4 : 0;
+}
 function colocarSenal() {
   const el = guiaActual && $("micro-capa").hidden ? blanco(guiaActual.control) : null;
   document.querySelectorAll(".guiado").forEach((x) => { if (x !== el) x.classList.remove("guiado"); });
   if (!el || !el.getClientRects().length) { SENAL.hidden = true; ultimoBlanco = null; return; }
   el.classList.add("guiado");
-  const mesa = $("mesa"), rm = mesa.getBoundingClientRect();
-  const r0 = el.getBoundingClientRect(), movio = el === ultimoBlanco && mesa.scrollTop === posBlanco.scroll && Math.abs(r0.top - posBlanco.top) > 2;
+  const mesa = $("mesa"), rm = mesa.getBoundingClientRect(), techo = rm.top + tapaPatio(el);
+  const r0 = el.getBoundingClientRect(), movio = el === ultimoBlanco && mesa.scrollTop === posBlanco.scroll && (Math.abs(r0.top - posBlanco.top) > 2 || Math.abs(rm.bottom - posBlanco.fondo) > 2);      // o creció el panel y lo tapó
   const dedo = dedoAbajo || performance.now() - soltoEn < 400;
-  if (dedo && mesa.contains(el) && el !== ultimoBlanco) { clearTimeout(colocarSenal.t); colocarSenal.t = setTimeout(colocarSenal, 150); return; }
-  if (!dedo && mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 14 || r0.bottom > rm.bottom - 8)) mesa.scrollTop += Math.min(r0.top - rm.top - 24, Math.max(r0.bottom - rm.bottom + 24, r0.top - rm.top - 24 < 0 ? -1e4 : 0));
+  if (dedo && mesa.contains(el) && (el !== ultimoBlanco || movio)) { clearTimeout(colocarSenal.t); colocarSenal.t = setTimeout(colocarSenal, 150); return; }
+  if (!dedo && mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < techo + 14 || r0.bottom > rm.bottom - 8)) mesa.scrollTop += Math.min(r0.top - techo - 24, Math.max(r0.bottom - rm.bottom + 24, r0.top - techo - 24 < 0 ? -1e4 : 0));
   ultimoBlanco = el;
-  posBlanco = { scroll: mesa.scrollTop, top: el.getBoundingClientRect().top };
+  posBlanco = { scroll: mesa.scrollTop, top: el.getBoundingClientRect().top, fondo: rm.bottom };
   const r = el.getBoundingClientRect(), re = $("escena").getBoundingClientRect();
-  SENAL.hidden = mesa.contains(el) && !(r.top > rm.top - 4 && r.top < rm.bottom - 12);
+  SENAL.hidden = mesa.contains(el) && !(r.top > techo - 4 && r.top < rm.bottom - 12);
   SENAL.style.left = `${r.left + r.width / 2 - re.left}px`; SENAL.style.top = `${r.top - re.top + 2}px`;
 }
 
@@ -604,6 +612,7 @@ function iniciar() {
     const ro = new ResizeObserver(() => cambio());
     for (const x of ["v-agentes", "v-brote", "v-balanza"]) ro.observe($(x));
     $("mesa").addEventListener("scroll", () => colocarSenal(), { passive: true });
+    new ResizeObserver(() => colocarSenal()).observe($("mesa"));
     document.dispatchEvent(new Event("vacunas-listo"));
     TLA.misterio({ alInvestigar: () => abrirGuia(true) });      // por su cuenta: entra directo; la instrucción de abajo dice qué sigue
   }).catch((e) => { reportar(e, "datos"); });

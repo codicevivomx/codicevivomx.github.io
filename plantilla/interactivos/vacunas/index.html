@@ -81,6 +81,7 @@
 
       <!-- 2 · brote: el patio, la vacunación y la predicción -->
       <section id="v-brote" class="vista-mesa" hidden aria-label="Brote en el patio">
+        <div class="brote-patio">
         <div class="patio-marco">
           <canvas id="patio" class="patio" width="720" height="520" role="img" aria-label="El patio visto desde arriba con 150 personas"></canvas>
           <p id="patio-cuenta" class="patio-cuenta" aria-live="polite"></p>
@@ -92,6 +93,13 @@
           <li><i class="ley ley-v"></i>Vacunado</li>
           <li><i class="ley ley-b"></i>Bebé</li>
         </ul>
+        <table id="corridas" class="tabla corridas" hidden>
+          <caption>Tus brotes</caption>
+          <thead><tr><th scope="col">Vacunados</th><th scope="col">Enfermos</th><th scope="col">Bebés</th><th scope="col">Predijiste</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        </div>
+        <div class="brote-controles">
         <div class="desliza vac-control"><label for="vac">Vacunados</label><output id="vac-txt" for="vac">0 %</output><input id="vac" type="range" min="0" max="100" step="10" value="0" data-uni=" %" style="--v:0"></div>
         <div id="predecir" class="predecir" role="group" aria-label="¿Cuántos del patio se enfermarán?">
           <button type="button" class="boton" data-pred="pocos" aria-pressed="false">Pocos</button>
@@ -104,12 +112,8 @@
         </div>
         <p class="modelo-aviso foto-credito">Modelo simplificado: no es una predicción real. El bebé todavía no puede vacunarse.</p>
         <div id="por-que" class="por-que superficie" hidden></div>
-        <table id="corridas" class="tabla corridas" hidden>
-          <caption>Tus brotes</caption>
-          <thead><tr><th scope="col">Vacunados</th><th scope="col">Enfermos</th><th scope="col">Bebés</th><th scope="col">Predijiste</th></tr></thead>
-          <tbody></tbody>
-        </table>
         <button id="b-guardar" class="boton" type="button" hidden><i data-ic="cuaderno"></i>Guardar en mi cuaderno</button>
+        </div>
       </section>
 
       <!-- 3 · balanza de decisión: una tarjeta a la vez -->

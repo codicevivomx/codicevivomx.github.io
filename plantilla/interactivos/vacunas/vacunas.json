@@ -24,24 +24,37 @@
     {
       "id": "bacteria",
       "nombre": "Bacteria",
-      "ejemplo": "La del yogur (Lactobacillus): no enferma; la del cólera (Vibrio cholerae) sí",
-      "corto": { "tamano": "De 1 a 10 micrómetros", "estructura": "Una célula completa, sin núcleo", "reproduccion": "Sola: se parte en dos", "se_trata": "Con antibióticos, algunas" },
-      "tamano": "De 1 a 10 micrómetros (µm) de largo: la del yogur, unas 2 a 10 µm. Se ve con el microscopio óptico a 1000×.",
-      "estructura": "Es una célula completa: pared, membrana, citoplasma con ribosomas y su material genético suelto, sin núcleo.",
-      "reproduccion": "Sola: se parte en dos (bipartición). En buenas condiciones, cada 20 a 30 minutos.",
-      "se_trata": "Algunas infecciones bacterianas se tratan con antibióticos, que atacan su pared o sus ribosomas.",
-      "verificar": true
+      "ejemplo": "Las que se usan para hacer yogur. Otras enferman: Vibrio cholerae causa el cólera",
+      "corto": { "tamano": "De 0.1 a 5 micrómetros de diámetro", "estructura": "Una sola célula, sin núcleo", "reproduccion": "Sola: se parte en dos", "se_trata": "Con antibióticos, cuando hace falta" },
+      "tamano": "Mide de 0.1 a 5 micrómetros (µm) de diámetro. Con el microscopio óptico se ve desde unos 400×.",
+      "estructura": "Es una sola célula, sin núcleo. Tiene membrana, ribosomas y su ADN; la mayoría tiene también pared.",
+      "reproduccion": "Lo más común es que se parta en dos (bipartición). Escherichia coli puede hacerlo en 20 minutos en las mejores condiciones de laboratorio; otras tardan horas o días.",
+      "se_trata": "A veces tus defensas bastan. Si la infección necesita tratamiento, se usan antibióticos: matan a las bacterias o les dificultan crecer y multiplicarse.",
+      "fuentes": [
+        { "texto": "OpenStax, Biology 2e, 4.2", "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells" },
+        { "texto": "22.2", "url": "https://openstax.org/books/biology-2e/pages/22-2-structure-of-prokaryotes-bacteria-and-archaea" },
+        { "texto": "Microbiology, 2.3", "url": "https://openstax.org/books/microbiology/pages/2-3-instruments-of-microscopy" },
+        { "texto": "9.1", "url": "https://openstax.org/books/microbiology/pages/9-1-how-microbes-grow" },
+        { "texto": "MedlinePlus, «Infecciones bacterianas»", "url": "https://medlineplus.gov/spanish/bacterialinfections.html" },
+        { "texto": "MedlinePlus, «Cólera»", "url": "https://medlineplus.gov/spanish/ency/article/000303.htm" },
+        { "texto": "MedlinePlus, «Antibióticos»", "url": "https://medlineplus.gov/spanish/antibiotics.html" }
+      ]
     },
     {
       "id": "virus",
       "nombre": "Virus",
       "ejemplo": "El del sarampión (Morbillivirus)",
-      "corto": { "tamano": "De 10 a 100 veces más chico que una bacteria", "estructura": "No es una célula: material genético en una cubierta", "reproduccion": "Entra a una célula y la obliga a copiarlo", "se_trata": "Se previene con vacunas; el antibiótico no le hace nada" },
-      "tamano": "La mayoría mide entre 20 y 300 nanómetros (nm): unas 10 a 100 veces más chico que una bacteria. El microscopio óptico no lo distingue; se ve con el electrónico.",
-      "estructura": "No es una célula: material genético dentro de una cubierta de proteínas (cápside); algunos, como el del sarampión, con una envoltura.",
-      "reproduccion": "No puede solo: entra a una célula y la obliga a fabricar copias del virus.",
-      "se_trata": "Los antibióticos no le hacen nada (no tiene pared ni ribosomas). Se previene con vacunas; algunos tienen antivirales.",
-      "verificar": true
+      "corto": { "tamano": "Mucho más chico que una bacteria", "estructura": "No es una célula: material genético en una cubierta", "reproduccion": "Entra a una célula y la obliga a copiarlo", "se_trata": "Las vacunas previenen muchos; los antibióticos no funcionan" },
+      "tamano": "La mayoría mide de 20 a 250 nanómetros (nm). Salvo los más grandes, no se ven con el microscopio óptico: se usa el electrónico.",
+      "estructura": "No es una célula: es material genético dentro de una cubierta de proteínas (cápside). Algunos, como el del sarampión, tienen además una envoltura.",
+      "reproduccion": "No puede solo: entra a una célula y la usa para hacer copias de sí mismo.",
+      "se_trata": "Los antibióticos no funcionan contra los virus. Las vacunas ayudan a prevenir muchas enfermedades virales, y algunas se tratan con antivirales.",
+      "fuentes": [
+        { "texto": "OpenStax, Biology 2e, 21.1", "url": "https://openstax.org/books/biology-2e/pages/21-1-viral-evolution-morphology-and-classification" },
+        { "texto": "Microbiology, 6.1", "url": "https://openstax.org/books/microbiology/pages/6-1-viruses" },
+        { "texto": "ICTV, Paramyxoviridae", "url": "https://ictv.global/report/chapter/paramyxoviridae/paramyxoviridae" },
+        { "texto": "MedlinePlus, «Infecciones virales»", "url": "https://medlineplus.gov/spanish/viralinfections.html" }
+      ]
     }
   ],
   "microscopio": {
@@ -52,8 +65,8 @@
     },
     "virus": {
       "texto": "Muestra de saliva (la laminilla de mejilla del microscopio) a 400×: se ven células de la boca, pero ningún virus.",
-      "limite": "El microscopio óptico no separa dos puntos a menos de unos 0.2 µm (200 nm): casi todos los virus son más chicos.",
-      "verificar": true
+      "limite": "El microscopio óptico no separa dos puntos a menos de unos 200 nm. Salvo los virus más grandes, no se ven con él.",
+      "fuente": "OpenStax, Biology 2e, 4.1 y 21.1"
     },
     "electronico": [
       { "archivo": "fotos/sarampion-tem.webp", "alt": "Foto en blanco y negro de microscopio electrónico: una partícula redonda del virus del sarampión, con borde oscuro y granos adentro", "titulo": "Un virus del sarampión.", "texto": "Mide de 100 a 200 nm: en un milímetro cabrían en fila de 5 000 a 10 000. La foto es en blanco y negro porque se hace con electrones, no con luz.", "credito": "CDC/ Cynthia S. Goldsmith; William Bellini, Ph.D.", "url": "https://phil.cdc.gov/Details.aspx?pid=8429", "licencia": "dominio público, CDC PHIL 8429", "verificar": "aumento y año: la ficha no los da" },
@@ -169,7 +182,6 @@
       "MedlinePlus. «Vacuna (sarampión, paperas y rubéola) MMR: lo que usted necesita saber». medlineplus.gov/spanish"
     ],
     "verificar": [
-      "Tamaños de bacterias y virus y límite del microscopio óptico (≈ 0.2 µm): confirmar con un libro de texto de Biología o de Microbiología.",
       "Eficacia de 97 de cada 100 con que se protege a los vacunados en el modelo: cifra ilustrativa; si se cita, de la OMS.",
       "Las reglas del brote son un modelo simplificado: el umbral que da (≈ 90 %) no es el real."
     ]

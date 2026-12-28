@@ -24,9 +24,14 @@
 .em img { display: block; width: 100%; height: auto; filter: grayscale(1); } .em figcaption { padding: var(--s3); font-size: var(--t-chica); color: var(--tinta-2); } .em figcaption b { color: var(--tinta); }
 
 /* 2 · el brote */
-.patio-marco { position: relative; border-radius: var(--r-tarjeta); overflow: hidden; background: var(--hoja); }
-.patio { display: block; width: 100%; height: auto; aspect-ratio: 1 / .72; }
-.patio-cuenta { padding: var(--s2) var(--s3) !important; font-weight: 650; }
+/* el patio siempre completo a la vista mientras se mueve la barra. En vertical se queda fijo arriba y los controles pasan por debajo;
+   en horizontal, patio a la izquierda y controles a la derecha (abajo, en @media). El alto sale de la pantalla, no de la mesa:
+   así no cambia de tamaño cuando crece el panel */
+#v-brote { grid-template-columns: minmax(0, 1fr); } .brote-patio, .brote-controles { display: contents; } #corridas { order: 1; } #b-guardar { order: 2; }
+.patio-marco { --patio-alto: 34dvh; position: sticky; top: 0; z-index: 2; border-radius: var(--r-tarjeta); overflow: hidden; background: var(--va-piso); box-shadow: 0 0 0 var(--s1) var(--hoja-2); }
+.patio { display: block; width: min(100%, calc(var(--patio-alto) / .72)); height: auto; aspect-ratio: 1 / .72; margin-inline: auto; }
+.patio-cuenta { padding: var(--s2) var(--s3) !important; font-weight: 650; background: var(--hoja); }
+.mesa:has(#v-brote:not([hidden])) { scroll-padding-top: calc(min(34dvh, 72vw) + 52px * var(--e)); }
 .leyenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--t-chica); color: var(--tinta-2); } .leyenda li { display: flex; align-items: center; gap: calc(6px * var(--e)); }
 .ley { display: inline-block; width: calc(12px * var(--e)); height: calc(12px * var(--e)); }
 .ley-s { border: 1.8px solid var(--va-persona); border-radius: 50%; } .ley-e { background: var(--va-enfermo); border-radius: 50%; box-shadow: 0 0 0 3px var(--va-enfermo-halo); }
@@ -54,7 +59,20 @@
 .conclusion textarea { width: 100%; padding: var(--s3); border: 1.5px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); font: 450 var(--t-texto)/1.4 Inter, system-ui, sans-serif; resize: vertical; }
 .fuentes { font-size: var(--t-chica); color: var(--tinta-2); }
 
-@media (min-aspect-ratio: 1/1) { .vista-mesa { max-width: calc(760px * var(--e)); margin-inline: auto; } .agentes { gap: var(--s3); } }
+@media (min-aspect-ratio: 1/1) { .vista-mesa { max-width: calc(760px * var(--e)); margin-inline: auto; } .agentes { gap: var(--s3); }
+  .patio-marco { --patio-alto: 46dvh; } .mesa:has(#v-brote:not([hidden])) { scroll-padding-top: calc(46dvh + 52px * var(--e)); } }
+/* celular acostado: el patio y su cuenta, lado a lado, para que quepa la barra */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .patio-marco { --patio-alto: 40dvh; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; background: var(--hoja); } .patio { width: calc(var(--patio-alto) / .72); }
+  .mesa:has(#v-brote:not([hidden])) { scroll-padding-top: calc(40dvh + 8px); } .patio-cuenta { padding: var(--s1) var(--s2) !important; font-size: calc(14px * var(--e)); line-height: 1.25; }
+  #v-brote .corridas { display: block; overflow-x: auto; padding: var(--s2); }
+}
+/* PC y proyector: patio a la izquierda y controles a la derecha */
+@media (min-aspect-ratio: 1/1) and (min-width: 1200px) {
+  #v-brote.vista-mesa { max-width: none; } #v-brote:not([hidden]) { grid-template-columns: minmax(0, 1fr) calc(284px * var(--e)); gap: var(--s4); align-items: start; }
+  .brote-patio, .brote-controles { display: grid; gap: var(--s3); min-width: 0; }
+  .patio-marco { --patio-alto: calc(100dvh - 250px * var(--e)); position: relative; box-shadow: none; } .mesa:has(#v-brote:not([hidden])) { scroll-padding-top: 0; }
+}
 
 /* el microscopio 3D real (carril A) a pantalla completa: una franja con la pista y «Volver», y abajo el microscopio */
 .micro-capa { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr; background: var(--hoja); }

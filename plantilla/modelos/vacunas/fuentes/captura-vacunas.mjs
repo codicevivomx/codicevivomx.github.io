@@ -107,7 +107,8 @@ async function centro(sel) {
     const enMesa = document.getElementById("mesa").contains(e); let r = e.getBoundingClientRect();
     // lo que vive fuera de la mesa (el menú «+») se mide contra la pantalla: con scrollIntoView se movía la página bajo el dedo
     const m = enMesa ? document.getElementById("mesa").getBoundingClientRect() : { top: -4, bottom: innerHeight + 4 };
-    if (r.top < m.top + 4 || r.bottom > m.bottom - 4 || r.left < 0 || r.right > innerWidth) { e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); r = e.getBoundingClientRect(); }
+    const fijo = document.querySelector(".patio-marco"), f = fijo?.getBoundingClientRect(), tapado = enMesa && f?.height && !fijo.contains(e) && r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top;
+    if (tapado || r.top < m.top + 4 || r.bottom > m.bottom - 4 || r.left < 0 || r.right > innerWidth) { e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); r = e.getBoundingClientRect(); }
     const arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
     return { x: r.left + r.width / 2, y: arriba + Math.min((abajo - arriba) / 2, 22), l: r.left, w: r.width }; })())`));
 }
