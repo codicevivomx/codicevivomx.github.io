@@ -57,7 +57,7 @@ async function altura(h) {
   return h === null ? !(await mano()) : false;
 }
 const zona = (id) => ev(`__demo.objetos().M.nucleo.mano?.zona === "${id}"`);
-const FRASCO = [-0.13, 0.13], LIBRITO = [0.008, 0.222], CAJA = [0.12, 0.17];
+const FRASCO = [-0.115, -0.12], LIBRITO = [0.008, 0.222], CAJA = [0.12, 0.17];
 
 const TAMANOS = [[360, 740, true], [412, 915, true], [1280, 720, false]].filter(([a, b]) => !process.env.SOLO || process.env.SOLO === `${a}x${b}`);
 try {

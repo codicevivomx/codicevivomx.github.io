@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { tapado } from "../mano-clara.js";
 import { crearZonas } from "../mano-zonas.js";
-import { crearPersonaje, MANO_PERSONAJE } from "../../manos/personaje.js";
+import { crearPersonaje, giroEn, MANO_PERSONAJE } from "../../manos/personaje.js";
 
 export { MANO_PERSONAJE };
 const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
@@ -70,6 +70,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 //                    D.paso(dt) → true si hay que dibujar
 //   Los oficios («grande», «chico» y lo demás) no saben de izquierda o derecha: la izquierda hace lo «grande» y la derecha todo lo demás; «Soy zurdo» las cambia.
 //   punto: lo que tocan las yemas (mundo) · eje + cara: una perilla (la palma mira a su cara; `gira`, en rad, la tuerce con ella) · palo: algo delgado (el cerillo)
+//   mide: true si la postura se midió en su control (manos/posturas.json): punto es el centro del control, eje sale hacia afuera y `gira` va sobre ese eje
 //   lado: "izq" o "der" si eso siempre va con esa mano, también para zurdos
 //   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
 export const LARGO_M = 0.176;
@@ -102,8 +103,8 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
   }
   function acomodar(/** @type {any} */ h) {
     const D = h.D, c = camara(), desde = v; h.donde.copy(D.punto); h.P.ponerHombro(h.donde); desde.copy(h.P.hombro).sub(h.donde).normalize(); if (D.desde) desde.lerp(w.fromArray(D.desde).normalize(), 0.6).normalize();
-    let q; if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
-    if (q !== h.q) h.q.copy(q); if (D.gira && D.eje) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
+    let q; if (D.mide) q = giroEn(D.postura, { eje: D.eje, lado: h.lado, vuelta: D.gira || 0 }); else if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
+    if (q !== h.q) h.q.copy(q); if (D.gira && D.eje && !D.mide) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
     // entra y sale por abajo: del hombro a su lugar, frenando
     const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
   }

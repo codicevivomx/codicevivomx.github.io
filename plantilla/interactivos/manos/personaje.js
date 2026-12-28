@@ -15,10 +15,23 @@
 import * as THREE from "three";
 import { uSolVista } from "../kit/npr.js";
 import { PERSONAS } from "../../pagina/personas.js";
+import CONTROLES from "./posturas.json" with { type: "json" };
 
 export { PERSONAS };
+const de = (campo) => Object.fromEntries(Object.entries(CONTROLES.posturas).map(([k, p]) => [k, p[campo]]));
 export const MANO_PERSONAJE = { url: { alta: "manos/personaje.glb", ligera: "manos/personaje-ligera.glb" }, aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "cilindro", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" },
-  puntos: { cilindro: [0.0391, 0.084, -0.0299] }, ejes: { cilindro: [0.987, -0.101, 0.127] } };
+  puntos: { cilindro: [0.0391, 0.084, -0.0299], ...de("punto") }, ejes: { cilindro: [0.987, -0.101, 0.127], ...de("eje") } };
+/** Las posturas para controles chicos (27 dic): girar_grande (tornillo grande), girar_chico, girar_orilla (el revólver), senalar (un solo índice) y laminilla (por el extremo).
+ *  Cada una se midió en su control del microscopio. El centro del control va en `punto`. «girar», sin apellido, es la del .glb, con su punto y su eje de siempre:
+ *    MANO.mostrar("girar_grande"); MANO.colocar(punto, giroEn("girar_grande", { eje: [-1, 0, 0], lado: "izq" }));
+ *  eje: el del control, hacia afuera (en laminilla, de la muestra al extremo; en senalar, de la pieza hacia el dedo) · desde: por dónde llega la muñeca; sin él, por donde se midió
+ *  vuelta: cuánto ha girado la mano sobre el eje, en radianes. @param {string} id @param {{ eje: number[], desde?: number[], lado?: string, vuelta?: number }} o */
+export function giroEn(id, { eje, desde, lado = "der", vuelta = 0 }) {
+  const P = CONTROLES.posturas[id], s = lado === "izq" ? 1 : -1, V = (v, k = 1) => new THREE.Vector3(v[0] * k, v[1], v[2]);
+  const marco = (a, b) => { a.normalize(); b.addScaledVector(a, -b.dot(a)).normalize(); return new THREE.Matrix4().makeBasis(a, b, a.clone().cross(b)); };
+  const e = V(eje), mundo = marco(e, desde ? V(desde) : V(P.desde, -s)), mano = marco(V(P.eje, s), V(P.hacia, s));      // la derecha es la malla en espejo
+  return new THREE.Quaternion().setFromRotationMatrix(mundo.multiply(mano.transpose())).premultiply(new THREE.Quaternion().setFromAxisAngle(e, vuelta));
+}
 /** Posturas que salen de otra, con cada dedo más abierto o más cerrado (1: igual). «cilindro»: la del puño venía para algo más delgado y los dedos se metían
  *  12 mm en un cilindro de 25 mm; así lo rodean la palma, el pulgar, el índice y el medio, y ninguno se mete más de 0.5 mm (medido en las dos mallas) */
 const DERIVA = { cilindro: { de: "apretar", cierra: { pulgar: 0.54, indice: 0.67, medio: 0.77, anular: 0.81, menique: 0.97 } } };
@@ -153,6 +166,7 @@ export function crearPersonaje({ renderer, persona = "chongo", prenda = "bata", 
     for (nodo = m; nodo.parent && !nodo.userData.poses;) nodo = nodo.parent;
     for (const b of m.skeleton.bones) H[b.name] = b;
     for (const [p, t] of Object.entries(nodo.userData.poses || {})) { tabla[p] = {}; for (const [h, q] of Object.entries(t)) tabla[p][h] = Q().fromArray(q); }
+    for (const [p, { giros }] of Object.entries(CONTROLES.posturas)) { tabla[p] = {}; for (const [h, q] of Object.entries(giros)) tabla[p][h] = Q().fromArray(q); }
     for (const [p, { de, cierra }] of Object.entries(DERIVA)) if (tabla[de]) { tabla[p] = {}; for (const [h, q] of Object.entries(tabla[de])) tabla[p][h] = Q().slerpQuaternions(tabla.base?.[h] || Q(), q, cierra[h.slice(0, -1)] ?? 1); }
     if (H.antebrazo) { const codo = new THREE.Bone(); codo.name = "brazo"; codo.position.y = -0.2; H.antebrazo.add(codo); }      // para que el kit sepa que la manga también tapa
   }
@@ -187,7 +201,7 @@ export function crearPersonaje({ renderer, persona = "chongo", prenda = "bata", 
     }
   };
   /** En el sistema de la mano: dónde queda lo que toma y hacia dónde cruza o cuelga. */
-  V.agarre = (p = V.actual) => new THREE.Vector3(...(nodo?.userData[`cv_${p}`] || [0, 0.1, -0.05]));
-  V.eje = (p = V.actual) => { const e = nodo?.userData[`cv_${p}_eje`]; return e ? new THREE.Vector3(...e) : null; };
+  V.agarre = (p = V.actual) => new THREE.Vector3(...(MANO_PERSONAJE.puntos[p] || nodo?.userData[`cv_${p}`] || [0, 0.1, -0.05]));
+  V.eje = (p = V.actual) => { const e = MANO_PERSONAJE.ejes[p] || nodo?.userData[`cv_${p}_eje`]; return e ? new THREE.Vector3(...e) : null; };
   V.prenda(prenda); V.estilo(estilo); return V;
 }

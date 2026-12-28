@@ -84,7 +84,7 @@ const PAPEL_MAX = 45, CAPSULA_MAX = 80, DOS_TERCIOS = 80 * 2 / 3;   // mL (embud
 const RETIENE_ML = 4;                                // mL de agua que se queda en la arena mojada (verificar)
 const RAPIDO = 30;                                   // el tiempo corre 30 veces más rápido al hervir y al enfriar (se dice en el paso)
 const RAPIDO_FINAL = 8, CASI_SECA = 15;              // con menos de 15 mL, solo 8 veces: el alumno alcanza a bajar la flama
-const RAPIDO_AGITA = 15, RAPIDO_ASIENTA = 3, AMBIENTE = 23;              // al agitar, 15 veces (se dice en el paso); al dejar de agitar, 3: la arena baja en unos 2 s, a la vista · °C: hasta aquí la cápsula ya está fría (el laboratorio de Ollin, a 22)
+const RAPIDO_AGITA = 15, RAPIDO_ASIENTA = 3, AMBIENTE = 23, FRIA = 25.5;              // al agitar, 15 veces (se dice en el paso); al dejar de agitar, 3: la arena baja en unos 2 s, a la vista · °C: hasta aquí la cápsula ya está fría (el laboratorio de Ollin, a 22) · FRIA: desde aquí se llama «fría» y se puede pesar; en pantalla ya dice 25 °C (Gato, 27 dic). El mismo límite está en los pasos de separacion.json
 // lo que gotea el papel (embudo.json → caudal): 0.6 × raíz(altura sobre el ápice, cm) mL/s, valor ilustrativo (verificar);
 // mientras se vierte corre a tiempo real (si se vacía todo de golpe, rebasa); esperando, 4 veces más rápido (se dice en el paso)
 const TABLA_PAPEL = [[0, 0.07477], [5, 0.09906], [10, 0.10537], [20, 0.11332], [30, 0.1189], [40, 0.12334], [45, 0.1265]], ESPERA_RAPIDA = 4;
@@ -1619,7 +1619,7 @@ function fisica(dt, t) {
   let mueve = false; CT.paso(dt);
   const s = estado();
   // el fiel es de Ollin (mecánica): tarda más mientras más carga y tiembla con la cápsula caliente
-  const caliente = E.en_platillo === "la_capsula" && s.capsula_c > 40;
+  const caliente = E.en_platillo === "la_capsula" && s.capsula_c > FRIA;
   const fiel = MESA.pesar(s.carga, s.lectura, caliente ? 0.34 * Math.sin(t / 90) + 0.22 * Math.sin(t / 37) : 0), quieto = fiel.quieto && !caliente;
   if (!quieto || quieto !== E.fiel_quieto) mueve = true;
   E.ang = fiel.angulo_grados; E.fiel_quieto = quieto; E.raya = fiel.en_cero;
@@ -1866,8 +1866,8 @@ function sincronizarUI(s) {
   if (verBrazos) {
     ponerTexto("brazo-500", String(E.jinete_500)); ponerTexto("brazo-100", String(E.jinete_100)); ponerTexto("brazo-10", E.jinete_10.toFixed(2));
     const fiel = !s.fiel_quieto && Math.abs(s.desequilibrio) < 0.3 ? "el fiel se mueve…" : s.en_cero ? "fiel en la raya" : s.desequilibrio > 0 ? "fiel arriba: falta en las pesas" : "fiel abajo: sobra en las pesas";
-    ponerTexto("fiel-txt", E.en_platillo === "la_capsula" && s.capsula_c > 40 ? "el fiel tiembla: la cápsula está caliente" : fiel);
-    $("brazos").classList.toggle("tiembla", E.en_platillo === "la_capsula" && s.capsula_c > 40);
+    ponerTexto("fiel-txt", E.en_platillo === "la_capsula" && s.capsula_c > FRIA ? "el fiel tiembla: la cápsula todavía no está fría" : fiel);
+    $("brazos").classList.toggle("tiembla", E.en_platillo === "la_capsula" && s.capsula_c > FRIA);
   }
   ponerTexto("a-gas", E.llave > 45 ? "Gas: cerrar" : "Gas: abrir");
   ponerTexto("a-aire", E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir");

@@ -15,7 +15,7 @@ export const CUADROS = {
   laminilla: { p: [0.15, 0.42, 0.60], t: [0.072, 0.15, 0.05] },
   pones: { p: [0, 0.25, 0.36], t: [0, 0.12, 0], corre: [0.08, 0] },
   objetivo: { p: [-0.15, 0.31, 0.52], t: [0.012, 0.172, 0] },
-  platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016] },      // para zurdos, en espejo: se mira del lado de la mano que gira
+  platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016], corre: [0.12, 0] },      // para zurdos, en espejo: se mira del lado de la mano que gira
   asomas: { p: [0, 0.429, 0.210], t: [0, 0.326, 0.102] },
   enfocas: { p: [0, 0.481, 0.346], t: [0, 0.08, -0.03], corre: [0, 0.2] },
 };
@@ -165,8 +165,8 @@ export function crearPractica(X) {
   }
 
   // ---- las manos: qué toca cada una, por dónde y qué no debe tapar
-  // la muñeca gira con la perilla hasta donde da una muñeca (unos 40°); de ahí en adelante los dedos resbalan. Al soltar regresa suave
-  const TUERCE = /** @type {Record<string, { v: number, de: number }>} */ ({}), TOPE = 0.7;
+  // la muñeca gira con la perilla hasta donde se midieron las posturas (20°); de ahí en adelante los dedos resbalan. Al soltar regresa suave
+  const TUERCE = /** @type {Record<string, { v: number, de: number }>} */ ({}), TOPE = 0.35;
   function torcer(/** @type {number} */ dt) { for (const c of ["macro", "micro", "intensidad", "revolver"]) { const s = (TUERCE[c] ||= { v: 0, de: X.giro(c) }), g = X.giro(c), d = g - s.de; s.de = g; if (X.controlEnGesto() === c) s.v += d * Math.max(0, 1 - (Math.sign(d) === Math.sign(s.v) ? Math.abs(s.v) / TOPE : 0)); else s.v *= Math.exp(-dt / 0.18); s.v = Math.max(-TOPE, Math.min(TOPE, s.v)); } }
   const tuerce = (/** @type {string} */ c) => TUERCE[c]?.v || 0;
   const nodo = (/** @type {any} */ n, /** @type {number[]} */ p) => n.localToWorld(new THREE.Vector3(...p));
@@ -174,16 +174,19 @@ export function crearPractica(X) {
   const hueco = () => { const p = laminillaEn(); return { id: "hueco", x: 0, y: p.y + 0.012, z: 0, radio: 0.014 }; };
   const CANTO = -0.8;      // rad: la muñeca de canto. Así se ven el índice y el pulgar; de frente, el dorso los escondía y tapaba lo que se lleva (probado lado a lado, 27 dic)
   const DE = /** @type {Record<string, () => any>} */ ({
-    macro: () => ({ oficio: "grande", postura: "girar", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.03, -0.004, 0.012]), cara: [zurdo() ? 1 : -1, 0, 0], eje: [1, 0, 0], gira: tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
-    micro: () => ({ oficio: "chico", postura: "girar", punto: X.punto("micro_tornillo_micro", [(zurdo() ? -1 : 1) * 0.047, 0, 0]), cara: [zurdo() ? -1 : 1, 0, 0], eje: [1, 0, 0], gira: tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
-    revolver: () => { const a = tuerce("revolver"), r = 0.045, z = zurdo() ? -1 : 1, b = Math.PI / 2 - a * z; const o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", postura: "girar", punto: partes.micro_revolver.parent.localToWorld(new THREE.Vector3(z * Math.sin(b) * r, 0.003, Math.cos(b) * r).applyQuaternion(partes.revolver0).add(partes.micro_revolver.position)), desde: [z, -0.4, 0.4], ladea: CANTO, queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
-    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", lado: "der", postura: "punta", ladea: CANTO, punto: p.add(w.set(0.006, 0.002, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
+    // «girar_grande» solo cabe con la izquierda (con la derecha se mete en la platina): para zurdos sigue «girar» hasta que exista «girar_grande_der»
+    macro: () => ({ oficio: "grande", ...(zurdo() ? { postura: "girar", punto: X.punto("micro_tornillo_macro", [0.03, -0.004, 0.012]), cara: [1, 0, 0], eje: [1, 0, 0], gira: tuerce("macro") }
+      : { mide: true, postura: "girar_grande", punto: X.punto("micro_tornillo_macro", [-0.0265, 0, 0]), eje: [-1, 0, 0], gira: -tuerce("macro") }), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
+    micro: () => ({ oficio: "chico", mide: true, postura: "girar_chico", punto: X.punto("micro_tornillo_micro", [(zurdo() ? -1 : 1) * 0.0342, 0, 0]), eje: [zurdo() ? -1 : 1, 0, 0], gira: (zurdo() ? -1 : 1) * tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
+    // la mano se queda quieta en la orilla y el disco gira entre los dedos, como se midió
+    revolver: () => { const e = w.set(0, 1, 0).applyQuaternion(partes.revolver0), o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", mide: true, postura: "girar_orilla", punto: partes.micro_revolver.getWorldPosition(new THREE.Vector3()).addScaledVector(e, 0.006), eje: e.toArray(), queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
+    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", lado: "der", mide: true, postura: "senalar", eje: [1, 0, 0], punto: p.add(w.set(0.0033, 0, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     intensidad: () => ({ oficio: "luz", postura: "girar", punto: partes.micro_perilla_luz.getWorldPosition(new THREE.Vector3()).add(w.set(0.012, 0, 0)), cara: [1, 0, 0], eje: [1, 0, 0], gira: tuerce("intensidad"), queda_s: 0.4 }),
     diafragma: () => { const p = nodo(partes.micro_diafragma_palanca, [0.02, 0, 0.032]); return { oficio: "diafragma", postura: "recorrer", punto: p, queda_s: 0.2, ve: [{ id: "palanca", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", ladea: CANTO, punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     carroX: () => perilla("micro_carro_perilla_x"), carroY: () => perilla("micro_carro_perilla_y"),
     // la laminilla y el interruptor, siempre con la derecha, también para zurdos (Gato, 27 dic)
-    laminilla: () => ({ oficio: "lleva", lado: "der", postura: "pellizcar", ladea: CANTO, punto: nodo(partes.micro_laminilla, [0.031, 0.0007, 0.002]), queda_s: 0.15, ve: [vidrio()] }),
+    laminilla: () => ({ oficio: "lleva", lado: "der", mide: true, postura: "laminilla", eje: new THREE.Vector3(1, 0, 0).applyQuaternion(partes.micro_laminilla.getWorldQuaternion(q)).toArray(), punto: nodo(partes.micro_laminilla, [0.0375, 0.0006, 0]), queda_s: 0.15, ve: [vidrio()] }),
     gotero: () => { const n = partes.micro_aceite_gotero, p = nodo(n, [0, 0.012, 0]), a = nodo(n, [0, -0.05, 0]), e = v.set(0, 1, 0).applyQuaternion(n.getWorldQuaternion(q)).toArray(); return { oficio: "lleva", postura: "cerillo", punto: p, palo: e, queda_s: 0.15, ve: [{ id: "punta", x: a.x, y: a.y, z: a.z, radio: 0.01 }, vidrio()] }; },
     papel: () => ({ oficio: "lleva", postura: "pellizcar", ladea: CANTO, punto: nodo(escena.getObjectByName("hoja_papel"), [0.018, 0.003, 0.016]), queda_s: 0.15, ve: [{ id: "lente", x: 0, y: 0.3258, z: 0.1022, radio: 0.012 }] }),
   });

@@ -384,7 +384,7 @@ const ACCIONES = [
     if (process.env.FOTOS) { await evalua("(() => { const { OL } = __separacion.mesa(); OL.fuente('capsula', { potencia_W: (95 - OL.ver('capsula').temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente('capsula', { potencia_W: 0 }); OL.darPasos(1); return true; })()");
       await hastaQue(async () => (await ST()).capsula_c > 60, 15000); }   // la página lee la del contenido, que sube después que la pared: sin esperar, seguía subiendo ya en el platillo
     if (!MOVIL) return boton("a-capsula"); if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
-  ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 40, 60000)],
+  ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 25.5, 90000)],
   ["capsula_platillo2", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100c", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10); }],
   ["pesa10c", () => equilibrar()],

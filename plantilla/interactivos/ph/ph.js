@@ -33,6 +33,7 @@ import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "..
 import { conOrilla, orillaDe } from "../separacion/orilla.js";
 import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
 import { crearMezclas, phDeTira } from "./mezclas.js";
+import { crearBote } from "./bote.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
@@ -170,13 +171,8 @@ function hacerEnvase() {                             // tubo de tiras: blanco, c
   g.position.set(ENVASE.x, 0, ENVASE.z);
   return { g, tapa };
 }
-function hacerBote() {
-  const g = new THREE.Group(); g.name = "bote"; g.userData.nombre = "bote";
-  const m = mat("bote", "8E9AA8");
-  const pared = malla(new THREE.CylinderGeometry(BOTE.r, BOTE.r * 0.85, BOTE.alto, 28, 1, true), m); pared.position.y = BOTE.alto / 2;
-  pared.material = pared.material.clone(); pared.material.side = THREE.DoubleSide; g.add(pared);
-  const fondo = malla(new THREE.CircleGeometry(BOTE.r * 0.85, 28), mat("bote_fondo", "6F7B89"), 0); fondo.rotation.x = -Math.PI / 2; fondo.position.y = 0.001; g.add(fondo);
-  zonaToque(new THREE.CylinderGeometry(BOTE.r * 1.15, BOTE.r * 1.15, BOTE.alto, 10), "bote", g, new THREE.Vector3(0, BOTE.alto / 2, 0));
+function hacerBote() {                               // el mismo de otras mesas: bote.js
+  const { g, zona } = crearBote({ r: BOTE.r, alto: BOTE.alto }); zonas.push(zona);
   g.position.set(BOTE.x, 0, BOTE.z);
   return g;
 }

@@ -101,3 +101,13 @@
 - **Causa del salto que vio Coordinación:** era de la prueba. Tomaba la foto con el dedo abajo; con la página lenta, Chrome entregaba ese movimiento con las coordenadas entre 2 (el dpr emulado): 293 px de golpe. Ahora espera dos cuadros antes de cada foto. Cualquier suite que tome fotos con el dedo abajo y dpr 2 puede sufrirlo.
 - **Costo de las zonas en ligera:** sin tarjeta, 57 y 53 ms por cuadro antes, 62 y 53 ahora; no se distingue del ruido.
 - **Pendiente, encargo de Gato:** cuando C avise, unir `piezas/posturas-mano` y usar sus posturas con `giroEn`. Cuando F avise que terminó su segunda parte, unir `interfaz/ojos-y-manos` y colocar sus piezas en el microscopio; si choca `probeta/armado/probeta.js`, se vuelve a armar, no se arregla a mano.
+
+### Ojos y manos · tercera vuelta (27 dic, noche): las respuestas de Gato y las posturas de C
+
+- **Textos:** el cuadro 1 pregunta «¿De qué está hecha una cebolla?»; «grande (macrométrico)» y «chico (micrométrico)» en fichas, avisos y reto; la luz dice que el rayo es un dibujo; «Ya está cerca» cuando sale «Mirar por el ocular». La ficha del piñón dice que es un esquema.
+- **Campo:** fondo blanco y cebolla en ámbar claro (`pintarCebolla` es la del estilo dibujo, el de la práctica; `pintarCebollaR`, la realista). El diafragma muy abierto lava hacia lo claro sin borrar las células (`brilloContraste`, `campo.js`).
+- **Cuadro 6:** en espejo para zurdos; recorrido 12 % para la mano izquierda y 9 % para la derecha (`corre`).
+- **Frasco de aceite:** atrás a la izquierda, `[-0.115, -0.12]`. Está en `niveles.json`, `tacto.json`, `objetos.js` y en `probar-objetos-microscopio.mjs`: si se mueve, van los cuatro. `interfaz-unica.md` no está en esta PC.
+- **Unión con C** (`piezas/posturas-mano`, `e23fd98f`): `mide: true` en `D.poner` usa `giroEn`; punto es el centro del control. La muñeca gira hasta 20°, lo medido; después resbalan los dedos. Zurdos: el tornillo grande sigue con «girar» hasta que exista `girar_grande_der`.
+- **Para mirar los giros:** `ver-giros.mjs` (con turno): la mano en el tornillo y el piñón contra la cremallera.
+- **Falta:** la segunda parte de F; `girar_grande_der` de C; las 11 fallas viejas de `prueba-ocular-cel` a 360 y 390.

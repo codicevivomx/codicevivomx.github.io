@@ -40,12 +40,12 @@ function evaporar(llave, apaga) {
   r.hierve = cuadros(() => c.C.hierve(), F); r.C = c.C.temperatura; r.quince = cuadros(() => c.C.volumen < 15, F);
   OL.flama("mechero", { llave_grados: llave }); r.apaga = cuadros(() => c.C.volumen <= apaga, { ...F, veces: 8 }); r.tC = OL.ver("capsula").temperatura_C;
   OL.flama("mechero", { encendida: false, llave_grados: 0 }); r.seca = cuadros(() => c.C.volumen < 0.05, { ...F, flama: false }, 40); r.queda = c.C.volumen; r.masa = m.masaCapsula() - CAPSULA_G; r.costra = c.C.costra();
-  r.fria = cuadros(() => c.C.temperatura < 40, { ...QUIETA, veces: 30 }, 60);
+  r.fria = cuadros(() => c.C.temperatura < 25.5, { ...QUIETA, veces: 30 }, 60);
   return r;
 }
 for (const llave of [45, 90]) for (const apaga of [5, 2, 1]) { const r = evaporar(llave, apaga); dato(`llave ${llave}, apaga con ${apaga} mL`, Object.entries(r).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ")); }
 const r = evaporar(45, 2);
-assert.ok(r.C > 92 && r.C < 100, `hierve a ${r.C}`); assert.ok(r.queda < 0.05 && r.fria < 30, `quedó húmeda: ${r.queda} mL`); assert.ok(evaporar(45, 5).queda > 0.5, "apagar antes de tiempo la deja húmeda"); casi(r.masa, enVaso, 0.06, "sal en la balanza"); casi(r.costra, enVaso, 0.06, "sal seca");
+assert.ok(r.C > 92 && r.C < 100, `hierve a ${r.C}`); assert.ok(r.queda < 0.05 && r.fria < 40, `quedó húmeda: ${r.queda} mL`); assert.ok(evaporar(45, 5).queda > 0.5, "apagar antes de tiempo la deja húmeda"); casi(r.masa, enVaso, 0.06, "sal en la balanza"); casi(r.costra, enVaso, 0.06, "sal seca");
 // el fiel: con lo mismo en los dos lados se detiene en la raya; con 0.1 g de más, no
 { let v; const pesa = (a, b) => cuadros(() => (v = m.pesar(a, b)).quieto, QUIETA, 12); const t = [pesa(60.4, 60.4)]; assert.ok(v.en_cero); pesa(60.5, 60.4); assert.ok(!v.en_cero && v.angulo_grados > 0.05); pesa(60.4, 0); assert.ok(v.angulo_grados > 1.2); t.push(pesa(60.4, 60.4)); dato("el fiel se detiene en", t.map((x) => x.toFixed(1)).join(" y "), "s"); assert.ok(t[1] > 0.5 && t[1] < 6); }
 // empezar otra vez: nada de la corrida anterior sigue vivo
