@@ -23,6 +23,7 @@ export const CUADROS = {
   objetivo: { p: [-0.15, 0.31, 0.52], t: [0.012, 0.172, 0] },
   platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016], corre: [0.12, 0] },      // para zurdos, en espejo: se mira del lado de la mano que gira
   asomas: { p: [0, 0.429, 0.210], t: [0, 0.326, 0.102] },
+  pega: { p: [0, 0.3654, 0.1435], t: [0, 0.3258, 0.1022], corre: [0, -0.154] },
   enfocas: { p: [0, 0.481, 0.346], t: [0, 0.08, -0.03], corre: [0, 0.2] },
 };
 const espejo = (/** @type {{ p: number[], t: number[] }} */ c) => ({ p: [-c.p[0], c.p[1], c.p[2]], t: [-c.t[0], c.t[1], c.t[2]], corre: [-0.09, 0] });      // y se recorre: de ese lado está la perilla del carro, y la mano quedaba en la orilla
@@ -77,6 +78,7 @@ export function crearPractica(X) {
 
   const laminillaEn = () => partes.micro_laminilla.getWorldPosition(new THREE.Vector3());
   const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => { const c = zurdo() ? espejo(CUADROS.platina) : CUADROS.platina; return innerWidth < 400 ? { ...c, corre: [Math.sign(c.corre[0]) * 0.05, 0.02] } : c; },      // en celular angosto, el botón de Ajustes tocaba el ocular
+      pega: () => { const r = lienzo.getBoundingClientRect(), c = /** @type {HTMLElement} */ (document.querySelector(".om-campo")), d = c.offsetWidth, z = 0.011 * r.height / (2 * Math.tan(camara.fov * Math.PI / 360)) / (d / 2), n = [0, 0.6916, 0.7224]; return { p: [0, 0.3258 + n[1] * z, 0.1022 + n[2] * z], t: [0, 0.3258, 0.1022], corre: [0, (c.offsetTop + d / 2) / r.height - 0.5] }; },
       enfocas: () => (innerWidth >= 900 ? { ...CUADROS.enfocas, corre: [0, 0.3] } : CUADROS.enfocas),      // en PC el campo tapaba el objetivo y media laminilla
       mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
@@ -269,9 +271,31 @@ export function crearPractica(X) {
   const oscurece = (/** @type {number} */ k) => { const l = lente(); orilla.style.setProperty("--ox", `${l.x}px`); orilla.style.setProperty("--oy", `${l.y}px`); orilla.style.opacity = String(k); };
   // la luz que ya se asoma en la lente: crece al acercarse, y el campo nace de ella
   function lucero(/** @type {number} */ k) { if (!k) { brillo.style.opacity = "0"; return; } const l = lente(), d = 2.5 * l.r; brillo.style.width = brillo.style.height = `${d}px`; brillo.style.transform = `translate(${l.x - d / 2}px, ${l.y - d / 2}px)`; brillo.style.opacity = String(E.luz && E.laminilla ? k : 0); }
-  let asoma = false;
+  let asoma = false; const OC = /** @type {any} */ (globalThis).__ocular || "manos"; if (OC === "real") document.documentElement.classList.add("ocular-real");
   async function asomarse(/** @type {boolean} */ entra) {
     if (!entra) D.quitarTodas(); asoma = entra; U.nodo.toggleAttribute("data-asoma", true); pintar();
+    if (OC !== "antes" && innerWidth < 900) {      // PRUEBA (28 dic, Gato): la cabeza entra en la lente; el campo es la lente misma y nunca se despega de ella
+      const negro = (/** @type {number} */ k) => { const l = lente(); orilla.style.opacity = "1"; orilla.style.background = `radial-gradient(circle at ${l.x}px ${l.y}px, transparent ${l.r}px, rgb(5 7 11 / ${(0.94 * k).toFixed(3)}) ${l.r * 1.12}px, rgb(5 7 11 / ${k.toFixed(3)}) ${l.r * 1.9}px)`; };
+      const F = /** @type {HTMLElement} */ (document.querySelector(".om-campo")), N = /** @type {HTMLElement} */ (document.querySelector(".om-noche"));
+      // el campo va pegado a la lente en cada cuadro: se ve ADENTRO de ella desde lejos y crece con ella
+      const pegado = (/** @type {number} */ o) => { const l = lente(), a = F.offsetWidth, r = U.nodo.getBoundingClientRect(); F.style.transform = `translate(${l.x - r.left - F.offsetLeft - a / 2}px, ${l.y - r.top - F.offsetTop - a / 2}px) scale(${2 * l.r / a})`; F.style.opacity = String(o); };
+      const suelto = () => { F.style.transition = F.style.transform = F.style.opacity = ""; };
+      if (entra) {
+        await Promise.all([va("asomas", 520), X.animar(520, (/** @type {number} */ k) => { lucero(k); })]);
+        N.style.transition = "none"; N.style.opacity = "0"; const l = lente(); U.ocular(campo, { x: l.x, y: l.y, d: 2 * l.r }); F.style.transition = "none"; pegado(0); X.cambio();
+        await Promise.all([va("pega", 1000), X.animar(1000, (/** @type {number} */ k) => { negro(Math.max(0, (k - 0.2) / 0.8) ** 1.3); const o = Math.min(1, k / 0.4); lucero(Math.max(0.001, 1 - o)); pegado(o); })]);
+        lucero(0); negro(1); pegado(1); O.ir("enfocas", { dur: 1 }); orilla.style.background = "#05070b"; suelto(); N.style.opacity = ""; await X.animar(120, () => {}); N.style.transition = "";
+        if (OC === "manos") await X.animar(600, (/** @type {number} */ k) => { orilla.style.opacity = String(1 - k); N.style.opacity = String(k); });
+        orilla.style.opacity = "0"; orilla.style.background = ""; N.style.opacity = ""; P.micro = 0; yaNitida = false;
+      } else {
+        orilla.style.background = "#05070b"; N.style.transition = "none"; await X.animar(OC === "manos" ? 260 : 1, (/** @type {number} */ k) => { orilla.style.opacity = String(k); N.style.opacity = String(1 - k); });
+        F.style.transition = "none"; await va("pega", 1); negro(1); pegado(1);
+        await Promise.all([va("asomas", 800), X.animar(800, (/** @type {number} */ k) => { negro((1 - k) ** 1.3); const o = Math.min(1, (1 - k) / 0.4); pegado(o); lucero(Math.max(0.001, 1 - o)); })]);
+        U.ocular(null); suelto(); N.style.transition = N.style.opacity = "";
+        await Promise.all([va("llegas", 480), X.animar(480, (/** @type {number} */ k) => { lucero(Math.max(0.001, 1 - k)); })]); lucero(0); orilla.style.opacity = "0"; orilla.style.background = "";
+      }
+      asoma = false; U.nodo.removeAttribute("data-asoma"); return;
+    }
     if (entra) {
       await Promise.all([va("asomas", 620), X.animar(620, (/** @type {number} */ k) => { oscurece(k); lucero(Math.max(0, (k - 0.35) / 0.65)); })]);
       // el campo crece desde el centro de la lente; la cabeza no se mueve hasta que ya la cubrió (antes se asomaba una medialuna gris)
