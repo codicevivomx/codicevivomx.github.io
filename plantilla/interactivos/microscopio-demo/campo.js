@@ -149,9 +149,10 @@ function sumar(g, D, v) {
 }
 function brilloContraste(g, D, b, c) {
   g.globalAlpha = 1;
+  if (c < 1 && b > 1) b = 1 + (b - 1) * (1 - 1.7 * (1 - c));                 // abierto y con mucha luz: deslumbra, pero las células no se borran
   multiplicar(g, D, b);
   if (c >= 1) { sumar(g, D, -0.5 * (c - 1) / c); multiplicar(g, D, c); }     // (y − h)·c, con h = ½(c − 1)/c
-  else { multiplicar(g, D, c); sumar(g, D, 0.5 * (1 - c)); }                 // y·c + ½(1 − c)
+  else { multiplicar(g, D, c); sumar(g, D, Math.min(1, b) * (1 - c)); }      // diafragma muy abierto: se lava hacia lo claro de su luz, no hacia el gris (antes, y·c + ½(1 − c), abrirlo oscurecía el campo)
   g.globalCompositeOperation = "source-over";
 }
 
@@ -458,7 +459,7 @@ export class CampoRapido {
     v = lienzo(D);
     const g = v.getContext("2d"), gr = g.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);
     gr.addColorStop(0, "#fff");
-    if (real) { gr.addColorStop(0.6, "#fdf9f2"); gr.addColorStop(1, "#e4d4b8"); }   // foco de luz cálida, más caída en la orilla
+    if (real) { gr.addColorStop(0.6, "#fafcfe"); gr.addColorStop(1, "#d0d7e0"); }   // LED blanco: cae más en la orilla, sin teñir
     else gr.addColorStop(1, `rgb(${r.join(",")})`);
     g.fillStyle = gr; g.fillRect(0, 0, D, D);
     this.vinetas.set(k, v);
@@ -497,7 +498,7 @@ export class CampoRapido {
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
-    if (o.lavado > 0.002) { g.fillStyle = `rgba(246, 236, 207, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }
+    if (o.lavado > 0.002) { g.fillStyle = `rgba(250, 252, 255, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }
     if (o.polvo && real > 0) { g.globalAlpha = real; g.drawImage(this.polvo(), 0, 0); g.globalAlpha = 1; }   // A3: no se mueve con el carro
     if (o.mancha) g.drawImage(this.manchaDedo(), 0, 0);   // huella del dedo en la lente: no se mueve con el carro
     brilloContraste(g, D, o.b, o.c);

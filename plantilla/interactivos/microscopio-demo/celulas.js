@@ -62,20 +62,20 @@ function crearCebolla(r) {
 }
 function pintarCebolla(ctx, s, vis, extra, lim) {
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "#8a5a2b";
+  ctx.strokeStyle = "#b0763a";
   ctx.lineWidth = Math.max(2.6, 0.7 / s);
   for (const c of vis) {
     ctx.beginPath();
     c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
-    ctx.fillStyle = `hsl(${40 + c.tono * 6}, ${62 + c.tono * 10}%, ${76 - c.tono * 7}%)`;
+    ctx.fillStyle = `hsl(${47 - c.tono * 5}, 92%, ${99 - c.tono * 23}%)`;   // lugol sobre luz blanca: de casi sin teñir a ámbar claro
     ctx.fill();
     ctx.stroke();
   }
   for (const c of vis) {                    // núcleo; nucléolo y granulitos solo con aumento alto
     ctx.beginPath();
     ctx.ellipse(c.nx, c.ny, c.nr * 1.25, c.nr, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#9b6326";
+    ctx.fillStyle = "#b06d2a";
     ctx.fill();
     if (s > 0.3) {
       ctx.lineWidth = 1.2;
@@ -183,11 +183,11 @@ function pintarCebollaR(ctx, s, vis) {
     const p = new Path2D();
     c.pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
     p.closePath();
-    ctx.fillStyle = `hsl(${36 + c.tono * 6}, ${80 + c.tono * 12}%, ${79 - c.tono * 9}%)`;   // lugol (foto: #f7c067 → #de9b45)
+    ctx.fillStyle = `hsl(${46 - c.tono * 5}, ${92}%, ${99 - c.tono * 23}%)`;   // lugol sobre luz blanca: de casi sin teñir a ámbar claro, según cuánto tomó cada célula
     ctx.fill(p);
     aLote(l, c, p);
   }
-  texturaLotes(ctx, s, tex, l, 0.85);
+  texturaLotes(ctx, s, tex, l, 0.4);
   for (const [ancho, color] of [[w * 3.2, "rgba(186, 104, 31, .15)"], [w * 1.2, "rgba(179, 103, 31, .66)"]]) {   // pared: halo ancho y centro
     ctx.lineWidth = ancho; ctx.strokeStyle = color;
     ctx.beginPath();
@@ -729,8 +729,8 @@ function nivelFoto(f, umPx) {
 }
 export const MUESTRAS = {
   cebolla: {
-    nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
-    pintarR: pintarCebollaR, fondoR: "#fcf3da",
+    nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#ffffff", "#e6ebf1"], crear: crearCebolla, pintar: pintarCebolla,
+    pintarR: pintarCebollaR, fondoR: "#ffffff",
     capaDe: (c, estilo) => (estilo === "realista" ? planoDe(c) : 0),   // Realista: el tejido ondula (A1); Dibujo: plano
     capas: { 1: granosArriba, 2: capaAtrasNitida },
     // foto en el campo (ronda 2): µm por pixel del original medido o estimado, con su evidencia en fotos/creditos.json («um»)

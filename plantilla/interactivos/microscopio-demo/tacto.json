@@ -4,7 +4,7 @@
   "nota": "Tacto del microscopio (docs/maitl-tacto.md). De los controles sale la fricción (1 = se detiene al soltarlo; un tornillo real no sigue girando solo); min y max van en las unidades del estado de demo.js (metros de platina y de carro; 0 a 1 en palancas y perillas). El tope alto del macro y del micro depende del objetivo: aquí va el mayor (4×). Los objetos (23 dic) los lleva objetos.js: casa es donde está cada uno al abrir la página (laminilla: el frente de la platina con ella abajo).",
   "inventario": [
     { "id": "laminilla", "zona": "trabajo", "casa": [0, 0.1102, 0.062] },
-    { "id": "gotero", "zona": "consumibles", "casa": [-0.13, 0.0405, 0.13], "nota": "casa: la boca del frasco" },
+    { "id": "gotero", "zona": "consumibles", "casa": [-0.115, 0.0405, -0.12], "nota": "casa: la boca del frasco" },
     { "id": "papel", "zona": "limpieza", "casa": [0.008, 0.0014, 0.222] }
   ],
   "objetos": {

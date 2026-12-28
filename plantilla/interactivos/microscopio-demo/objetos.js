@@ -20,7 +20,7 @@ const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {nu
 const MESA = -0.0035;
 const VIDRIO = 0.0002;                                     // la cara de abajo de la laminilla, sobre el origen de su nodo
 const CAJA = { x: 0.12, y: 0.0265, z: 0.17 }, RANURA = [0.12, 0.011, 0.1692];      // boca de la caja · centro de la ranura libre
-const FRASCO = { x: -0.13, y: 0.0405, z: 0.13 }, PUNTA = 0.05, TAPA = -0.0115;     // boca del frasco · de la punta de la pipeta al origen del gotero · y de ahí a la tapa
+const FRASCO = { x: -0.115, y: 0.0405, z: -0.12 }, PUNTA = 0.05, TAPA = -0.0115;     // boca del frasco · de la punta de la pipeta al origen del gotero · y de ahí a la tapa
 const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
 const LENTE = { x: 0, y: 0.3258, z: 0.1022 };             // la lente del ocular, donde se apoya el papel
 const GOTA_Z = 0.008;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro

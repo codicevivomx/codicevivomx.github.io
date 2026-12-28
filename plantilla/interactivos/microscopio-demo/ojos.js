@@ -15,10 +15,11 @@ export const CUADROS = {
   laminilla: { p: [0.15, 0.42, 0.60], t: [0.072, 0.15, 0.05] },
   pones: { p: [0, 0.25, 0.36], t: [0, 0.12, 0], corre: [0.08, 0] },
   objetivo: { p: [-0.15, 0.31, 0.52], t: [0.012, 0.172, 0] },
-  platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016] },
+  platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016] },      // para zurdos, en espejo: se mira del lado de la mano que gira
   asomas: { p: [0, 0.429, 0.210], t: [0, 0.326, 0.102] },
   enfocas: { p: [0, 0.481, 0.346], t: [0, 0.08, -0.03], corre: [0, 0.2] },
 };
+const espejo = (/** @type {{ p: number[], t: number[] }} */ c) => ({ p: [-c.p[0], c.p[1], c.p[2]], t: [-c.t[0], c.t[1], c.t[2]], corre: [-0.09, 0] });      // y se recorre: de ese lado está la perilla del carro, y la mano quedaba en la orilla
 const PISTA_MS = 8000, ERROR_MS = 4000, LOGRO_MS = 1500, MANO_TRAS_MS = 200, ALZA_PX = 72;
 // el tornillo grande deja la platina aquí (metros del foco): cerca, pero todavía borroso, para que el chico tenga algo que hacer
 export const CERCA_DEL_FOCO = -0.0006; // queda lista solo en ese alto: más abajo, el chico no alcanza a enfocar; más arriba, ya no tendría qué hacer
@@ -82,7 +83,7 @@ export function crearPractica(X) {
   const texto = $("ojos-paso"), decide = $("ojos-decide"), aro = $("ojos-aro"), rotulos = /** @type {HTMLElement[]} */ ([...caja.querySelectorAll(".ojos-rotulo")]);
 
   const laminillaEn = () => partes.micro_laminilla.getWorldPosition(new THREE.Vector3());
-  const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.activa ? PASOS[P.paso].cuadro : "mesa"),
+  const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => (zurdo() ? espejo(CUADROS.platina) : CUADROS.platina), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.activa ? PASOS[P.paso].cuadro : "mesa"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
     cerca: {
       laminilla: [{ id: "platina", punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.05, hecho: () => E.laminilla && !X.asentando() }, { id: "caja", punto: [0.12, 0.02, 0.17], direccion: [0.35, 0.85, 1], distancia: 0.32 }],
@@ -95,17 +96,17 @@ export function crearPractica(X) {
   const sube = (/** @type {string} */ c, /** @type {number} */ px) => () => { X.arrastrar(c, 0, -px); };
   const P = { activa: false, paso: 0, desde: 0, hechoDesde: 0, quieto: 0, pistas: 0, demo: 0, dicho: /** @type {any} */ (null), guardada: false, sinVer: false, micro: 0 };
   const PASOS = /** @type {any[]} */ ([
-    { id: "llegas", cuadro: "llegas", texto: "Vamos a ver una cebolla", largo: "La piel de la cebolla es tan delgada que la luz la atraviesa. Por eso se ven sus células.", decide: () => [["Empezar", () => siguiente()]] },
-    { id: "luz", cuadro: "luz", texto: "Prende la luz", largo: "La luz sale de la base, atraviesa la muestra y llega a tu ojo. Sin ella no se ve nada.", hecho: () => E.luz, espera: 700, botones: () => [["Prender la luz", () => X.luz(true)]], pista: "interruptor" },
+    { id: "llegas", cuadro: "llegas", texto: "¿De qué está hecha una cebolla?", largo: "Su piel es tan delgada que la luz la atraviesa. Con el microscopio la vas a ver por dentro.", decide: () => [["Empezar", () => siguiente()]] },
+    { id: "luz", cuadro: "luz", texto: "Prende la luz", largo: "La luz sale de la base, atraviesa la muestra y llega a tu ojo. El rayo es un dibujo: en el aire no se ve.", hecho: () => E.luz, espera: 700, botones: () => [["Prender la luz", () => X.luz(true)]], pista: "interruptor" },
     { id: "laminilla", cuadro: "laminilla", texto: () => (O.enCerca() === "platina" || X.asentando() || E.laminilla ? "Justo en la luz" : "Lleva la laminilla a la platina"), largo: "La laminilla es el vidrio donde va la muestra. Tiene que quedar sobre el hueco por donde pasa la luz.", hecho: () => E.laminilla && !X.asentando(), espera: LOGRO_MS - 100,
       decide: () => (X.lleva() ? [["Soltar", () => X.soltar(), O.enCerca() === "platina" ? "" : "vidrio"]] : []), botones: () => (X.lleva() || E.laminilla || X.asentando() ? [] : [["Tomar la laminilla", () => X.llevarSola()]]), pista: "laminilla" },
     { id: "objetivo", cuadro: "objetivo", texto: "Gira hasta el objetivo de 4×", largo: "Se empieza con el de menor aumento: enseña más muestra a la vez y así es fácil encontrarla.", hecho: () => X.objetivo() === 0 && !X.girando(), espera: 600, botones: () => [["Girar", () => X.siguienteObjetivo()]], pista: "revolver" },
-    { id: "platina", cuadro: "platina", mitades: true, texto: () => (foco() - CERCA_DEL_FOCO > ARRIBA ? "Baja un poco la platina" : "Sube la platina sin tocar el vidrio"), largo: "Se mira de lado para ver cuánto falta. Si el objetivo toca la laminilla, el vidrio se puede romper.",
+    { id: "platina", cuadro: "platina", mitades: true, texto: () => (cercaDelFoco() ? "Ya está cerca" : foco() - CERCA_DEL_FOCO > ARRIBA ? "Baja un poco la platina" : "Sube la platina sin tocar el vidrio"), largo: "Se mira de lado para ver cuánto falta. Si el objetivo toca la laminilla, el vidrio se puede romper.",
       decide: () => (listaPlatina() ? [["Mirar por el ocular", () => { X.abrirOcular(); }]] : []), botones: () => (listaPlatina() ? [] : [["Bajar", sube("macro", -20)], ["Subir", sube("macro", 20)]]), pista: "macro" },
     { id: "enfocar", cuadro: "enfocas", mitades: true, texto: () => (P.guardada ? "Guardado en tu cuaderno" : nitida() ? "¡Ya se ven las células!" : "Gira el tornillo chico"), que: () => (P.guardada || nitida() ? "logro" : ""), largo: () => (nitida() ? "Cada cuadro alargado es una célula. Su pared la hace firme y por eso se acomodan como ladrillos." : "El tornillo chico mueve la platina muy poquito. Gira despacio hasta que las orillas se vean bien marcadas."),
       decide: () => (P.guardada ? [["Dejar de mirar", () => { X.cerrarOcular().then(() => salir()); }]] : nitida() ? [["Guardar lo que veo", guardar]] : []), botones: () => (nitida() ? [] : [["Bajar", sube("micro", -18)], ["Subir", sube("micro", 18)]]), pista: "micro" },
   ]);
-  const foco = () => E.platina + E.micro, listaPlatina = () => X.objetivo() === 0 && foco() - CERCA_DEL_FOCO >= ABAJO && foco() - CERCA_DEL_FOCO <= ARRIBA && !X.dedoEnObjeto();
+  const foco = () => E.platina + E.micro, cercaDelFoco = () => X.objetivo() === 0 && foco() - CERCA_DEL_FOCO >= ABAJO && foco() - CERCA_DEL_FOCO <= ARRIBA, listaPlatina = () => cercaDelFoco() && !X.dedoEnObjeto();
   let yaNitida = false; const nitida = () => yaNitida;
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {

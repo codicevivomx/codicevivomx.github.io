@@ -40,8 +40,9 @@ try {
     ok(await A.evalua("document.querySelector('.prueba-resultado').textContent") === "5 de 5 bien", "Ponte a prueba: 5 de 5 con tres respuestas", { lugarDeLaCorrecta: lugares }); await A.evalua("__demo.abrirPrueba(false)");
     const m = await J("(() => { const l = []; __demo.tres().partes.micro_cremallera.traverse((o) => { if (o.isMesh && o.visible && /cromo/.test(o.material.name)) l.push(o.material.name); }); return l; })()"); ok(!m.length, "la cremallera ya no brilla detrás del rayo", m);
   }
+  { const l = await J("__demo.ojos().PASOS.map((p) => typeof p.largo === 'function' ? p.largo() : p.largo).filter((t) => t.split(' ').length > 25)"); ok(!l.length, "ninguna explicación pasa de 25 palabras", l); }
   const rayo = () => A.evalua("__demo.tres().escena.getObjectByName('luz_rayo').visible"); ok(!(await rayo()), "sin luz no hay rayo");
-  ok(await frase() === "Vamos a ver una cebolla" && await boton() === "Empezar", "cuadro 1: su frase y «Empezar»"); await foto("1-llegas");
+  ok(await frase() === "¿De qué está hecha una cebolla?" && await boton() === "Empezar", "cuadro 1: su frase y «Empezar»"); await foto("1-llegas");
   if (PARTE === 2) await A.evalua("(() => { const D = __demo, O = D.objetos(); D.E.luz = true; O.aLaPlatina(); D.E.laminilla = true; D.E.lam = 0; D.cambio(); D.ojos().irAPaso(3); return 1; })()");
   if (PARTE !== 2) {
   await pulsa("Empezar"); await llega(); await A.w(500);
@@ -91,13 +92,20 @@ try {
     for (let n = 0; n < 12 && !(await hay()); n++) await A.arrastrar(x6, await foco6() > -0.6 ? y6 - 60 : y6, 0, await foco6() > -0.6 ? 40 : -40, 6, 30);      // sabe subir y bajar
     ok(await foco6() === -0.6, "y al bajar hace alto en el mismo lugar", await foco6());
   }
-  avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); await A.w(500); await foto("6-lista");
+  avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok(await frase() === "Ya está cerca", "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
+  { const q = await J("(() => { const a = __demo.pantallaDe([-0.115, 0.03, -0.12]), b = [...document.querySelectorAll('#ojos-decide button')].map((x) => x.getBoundingClientRect())[0]; return { x: Math.round(a.x), y: Math.round(a.y), sobre: a.x > b.left - 40 && a.x < b.right + 40 && a.y > b.top - 60 }; })()"); ok(!q.sobre, "el frasco no estorba al botón", q); }
 
   // 7 · asomarse
   if (process.env.FOTO7) { await A.evalua("__demo.ojos().O.ir('asomas', { dur: 0 })"); await A.evalua("(() => { const o = document.getElementById('ojos-orilla'), l = __demo.ojos().lente(); o.style.setProperty('--ox', l.x + 'px'); o.style.setProperty('--oy', l.y + 'px'); o.style.opacity = '.85'; document.getElementById('ojos-paso').style.visibility = document.getElementById('ojos-decide').style.visibility = 'hidden'; })()"); await A.w(300); await foto("7-asomas"); await A.evalua("document.getElementById('ojos-paso').style.visibility = document.getElementById('ojos-decide').style.visibility = ''"); }      // detenido a la mitad, solo para la foto
   await pulsa("Mirar por el ocular"); await A.w(330); await foto("7-crece"); avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
   // 8 · enfocar
   ok(await frase() === "Gira el tornillo chico", "cuadro 8", await frase()); ok((await manos()).length === (MODO === "sin" ? 0 : 2), "las dos manos en los tornillos", await manos()); await foto("8-borroso");
+  if (MODO === "mano") {      // LED blanco: fondo claro sin teñir, y la luz y el diafragma se notan
+    const campo = () => J("(() => { const c = document.querySelector('#ocular .campo canvas, canvas#campo'), t = document.createElement('canvas'); t.width = t.height = 40; const g = t.getContext('2d'); g.drawImage(c, c.width * 0.2, c.height * 0.2, c.width * 0.6, c.height * 0.6, 0, 0, 40, 40); const d = g.getImageData(0, 0, 40, 40).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k] / 1600; return s.map(Math.round); })()");
+    const pon = async (i, d) => { await A.evalua(`(() => { __demo.E.intensidad = ${i}; __demo.E.diafragma = ${d}; __demo.cambio(); return 1; })()`); await A.w(350); return campo(); }, luz = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const a = await campo(), poca = await pon(0.3, 0.5); await foto("8-poca-luz"); const cerrado = await pon(0.85, 0.12); await foto("8-cerrado"); const abierto = await pon(0.85, 1); await foto("8-abierto"); await pon(0.85, 0.5);
+    ok(luz(a) > 215, "el campo es claro", a); ok(luz(a) - luz(poca) > 50 && luz(a) - luz(cerrado) > 40 && luz(abierto) - luz(a) > 5, "se nota al mover la luz y el diafragma", { normal: a, poca, cerrado, abierto });
+  }
   ok(await boton() === (MODO === "botones" ? "Bajar|Subir" : ""), "todavía no se puede guardar", await boton());
   if (MODO === "botones") { for (let k = 0; k < 24 && !(await boton()).includes("Guardar"); k++) await pulsa("Subir"); }
   else { for (let n = 0; n < 5 && !(await boton()).includes("Guardar"); n++) await A.arrastrar(xC, y6, 0, -90, 10, 35); }

@@ -88,8 +88,8 @@ const FICHAS = {
   micro_tubo: ["Tubo", "Lleva la imagen del objetivo hasta el ocular.", "No se mueve: solo sostiene el ocular en su lugar.", "Cargar el microscopio por el tubo: se puede desajustar."],
   micro_revolver: ["Revólver", "Cambia el objetivo que queda sobre la muestra.", "Gíralo de lado hasta que haga clic en el objetivo que quieres.", "Dejarlo a medias: ningún objetivo queda alineado y no se ve nada."],
   micro_objetivo_4x: ["Objetivo 4×", "Es el aumento más bajo: 10 × 4 = 40× en total.", "Empieza siempre con él para encontrar la muestra.", "Empezar directo en 40×: el campo es tan chico que no encuentras nada."],
-  micro_objetivo_10x: ["Objetivo 10×", "Aumento medio: 10 × 10 = 100× en total.", "Cámbiate a él cuando ya enfocaste con el 4×; afina solo con el micrométrico.", "Volver a usar el macrométrico: pierdes el enfoque que ya tenías."],
-  micro_objetivo_40x: ["Objetivo 40×", "Aumento alto: 10 × 40 = 400× en total; se ven los núcleos.", "Enfoca solo con el micrométrico: queda a menos de 1 mm de la laminilla.", "Usar el macrométrico: el objetivo choca y rompe la laminilla."],
+  micro_objetivo_10x: ["Objetivo 10×", "Aumento medio: 10 × 10 = 100× en total.", "Cámbiate a él cuando ya enfocaste con el 4×; afina solo con el tornillo chico (micrométrico).", "Volver a usar el grande (macrométrico): pierdes el enfoque que ya tenías."],
+  micro_objetivo_40x: ["Objetivo 40×", "Aumento alto: 10 × 40 = 400× en total; se ven los núcleos.", "Enfoca solo con el tornillo chico (micrométrico): queda a menos de 1 mm de la laminilla.", "Usar el grande (macrométrico): el objetivo choca y rompe la laminilla."],
   micro_objetivo_100x: ["Objetivo 100×", "Aumento máximo: 10 × 100 = 1000× en total.", "Lleva una gota de aceite de inmersión sobre la laminilla (nivel prepa).", "Usarlo sin aceite: la imagen se ve borrosa y oscura."],
   micro_platina: ["Platina", "Sostiene la laminilla sobre el orificio por donde pasa la luz.", "Súbela o bájala con los tornillos de enfoque.", "Subirla mirando por el ocular: el objetivo puede chocar con la laminilla."],
   micro_pinza: ["Pinza", "Sujeta la laminilla para que no se mueva.", "Ábrela, apoya la laminilla contra la mordaza y suéltala con cuidado.", "Soltarla de golpe: la laminilla se puede romper."],
@@ -102,7 +102,7 @@ const FICHAS = {
   micro_diafragma_palanca: ["Diafragma", "Regula cuánta luz pasa y el contraste.", "Mueve la palanca hasta que se vean bien los bordes de las células.", "Dejarlo muy abierto (imagen lavada) o muy cerrado (imagen oscura)."],
   micro_tornillo_macro: ["Tornillo macrométrico", "Enfoque grueso: sube y baja la platina varios milímetros.", "Úsalo con 4× y 10×; sube la platina mirando de lado.", "Usarlo con 40× (el objetivo choca con la laminilla) o forzarlo al llegar al tope."],
   micro_tornillo_micro: ["Tornillo micrométrico", "Enfoque fino: mueve la platina muy poco.", "Gíralo despacio mientras miras por el ocular.", "Buscar el enfoque con él desde muy lejos: tardas muchísimo."],
-  micro_cremallera: ["Cremallera y piñón", "Convierten el giro de los tornillos en la subida y bajada de la platina: el piñón (rueda dentada del eje) empuja la cremallera (barra dentada).", "Gira el macro o el micro: el piñón gira y la cremallera sube o baja con la platina.", "Forzar el tornillo al llegar al tope: se barren los dientes y la platina ya no sube pareja."],
+  micro_cremallera: ["Cremallera y piñón", "Convierten el giro de los tornillos en la subida y bajada de la platina: el piñón (rueda dentada del eje) empuja la cremallera (barra dentada).", "Gira el tornillo grande o el chico: el piñón gira y la cremallera sube o baja con la platina.", "Forzar el tornillo al llegar al tope: se barren los dientes y la platina ya no sube pareja."],
   micro_guia_platina: ["Guía de la platina", "Riel en cola de milano del brazo: la platina se desliza por él sin ladearse.", "No se toca: la platina sube y baja por ella al girar los tornillos.", "Forzar la platina con la mano o apretar el tornillo en el tope: la guía se atora o se desajusta."],
   micro_luz_led: ["Fuente de luz LED", "Ilumina la muestra desde abajo.", "Se prende con el interruptor y se regula con la perilla de intensidad.", "Mirar directo a la luz al máximo: deslumbra."],
   micro_interruptor: ["Interruptor", "Prende y apaga la luz.", "Tócalo; empieza siempre con la intensidad baja.", "Prender con la intensidad al máximo: al mirar todo se ve blanco."],
@@ -149,7 +149,7 @@ const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
   pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null };
 // con los ocho cuadros llega con el 10×, la luz apagada y la laminilla en su caja (el reto empieza como siempre: 4× y puesta)
-const LLEGA = CON_OJOS ? { rev: 1, revVis: 1, laminilla: false, lam: 1, intensidad: 0.6 } : {};
+const LLEGA = CON_OJOS ? { rev: 1, revVis: 1, laminilla: false, lam: 1, intensidad: 0.85 } : {};      // 0.85: con el diafragma a la mitad, el fondo del campo sale blanco
 // pinza: 0 cerrada … 1 abierta (en su tope); lam: 0 en la platina … 1 afuera
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 // La mano → el mundo, en un solo lugar: la página guarda metros desde el foco; Ollin, micrómetros desde abajo.
@@ -633,7 +633,7 @@ OL.cuando("toca_laminilla", "micro", (e) => {
   if (!conMacro) return;               // con el tornillo chico la página se detiene antes de tocar
   if (RETO.activo) RETO.roto = true;
   window.__sesion?.error("choque");
-  aviso(`¡Alto! Con el ${e.dato}× usa solo el micrométrico: el objetivo tocó la laminilla.`);
+  aviso(`¡Alto! Con el ${e.dato}× usa solo el tornillo chico (micrométrico): el objetivo tocó la laminilla.`);
   if (performance.now() - ultimoCrujido > 1200) { ultimoCrujido = performance.now(); S.suena("objetivo.cruje"); }
 });
 OL.cuando("ollin_falla", "*", (e) => reportar(new Error(`Ollin dejó de simular «${e.id}»`), "óptica (Ollin)"));
@@ -1257,7 +1257,7 @@ const PREGUNTAS = [
   ["¿Con qué objetivo se empieza?", ["4×", "10×", "40×"], 0,
     "Con el 4× el campo es grande y es fácil encontrar la muestra; luego se sube de aumento."],
   ["Con 40×, ¿con qué tornillo enfocas?", ["El chico", "El grande", "Los dos"], 0,
-    "Con 40× el objetivo queda a menos de 1 mm de la laminilla: el macro la rompería. Solo el micro, despacio."],
+    "Con 40× el objetivo queda a menos de 1 mm de la laminilla. El tornillo grande (macrométrico) puede romperla. Usa solo el chico (micrométrico), despacio."],
   ["¿Qué cambia el diafragma?", ["La luz", "El aumento", "La muestra"], 0,
     "Abierto da más luz (imagen lavada); cerrado da más contraste y más profundidad de foco, pero menos luz."],
   ["Mueves la laminilla a la derecha. ¿A dónde va la imagen?", ["Izquierda", "Derecha", "No se mueve"], 0,
@@ -1271,9 +1271,9 @@ const PRUEBA_K = crearPrueba({
   repaso: "Repasa con «Conocer las partes» o sigue con el reto práctico.",
   reto: {
     titulo: "Reto: enfoca la mejilla a 40× sin romper la laminilla en menos de 2 minutos.",
-    texto: "El microscopio empieza apagado, con el 4× y la platina abajo. Prende la luz, enfoca con 4×, sube a 10× y luego a 40×; con 40× usa solo el micrométrico.",
+    texto: "El microscopio empieza apagado, con el 4× y la platina abajo. Prende la luz, enfoca con 4×, sube a 10× y luego a 40×; con 40× usa solo el tornillo chico (micrométrico).",
     boton: "Empezar reto (2 min)", limite: 120000,
-    fueraDeTiempo: "Se acabó el tiempo (2 min). Recuerda: 4× para encontrar, 10× y luego 40× solo con el micrométrico.",
+    fueraDeTiempo: "Se acabó el tiempo (2 min). Recuerda: 4× para encontrar, 10× y luego 40× solo con el tornillo chico (micrométrico).",
     bien: "Mejilla enfocada a 40× (400× en total) sin tocar la laminilla: núcleo azul y membrana delgada.",
     empezar() {
       if (GUIA.activa) abrirGuia(false);
@@ -1291,7 +1291,7 @@ const RETO = PRUEBA_K.reto;
 const abrirPrueba = PRUEBA_K.abrir, empezarReto = PRUEBA_K.empezarReto;
 function revisarReto(s, vistas) {
   if (!RETO.activo) return;
-  if (RETO.roto) { PRUEBA_K.terminarReto(false, "Se rompió la laminilla: con el 40× subiste la platina hasta tocar el objetivo. Usa solo el micrométrico.", "rota"); return; }
+  if (RETO.roto) { PRUEBA_K.terminarReto(false, "Se rompió la laminilla: con el 40× subiste la platina hasta tocar el objetivo. Usa solo el tornillo chico (micrométrico).", "rota"); return; }
   if (E.muestra === "mejilla" && E.laminilla !== false && E.luz && objActual() === 2 && s.desalineado < 0.05 && s.b > 0.3 && s.blur < 0.6 && vistas > 0)
     PRUEBA_K.terminarReto(true);
 }
@@ -1308,7 +1308,7 @@ const fotoCampo = () => fotoDe(MUESTRAS[E.muestra], OBJ[objActual()].fov);
 const conFoto = () => !!fotoCampo();
 const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto || (conFoto() && ESTILO.foto);   // la laminilla se ve con su foto real
 // sin laminilla en la platina: solo la luz que pasa (una «foto» vacía)
-const VACIA = { id: "vacia", soloFoto: true, vacia: true, fondo: ["#fbf6e8", "#efe6cf"], fondoR: "#fcf6e8", celulas: [], giro: 0, foto: { w: 1, h: 1, um: 1 } };
+const VACIA = { id: "vacia", soloFoto: true, vacia: true, fondo: ["#ffffff", "#e6ebf1"], fondoR: "#ffffff", celulas: [], giro: 0, foto: { w: 1, h: 1, um: 1 } };
 document.addEventListener("foto-lista", () => cambio());
 function ponerEstilo(v, anim = false) {
   if (!anim && ESTILO.anim) { cancelAnimationFrame(ESTILO.anim); ESTILO.anim = 0; }
@@ -1580,7 +1580,7 @@ function actualizarSenales(s) {
   else if (aviso === null) {
     r = SEN.mod.senalesVisibles({ m: muestra(E.muestra), datos, aum: s.o.aum, fov: s.o.fov, dx, dy, D, estilo,
       focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto" });
-    if (!r.plano) aviso = s.o.aum >= 40 ? "Enfoca con el micrométrico para ver las señales" : "Enfoca para ver las señales";
+    if (!r.plano) aviso = s.o.aum >= 40 ? "Enfoca con el tornillo chico para ver las señales" : "Enfoca para ver las señales";
     else if (!r.items.length) aviso = `En foco: ${r.plano.nombre.toLowerCase()} · aquí no hay nada que señalar en ${s.o.aum}×`;
   }
   const obst = obstaculosSenales(cont);
