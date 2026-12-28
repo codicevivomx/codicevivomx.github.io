@@ -10,7 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
 import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
-import { crearDedo, leerDedo } from "../kit/maitl-dedo.js";
+import { crearDedo, crearUnDedo, leerDedo } from "../kit/maitl-dedo.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -237,8 +237,10 @@ function topeCarro(eje) {
 }
 const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], micro: () => [-MICRO, Math.min(MICRO, OBJ[objActual()].max - E.platina)],   // los que dependen del objetivo
   carroX: () => topeCarro("carroX"), carroY: () => topeCarro("carroY") };                                                                             // y los de la muestra
-const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004,      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
-  micro: (dx, dy) => -dy * 0.000002,                       // fino: 100 px ≈ 0.2 mm (una vuelta)
+// en la práctica, el recorrido que pide el paso cabe en un movimiento del pulgar (dedo.arrastre_px): sin eso, el grande pide 250 px (1 cm) y el chico 300 (sus 0.6 mm)
+const rapidez = (c, px) => (OJ?.conPasos() && objActual() === 0 ? DEDO.rapidez(c, px) : 1);
+const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004 * rapidez("macro", 250),      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
+  micro: (dx, dy) => -dy * 0.000002 * rapidez("micro", 300),                       // fino: 100 px ≈ 0.2 mm (una vuelta)
   revolver: (dx) => sentidoRevolver() * dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
 // los objetivos van hacia donde va el dedo (28 dic, G): se mira hacia qué lado de la pantalla corre el que está más cerca de la cámara
 function sentidoRevolver() {
@@ -1862,10 +1864,10 @@ function conectarToques() {
     if (gesto || DEDOS.otros(ev)) return;
     // 28 dic: primero la parte tocada; la mitad de la pantalla, solo en lo vacío. Y nada se queda quieto sin decir por qué
     const toque = E.conocer && E.modo === "normal" ? null : toqueEn(ev);      // «Conocer»: arrastrar solo gira la cámara
-    const paso = OJ?.conPasos() ? OJ.paso() : null, q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitades ? OJ?.tornilloEn(ev.clientX) : null, paso });
-    const control = q.control; if (q.dice) OJ?.espera(q.dice);
+    const paso = OJ?.conPasos() ? OJ.paso() : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
+    const control = q.control, parece = paso && !q.dice && toque?.id !== control ? DEDO.parece(parteEn(ev), paso) : null; if (q.dice) OJ?.espera(q.dice); else if (parece && parece.control !== control) OJ?.espera(parece.dice);
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
-      antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType };
+      antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType, parece: parece?.control === control ? parece.dice : "", par: control && control === mitad[0] && toque?.id !== control ? mitad[1] : E.modo === "ocular" && control?.startsWith("carro") ? (control === "carroX" ? "carroY" : "carroX") : null, mano: null };      // par: esa mitad mueve dos (el carro, a los lados y arriba y abajo)
     if (control === "macro") E.macroCrudo = E.platina;
     if (control === "huella") {          // por el centro: el dedo deja huellas en la muestra
       aviso("Tómala por las orillas para no dejar huellas en la muestra.");
@@ -1884,7 +1886,8 @@ function conectarToques() {
     const dx = ev.clientX - gesto.ux, dy = ev.clientY - gesto.uy;
     if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8) gesto.movio = true;
     if (gesto.control && gesto.movio) {
-      arrastrarControl(gesto.control, dx, dy);
+      if (gesto.par) { gesto.mano ||= Math.abs(ev.clientX - gesto.x) >= Math.abs(ev.clientY - gesto.y) ? "carroX" : "carroY"; correMuestra(dx, dy); }
+      else arrastrarControl(gesto.control, dx, dy);
       gesto.vx = gesto.vx * 0.6 + (dx / dt) * 0.4;            // velocidad suavizada (px/ms), para el registro
       gesto.vy = gesto.vy * 0.6 + (dy / dt) * 0.4;
     }
@@ -1903,6 +1906,7 @@ function conectarToques() {
     if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
     if (g.control === "laminilla" && g.movio && E.pinza >= 0.5) soltarLaminilla();
     window.__registro?.push({ control: g.control, ms: Math.round(performance.now() - g.t), desde_ultimo: Math.round(performance.now() - g.tu), v: +Math.hypot(g.vx, g.vy).toFixed(3), movio: g.movio });
+    if (!g.movio && g.parece) OJ?.espera(g.parece);     // tocó la platina sin arrastrar: con qué se sube
     if (g.movio) return;                               // «Usar»: mover nunca abre fichas
     // lo que duró el dedo, por la hora de los eventos: si la página se atora un momento (carga de fotos), un toque
     // corto no se toma por toque largo ni se pierde
@@ -1958,13 +1962,24 @@ function sincronizarPerillas() {
   perillas.intensidad.dataset.prendida = String(E.luz);
 }
 
-// arrastrar la imagen grande mueve la laminilla (la imagen sigue al dedo; la laminilla va al revés)
+// la muestra sigue al dedo, a la escala de lo que se ve (la laminilla va al revés): arrastrando la imagen o en la mitad del carro
+function correMuestra(dx, dy, mueve = ["carroX", "carroY"]) {
+  const ancho = $("campo").getBoundingClientRect().width; if (!(ancho > 0)) return false;
+  const m = OBJ[objActual()].fov / ancho * 1e-6;
+  if (mueve.includes("carroX")) E.carroX = limitar(E.carroX - dx * m, -CARRO_X, CARRO_X);
+  if (mueve.includes("carroY")) E.carroY = limitar(E.carroY - dy * m, -CARRO_Y, CARRO_Y);
+  limitarCarro(); cambio(); return true;
+}
+// arrastrar la imagen grande mueve la laminilla
 function conectarCampoGrande() {
   const el = $("campo");
   let ant = null, dedo = null;              // un arrastre que empieza en el campo solo mueve la laminilla
+  // pellizcar no corre la muestra (G, 28 dic): si llega otro dedo a la imagen, regresa a donde estaba y dice cómo se acerca
+  const UNO = crearUnDedo({ alDos: () => { if (toque) { E.carroX = toque.cx; E.carroY = toque.cy; cambio(); } ant = null; dedo = null; toque = previo = null; if (enPractica()) OJ?.espera("Para ver más de cerca, cambia de objetivo."); } });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (ev) => UNO.sube(/** @type {PointerEvent} */ (ev).pointerId), true);
   let toque = null, previo = null;          // doble toque: «ojo en el ocular» (el carro vuelve a donde estaba antes del primer toque)
   el.addEventListener("pointerdown", (ev) => {
-    if (ant) return;
+    if (!UNO.baja(ev.pointerId)) return;
     ant = [ev.clientX, ev.clientY]; dedo = ev.pointerId;
     toque = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp, cx: E.carroX, cy: E.carroY };   // hora del toque (aunque la página esté ocupada)
     try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
@@ -1973,14 +1988,8 @@ function conectarCampoGrande() {
     if (!ant || ev.pointerId !== dedo) return;
     // 17 dic (mono, semilla 1 a 360 px): el ocular se cerró con el dedo todavía abajo; el campo mide 0 px y fov / 0 = ∞,
     // 0 × ∞ = NaN en el carro y de ahí a la cámara. Sin campo a la vista, el arrastre ya no es de la laminilla
-    const ancho = el.getBoundingClientRect().width;
-    if (!(ancho > 0)) { ant = null; dedo = null; return; }
-    const um = OBJ[objActual()].fov / ancho;
-    if (DEDO.imagen.includes("carroX")) E.carroX = limitar(E.carroX - (ev.clientX - ant[0]) * um * 1e-6, -CARRO_X, CARRO_X);
-    if (DEDO.imagen.includes("carroY")) E.carroY = limitar(E.carroY - (ev.clientY - ant[1]) * um * 1e-6, -CARRO_Y, CARRO_Y);
-    limitarCarro();
+    if (!correMuestra(ev.clientX - ant[0], ev.clientY - ant[1], DEDO.imagen)) { ant = null; dedo = null; return; }
     ant = [ev.clientX, ev.clientY];
-    cambio();
   });
   const fin = (ev) => { if (ev.pointerId === dedo) { ant = null; dedo = null; } };
   el.addEventListener("pointerup", (ev) => {
@@ -2230,7 +2239,7 @@ function conectarOjos() {
   camara.fov = 46;
   OJ = crearPractica({ E, camara, controles, lienzo: renderer.domElement, escena, partes, $, cambio, animar, proyectar, ajustar, aviso, calidad: () => CAL.nivel, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
-    controlEnGesto: () => gesto?.control ?? null, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
+    controlEnGesto: () => gesto?.mano || gesto?.control || null, correMuestra, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),

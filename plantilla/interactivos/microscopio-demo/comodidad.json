@@ -3,8 +3,14 @@
   "dedo": {
     "nota": "De quién es el dedo: lo lee Maitl (kit/maitl-dedo.js). Frases en borrador: las redacta E y las aprueba Gato.",
     "vacio": { "platina": "mitades", "enfocar": "mitades" },
+    "mitades": { "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar"] },
     "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro"], "dice": "Déjala ahí: ya está en la luz." } ],
+    "parece": [
+      { "nodo": "micro_platina", "control": "macro", "pasos": ["platina"], "dice": "La platina se sube con el tornillo grande." },
+      { "nodo": "micro_luz_led", "control": "interruptor", "pasos": ["luz"], "dice": "La luz se prende con el interruptor." }
+    ],
+    "arrastre_px": { "macro": 130, "micro": 150 },
     "en_la_mano": {
       "laminilla": "Sigue en tu mano. Llévala a la platina.",
       "gotero": "Sigue en tu mano. Llévalo sobre la laminilla.",
