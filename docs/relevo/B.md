@@ -20,14 +20,9 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 ## Qué hay que encontrar, 28 dic · rama `arreglo/que-encontrar` · `673d4534` (desde `arreglo/comodidad-d` `cbd70278`, subida, sin unir)
 - Mapa de la cebolla en `microscopio-demo/comodidad.json` (diez puntos), formato en `docs/estandar/muestras.md` y prueba `npm run revisar:encontrar`, que D llama desde `revisar:comodidad` (regresa una promesa).
 - Diagnóstico, mapa en imagen y propuesta sin construir: `amoxtli-reunion/comodidad/B*`
-- **Espera a Gato:** qué camino para unir microscopio y «Entrar a la célula» (recomiendo el 1) y las preguntas de los puntos.
-- **Para A:** las fotos de 10× y 40× se repiten en espejo y la costura se nota al mover. **Falta:** mapa de las otras ocho muestras; el contraste del dibujo no lo mide la prueba.
-
-## La célula, desde el dibujo (28 dic)
-- `arreglo/que-encontrar` · `84b99922`: mapa de mejilla y hoja, sin unir. D ya trae `673d4534` en `integracion/comodidad`, pero no este.
-- Camino 4 y espejo, estudiados y **sin construir**: `amoxtli-reunion/comodidad/B-cuatro-caminos.md`, con `B-camino-4.webp`.
-- **Espera a Gato:** qué camino (recomiendo el 4, casi sin color) y el espejo (recomiendo recorrer las fotos de la cebolla).
-- **Antes de construir el 4:** la laminilla dice lugol; el yodo fija la célula y la plasmólisis pide una viva. Falta fuente directa y la frase.
+- **Fotos recorridas (sí de Gato):** `2a021aa6`, con `tope` y `entrada` por foto; a 4× no hay foto. El tope en `demo.js` lo pone A; no aplicar mi parche. E ya unió los puntos (`22df714a`).
+- **Camino 4 (sí a la idea, sin construir):** espera a que Gato elija gris o morada (`B-gris-o-morada.webp`; recomiendo morada). Fuentes leídas y costo, en `B-cuatro-caminos.md`.
+- **Siguen en espejo:** hoja, sangre y maguey.
 - `revisar:reglas` da 1 en esa rama por colores de `ojos.js`, que no es mío.
 
 ## Turno de noche, 27 dic · rama `arreglo/vivo-noche` (desde ronda-4 `0bfa04f5`, subida, sin unir)
