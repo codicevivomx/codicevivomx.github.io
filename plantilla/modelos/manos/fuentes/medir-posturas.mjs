@@ -14,7 +14,7 @@ export function lugar(/** @type {string} */ id, /** @type {string} */ lado, vuel
 for (const n of ["personaje", "personaje-ligera"]) { let suyas = /** @type {any} */ ({}); (await cargar(`interactivos/manos/${n}.glb`)).traverse((/** @type {any} */ o) => { if (o.userData.poses) suyas = o.userData.poses; }); for (const id in DATOS.posturas) if (suyas[id] || !suyas.girar) { console.log(`FALLA «${id}» ya es una postura de ${n}.glb: otro nombre`); mal++; } }
 for (const nivel of ["alta", "ligera"]) {
   const H = /** @type {any} */ (await mano(nivel, { densa: true })), micro = (micros[nivel] = await cargar(`interactivos/microscopio-demo/microscopio-${nivel}.glb`)), N = (/** @type {string} */ n) => micro.getObjectByName(n), rev0 = N("micro_revolver").quaternion.clone(); H.dedos = deQuien(H); H.reposo = H.posar({}).slice();
-  for (const id of ids.length ? ids : Object.keys(CONTROLES).filter((k) => !["molde", "modelo", "gotea", "hoja"].some((x) => x in CONTROLES[k]))) for (const lado of ["izq", "der"]) {
+  for (const id of ids.length ? ids : Object.keys(CONTROLES).filter((k) => !["molde", "modelo", "gotea", "hoja", "carro_izq"].some((x) => x in CONTROLES[k]))) for (const lado of ["izq", "der"]) {
     if ((id === "girar_grande" && lado === "der") || (id === "girar_grande_der" && lado === "izq")) { console.log(`—     ${id} ${lado} no se usa: la platina no es igual de los dos lados y cada mano lleva la suya`); continue; }
     if (id === "senalar" && lado === "izq") { console.log("—     senalar      izq no se usa: el interruptor está a la derecha y la izquierda tendría que entrar por detrás"); continue; }
     if (CONTROLES[id].uno && lado === "izq") { console.log(`—     ${id} izq no se usa: está a la derecha del instrumento`); continue; }

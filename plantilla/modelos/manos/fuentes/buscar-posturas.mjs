@@ -30,6 +30,7 @@ META.jalar = { x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], t
 // la goma del gotero: entre las yemas del pulgar y el índice, como para apretarla
 META.gotero = { mesa: true, x0: GIRAR, toca: ["indice", "pulgar"], alto: true, abre: [140, 180], de: [[0.4, -0.2, 0.9], [0.7, -0.4, 0.6], [0.1, 0.3, 0.95], [0.5, 0.3, 0.8]], vueltas_eje: [0] };
 META.hoja = { x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], toca: ["indice", "pulgar"], alto: true, abre: [150, 180], de: [[0.4, -0.7, 0.6], [0.6, -0.5, 0.6], [0.2, -0.7, 0.7], [0.8, -0.4, 0.4]], vueltas_eje: [0] };
+META.girar_grande_ocular = { x0: GIRAR, toca: ["indice", "pulgar"], alto: true, abre: [115, 180], de: [[0.45, -0.7, 0.5], [0.6, -0.3, 0.75], [0.7, 0.2, 0.7], [0.5, -0.85, 0.1]], vueltas_eje: [-0.36, 0, 0.36] };
 META.girar_carro_x = META.girar_carro_y; META.girar_grande_der = META.girar_grande;
 
 /** @param {(x: number[]) => number} f @param {number[]} x0 @param {number[]} s0 */
