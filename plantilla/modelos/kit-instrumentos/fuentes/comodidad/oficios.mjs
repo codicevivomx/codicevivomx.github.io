@@ -15,7 +15,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const di = (/** @type {boolean} */ ok, /** @type {string} */ t) => { console.log(`${ok ? "ok   " : "FALLA"} ${t}`); if (!ok) mal++; };
   if (arch.length) for (const f of arch) { const l = revisar({ C: leer(f) }); di(!l.length, f); for (const x of l) console.log(`      ${x.dice}`); }
   else {
-    const M = leer(new URL("../../../../interactivos/manos/controles-microscopio.json", import.meta.url)), con = (/** @type {(c: any) => void} */ f) => { const C = structuredClone(M); f(C.controles); return revisar({ C }).map((x) => x.dice).join(" · "); };
+    const M = leer(new URL("../../../../interactivos/microscopio-demo/comodidad.json", import.meta.url)), con = (/** @type {(c: any) => void} */ f) => { const C = structuredClone(M); f(C.controles); return revisar({ C }).map((x) => x.dice).join(" · "); };
     di(con(() => {}) === "", "microscopio: los nueve controles están completos " + con(() => {}));
     for (const [que, f, busca] of /** @type {[string, (c: any) => void, RegExp][]} */ ([
       ["un control sin tipo", (c) => { delete c.intensidad.tipo; }, /«intensidad»: su tipo/], ["un tipo inventado", (c) => { c.macro.tipo = "rueda"; }, /«macro»: su tipo es «rueda»/],

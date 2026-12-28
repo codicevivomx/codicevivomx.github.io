@@ -72,11 +72,18 @@ export function revisarContrato(C) {
       if (p.boton === undefined) di(2, `${donde}: falta «boton»: null, o qué dice y qué hace`);
     }
     for (const c of lista(p.usa)) nombra(c, donde, 1);
+    if (p.manos) { for (const l of ["izq", "der"]) for (const c of lista(p.manos[l])) nombra(c, `${donde}.manos.${l}`, 5); if (!["igual", "espejo"].includes(p.manos.zurdos)) di(5, `${donde}.manos: «zurdos» es «igual» o «espejo»`); }
     if (p.meta && (falta(p.meta.que) || falta(p.meta.hacia))) di(6, `${donde}.meta: falta «que» se acerca o «hacia» dónde`);
     if (p.boton) {
       if (falta(p.boton.dice) || !HACE.includes(p.boton.hace)) di(2, `${donde}.boton: «hace» solo puede ser ${HACE.join(", ")}`);
       if (!falta(p.alternativo) && p.boton.dice === p.alternativo) di(2, `${donde}: el botón principal hace la acción; eso es un control alternativo`);
     }
+  }
+
+  // 2 · la segunda parte: se puede dejar, y quien no entra ya terminó
+  if (C.segunda) {
+    const S = C.segunda, suyos = lista(S.pasos); if (S.opcional !== true) di(2, "segunda: es opcional; escribe «opcional»: true"); if (falta(S.invita)) di(2, "segunda: falta «invita», lo que dice el botón para entrar");
+    paso(S.despues_de, "segunda.despues_de", 1); if (!suyos.length) di(1, "segunda: falta qué pasos lleva"); for (const x of suyos) paso(x, "segunda.pasos", 1);
   }
 
   // 9 · qué hay que encontrar

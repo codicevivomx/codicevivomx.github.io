@@ -10,7 +10,7 @@ const { giroEn, MANO_PERSONAJE } = await import("../../../interactivos/manos/per
 const TOPE = 0.8, LEJOS = 2.5, GIRAN = new Set(["tornillo_grande", "tornillo_chico", "perilla"]);
 const MOLDE = { modelo: "molde", controles: { perilla_N: { nombre: "Perilla", tipo: "perilla", nodo: "m_perilla", sale: [0, 1, 0], oficio: { hace: "Jala", mueve: "el resorte", para: "ver cuánto jala", cuando: "al empezar" } } } };
 const casos = process.argv.slice(2).filter((a) => a.endsWith(".json")).map((f) => JSON.parse(readFileSync(f, "utf8"))), SOLO = process.env.SOLO?.split(",");
-if (!casos.length) casos.push(JSON.parse(readFileSync(new URL("../../../interactivos/manos/controles-microscopio.json", import.meta.url), "utf8")), MOLDE);
+if (!casos.length) { const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8")), D = lee("interactivos/manos/controles-microscopio.json"); casos.push({ ...D, controles: lee(D.controles_de).controles }, MOLDE); }
 const manos = Object.fromEntries(await Promise.all(["alta", "ligera"].map(async (n) => [n, await mano(n, { densa: true })]))); let mal = 0; const falla = (/** @type {string} */ t) => { console.log(`FALLA ${t}`); mal++; };
 for (const D of casos) for (const nivel of ["alta", "ligera"]) {
   const m = await cargar(D.modelo === "molde" ? hacerGlb("m", nivel === "alta" ? 48 : 8) : D.modelo.replace("{nivel}", nivel)), N = (/** @type {string} */ n) => m.getObjectByName(n), H = manos[nivel], fuera = new Set(D.escondidos || []), visto = new Set();

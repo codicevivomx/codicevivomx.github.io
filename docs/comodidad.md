@@ -104,6 +104,8 @@ Todas las frases del ejemplo son borrador: la redacción es de E y la última pa
 | `pasos.*.lado` | la pieza | Tlamatini (E) | que «a la derecha» sea cierto | 1 |
 | `pasos.*.mira` | la pieza | interfaz (F), cámara (A) | lo que nada debe tapar | 7, 8 |
 | `pasos.*.boton`, `alternativo` | la pieza | interfaz (F) | separar seguir de hacer | 2 |
+| `pasos.*.manos` | la pieza | mano (C), Maitl (A), interfaz (F) | qué hace cada mano a la vez: `{ "izq": ["micro"], "der": ["carroX", "carroY"], "zurdos": "igual" }`; `zurdos` es `igual` o `espejo` | 5 |
+| `segunda` | la pieza | Tlamatini (E), interfaz (F) | una segunda parte que se puede dejar: `{ "opcional": true, "despues_de": "guardado", "invita": "Ver más de cerca", "pasos": ["diez", …] }`. Sus pasos van en `pasos`, con `"parte": 2` | 2 |
 | `encontrar` | la pieza (B) | Tlamatini (E), Amatl | qué hay que descubrir | 9 |
 | `docs/aprobadas-por-gato.json`, `partes` | D, con palabras de Gato | `revisar:comodidad` y `revisar:piezas` | que no se pierda | 10 |
 

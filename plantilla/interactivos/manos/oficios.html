@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El oficio de cada mano</title>
-<!-- Página del taller: cada control del microscopio, tomado por la mano que elige el kit sola (kit/oficio-mano.js) a partir de controles-microscopio.json.
+<!-- Página del taller: cada control del microscopio, tomado por la mano que elige el kit sola (kit/oficio-mano.js) a partir de microscopio-demo/comodidad.json.
      ?cerca enseña el agarre: ahí la mano no se aclara.
      ?c=intensidad (o dos a la vez: ?c=micro,carroY) · ?zurdo · ?cerca · ?calidad=alta|ligera · ?gira=0.3 (quieta y girada) · ?quieta · ?foto (sin letreros)
      ?muestra: «una mano enfoca y la otra mueve la laminilla». Es solo una muestra: el juego no la usa, decide Gato. -->
@@ -27,7 +27,7 @@ import { crearManos, registrarMano } from "../kit/manos.js";
 import { materialNPR, contorno, uSolVista } from "../kit/npr.js";
 import { crearDosManos, MANO_PERSONAJE } from "../kit/pieza/mano-personaje.js";
 import { crearOficios } from "../kit/oficio-mano.js";
-import D from "./controles-microscopio.json" with { type: "json" };
+import D from "../microscopio-demo/comodidad.json" with { type: "json" };
 
 const q = new URLSearchParams(location.search), muestra = q.has("muestra"), zurdo = q.has("zurdo"), calidad = q.get("calidad") || "alta", cerca = q.has("cerca");
 const ids = muestra ? ["micro", q.get("muestra") === "carroX" ? "carroX" : "carroY"] : (q.get("c") || "intensidad").split(",").filter((k) => D.controles[k]);
