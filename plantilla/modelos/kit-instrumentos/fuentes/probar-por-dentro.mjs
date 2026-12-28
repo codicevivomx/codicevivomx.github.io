@@ -7,6 +7,7 @@ const ANCHO = +(process.env.ANCHO || 433), ALTO = ANCHO === 360 ? 740 : ANCHO ==
 const A = await arrancar({ raiz: resolve(dirname(fileURLToPath(import.meta.url)), "../../../interactivos"), salida: process.env.FOTOS || ".", puerto: 8466, gpu: true }); let mal = 0;
 const ok = (si, que, d) => { if (!si) mal++; console.log(`${si ? "  ok" : "MAL"}  ${que}${d === undefined ? "" : ` · ${JSON.stringify(d)}`}`); }, J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null"));
 const hasta = async (e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(60); } return false; }, foto = (n) => A.foto(`${MODO}-${ANCHO}-${CAL}-${n}.png`), quieto = async () => { await hasta("!__demo.ojos().O.viajando()", 4000); await A.w(350); };
+if (MODO === "quieto") await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 console.log(`— dentro · ${MODO} · ${ANCHO}×${ALTO} · ${CAL}`);
 await A.abrir(`microscopio-demo/index.html?captura=1&ojos=1&calidad=${CAL}${process.env.FUENTE ? "&fuente" : ""}${{ zurdo: "&zurdo=1", botones: "&botones=1", sin: "&manos=0" }[MODO] || ""}`, { ancho: ANCHO, alto: ALTO, movil: ANCHO < 900, dpr: ANCHO < 900 ? 2 : 1, listo: "!!window.__demo?.ojos?.()?.P.activa" });
 await hasta(`__tlahcuilo.nivel === ${JSON.stringify(CAL)}`, 15000); await A.w(900);

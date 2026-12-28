@@ -103,7 +103,8 @@ export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, di
     if (pide !== null) {
       const va = pide; pide = null;
       if (va !== P.puesto) {      // el cuadro de antes queda en el velo y se difumina; abajo ya está lo nuevo
-        dibuja(); velo.width = lienzo.width; velo.height = lienzo.height; /** @type {CanvasRenderingContext2D} */ (velo.getContext("2d")).drawImage(lienzo, 0, 0); velo.style.transition = "none"; velo.style.opacity = "1"; void velo.offsetWidth; velo.style.transition = `opacity ${VELO_MS}ms ease-in-out`; velo.style.opacity = "0"; clearTimeout(reloj); reloj = window.setTimeout(() => { velo.width = velo.height = 1; }, VELO_MS + 80);
+        dibuja(); velo.width = lienzo.width; velo.height = lienzo.height; /** @type {CanvasRenderingContext2D} */ (velo.getContext("2d")).drawImage(lienzo, 0, 0); velo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: VELO_MS, easing: "ease-in-out" });      // no es una transición de CSS: «Menos movimiento» las apaga, y este difuminado se queda
+         clearTimeout(reloj); reloj = window.setTimeout(() => { velo.width = velo.height = 1; }, VELO_MS + 80);
         P.puesto = va; if (va) { f = E.luz ? 1 : 0; arriba = 1; era = vista = ""; viste(); } else desviste();
       }
     }
