@@ -59,7 +59,7 @@ const PASOS = [
   ["Deja todo en su lugar", "Guardar todo", "mesa", "Baja la platina, quita la laminilla y apaga la luz.", "interruptor", "Al final, el interruptor de la derecha."],
 ], DE = PASOS.length;
 // lo que declara la pieza de cada control: su nombre y qué hace, en 4 palabras o menos. El letrero dice el verbo y con qué: el nombre o, si hace falta, `con`
-const CONTROLES = { grande: { nombre: "Tornillo grande", oficio: { hace: "Acerca rápido" } }, chico: { nombre: "Tornillo chico", oficio: { hace: "Enfoca la imagen" } }, carro: { nombre: "Carro", oficio: { hace: "Recorre la muestra", con: "la laminilla" } } };
+const GRANDE_ES = { nombre: "Tornillo grande", oficio: { hace: "Acerca rápido" } }, LETREROS = { chico: { control: "chico", lado: "izquierda", hace: "Enfoca", que: "tornillo chico" }, carro: { control: "carro", lado: "derecha", hace: "Recorre", que: "la laminilla" } };      // las dos formas: un control, o un letrero como en comodidad.json
 const MUESTRAS = Object.entries({ cebolla: "Cebolla", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" }).map(([clave, nombre]) => ({ clave, nombre, foto: `${F}muestras/${clave}.webp` }));
 let puesta = "cebolla", modo = "dibujo", nombres = false;
 
@@ -96,7 +96,7 @@ function mesa() { limpia(); mira("mesa"); n = 0; U.paso({ frase: "Vamos a ver un
 function irA(k) {
   if (k > DE) { mesa(); return; } if (k === 2) { lleva(); return; } if (k === 5) { asoma(); return; }
   limpia(); n = k; const [corto, boton, vista, largo, senala, donde, frase = corto, ayuda] = PASOS[k - 1]; mira(vista); alTocar = () => irA(k + 1);
-  U.paso({ frase, donde, largo, n, de: DE, senala, ayuda }); if (boton) U.decide(boton, alTocar, { alterno: true }); if (k === 4) senales = [U.rotulo(CONTROLES.grande, (h) => { if (h > 0) alTocar(); }, "izquierda", { de: "grande" })];
+  U.paso({ frase, donde, largo, n, de: DE, senala, ayuda }); if (boton) U.decide(boton, alTocar, { alterno: true }); if (k === 4) senales = [U.rotulo(GRANDE_ES, (h) => { if (h > 0) alTocar(); }, "izquierda", { de: "grande" })];
 }
 /** ¿ese toque cayó en el control del paso, o en otro? Con 24 px de más, porque el dedo es ancho */
 function toca(e, id = alTocar && PASOS[n - 1]?.[4]) {
@@ -121,7 +121,7 @@ function entra() {
   const foto = Object.assign(new Image(), { src: F + "campo.webp", alt: "Lo que se ve por el ocular: células de cebolla" }); foto.id = "vista"; const pc = innerWidth >= 900;
   U.ocular(foto, { x: innerWidth * (pc ? .625 : .5), y: innerHeight * (pc ? .4 : .37), d: innerHeight * .05 }); U.adentro(asoma);
   // la izquierda enfoca y la derecha recorre, igual para zurdos (Gato, 28 dic). Los controles no se ven desde aquí: el kit señala su letrero
-  senales = [U.rotulo(CONTROLES.chico, (h) => enfoca(-h * .03), "izquierda", { de: "chico", fijo: true }), U.rotulo(CONTROLES.carro, (h) => recorre(h * 12, 0), "derecha", { de: "carro", fijo: true })];
+  senales = [U.rotulo(LETREROS.chico, (h) => enfoca(-h * .03)), U.rotulo(LETREROS.carro, (h) => recorre(h * 12, 0))];
   U.sol({ luz: { lee: () => LUZ[0], pon: (v) => { LUZ[0] = v; seVe(); } }, contraste: { lee: () => LUZ[1], pon: (v) => { LUZ[1] = v; seVe(); } } });
   // en la mitad de abajo, cada lado es una mano; sobre la imagen, se arrastra la muestra
   alMoverse = (x, dy, dx, y) => (y > innerHeight * .6 && x < innerWidth * (pc ? .625 : .5) ? enfoca(dy * .004) : recorre(dx, dy)); enfoca(0);

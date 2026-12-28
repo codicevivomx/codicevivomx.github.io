@@ -38,9 +38,9 @@
 //   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone la orilla blanca y ámbar, por fuera
 //   U.senala("Prisma (esquema)", { x, y }, { x, y })    // de qué punto sale la línea y dónde va el rótulo; nunca se sale de la pantalla
 //   U.cerca("Piñón y cremallera", nodo, { x, y })       // el círculo «de cerca»: lo de adentro lo dibuja la pieza y su lugar lo pone el kit
-//   const G = U.rotulo({ nombre: "Tornillo grande", oficio: { hace: "Acerca rápido" } }, (hacia) => mover(hacia), "izquierda", { de: "macro" });  G.quitar();
-//     // el letrero del oficio: su dibujo, el verbo («Acerca», la primera palabra de hace) y con qué («tornillo grande», el nombre; o lo que diga oficio.con). Hay dibujo para acerca, enfoca y recorre.
-//     // de: el control que nombra. En PC y proyector el letrero va junto a él. fijo: true, no cambia de lado con «Soy zurdo». Con «Mover con botones», − y + van en el letrero
+//   const G = U.rotulo({ control: "macro", lado: "izquierda", espeja: true, hace: "Acerca", que: "tornillo grande" }, (hacia) => mover(hacia));  G.quitar();      // tal como viene en `letreros` de comodidad.json
+//     // el letrero del oficio: su dibujo, el verbo y con qué. Hay dibujo para acerca, enfoca y recorre. También sale de un control: U.rotulo(controles.macro, mover, "izquierda", { de: "macro" }) toma el verbo de oficio.hace y su nombre
+//     // control (o de): el que nombra. En PC y proyector el letrero va junto a él. Sin espeja (o con fijo: true), no cambia de lado con «Soy zurdo». Con «Mover con botones», − y + van en el letrero
 //   U.sol({ luz: { lee: () => .7, pon: (v) => {} }, contraste: { lee, pon } }) · U.sol(null)      // el botón de sol, solo por el ocular; abre Luz y Contraste, de 0 a 1. Mientras, U.nodo.dataset.hoja es "luz": la pieza esconde las manos
 //
 // Zona de las manos: lo único que puede entrar lleva data-manos, y lo pone el kit: "rotulo", "respuestas" (al contestar no hay manos), "cerca", "ayuda" o "luz".
@@ -512,9 +512,12 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   for (const s of ["pointerup", "pointercancel"]) addEventListener(s, () => { if (desde === Infinity) desde = performance.now() + REGRESA_MS; }, true);
 
   // ------------------------------------------------------------ el letrero del oficio: su dibujo, el verbo y con qué se hace
-  /** @param {string | { nombre: string, oficio?: { hace?: string, con?: string, dibujo?: string } }} que lo que declara la pieza en `controles` @param {(hacia: 1 | -1) => void} alMover @param {"izquierda" | "derecha"} lado el de quien usa la derecha @param {{ de?: string, fijo?: boolean }} [o] */
-  function rotulo(que, alMover, lado, { de = "", fijo = false } = {}) {
-    const { nombre: dice, oficio } = typeof que === "string" ? { nombre: que, oficio: undefined } : que, hace = oficio?.hace || "", verbo = hace ? hace.split(" ")[0] : dice, con = hace && (oficio?.con || dice[0].toLowerCase() + dice.slice(1)), dibujo = oficio?.dibujo || verbo.toLowerCase();
+  /** @typedef {{ control: string, lado: "izquierda" | "derecha", espeja?: boolean, hace: string, que: string }} Letrero */
+  /** @param {string | Letrero | { nombre: string, oficio?: { hace?: string } }} q lo que declara la pieza en `letreros` o en `controles` @param {(hacia: 1 | -1) => void} alMover @param {"izquierda" | "derecha"} [lado] el de quien usa la derecha @param {{ de?: string, fijo?: boolean }} [o] */
+  function rotulo(q, alMover, lado = "izquierda", o = {}) {
+    const L = typeof q === "string" ? { que: q, hace: "" } : "que" in q ? q : { que: q.nombre, hace: q.oficio?.hace || "" };
+    if ("control" in L) { lado = L.lado; o = { de: L.control, fijo: !L.espeja, ...o }; }
+    const { de = "", fijo = false } = o, { hace } = L, dice = L.que[0].toUpperCase() + L.que.slice(1), verbo = hace ? hace.split(" ")[0] : dice, con = hace && dice[0].toLowerCase() + dice.slice(1), dibujo = verbo.toLowerCase();
     // con − y + por el ocular solo cabe la última palabra: «grande», «chico», «laminilla»
     const r = crea(`<div class="om-v om-rotulo" data-manos="rotulo" data-lado="${lado}" data-control="${de}" data-fuera role="group">${OFICIO[dibujo] ? ic(dibujo) : ""}<span><b>${letra(verbo)}</b>${con && `<small>${letra(con)}</small><small class="om-corto">${letra(con.split(" ").pop() || "")}</small>`}</span></div>`); r.setAttribute("aria-label", hace ? `${dice}: ${hace}` : dice); r.toggleAttribute("data-fijo", fijo);
     let t = 0;
