@@ -159,6 +159,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     else if (!suyo && id === "gotero") aviso("El gotero acostado mancha la mesa: regrésalo a su frasco.");
     alGuardar?.(id, donde);
   }
+  let espera = /** @type {string | null} */ (null);      // lo que lleva 2 s en la mano sin un dedo
   const M = crearMano({
     camara, lienzo, controles, escena, contenedor, boton, camaraKit: camaraKit && { conMano: (/** @type {any} */ m) => camaraKit.conMano(m) }, cambio, tacto,
     objetos: Object.keys(O).map((id) => ({ id, nodo: G[id], base: O[id].base, desde: () => {
@@ -170,6 +171,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
     alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
     alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },
+    alEsperar: (/** @type {string | null} */ id) => { espera = id; cambio(); },
     alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
   });
   for (const id of Object.keys(O)) M.encajar(id);          // cada cosa empieza en su casa
@@ -189,6 +191,8 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     regresar(/** @type {string} */ id) { llego(id, CASA[id]); },
     /** Lo que va de regreso a su casa, o null. */
     regresa: () => Object.keys(CASA).find((id) => O[id].va && O[id].lugar === CASA[id]) ?? null,
+    /** Lo que sigue en la mano sin un dedo encima, desde hace 2 s, o null (Maitl). */
+    espera: () => (espera && enMano() === espera ? espera : null),
     /** ¿Está encima de la platina? */
     sobrePlatina: () => enMano() === "laminilla" && M.nucleo.mano?.zona === "platina",
     esGotero: (/** @type {any} */ n) => { for (; n; n = n.parent) if (n === gotero || n === tapa) return true; return false; },

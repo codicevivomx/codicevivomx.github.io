@@ -1,0 +1,22 @@
+// Maitl · de quién es el dedo, sin Chrome: node plantilla/modelos/kit-instrumentos/fuentes/probar-maitl-dedo.mjs
+import { readFileSync } from "node:fs";
+import { crearDedo, crearEspera, leerDedo } from "../../../interactivos/kit/maitl-dedo.js";
+import { leerTacto } from "../../../interactivos/kit/tacto.js";
+let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); };
+const json = (n) => JSON.parse(readFileSync(new URL(`../../../interactivos/microscopio-demo/${n}.json`, import.meta.url), "utf8")), T = leerTacto(json("tacto")), datos = () => json("comodidad"), falla = (cambia) => { const d = datos(); cambia(d); try { leerDedo(d.dedo, T); return ""; } catch (e) { return e.message; } };
+const D = crearDedo(leerDedo(datos().dedo, T)), q = (o) => D.quien(o);
+ok(q({ toque: { id: "intensidad", directo: true }, vacio: "micro", paso: "platina" }).control === "intensidad", "la perilla de la luz gana a la mitad de la pantalla");
+ok(q({ toque: { id: "diafragma", directo: false, distPx: 12 }, vacio: "macro", paso: "enfocar" }).control === "diafragma", "cerca del centro de un control chico también cuenta");
+ok(q({ toque: { id: "revolver", directo: false, distPx: 60 }, vacio: "macro", paso: "platina" }).control === "macro", "la zona invisible de otro control no le quita lo vacío a la mitad");
+ok(q({ toque: null, vacio: "micro", paso: "enfocar" }).control === "micro", "en lo vacío, su mitad");
+ok(q({ toque: { id: "revolver", directo: false, distPx: 60 }, paso: "objetivo" }).control === "revolver", "sin mitades, la zona amplia sigue sirviendo");
+{ const r = q({ toque: { id: "laminilla", directo: true }, vacio: "macro", paso: "platina" }); ok(!r.control && r.dice.length > 0, "lo que espera no se mueve y dice por qué", r); }
+ok(q({ toque: { id: "laminilla", directo: true } }).control === "laminilla", "por mi cuenta, nada espera");
+for (const c of T.controles ? Object.keys(T.controles) : []) for (const p of ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro"]) { const r = q({ toque: { id: c, directo: true }, vacio: "macro", paso: p }); if (r.control !== c && !r.dice) ok(false, `${c} en «${p}» se queda quieto sin decir por qué`, r); }
+ok(/falta «dice»/.test(falla((d) => { d.dedo.todavia_no.push({ control: "macro" }); })), "detener un control sin decir por qué es una falla");
+ok(/en_la_mano\.gotero/.test(falla((d) => { delete d.dedo.en_la_mano.gotero; })), "algo que se lleva y no avisa es una falla");
+ok(/no es un control/.test(falla((d) => { d.dedo.imagen.mueve = ["nada"]; })), "la imagen solo mueve controles que existen");
+const R = crearEspera(), avisos = []; let t = 0; const corre = (s, id, dedo) => { for (const f = t + s; t < f - 1e-9; t += 0.05) if (R.paso(t, id, dedo)) avisos.push(+t.toFixed(2)); };
+corre(3, "laminilla", true); ok(!avisos.length, "con el dedo puesto no avisa"); corre(1.9, "laminilla", false); ok(!avisos.length, "antes de 2 s, tampoco");
+corre(10, "laminilla", false); ok(avisos.length === 1 && avisos[0] >= 5 && avisos[0] <= 5.1, "a los 2 s avisa una vez y no insiste", avisos); corre(0.2, "laminilla", true); ok(!R.dicho, "al volver el dedo se quita"); corre(2.2, "laminilla", false); ok(avisos.length === 2, "y si se vuelve a quedar, avisa otra vez", avisos); corre(5, null, false); ok(avisos.length === 2 && !R.dicho, "sin nada en la mano, nada");
+console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);
