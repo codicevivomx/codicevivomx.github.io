@@ -12,9 +12,10 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
   // en la interfaz única, la hoja entera es de vidrio y la frase del paso va sin tarjeta
   const vidrio = (x) => x.matches(".sobre, .principal") || !!x.closest(".sobre, .superficie, .om-v, .om-hoja, .om-frase") || getComputedStyle(x).backdropFilter !== "none";
   for (const { x, r } of B) {
-    if (Math.min(r.width, r.height) < 48 * e - 0.5) mal.push(["chico", `${nombre(x)}: ${Math.round(r.width)}×${Math.round(r.height)}`]);
+    // los créditos de Muestras son un renglón de letra al pie: 44 px de verdad, el mínimo de la casa, y no 48 por la escala
+    if (Math.min(r.width, r.height) < (x.matches(".om-creditos") ? 44 : 48 * e) - 0.5) mal.push(["chico", `${nombre(x)}: ${Math.round(r.width)}×${Math.round(r.height)}`]);
     // los renglones del menú van de orilla a orilla de su hoja, y lo de Ajustes se recorre: ahí solo cuentan los lados
-    if (!x.matches(".om-renglon") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !x.closest('.om-hoja[data-cual="ajustes"]')))) mal.push(["orilla", nombre(x)]);
+    if (!x.matches(".om-renglon, .om-creditos") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !x.closest('.om-hoja[data-cual="ajustes"]')))) mal.push(["orilla", nombre(x)]);
     if (!vidrio(x)) mal.push(["sin vidrio", nombre(x)]);
     for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `«${nombre(x)}» tapa ${p.que}`]);
   }
