@@ -1,0 +1,24 @@
+{"di":"Entrar","toque":[216,588],"espera":5}
+{"di":"Empezar","toque":[216,893],"espera":3}
+{"di":"la perilla de la luz, antes de prender","traza":[[320,740],[320,690],[320,640]],"ms":700,"espera":1.2}
+{"di":"el botón rojo","toque":[299,677],"espera":3}
+{"di":"ahora sí, la perilla de la luz","traza":[[215,662],[215,610],[215,560]],"ms":800,"espera":1.5}
+{"di":"laminilla de la caja a la platina","traza":[[290,790],[230,660],[160,560],[112,492]],"ms":900,"espera":2.5}
+{"di":"Soltar","toque":[216,893],"espera":3.5}
+{"di":"jalo el rojo hacia el centro","traza":[[140,500],[165,510],[195,515]],"ms":800,"espera":3}
+{"di":"lo jalo más largo","traza":[[140,500],[190,512],[245,508]],"ms":800,"espera":3}
+{"di":"agarro la platina y la subo","traza":[[290,640],[290,600],[290,560]],"ms":800,"espera":1.2}
+{"di":"el tornillo negro: lo jalo hacia arriba","traza":[[78,690],[78,650],[80,600]],"ms":800,"espera":1.2}
+{"di":"lo giro en círculo","traza":[[78,650],[110,665],[118,690],[105,715],[78,722],[52,710],[42,685],[55,658],[78,650]],"ms":1200,"espera":1.2}
+{"di":"arrastre largo hacia arriba","traza":[[78,700],[78,500],[78,300]],"ms":900,"espera":2}
+{"di":"otra vez largo hacia arriba","traza":[[78,700],[78,500],[78,300]],"ms":1500,"espera":2}
+{"di":"de la orilla de la rueda","traza":[[108,672],[108,500],[108,300]],"ms":1200,"espera":2}
+{"di":"Mirar por el ocular","toque":[216,893],"espera":4.5}
+{"di":"chico, largo hacia arriba","traza":[[387,860],[387,680],[387,500]],"ms":1000,"espera":2}
+{"di":"otro largo hacia arriba","traza":[[387,860],[387,680],[387,500]],"ms":1000,"espera":2}
+{"di":"un tercero hacia arriba, sosteniendo","traza":[[387,860],[387,600],[387,420],[387,418]],"ms":2200,"espera":0.6}
+{"di":"chico hacia abajo","traza":[[387,600],[387,700],[387,800]],"ms":1000,"espera":1}
+{"di":"jalo la imagen","traza":[[260,300],[200,300],[140,300]],"ms":800,"espera":1.5}
+{"di":"chico otra vez arriba","traza":[[387,860],[387,680],[387,500]],"ms":900,"espera":1}
+{"di":"Guardar lo que veo","toque":[216,893],"espera":2.5}
+{"di":"Dejar de mirar","toque":[216,893],"espera":3.5}

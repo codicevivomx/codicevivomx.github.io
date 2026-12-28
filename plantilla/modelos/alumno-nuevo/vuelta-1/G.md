@@ -6,7 +6,23 @@
 **Qué sabía ya.** No leí el código del microscopio, ni antes ni después. Sí había leído los siete tropiezos de Gato en `COMODIDAD.md`. Las notas de A a F y el contrato los abrí al terminar de jugar.
 **Cómo.** Toques y arrastres de dedo de verdad, uno por uno: veo la foto, decido, toco.
 
-## Paso por paso
+## Vuelta 2 · 28 dic, 15:55, a 433, con los arreglos de A (`dfc53937`)
+Terminé la práctica de una vez. **Los tres graves ya no pasan:**
+- **#1:** repetí los intentos que me habían atorado 22 acciones. Ahora pasó con un giro del chico (`v3`).
+- **#2:** la perilla de la luz responde, con su mano y sin error. La toqué durante la práctica; falta tocarla al terminar.
+- **#3:** el revólver va hacia donde va el dedo (`v1`). También **#11:** la imagen ya se mueve en la práctica, justo lo que se mueve el dedo.
+
+**Todavía hay tropiezos. Tres son nuevos:**
+
+| # | Tropiezo | Regla | Dueño | Captura |
+|---|---|---|---|---|
+| V1 | **En «Sube la platina», la rueda tiene los dos tornillos.** Si tocas el centro, que es lo natural, mueves el chico: la platina casi no sube y nada dice por qué. Con dos arrastres largos no pasó; desde la orilla, con uno. En la vuelta 1 el centro sí servía | 1, 3 | **A**; la frase, **E** | `v2` |
+| V2 | El chico llega a su tope y no lo dice: dos arrastres sin que nada cambie. Ya no impide terminar | 6 | **A** y **F** | — |
+| V3 | «Sigue en tu mano. Toca Soltar.» cae sobre el microscopio y se lee mal | 7 | **F** | `v4` |
+
+Siguen igual: #4, #6, #7, #8, #9, #10, #12, #13 y #14. El #5 y el #15 no los volví a probar. Si giras corto el revólver, regresa sin decir nada: es parte del #7.
+
+## Vuelta 1 · Paso por paso
 | Paso | Qué creí que había que hacer | Intentos | Toqué y no respondió | Qué no entendí |
 |---|---|---|---|---|
 | Portada | Tocar «Entrar» | 1 | — | El microscopio de la portada es crema y adentro es blanco. Al cargar se ven los dos encimados |
@@ -100,14 +116,15 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | S9 | La predicción se cierra al levantar el dedo: no deja corregirla | 2 | **D** (`marca.js`) | — |
 | S10 | Al corregir la lectura, la marca naranja se queda en el número equivocado hasta confirmar | 4 | **D** (`lectura.js`) | — |
 | S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — |
+| S12 | **Tomar el agitador en el aro y bajar a girar sin levantar el dedo casi no revuelve.** 25 vueltas dejaron media sal; levantando el dedo, 5 dejaron muy poca. Causa leída en el código, falta comprobarla en pantalla: el giro se sigue midiendo alrededor de la mano y no del vaso | 4 | **G** | — |
 
 **Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas. También se entendió la sorpresa: la aguja sigue en cero, y luego «Creíste 4.9 g de menos» (`s6`).
 Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
-<!--resto-->Llegué hasta «¿Por qué la aguja no se movió?». Faltan las dos últimas pantallas: están en la fila de Chrome.
+<!--resto-->Llegué hasta «¿Por qué la aguja no se movió?». Faltan las dos últimas pantallas: al repetir me detuvo el S12. Está en la fila de Chrome.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 
-**Según D (15:22), en su carpeta y sin probar ni subir:** F1, F4, F11, F12, F13, S1 y S2. No lo he comprobado. A La sal no le llegan hasta que Gato apruebe unirla.
+**Según D (15:22), en su carpeta y sin probar ni subir:** F1, F4, F11, F12, F13, S1, S2 y S8. No lo he comprobado. **S9 y S10 no los cambia:** son de cómo se predice y se lee en Peso y masa, que Gato ya aprobó; los decide él. A La sal no le llegan hasta que Gato apruebe unirla.
 
 ## Qué no comprobé
 El sonido, el movimiento, un celular de verdad, Safari, otros tamaños y cuánto tarda una persona. Solo jugué la muestra de cebolla con el objetivo de 4×; no abrí el cuaderno, Ajustes ni las otras muestras.
