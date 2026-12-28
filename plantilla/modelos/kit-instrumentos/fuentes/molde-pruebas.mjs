@@ -67,7 +67,7 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     // ---- 3 · la mano, en los tres niveles
     const g = (D.gestos || [])[0], niveles = D.cuerpo ? ["ligera", "alta", "deluxe"] : [];
     if (D.cuerpo) {
-      await abrir(PANTALLAS[1]); const valores = /** @type {Record<string, number>} */ ({}), que = g?.control || D.cuerpo.mueve[0].con, nodo = D.cuerpo.mueve.find((/** @type {any} */ m) => m.con === que)?.nodo;
+      await abrir(PANTALLAS[1]); const valores = /** @type {Record<string, number>} */ ({}), que = g?.control || D.cuerpo.mueve[0].con, M = D.cuerpo.mueve || [], nodo = (M.find((/** @type {any} */ m) => m.con === que) || M.find((/** @type {any} */ m) => m.nodo === g?.nodo) || M[0])?.nodo;      // si el modelo sigue a la física y no al dedo, el nodo que se toma
       for (const nivel of niveles) {
         await tocar(`#nivel-sel button[data-nivel="${nivel}"]`);
         await hasta(`__pieza.motores.Tlahcuilo.TLA.nivel === ${cad(nivel)} && !__pieza.motores.Tlahcuilo.TLA.cambiando`, `entra ${nivel}`, 60000);
@@ -75,7 +75,7 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
         const pose = () => js(`(() => { const n = __pieza.motores.Tlahcuilo.TLA.nodos[${cad(nodo)}]; return [...n.position.toArray(), n.rotation.x, n.rotation.y, n.rotation.z].join(); })()`), v0 = (await E())[que], p0 = await pose(), s0 = await sonaron();
         if (g) { const o = await js(`(() => { const p = ${g.nodo ? `__pieza.motores.Tlahcuilo.vista.enPantalla(${cad(g.nodo)})` : "null"}, r = document.getElementById("lienzo").getBoundingClientRect(); return p || { x: r.x + r.width / 4, y: r.y + r.height / 2 }; })()`), d = 90 * (g.sentido || 1); await A.arrastrar(o.x, o.y, g.eje === "y" ? 0 : d, g.eje === "y" ? -d : 0); }
         else await tocar(`[data-accion="${D.acciones.find((/** @type {any} */ a) => a.cambia === que && a.suma > 0).id}"]`);
-        await hasta(`__pieza.estado()[${cad(que)}] !== ${v0}`, `${nivel}: la mano cambia «${que}»`); await A.w(300);
+        await hasta(`__pieza.estado()[${cad(que)}] !== ${v0}`, `${nivel}: la mano cambia «${que}»`); await A.w(300); for (let t = 0; t < 2500 && (await pose()) === p0; t += 100) await A.w(100);      // un resorte tarda en llegar
         const v1 = (await E())[que]; valores[nivel] = v1;
         ok(v1 !== v0 && (await pose()) !== p0, `${nivel}: la mano cambia el valor y el modelo lo sigue`, `${v0} → ${v1}`);
         if (D.sonidos) ok(await sonaron() > s0, `${nivel}: moverlo suena (registro de Caquiztli)`);
@@ -106,6 +106,8 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     if (D.tlamatini) {
       await hasta(`document.getElementById("misterio")?.open === true`, "sale el misterio al abrir"); const m = await js(LECTURA(13)); ok(!m.length, "el misterio se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
       await tocar("#misterio button", "Investigar"); await hasta(`!document.getElementById("pasos").hidden`, "abre Guíame");
+      // la primera acción se lee completa: qué hacer y dónde (G, 28 dic: solo salía el lugar)
+      const q = JSON.parse(await js(`JSON.stringify((() => { const P = __pieza, C = P.comodidad, t = document.getElementById("paso-texto").textContent, x = C?.pasos.find((p) => p.id === P.motores.Tlamatini.pasoId?.()); return x ? { t, accion: x.accion, donde: x.donde || "" } : null; })())`)); if (q) ok(q.t.includes(q.accion.replace(/[.\s]+$/, "")) && q.t.includes(q.donde), "el paso dice qué hacer y dónde", q.t);
     }
     for (const x of D.recorrido) {
       if (x.toca) await tocar(`[data-accion="${x.toca}"]`);

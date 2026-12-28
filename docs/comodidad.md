@@ -60,7 +60,7 @@ Un solo archivo por pieza: `plantilla/interactivos/<pieza>/comodidad.json`. En e
   "contrato": 1,
   "controles": {
     "macro": { "nombre": "Tornillo grande", "tecnico": "macrométrico", "tipo": "tornillo_grande", "nodo": "micro_tornillo_macro",
-               "sale": [1, 0, 0], "punto": [0.03, 0, 0], "dos_lados": true,
+               "sale": [1, 0, 0], "punto": [0.03, 0, 0], "dos_lados": true, "tope": "Hasta aquí sube. Sigue con el chico.",
                "oficio": { "hace": "Acerca la muestra", "mueve": "la platina, mucho", "para": "acercarla al objetivo", "cuando": "primero, mirando de lado" },
                "distingue": { "micro": "El grande acerca; el chico afina." } }
   },
@@ -68,12 +68,14 @@ Un solo archivo por pieza: `plantilla/interactivos/<pieza>/comodidad.json`. En e
     "vacio": { "platina": "mitades" },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar"] },
     "todavia_no": [ { "control": "laminilla", "pasos": ["platina"], "dice": "Déjala ahí: ya está en la luz." } ],
-    "en_la_mano": { "laminilla": "Sigue en tu mano. Llévala a la platina." }
+    "en_la_mano": { "laminilla": "Sigue en tu mano. Llévala a la platina." },
+    "parece": [ { "nodo": "micro_foco", "control": "interruptor", "dice": "Se prende con el botón naranja." } ]
   },
   "pasos": [
     { "id": "luz", "tipo": "accion", "accion": "Prende la luz", "donde": "El interruptor, a la derecha de la base.",
       "para": "La luz atraviesa la muestra y llega a tu ojo.", "senala": "interruptor", "usa": ["interruptor"], "mira": ["foco"],
-      "lado": { "dice": "derecha", "de": "base" }, "boton": null, "alternativo": "Prender la luz" }
+      "lado": { "dice": "derecha", "de": "base" }, "boton": null, "alternativo": "Prender la luz",
+      "meta": null }
   ],
   "encontrar": {
     "cebolla": { "puntos": [ { "id": "nucleo-foto-40", "nombre": "El núcleo", "vista": "foto", "aumento": 40, "en": [0, 0], "mide_um": 18, "pregunta": "¿Todas las células tienen uno?" } ],
@@ -92,6 +94,10 @@ Todas las frases del ejemplo son borrador: la redacción es de E y la última pa
 | `dedo.vacio`, `dedo.imagen` | la pieza | Maitl (A) | qué hace el dedo en lo vacío y sobre lo que se ve | 3, 4, 9 |
 | `dedo.todavia_no` | la pieza; palabras de E | Maitl (A) lo sabe, F lo enseña | si algo espera, decir por qué | 3 |
 | `dedo.en_la_mano` | la pieza; palabras de E | Maitl (A) cuenta 2 s, F lo enseña | que nada parezca trabado | 6 |
+| `controles.*.tope` | la pieza; palabras de E | Maitl (A) lo sabe, F lo enseña | qué se dice cuando ya no gira más, y hacia dónde seguir | 6 |
+| `controles.*.posiciones` | la pieza | interfaz (F), Tlamatini (E) | en una corona, cuál es cada lugar: `[{ "es": "4×", "se_reconoce": "la raya roja" }]` | 5 |
+| `dedo.parece` | la pieza; palabras de E | Maitl (A) lo sabe, F lo enseña | qué contesta lo que uno toca por error | 3 |
+| `pasos.*.meta` | la pieza | interfaz (F) | qué se acerca y hacia dónde, para enseñar cuánto falta: `{ "que": "la platina", "hacia": "el objetivo" }` | 6 |
 | `pasos.*.accion`, `donde`, `para` | la pieza; palabras de E | Tlamatini (E), interfaz (F) | la frase con su lugar | 1 |
 | `pasos.*.senala` | la pieza | interfaz (F), Tlamatini (E) | qué se señala al llegar: un control o un letrero de la pantalla | 1 |
 | `pasos.*.usa` | la pieza | Tlamatini (E) | qué control se explica la primera vez | 5 |
@@ -110,10 +116,11 @@ Caquiztli y Ollin no leen nada nuevo.
 4. `boton` es `null` o `{ "dice": "Empezar", "hace": "empieza" }`. `hace` solo puede ser `empieza`, `confirma` o `sigue`. Lo que hace la acción va en `alternativo`, que nunca sale en el botón principal.
 5. Una pieza sin nada que explorar lo dice: `"encontrar": { "no_aplica": "la razón" }`. Igual con `dedo.imagen`. Sin razón, falla.
 6. Todo control que se nombre en `dedo` o en `pasos` tiene que estar en `controles`.
-7. Cada frase se escribe una sola vez. En el molde, los pasos de la guía toman de aquí su acción y su lugar.
+7. `tope` es obligatorio en tornillos, perillas y palancas; si de verdad no tiene, `{ "no_aplica": "la razón" }`. `posiciones` es obligatorio en una corona. `parece` y `meta` son opcionales.
+8. Cada frase se escribe una sola vez. En el molde, los pasos de la guía toman de aquí su acción y su lugar.
 
 ## Cómo se agrega una revisión
-- **Datos, sin Chrome:** un archivo en `plantilla/modelos/kit-instrumentos/fuentes/comodidad/<tema>.mjs` con `export function revisar({ id, dir, C }) { return [{ regla: 5, dice: "…" }]; }`. `C` es el `comodidad.json` ya leído. Vacío quiere decir bien. `revisar:comodidad` los llama a todos.
+- **Datos, sin Chrome:** un archivo en `plantilla/modelos/kit-instrumentos/fuentes/comodidad/<tema>.mjs` con `export function revisar({ id, dir, C }) { return [{ regla: 5, dice: "…" }]; }`. `C` es el `comodidad.json` ya leído. Vacío quiere decir bien; `sinDato: true` en un renglón quiere decir que no se pudo comprobar. Puede ser una promesa. `revisar:comodidad` los llama a todos.
 - **En pantalla:** la página presta `window.__comodidad`. En `comodidad/en-pagina.js` ya hay un lector para el microscopio de hoy y otro para el molde, así que nadie espera por esto; si su pieza presta el suyo, manda ese.
 
 | Función | Regresa |

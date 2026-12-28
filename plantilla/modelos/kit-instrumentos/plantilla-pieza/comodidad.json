@@ -3,7 +3,7 @@
   "nota": "EJEMPLO COMPLETO del contrato de comodidad (docs/comodidad.md): es el del resorte con el que nacen las piezas de prueba. «pieza:nueva» no lo copia: pide el tuyo.",
   "controles": {
     "__CONTROL__": {
-      "nombre": "Perilla", "tipo": "perilla", "nodo": "__ID___perilla", "sale": [0, 1, 0],
+      "nombre": "Perilla", "tipo": "perilla", "nodo": "__ID___perilla", "sale": [0, 1, 0], "tope": "Hasta ahí llega. Gírala al otro lado.",
       "oficio": { "hace": "Jala el resorte", "mueve": "el resorte", "para": "ver cuánto jala él de regreso", "cuando": "en los dos pasos" }
     }
   },

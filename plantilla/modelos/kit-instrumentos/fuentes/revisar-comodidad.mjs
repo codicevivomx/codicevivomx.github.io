@@ -22,7 +22,7 @@ const PROPIOS = ["aprobadas.mjs", "pantalla.mjs"];      // lo demás de comodida
 /** todo lo que se sabe de una pieza sin abrirla @param {string} id @param {{ inter?: string, repo?: string }} [o] */
 export async function datosDe(id, { inter = INTER, repo = REPO } = {}) {
   const dir = join(inter, id), C = json(join(dir, "comodidad.json")), r = revisarContrato(C).map((x) => ({ ...x, estado: "sin" }));      // lo que falta declarar no es «mal»: es que no se sabe
-  if (C) for (const f of readdirSync(join(AQUI, "comodidad")).filter((x) => x.endsWith(".mjs") && !PROPIOS.includes(x))) { const m = await import(pathToFileURL(join(AQUI, "comodidad", f)).href); if (m.revisar) for (const x of await m.revisar({ id, dir, C })) r.push({ ...x, estado: "mal" }); }
+  if (C) for (const f of readdirSync(join(AQUI, "comodidad")).filter((x) => x.endsWith(".mjs") && !PROPIOS.includes(x))) { const m = await import(pathToFileURL(join(AQUI, "comodidad", f)).href); if (m.revisar) for (const x of await m.revisar({ id, dir, C })) r.push({ regla: x.regla, dice: x.dice, estado: x.sinDato ? "sin" : "mal" }); }
   const A = revisarAprobadas(repo), suyas = A.mal.filter((x) => x.pieza === id || x.pieza === "kit"), avisos = A.avisos.filter((x) => x.pieza === id);
   for (const x of suyas) r.push({ regla: 10, estado: "mal", dice: x.dice }); for (const x of avisos) r.push({ regla: 10, estado: "ver", dice: x.dice });
   const J = json(join(repo, "docs", "aprobadas-por-gato.json")) || {}, tiene = J.piezas?.[id] || Object.values(J.partes || {}).some((/** @type {any} */ p) => p.pieza === id);
@@ -57,7 +57,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     mkdirSync(salida, { recursive: true }); const { arrancar } = await import("./probador.mjs"), { medir } = await import("./comodidad/pantalla.mjs");
     for (const t of T) for (const ancho of anchos) {      // un Chrome por tamaño: nada guardado de la vuelta anterior
       const A = await arrancar({ raiz: PLANTILLA, salida, puerto: 8590, gpu: !process.env.SIN_GPU }), t0 = Date.now();
-      try { const controles = (json(join(INTER, t.id, "tacto.json"))?.controles || []).map((/** @type {any} */ c) => c.id), r = (await medir({ A, id: t.id, ancho, C: t.C, controles, partes })).map((x) => ({ ...x, ancho })); t.r.push(...r); writeFileSync(join(salida, `${t.id}-${ancho}-${partes.join("+")}.json`), JSON.stringify({ id: t.id, ancho, r }, null, 1)); console.log(`· ${t.id} a ${ancho}: ${Math.round((Date.now() - t0) / 1000)} s`); }
+      try { const controles = (json(join(INTER, t.id, "tacto.json"))?.controles || []).map((/** @type {any} */ c) => c.id), r = (await medir({ A, id: t.id, ancho, C: t.C, controles, partes, salida })).map((x) => ({ ...x, ancho })); t.r.push(...r); writeFileSync(join(salida, `${t.id}-${ancho}-${partes.join("+")}.json`), JSON.stringify({ id: t.id, ancho, r }, null, 1)); console.log(`· ${t.id} a ${ancho}: ${Math.round((Date.now() - t0) / 1000)} s`); }
       finally { A.cerrar(); }
     }
   }

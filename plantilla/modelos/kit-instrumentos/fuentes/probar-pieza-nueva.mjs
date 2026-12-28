@@ -68,6 +68,7 @@ try {
   const { EVENTOS: SUYOS } = await import(pathToFileURL(EV).href), R = revisarPieza(raiz, ID, SUYOS), CO = json(join(dir, "comodidad.json")), D0 = json(join(dir, `${ID}.json`)), D = conPalabras(D0, CO), T = json(join(dir, "tacto.json"));
   ok(!R.mal.length && R.ejemplo.length > 5 && delMolde(raiz).join() === ID, "los datos de ejemplo pasan la revisión y se sabe qué es ejemplo", R.mal.join(" | ") || R.ejemplo.length);
   ok(!D0.guia.some((g) => g.titulo || g.texto) && D.guia[0].titulo === CO.pasos[0].accion && D.guia[0].texto === CO.pasos[0].donde, "las palabras de cada paso están una sola vez, en comodidad.json");
+  ok(!revisarConDatos({ ...CO, controles: { ...CO.controles, cuchara: {} } }, { ...D, mano: { objetos: { cuchara: {} } } }, T).length, "lo que se lleva en la mano también cuenta como control");
   ok(!revisarConDatos(CO, D, T).length && revisarConDatos({ ...CO, pasos: CO.pasos.slice(1) }, D, T).length === 1 && revisarConDatos({ ...CO, controles: {} }, D, T).length === 1, "se nota un paso o un control que está en los datos y no en el contrato");
   ok(Object.keys(leerTacto(T).controles).join() === D.variables[0].id, "tacto.json: el control tiene el id de su variable");
   const L = json(r.lectura), leer = (x) => revisarLectura(x, D);
