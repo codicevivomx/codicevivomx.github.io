@@ -116,7 +116,7 @@ try {
   }
   ok(await boton() === "" && (MODO !== "botones" || await J("[...document.querySelectorAll('.om-rotulo:not([data-fuera]) button')].length") === 6), "todavía no se puede guardar", await boton()); await sinEstorbos("cuadro 8");
   if (MODO === "botones") { for (let k = 0; k < 24 && !(await J("__demo.ojos().toca().id")).includes("nitida"); k++) { await pulsa("Tornillo chico, más"); await A.w(120); } }
-  else { for (let n = 0; n < 10 && await J("__demo.ojos().toca().id") !== "enfocar_nitida"; n++) await A.arrastrar(xC, y6, 0, -90, 10, 35); }
+  else { let largo = 60, s = 0; for (let n = 0; n < 24 && await J("__demo.ojos().toca().id") !== "enfocar_nitida"; n++) { const s2 = Math.sign(await J("__demo.E.platina + __demo.E.micro")) || 1; if (s && s2 !== s) largo = Math.max(9, largo * 0.55); s = s2; await A.arrastrar(xC, y6, 0, s * largo, 8, 30); await A.w(150); } }      // si se pasa, regresa más corto
   ok((await frase()).startsWith("¡Ya se ven las células!"), "al verse nítida contesta la pregunta", await frase()); await foto("8-nitida"); await hasta("__demo.ojos().toca().id === 'recorre'", 7000); await A.w(500);
   avanza(await boton() === "Guardar lo que veo", "al verse nítido sale «Guardar lo que veo»", await boton()); await A.w(500); await foto("8-enfocas");
   await sinEstorbos("cuadro 8, ya nítido"); ok(await J("document.querySelectorAll('.om-rayas i:not([data-es])').length") === 7, "la última rayita se llena al verse nítida", await rayitas());

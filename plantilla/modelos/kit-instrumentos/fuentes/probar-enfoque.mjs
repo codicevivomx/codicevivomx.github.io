@@ -9,11 +9,13 @@ const AQUI = dirname(fileURLToPath(import.meta.url)), ANCHO = +(process.env.ANCH
 const A = await arrancar({ raiz: resolve(AQUI, "../../../interactivos"), salida: FOTOS, puerto: 8464, gpu: !process.env.SIN_GPU });
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); return b; };
 const J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null")), foto = (n) => A.foto(`enfoque-${MODO}-${ANCHO}-${n}.png`), hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(60); } return false; };
-const xC = PC ? ANCHO * 0.39 : ANCHO * 0.1, y0 = ALTO * 0.6, VE = "({ blur: __demo.blur(), mi: __demo.E.micro, pl: __demo.E.platina, id: __demo.ojos().toca().id, dice: document.querySelector('.om-frase').textContent, rot: [...document.querySelectorAll('.om-rotulo:not([data-fuera])')].map((r) => r.textContent).join('|') })";
+let xC = 0, y0 = 0;      // en lo vacío de la izquierda: dentro del círculo, el dedo recorre la laminilla
+const vacio = async () => { [xC, y0] = await J("(() => { const l = __demo.tres().renderer.domElement, P = []; for (let y = 90; y < innerHeight - 30; y += 6) for (let x = 10; x < innerWidth * 0.42; x += 6) if ([-70, 0, 70].every((d) => document.elementFromPoint(x, y + d) === l)) P.push([x, y]); return P[P.length >> 1] || [0, 0]; })()"); if (!y0) throw new Error("no queda lugar vacío a la izquierda"); };
+const VE = "({ blur: __demo.blur(), mi: __demo.E.micro, pl: __demo.E.platina, id: __demo.ojos().toca().id, dice: document.querySelector('.om-frase').textContent, rot: [...document.querySelectorAll('.om-rotulo:not([data-fuera])')].map((r) => r.textContent).join('|') })";
 const pon = async (rev, pl, mi, paso) => {
   if (await A.evalua("__demo.modo() === 'ocular'")) { await A.evalua("(__demo.cerrarOcular(), 1)"); await hasta("__demo.modo() === 'normal' && !__demo.viajando()"); }
   await A.evalua(`(() => { const D = __demo, E = D.E; E.luz = true; D.objetos().aLaPlatina(); E.laminilla = true; E.lam = 0; E.pinza = 0; E.rev = E.revVis = ${rev}; E.platina = ${pl}; E.micro = ${mi}; E.intensidad = 0.85; E.diafragma = 0.5; E.carroX = E.carroY = 0.0005; const P = D.ojos().P; P.guardada = ${rev > 0}; P.otra = false; D.cambio(); D.ojos().irAPaso(${paso}); D.abrirOcular(); return 1; })()`);
-  await hasta("__demo.modo() === 'ocular' && !__demo.viajando()"); await A.w(700);
+  await hasta("__demo.modo() === 'ocular' && !__demo.viajando()"); await A.w(700); await vacio();
 };
 const dedo = async (dy, eventos = 6) => { await A.arrastrar(xC, y0, 0, dy, eventos, 16); await A.w(110); return J(VE); };
 /** como un pulgar: hacia donde se aclara, y más corto cada vez que se pasa */
@@ -28,7 +30,7 @@ try {
       await A.evalua("(() => { const D = __demo; if (D.objetos().M.sostiene()) D.objetos().soltar(false); D.E.platina = -0.01; D.E.luz = true; D.cambio(); D.ojos().irAPaso(2); return 1; })()"); await hasta("!__demo.viajando() && __demo.objetos().lugar('laminilla') === 'caja'", 5000); await A.w(700);
       const p = await J("__demo.pantallaDe([0.12, 0.022, 0.1692])"), m = await J("__demo.pantallaDe(__demo.metaLaminilla())"); await A.puntero("abajo", p.x, p.y); let c = [p.x, p.y]; for (const q of [...ruta.map((r) => [p.x + r[0], p.y + r[1]]), [m.x, m.y]]) { for (let n = 1; n <= 9; n++) { await A.puntero("mover", c[0] + (q[0] - c[0]) * n / 9, c[1] + (q[1] - c[1]) * n / 9); await A.w(22); } c = q; } await A.puntero("arriba", ...c); await A.w(700); if (k === 1) await foto("laminilla"); await A.evalua("(__demo.objetos().soltar(false), 1)"); await A.w(900);
     }
-    const L = await J("window.__lam"), abajo = L.filter(([x, y, z]) => y < -0.002 && Math.abs(x) < 0.065 + 0.034 && Math.abs(z) < 0.095); ok(L.length > 60 && !abajo.length, "la laminilla nunca pasa por debajo de la platina", { cuadros: L.length, abajo: abajo.slice(0, 3) });
+    const L = await J("window.__lam"), abajo = L.filter(([x, y, z]) => y < -0.002 && Math.abs(x) < 0.065 + 0.0375 && Math.abs(z) < 0.072 + 0.0125); ok(L.length > 60 && !abajo.length, "la laminilla nunca pasa por debajo de la platina", { cuadros: L.length, abajo: abajo.slice(0, 3) });
   }
   if (PARTE !== "caminos") for (const [nombre, rev, paso, listo] of [["4×", 0, 5, "enfocar_nitida|recorre"], ["10×", 1, 8, "centra"], ["40×", 2, 10, "nucleo"]]) for (const pl of [-0.00015, 0.00015]) {
     const de = `${nombre}, platina ${pl < 0 ? "abajo" : "arriba"}`; await pon(rev, pl, -0.0003, paso);

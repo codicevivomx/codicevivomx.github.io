@@ -988,7 +988,7 @@ function llenarGuia(det, d) {
 const OCULARES = [{ lienzo: $("mini-campo"), velo: $("mini-velo") }, { lienzo: $("campo"), velo: $("velo") }];
 
 // en la práctica el desenfoque se dibuja más fuerte: se tiene que notar para que el tornillo chico sirva de algo
-const tolera = (o) => (OJ?.conPasos() ? o.tol * (o.aum === 4 ? 0.25 : 0.4) : o.tol);
+const tolera = (o) => (OJ?.conPasos() ? o.tol * (o.aum === 4 ? 0.15 : 0.4) : o.tol);
 /** a cuántos metros del foco ya se ve nítida con esta lente */
 function justo(k = objActual()) { return NITIDO * tolera(OBJ[k]) / (0.55 + 0.9 * E.diafragma); }
 function estadoOptico() {
@@ -1029,13 +1029,14 @@ function guia(celulasVistas = 1) {
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
   }
+  const MICRO_DICE = COMODIDAD.controles.micro;                          // las frases de tope son de E
   // el micro tiene poco recorrido: si ya está en su tope y la imagen sigue borrosa, la pista no lo sigue pidiendo
   const mHi = Math.min(MICRO, s.o.max - E.platina), falta = Math.max(-MICRO - -E.platina, -E.platina - mHi, 0);   // lo que le faltaría al micro en su tope
   const enTope = E.micro <= -MICRO + 1e-9 || E.micro >= mHi - 1e-9;       // ya lo giró hasta donde da
   if (s.blur > 0.6 && enTope && falta / s.o.tol * s.dof > 0.55) {
     return objActual() < 2
-      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: "El tornillo chico ya no alcanza: da un giro corto al tornillo grande y vuelve a afinar con el chico." }
-      : { control: "revolver", sentido: -1, texto: "El tornillo chico ya no alcanza: regresa a 10×, enfoca ahí y vuelve a 40×." };
+      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: MICRO_DICE.tope }
+      : { control: "revolver", sentido: -1, texto: /** @type {Record<string, string>} */ (MICRO_DICE.tope_con)[`${s.o.aum}×`] || MICRO_DICE.tope };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el tornillo chico, al centro del grande." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };

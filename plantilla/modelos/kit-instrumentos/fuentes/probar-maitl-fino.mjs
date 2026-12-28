@@ -1,7 +1,7 @@
 // El grueso y el fino (kit/maitl-fino.js), sin Chrome: node plantilla/modelos/kit-instrumentos/fuentes/probar-maitl-fino.mjs
 import { crearFino } from "../../../interactivos/kit/maitl-fino.js";
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); };
-const F = crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0.00015 }), L = [{ de: "4×", justo: 0.000056, primera: true }, { de: "10×", justo: 0.000018 }, { de: "40×", justo: 0.000004 }, { de: "100×", justo: 0.000002 }];
+const F = crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0.00015 }), L = [{ de: "4×", justo: 0.000034, primera: true }, { de: "10×", justo: 0.000018 }, { de: "40×", justo: 0.000004 }, { de: "100×", justo: 0.000002 }];
 ok(!F.revisa(L).length, "el microscopio de hoy cumple", F.revisa(L));
 ok(crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0, alto: -0.0003 }).revisa(L).length >= 4, "con el alto de antes (a 0.3 mm), falla en todas las lentes");
 for (const { de, justo } of L) for (const g of [F.abajo, F.arriba]) {
