@@ -1,6 +1,8 @@
 // La pintura suave (receta de Diseño, 27 dic): la luz del laboratorio cae sobre el instrumento sin escalones. APAGADA mientras Gato no la apruebe.
 // Se prende por pieza en su niveles.json, o para probar con ?pintura=suave en la dirección:
 //   "pintura": { "suave": true, "mesa": "observar", "en": [4.95, 0.8035, 6.02], "exposicion": 0.8 }
+// Para comparar, ?pintura=antes la apaga aunque la pieza la traiga prendida.
+// Sin decir nada, la mesa de la balanza con exposición 1: con la del microscopio lo blanco salía gris (la piseta).
 // mesa: con qué luces se pinta (MESAS) · en: dónde está el origen de la pieza en el laboratorio de Diseño, en metros · exposicion: 0.8 microscopio, 1 balanza.
 // Lo caro va por vértice y en el pixel solo el ángulo con las tres lámparas (kit/npr.js, SUAVE): la pintura de siempre ni se compila. Una pintura por página.
 import * as THREE from "three";
@@ -44,21 +46,21 @@ void ponerLuz(vec3 P, vec3 n) {
   trozos.suave_pixel = `#define EXPOSICION ${n1(exposicion)}
 varying vec3 vLuz, vFoco, vPM, vNM;
 ${pareja}
-vec3 luzSuave() {
-  vec3 n = normalize(vNM); if (!gl_FrontFacing) return luzPareja(-n);      // lo visto por atrás solo recibe la de cielo
+vec3 luzSuave(vec3 n) {
+  if (!gl_FrontFacing) return luzPareja(-n);      // lo visto por atrás solo recibe la de cielo
   vec3 k = vFoco * max(vec3(${G.map((f) => `dot(n, ${v3(f.de)})`).join(", ")}) - dot(n, vPM), 0.0);
   return vLuz + ${G.map((f, k) => `${color(f)} * k[${k}]`).join(" + ")};
 }`;
 }
 Object.assign(THREE.ShaderChunk, { suave_vertice: "", suave_pixel: "" });
 
-const pide = new URLSearchParams(globalThis.location?.search || "").get("pintura") === "suave";
+const enlace = new URLSearchParams(globalThis.location?.search || "").get("pintura"), pide = enlace === "suave";
 let si = false;
 /** ¿está prendida en esta página? */
 export const suave = () => si;
-/** Lo llama Tlahcuilo con lo que dice la pieza, antes de pintar. Sin «suave: true» ni ?pintura=suave no hace nada @param {{ suave?: boolean, mesa?: string, en?: number[], exposicion?: number }} [o] */
-export function ponerSuave({ suave: prende = false, mesa = "observar", en = [4.95, 0.8035, 6.02], exposicion = 0.8 } = {}) {
-  if (!pide && !prende) return false;
+/** Lo llama Tlahcuilo con lo que dice la pieza, antes de pintar. Sin «suave: true» ni ?pintura=suave no hace nada; con ?pintura=antes, tampoco aunque la pieza la traiga @param {{ suave?: boolean, mesa?: string, en?: number[], exposicion?: number }} [o] */
+export function ponerSuave({ suave: prende = false, mesa = "pesar", en = [8.9, 0.8, 6.1], exposicion = 1 } = {}) {
+  if (enlace === "antes" || (!pide && !prende)) return false;
   const M = MESAS[/** @type {keyof typeof MESAS} */ (mesa)]; if (!M) throw new Error(`pintura suave: no hay mesa «${mesa}»`);
   si = true; escribir(M, en, exposicion); return true;
 }
@@ -67,6 +69,9 @@ if (pide) ponerSuave();      // lo que la pieza pinta antes de crear Tlahcuilo t
 /** De luz a color: exposición, hombro para que lo blanco no se queme y saturación 1.12. Sale en lineal: el kit lo pasa a sRGB */
 export const GLSL_FINAL = /* glsl */ `
 vec3 finalSuave(vec3 c, float expo) {
-  c *= expo; vec3 x = max(c - 0.72, 0.0) / 0.28; c = min(c, 0.72) + 0.28 - 0.28 / (1.0 + x * (1.0 + x * (0.5 + x * 0.1667)));      // 1 − 0.28·e^−x, sin exp: difiere menos de 1 de 255
+  c *= expo; float alto = max(c.r, max(c.g, c.b)), vivo = smoothstep(0.35, 0.65, 1.0 - min(c.r, min(c.g, c.b)) / max(alto, 1e-4));
+  // lo de color vivo se frena entero, no canal por canal: así las monedas y el latón salían amarillo limón
+  vec4 x = max(vec4(c, alto) - 0.72, 0.0) / 0.28, h = min(vec4(c, alto), 0.72) + 0.28 - 0.28 / (1.0 + x * (1.0 + x * (0.5 + x * 0.1667)));      // 1 − 0.28·e^−x, sin exp: difiere menos de 1 de 255
+  c = mix(h.rgb, c * (h.a / max(alto, 1e-4)), vivo);
   return max(mix(vec3(dot(c, vec3(0.25, 0.62, 0.13))), c, 1.12), 0.0);
 }`;

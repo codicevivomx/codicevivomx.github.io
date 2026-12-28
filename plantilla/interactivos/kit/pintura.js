@@ -23,8 +23,8 @@ const PINTURAS = [
   [/^grabado_marca$/, { hex: "2A3242", plano: true }],
   [/^balanza_tarjeta_fiel$/, { hex: CUERPO, sombra: IGUAL }],
 ];
-/** Con la pintura suave (kit/pintura-suave.js) cambian estos: los colores de Diseño @type {[RegExp, Pintura][]} */
-const SUAVES = [[/^crema_toon$/, { hex: "EEF2F7" }], [/^crema_gastado$/, { hex: "E3E9F0" }], [/^metal_pintado$/, { hex: "DFE6EE" }], [/^metal_pintado_moleteado$/, { hex: "CFD8E2" }], [/negro_(mate|gastado)/, { hex: "2A313D" }],  [/(^|_)bastidor_oscuro$/, { hex: "AEADB3" }], [/^grabado_marca$/, { hex: "24344F", plano: true }]];
+/** Con la pintura suave (kit/pintura-suave.js) cambian estos: los colores de Diseño. Los metales y el brazo negro de la balanza conservan el suyo: con los de Diseño parecían plástico blanco (Gato, 28 dic) @type {[RegExp, Pintura][]} */
+const SUAVES = [[/^crema_toon$/, { hex: "EEF2F7" }], [/^crema_gastado$/, { hex: "E3E9F0" }], [/negro_(mate|gastado)$/, { hex: "2A313D" }], [/^grabado_marca$/, { hex: "24344F", plano: true }]];
 /** @param {string} nombre @param {any} perfil @returns {Pintura | null} */
 export function pintura(nombre, perfil) {
   if (perfil && !perfil.instrumento) return null;

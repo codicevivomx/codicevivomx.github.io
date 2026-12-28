@@ -119,8 +119,48 @@ void main() {
   vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(vV);
   #ifdef SUAVE
-  vec3 luzS = luzSuave(); if (uOpacidad < 1.0) luzS = mix(luzS, vec3(1.0), 0.5);      // lo translúcido, con media sombra: entera, la probeta se veía de vidrio oscuro
-  vec3 c = finalSuave(luzS * (uColor + (dot(uColor, vec3(0.3333)) < 0.06 ? 0.024 : 0.012) * (1.0 - uColor)), EXPOSICION);
+  // La luz es la de Diseño; de la pintura de siempre se queda lo que se veía mejor (Gato, 28 dic: la pintura no quita calidad)
+  vec3 nM = normalize(vNM);
+  #ifdef FACETADO
+  if (MAS.y > 0.5) {                // moleteado: cada cara con su normal
+    n = normalize(cross(dFdx(vMV), dFdy(vMV))); if (dot(n, v) < 0.0) n = -n;
+    nM = normalize((vec4(n, 0.0) * viewMatrix).xyz); if (!gl_FrontFacing) nM = -nM;
+  }
+  #endif
+  vec3 luzS = luzSuave(nM); if (uOpacidad < 1.0) luzS = mix(luzS, vec3(1.0), 0.5);      // lo translúcido, con media sombra: entera, la probeta se veía de vidrio oscuro
+  vec3 c;
+  if (uMetal > 0.5) {               // metal: refleja el cuarto
+    vec3 rf = reflect(-(isOrthographic ? vec3(0.0, 0.0, 1.0) : v), n);
+    float tb = dot(rf, normalize(viewMatrix[1].xyz)) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 0.05), g;      // las bandas del modelo, con la orilla difuminada: pulido, sin anillos dibujados
+    int juego = -1;
+    #ifdef BANDAS
+    juego = int(MAS.x * 8.0 + 0.5) - 1;
+    if (juego >= 0) {
+      g = uBGris[juego * 8];
+      for (int i = 1; i < 8; i++) if (float(i) < uBN[juego]) g = mix(g, uBGris[juego * 8 + i], smoothstep(-ancho, ancho, tb - uBPos[juego * 8 + i]));
+    }
+    #endif
+    if (juego < 0) g = mix(mix(mix(0.52, 0.36, smoothstep(0.2, 0.42, tb)), 0.95, smoothstep(0.46, 0.55, tb)), 0.6, smoothstep(0.58, 0.8, tb)) * (uGris > 0.0 ? clamp(uGris * 1.8, 0.6, 1.0) : 1.0);
+    // un tubo parado refleja siempre la misma altura: a lo ancho lleva una franja clara y las orillas oscuras
+    float lado = rf.x + 0.3; g *= 1.0 - 0.4 * smoothstep(0.45, 1.0, abs(rf.x)) + 0.45 / (1.0 + 40.0 * lado * lado);
+    c = finalSuave(uColor / max(uColor.r, max(uColor.g, uColor.b)) * g * mix(vec3(1.0), min(luzS * EXPOSICION, 1.15), 0.45), 1.0);      // la luz le da volumen, pero no lo blanquea
+  } else {
+    float parejo = step(1.95, uLuz);      // SE_LEE
+    #ifdef TLA
+    parejo = max(parejo, step(0.5, MAS.z));
+    #endif
+    luzS = mix(luzS, vec3(1.0 / EXPOSICION), 0.8 * parejo);      // casi el mismo tono en luz y en sombra
+    c = finalSuave(luzS * (uColor + (dot(uColor, vec3(0.3333)) < 0.06 ? 0.024 : 0.012) * (1.0 - uColor)), EXPOSICION);
+    #ifndef TLA
+    if (uOpacidad < 1.0) {          // vidrio sin las dos pasadas de Tlahcuilo (la probeta): una ventana reflejada a lo largo y la orilla clara; el cuerpo, apenas más oscuro para que se lean sus rayas blancas
+      float lado = reflect(-v, n).x;
+      c = mix(c * 0.86, vec3(1.0), max(0.55 * (smoothstep(0.42, 0.5, lado) - smoothstep(0.66, 0.74, lado)), 0.6 * smoothstep(0.7, 0.95, 1.0 - abs(dot(n, v)))));
+    }
+    #endif
+    #if defined(GRANO) && defined(TLA)
+    if (PAPEL > 0.0) c *= 1.0 + (ruido(vP * 1400.0) - 0.5) * 0.2 * clamp(1.6 - length(fwidth(vP)) * 1400.0, 0.0, 1.0) * PAPEL;      // el grano fino de siempre
+    #endif
+  }
   #else
   #ifdef TLA
   #ifdef FACETADO
@@ -364,6 +404,9 @@ const conSuave = () => (suave() ? { SUAVE: 1 } : {});
 const definesDe = (/** @type {Perfil} */ p) => ({ TLA: 1, ...(p.bandas ? { BANDAS: 1 } : {}), ...(p.facetado ? { FACETADO: 1 } : {}), ...(p.grano ? { GRANO: 1 } : {}) });
 const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F2024": 0.5 };   // lo mate; lo demás, 0.2 (como material_toon sin ajuste sería 1: aquí va discreto)
 
+const ES_METAL = /(^|_)(aluminio_tubo|collarin_(niquelado|moleteado)|laton|varilla_cromada|pata_acero|cuchara_acero|soporte_alambre|muestra_(oro|plata))$/;      // metales que el modelo trae como color liso: con la pintura suave también reflejan
+const SE_LEE = /etiqueta|papel|carton|envase_(blanco|franja)|regla_|piseta_plastico|tira_usada|(^|_)sal(_m|_grano)?$/;      // papel, etiquetas, sal y las tiras del pH: su color se compara o se lee, y en sombra salían grises
+
 /** @param {any} m el material del .glb (con sus extras cv_*) · @param {Perfil | null} [perfil] de Tlahcuilo; sin él, como siempre */
 export function materialNPR(m, perfil = null) {
   const x = m.userData || {};
@@ -399,7 +442,7 @@ export function materialNPR(m, perfil = null) {
       uniforms: {
         uColor: { value: new THREE.Color("#" + hex) }, uSol: uSolVista,
         uSombra: { value: new THREE.Vector3(...(P?.sombra ? P.sombra : tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
-        uLuz: { value: P ? 1.9 : negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
+        uLuz: { value: suave() && SE_LEE.test(m.name) ? 2 : P ? 1.9 : negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" || (suave() && ES_METAL.test(m.name)) ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
         // liquido: translúcido mientras la página no lo pase a crearLiquido (liquido.js, que lo recorta al nivel)
         uOpacidad: { value: opacidad }, uAtenuar,
         ...(grano ? { uPapel: { value: perfil ? (tipo === "toon" || tipo === "coral" ? x.cv_grano ?? 0 : 0) : tipo === "toon" && !P ? PAPEL[hex] ?? 0.2 : 0 } } : {}),
