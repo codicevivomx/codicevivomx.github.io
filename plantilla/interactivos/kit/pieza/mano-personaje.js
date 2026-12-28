@@ -46,8 +46,9 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true }) {
     /** la mano, en lo que toma. Lo redondo y parado se toma por su eje; la muñeca, hacia quien mira @param {any} MANO @param {any} M @param {any} ojos @param {any} forma */
     seguir(MANO, M, ojos, forma) {
       const p = M.puntoMano(); if (!p) { if (va) { va = false; MANO.soltar(); } return; } va = true;
-      const o = M.nucleo.objeto(M.sostiene()), parado = o && forma?.tipo === "cilindro" && !p.desde; punto.set(parado ? o.x : p.x, p.y, parado ? o.z : p.z); if (p.eje) eje.set(p.eje[0], p.eje[1], p.eje[2]); else eje.copy(ARRIBA);
-      ponerHombro(punto); if (p.desde) desde.fromArray(p.desde).normalize(); else desde.copy(hombro).sub(punto).normalize(); derecha.setFromMatrixColumn(camara().matrixWorld, 0);
+      // lo delgado se toma por donde dice su agarre («desde»); el puño no: su «desde» es de la holograma, y con él los dedos se metían 5 mm y el brazo no salía de abajo
+      const por = p.postura !== "puño" && p.desde, o = M.nucleo.objeto(M.sostiene()), parado = o && forma?.tipo === "cilindro" && !por; punto.set(parado ? o.x : p.x, p.y, parado ? o.z : p.z); if (p.eje) eje.set(p.eje[0], p.eje[1], p.eje[2]); else eje.copy(ARRIBA);
+      ponerHombro(punto); if (por) desde.fromArray(por).normalize(); else desde.copy(hombro).sub(punto).normalize(); derecha.setFromMatrixColumn(camara().matrixWorld, 0);
       MANO.mostrar(p.postura); MANO.intensidad(0.6); MANO.colocar(punto, p.eje || parado ? MANO.orientarEje(ojos, eje, desde, derecha) : MANO.orientarDesde(ojos, desde));
     },
     /** @param {number} dt @param {any} MANO @param {any[]} cosas lo que hay que ver, en metros y por importancia @param {boolean} leer */
