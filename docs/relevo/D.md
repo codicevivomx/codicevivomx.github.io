@@ -17,7 +17,17 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
-## Encargo vigente: la fábrica está ABIERTA (Gato, 27 dic)
+## Encargo del 28 dic, de noche (sin tocar ronda-4 ni main)
+- **Pesar, respaldado:** `prototipos/motor-balanza` (`bb63db62`), desde `6cddc3f6`, tal cual venía en la carpeta de Gato. No está conectado a nada.
+- **«Seguir» y «Empezar de nuevo»:** rama `molde/seguir`, desde ronda-4. **No está unida: la decide Gato.** Código en `kit/pieza/seguir.js`; cómo se usa, en `docs/molde.md`, «Seguir donde se quedó».
+  - Encendido en `dinamometro-molde` y en `kit/ejemplos/balanza-molde.html` (para probar la mano). No está en el microscopio ni en la sal.
+  - Decisiones que se pueden deshacer: con «Terminar clase» la pieza abierta regresa al principio; la pregunta dice en qué paso va, no qué midió; no caduca con los días.
+  - «Empezar de nuevo» no repite la presentación del instrumento si ya se hizo en ese aparato; queda el botón «Conocer». «Terminar clase» sí la vuelve a sacar.
+  - Falta: celular real, Safari y que Gato lo use.
+- `integracion/reunion-28dic` (`fb04123b`): la tabla de piezas ya ve la letra fija. Tampoco está unida.
+- **No unir `piezas/quimica-completa`** (Gato, 28 dic).
+
+## Encargo anterior: la fábrica está ABIERTA (Gato, 27 dic)
 - **Parte 1, hecha:** el coordinador repitió en la nube `probar-molde` (88), `probar-panel` (33) y `captura-dinamometro` (131) sobre `49e8ca8e`: en verde.
 - **Unir seis ramas, hecho:** `8c9bb6a3`, con armados y las 12 revisiones. En Chrome solo se vio el dinamómetro (práctica completa y aguja a 433). Falta ver balanza, probeta, separación y mechero; la probeta f1c20b9a venía «SIN VER EN CHROME».
 - **Parte 2, para G (entrega el 2 ene): escrita.** Cómo se usa: `docs/molde.md`, «Llevar, equilibrar y mezclar». Ejemplo: `kit/ejemplos/balanza-molde.html`.
