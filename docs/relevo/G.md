@@ -14,7 +14,7 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 | `arreglo/prensa-leer-360` | `R\prensa-360` | `986d1f6b` | Unida por D |
 | `conectar/dinamometro` · `conectar/prensa-jeringas` | `R\conectar` · `R\conectar-prensa` | `f368d227` · `203d92e2` | Unidas por D. `turno.mjs` corre desde `R\conectar` |
 | `piezas/la-sal` | `R\la-sal` | el último de la rama | La práctica. Sin unir: espera a Gato |
-| `arreglo/prensa-noche` | `R\prensa-noche` | `270a8b77` | Flecha al sello, 18 de 18 a 360, 433 y 1366. Sin unir |
+| `arreglo/prensa-noche` | `R\prensa-noche` | `270a8b77` | Flecha al sello, 18 de 18 a 360, 433 y 1366. Aprobada por Gato y unida por D a ronda-4 (`ffcd11aa`) |
 | `prototipos/G-casa` | `R\casa` | `9dacd02d` | En pausa hasta el 26 feb 2027 |
 
 **Sin subir, a propósito:** T (guiones, capturas y copias de otros carriles) y `R\prueba-rayas` (6 archivos cambiados de una prueba vieja; el arreglo bueno ya llegó por A). Nada de eso se borra sin permiso.
@@ -27,7 +27,7 @@ Historia completa: `docs/relevo/archivo/G.md` (no se lee al empezar). **Al volve
 1. **«La sal que ya no se ve»**, meta 6 ene: construida y jugable de principio a fin. **Falta que Gato la juegue y apruebe los textos** (`docs/propuestas/la-sal/textos-para-gato.md`, en su rama). Tiempos, líneas y pedidos al molde: «Registro de la fábrica», en `docs/propuestas/practica-con-el-molde.md`.
    - **Con la mano nueva de A se ve mal** (visto por D en `prueba/todo-junto`, `62b7946a`, a 433; comparado por G): no pinza la cucharadita ni la varilla, y el brazo cruza el frasco, el platillo y el vaso. Mis pruebas no lo notan. Todo lo que probé fue con la mano anterior. Causa probable, sin confirmar: `mano-personaje.js` toma todo cilindro por su eje, y aquí la cucharadita se toma del mango y la varilla de arriba (`manoPegada`, en `propio.js`). Sin arreglar: espera a Gato. Comparación: `T\sal\mano-nueva\antes-y-nueva.png`.
 2. **Después de la fábrica:** los gramos cortados del lado derecho del dinamómetro a 360.
-3. **Prensa:** la flecha de los pasos 9 y 15 ya señala el sello, en `arreglo/prensa-noche`, sin unir. Dos dedos sí acercan, probado en los pasos 9 y 15; no probé empezar el gesto justo sobre una pieza.
+3. **Prensa:** la flecha de los pasos 9 y 15 ya señala el sello; unida a ronda-4 el 27 dic. Dos dedos sí acercan, probado en los pasos 9 y 15; no probé empezar el gesto justo sobre una pieza.
 4. **En espera:** vuelo y pulir Templo Mayor. Lista de archivos sin uso, en el archivo.
 
 ## Qué se probó
