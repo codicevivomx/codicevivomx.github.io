@@ -10,7 +10,7 @@ const RADIO = 0.012, LEJOS = 0.2, FONDO = 0.034, ALZA = 0.024, REPASO_MS = 500;
 export function crearLupa({ renderer, TLA, objetivo, vidrio, manos, sol, uSol }) {
   const nodo = document.createElement("canvas"), g = /** @type {CanvasRenderingContext2D} */ (nodo.getContext("2d")), cam = new THREE.PerspectiveCamera(8, 1, 0.05, LEJOS + FONDO);
   const punta = new THREE.Vector3(), baja = new THREE.Vector3(), caja = new THREE.Box3(), vista = new THREE.Vector4(), antes = new THREE.Vector3(), alto = new THREE.Vector3(); let era = "", ultimo = 0, fija = /** @type {{ medio: number, radio: number } | null} */ (null);
-  nodo.setAttribute("aria-hidden", "true"); nodo.style.cssText = "display:block;width:100%;height:100%";
+  nodo.setAttribute("role", "img"); nodo.style.cssText = "display:block;width:100%;height:100%";
   // la raya y la flecha, con orilla blanca: se leen sobre el metal y sobre el fondo
   const enY = (/** @type {number} */ y, /** @type {number} */ lado) => (1 - alto.set(punta.x, y, punta.z).project(cam).y) / 2 * lado;
   function mide(/** @type {number} */ falta, /** @type {number} */ lado) {

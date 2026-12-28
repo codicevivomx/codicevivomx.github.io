@@ -257,7 +257,7 @@ export function crearPractica(X) {
     if (!marco) marco = U.cerca("El objetivo, de cerca", lupa.nodo, en); else marco.mueve(en);
   }
   /** justo antes de dibujar la escena */
-  function antesDeDibujar(/** @type {number} */ t, /** @type {number} */ dt = 16) { VID?.antes(Math.min(0.05, dt / 1000)); if (marco) { const d = leeMeta((FINO.alto - E.platina) * 1000, cercaDelFoco()); if (d !== meta) { meta = d; lupa.nodo.setAttribute("role", "img"); lupa.nodo.setAttribute("aria-label", d); } }      // el círculo enseña el número; quien usa lector de pantalla oye la frase
+  function antesDeDibujar(/** @type {number} */ t, /** @type {number} */ dt = 16) { VID?.antes(Math.min(0.05, dt / 1000)); if (marco) { const d = leeMeta((FINO.alto - E.platina) * 1000, cercaDelFoco()); if (d !== meta) { meta = d; lupa.nodo.setAttribute("aria-label", d); } }      // el círculo enseña el número; quien usa lector de pantalla oye la frase
     if (marco) lupa.cuadro(t, [E.platina, E.micro, E.luz, E.carroX, E.carroY, X.objetivo()].join(), cercaDelFoco() ? 0 : FINO.alto - E.platina); }
   async function salirDelOcular() { if (E.modo !== "ocular") return; const fin = P.modo === "pasos" && P.guardada && (!enSegunda() || P.otra); await X.cerrarOcular(); if (fin) { modo("libre"); P.cierre = true; pintar(); } else if (P.modo !== "pasos") O.verTodo(); else if (enSegunda() && alcanza()) irAPaso(P.paso - 1); else { P.guardada = false; irAPaso(ENF - 1); } }
 
