@@ -16,7 +16,7 @@ for (const d of ["interfaz", "pagina/fuentes"]) cpSync(join(INTER, "..", d), joi
 cpSync(join(INTER, "sala-sonidos", "candidatos"), join(raiz, "sala-sonidos", "candidatos"), { recursive: true });
 writeFileSync(join(base, "package.json"), '{ "type": "module" }\n'); generar({ id, raiz, comodidad: comodidadDeEjemplo(id), nombre: "Resorte", tipo: "simulador" });
 const cambia = (/** @type {string} */ f, /** @type {(t: string) => string} */ h) => { const r = join(raiz, id, f), t = readFileSync(r, "utf8"), n = h(t); if (n === t) throw new Error(`no cambió ${f}`); writeFileSync(r, n); };
-cambia(`${id}.js`, (t) => t.replace('import { mecanica }', 'import { conMinijuegos } from "../kit/minijuego.js";\nimport { mecanica }').replace("conAmatl()]", 'conAmatl(), conMinijuegos({ "por-dentro": () => import("./mini/por-dentro.js") })]'));
+cambia(`${id}.js`, (t) => t.replace('import { mecanica }', 'import { conMinijuegos } from "../kit/minijuego.js";\nimport { mecanica }').replace(/\)\] \}\);/, '), conMinijuegos({ "por-dentro": () => import("./mini/por-dentro.js") })] });'));
 cambia(`${id}.json`, (t) => { const d = JSON.parse(t); d.minijuegos = [{ id: "por-dentro", invita: "¿Qué pasa por dentro?", idea: "Quieto, las dos fuerzas son iguales.", pasos: ["tensar"] }]; d.momentos = { golpe: { suena: "perilla.tope", vibra: 12 } }; return JSON.stringify(d); });
 mkdirSync(join(raiz, id, "mini"));
 writeFileSync(join(raiz, id, "mini", "por-dentro.js"), `export function montar(caja, { terminar, quieto, calidad, momento }) {

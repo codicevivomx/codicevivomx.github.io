@@ -9,6 +9,8 @@ import { crearControles, limitarVibracion, VIBRA } from "../maitl-controles.js";
 import { vibrar } from "../sonido.js";
 import { leerTacto } from "../tacto.js";
 
+const CORRE_PX = 24;      // todo su recorrido en la pantalla; con menos, el dedo no podría afinar
+
 /** @param {any} datosTacto */
 export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
   const T = leerTacto(datosTacto), vibra = limitarVibracion(vibrar), GESTOS = P.datos.gestos || [];
@@ -37,7 +39,10 @@ export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
     }, "tomar un control"));
     lienzo.addEventListener("pointermove", proteger((/** @type {PointerEvent} */ e) => {
       if (!dedo || dedo.id !== e.pointerId) return;
-      const { g } = dedo, d = g.eje === "y" ? (dedo.y - e.clientY) / (lienzo.clientHeight || 1) : (e.clientX - dedo.x) / (lienzo.clientWidth || 1);
+      const { g } = dedo, u = g.nodo && vista?.porUnidad(g.nodo), l = u ? Math.hypot(u[0], u[1]) : 0;
+      // lo que se desliza va con el dedo: los mismos píxeles, hacia donde se ve que corre. Si de frente casi no se mueve, como lo demás
+      if (l * rango(g.control) >= CORRE_PX) { CT.empujar(g.control, ((e.clientX - dedo.x) * u[0] + (e.clientY - dedo.y) * u[1]) / (l * l)); dedo.x = e.clientX; dedo.y = e.clientY; return; }
+      const d = g.eje === "y" ? (dedo.y - e.clientY) / (lienzo.clientHeight || 1) : (e.clientX - dedo.x) / (lienzo.clientWidth || 1);
       CT.empujar(g.control, d * (g.sentido || 1) * rango(g.control)); dedo.x = e.clientX; dedo.y = e.clientY;      // todo el ancho, todo el recorrido
     }, "mover un control"));
     for (const t of ["pointerup", "pointercancel"]) lienzo.addEventListener(t, proteger((/** @type {any} */ e) => { if (dedo?.id === e.pointerId) soltar(); }, "soltar un control"));

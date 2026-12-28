@@ -172,6 +172,11 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     const r = lienzo.getBoundingClientRect(), caja = new THREE.Box3().setFromObject(n); (en ? n.localToWorld(punto.fromArray(en)) : caja.isEmpty() ? n.getWorldPosition(punto) : caja.getCenter(punto)); punto.project(camara);
     return { x: r.left + (punto.x + 1) / 2 * r.width, y: r.top + (1 - punto.y) / 2 * r.height };
   }
+  /** lo que se desliza: cuántos píxeles, y hacia dónde, se mueve en la pantalla por cada unidad de lo que lo mueve. null: ese nodo no se desliza */
+  function porUnidad(/** @type {string} */ nodo) {
+    const m = MUEVE.find((/** @type {any} */ x) => x.nodo === nodo && x.va), n = m && TLA.nodos[nodo]; if (!n?.parent) return null; const [a, b] = recorrido(m), r = lienzo.getBoundingClientRect();
+    const q = [0, m.tope].map((d) => { const p = n.position.clone(); p[m.eje] += d; n.parent.localToWorld(p).project(camara); return [p.x * r.width / 2, -p.y * r.height / 2]; }); return [0, 1].map((i) => (q[1][i] - q[0][i]) / (b - a || 1));
+  }
   /** la orilla de un nodo en la pantalla, para señalarlo. Se calcula al cambiar la vista o el nodo, no en cada cuadro; mientras la cámara viaja, no hay @type {{ que: string, clave: string, d: string, t: number }} */
   let ULTIMA = { que: "", clave: "", d: "", t: 0 };
   function siluetaDe(/** @type {string} */ nodo) {
@@ -191,7 +196,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   }
 
   return {
-    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla, silueta: siluetaDe }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
+    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla, porUnidad, silueta: siluetaDe }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
     alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, /** va a otra vista: nada que tocar todavía. Si solo se reacomoda, se puede seguir tocando */ get viajando() { return !!viaje?.otra; }, get moviendo() { return !!viaje || !!LUPA?.anima; }, LUPA, get sucio() { return sucio; }, hueco,
     DETALLES, /** el círculo de cerca de los datos ("detalles"); «donde» dice en qué lugar va @param {string} id @param {() => any} donde */
     detalle(id, donde) { const x = DETALLES.find((y) => y.id === id) || null; x?.en(donde); return x; },

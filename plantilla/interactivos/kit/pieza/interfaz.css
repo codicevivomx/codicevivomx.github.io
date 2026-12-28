@@ -14,6 +14,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd3dd; }
 /* la lectura: siempre a la vista mientras se mueve algo, y nunca encima de lo que se contesta */
 #pie { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--pz-pie, 18px)); translate: -50% 0; width: max-content; max-width: calc(100% - 36px); z-index: 6; display: grid; gap: 6px; justify-items: center; transition: opacity .2s, visibility .2s; font: 600 calc(16px * var(--e))/1.3 Inter, system-ui, sans-serif; color: #15203b; }
 #pie > p { margin: 0; padding: calc(8px * var(--e)) calc(14px * var(--e)); border-radius: calc(14px * var(--e)); background: rgb(250 252 255 / .95); box-shadow: 0 0 0 .5px #1d2f5026, 0 4px 12px -4px #1d2f5059; text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; } #pie > p:empty { display: none; }
+/* la invitación a un minijuego (kit/minijuego.js) */
+#pie > [data-minijuego]:empty { display: none; }
+#pie [data-mini] { min-height: calc(48px * var(--e)); padding: 0 calc(20px * var(--e)); border: 0; border-radius: calc(24px * var(--e)); background: #15203b; color: #fff; font: inherit; cursor: pointer; }
 #pie input[type="range"] { width: min(300px * var(--e), 100vw - 60px); height: calc(48px * var(--e)); margin: 0; accent-color: #15203b; touch-action: pan-y; }
 #app:not([data-modo="accion"], [data-modo="libre"]) #pie, #app:not([data-listo]) #pie, #app:has(.om[data-hoja]) #pie { opacity: 0; visibility: hidden; transition-duration: .16s; }
 @media (max-width: 899.9px) { #app .om-rotulo { bottom: calc(env(safe-area-inset-bottom) + var(--pz-rotulo, 84px)); } }

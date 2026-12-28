@@ -17,7 +17,13 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
-## Encargo vigente: «Cómoda a la primera» (Gato, 28 dic) · rama `arreglo/comodidad-d`, desde `cbd70278`
+## Encargo vigente (Gato, 28 dic, tarde) · rama `integracion/comodidad`
+- **Hecho:** la caída al tocar «Empezar» (`e8d426ed`), las uniones de E, F y C, una sola lista de reglas (`kit/contrato.js`), tres revisiones más en GitHub (vistas en rojo en `9af7b7bf`, un commit de demostración que no se toma) y la parte `errores` de la prueba en pantalla.
+- **Falta:** las pruebas de R1 a R8. El archivo `errores-del-microscopio.md` no está en la PC: lo tiene Gato.
+- Qué le toca a cada quien: `amoxtli-reunion/comodidad/CONTRATO.md`, sección «28 dic, tarde».
+- El commit que cierra una unión va sin [skip ci]; los de paso, con él.
+
+## Encargo anterior: «Cómoda a la primera» (Gato, 28 dic) · rama `arreglo/comodidad-d`, desde `cbd70278`
 - Fuente: `amoxtli-reunion/comodidad/COMODIDAD.md`. Lo mío: `D.md` (por qué se nos pasaron las siete fallas) y `CONTRATO.md` (borrador 4; falta el «de acuerdo» de F).
 - **Contrato:** `comodidad.json` en cada pieza, `kit/pieza/comodidad.js` lo revisa, `docs/comodidad.md` lo explica. `pieza:nueva` lo pide y no crea la pieza si falta algo.
 - **La prueba:** `npm run revisar:comodidad` (`fuentes/revisar-comodidad.mjs`; lo que mide en pantalla, `fuentes/comodidad/pantalla.mjs`; cómo lee cada pieza, `en-pagina.js`). La prueba de la prueba: `probar-comodidad.mjs`, con `--chrome` para la pieza de juguete.

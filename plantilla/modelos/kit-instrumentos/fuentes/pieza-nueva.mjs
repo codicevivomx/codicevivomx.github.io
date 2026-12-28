@@ -178,7 +178,7 @@ export function comodidadDeEjemplo(id, conMesa = true) {
  */
 export function generar({ id, comodidad, nombre, tipo = "instrumento", impresion = "impecable", modelo, sin = {}, raiz, pruebas }) {
   if (typeof id !== "string" || !ID.test(id) || id.length > 40 || id === "kit") throw new Error(`el id «${id}» no sirve: minúsculas, números y guiones, empezando con letra (p. ej. «plano-inclinado»)`);
-  nombre = (nombre ?? nombreDe(id)).trim();
+  const sinNombre = !(nombre ?? comodidad?.nombre); nombre = (nombre ?? comodidad?.nombre ?? nombreDe(id)).trim();
   if (!nombre || /[<>&"\\\n]/.test(nombre) || nombre.length > 60) throw new Error(`el nombre «${nombre}» no sirve: hasta 60 letras, sin < > & " ni \\`);
   if (!IMPRESIONES.includes(impresion)) throw new Error(`la impresión «${impresion}» no existe: ${IMPRESIONES.join(", ")}`);
   const { lleva, razones } = elegirMotores(tipo, sin);
@@ -228,7 +228,7 @@ export function generar({ id, comodidad, nombre, tipo = "instrumento", impresion
     rmSync(dir, { recursive: true, force: true }); for (const f of [prueba, lectura]) rmSync(f, { force: true });      // nada a medias
     throw err;
   }
-  return { dir, prueba, lectura, archivos, lleva, pendientes: muestra ? [] : pendientes(comodidad) };
+  return { dir, prueba, lectura, archivos, lleva, pendientes: [...(sinNombre ? [`el nombre: nació como «${nombre}», sacado del id, sin acentos ni signos. Así sale en la portada y en el cuaderno. Lo mejor es crearla con --nombre "…" o con «nombre» en el contrato; si ya la trabajaste, cámbialo en ${id}.json y en su index.html`] : []), ...(muestra ? [] : pendientes(comodidad))] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

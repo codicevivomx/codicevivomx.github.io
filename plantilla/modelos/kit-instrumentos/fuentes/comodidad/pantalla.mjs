@@ -65,7 +65,7 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     const generica0 = () => acciones[0] === "libre" || !C;
     const deQuien = (/** @type {string} */ k) => Object.keys(valores).find((c) => valores[c].includes(k));
     if (partes.includes("uso")) {
-    const sinMover = /** @type {Record<string, Set<string>>} */ ({}), otraCosa = /** @type {Record<string, Set<string>>} */ ({}), malDonde = /** @type {string[]} */ ([]), tapan = /** @type {string[]} */ ([]), hace = /** @type {string[]} */ ([]); let probados = 0, movidos = 0, vistos = 0;
+    const sinMover = /** @type {Record<string, Set<string>>} */ ({}), otraCosa = /** @type {Record<string, Set<string>>} */ ({}), malDonde = /** @type {string[]} */ ([]), tapan = /** @type {string[]} */ ([]), hace = /** @type {string[]} */ ([]); const atras = /** @type {Record<string, number>} */ ({}); let probados = 0, movidos = 0, vistos = 0, sigue = 0;
     for (const p of acciones) {
       await ir(p); const generica = p === "libre";
       if (!generica) { const frase = await L("frase()"), d = dec(p); if (d ? !d.donde || !(await J("__comodo.leido()")).join(" ").includes(d.donde) : !DICE_DONDE.test(frase)) malDonde.push(`«${frase}»`);
@@ -75,7 +75,8 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
         if (!K[c].ve) continue; vistos++; await ir(p); const q = (await L("controles()"))[c]; if (!q.ve) continue; const espera = (C?.dedo?.todavia_no || []).find((/** @type {any} */ x) => x.control === c && x.pasos.includes(p)), antes = await L("estado()"), leido = new Set(await J("__comodo.leido()"));
         const toca = (await L("toca")).includes(c); await A.puntero("abajo", q.x, q.y); await A.w(60);
         if (!toca) for (let k = 1; k <= 8; k++) { await A.puntero("mover", q.x + (q.va ? q.va[0] * 6 : q.x > ancho * 0.7 ? -5 : 5) * k, q.y + (q.va ? q.va[1] * 6 : -6) * k); await A.w(18); }
-        const durante = await L("estado()"), lleva = await L("lleva()"); await A.puntero("arriba", q.x, q.y); await A.w(toca ? 350 : 160); const despues = await L("estado()"), ks = [...new Set([...cambio(antes, durante), ...cambio(antes, despues)])]; probados++;
+        const durante = await L("estado()"), lleva = await L("lleva()"); if (C?.controles?.[c]?.tipo === "desliza" && q.va && cambio(antes, durante).some((k) => valores[c]?.includes(k))) { const z = (await L("controles()"))[c], va = ((z.x - q.x) * q.va[0] + (z.y - q.y) * q.va[1]) / 48; sigue++; if (va < 0.6 || va > 1.5) atras[nom(c)] = va; }
+        await A.puntero("arriba", q.x, q.y); await A.w(toca ? 350 : 160); const despues = await L("estado()"), ks = [...new Set([...cambio(antes, durante), ...cambio(antes, despues)])]; probados++;
         if (generica) { if (ks.length) movidos++; else (sinMover[c] ||= new Set()).add(p); continue; }
         const suyo = lleva === c || ks.some((k) => valores[c]?.includes(k)), ajeno = [...new Set(ks.map(deQuien).filter((x) => x && x !== c))];
         if (suyo) movidos++; else { const nuevo = (await J("__comodo.leido()")).filter((/** @type {string} */ t) => !leido.has(t)); if (!(espera && nuevo.some((/** @type {string} */ t) => t.includes(espera.dice)))) (sinMover[c] ||= new Set()).add(p); }
@@ -87,6 +88,7 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     if (!probados) for (const r of [3, 4]) di(r, "sin", "no encontré en pantalla ningún control de los que declara");
     else if (generica) { di(3, Object.keys(sinMover).length ? "ver" : "bien", `${movidos} de ${probados} controles a la vista responden al dedo${Object.keys(sinMover).length ? `; no: ${junta(sinMover, nom)}. Puede que pidan otro gesto` : ""}`); di(4, "sin", "la pieza no dice qué valor mueve cada control"); }
     else { const s = Object.keys(sinMover).length, o = Object.keys(otraCosa).length; di(3, s ? "mal" : "bien", s ? `se ve y no se mueve, sin decir por qué: ${junta(sinMover, nom)}` : `todo lo que se ve se mueve (${probados} toques)`); di(4, o ? "mal" : "bien", o ? `tocas uno y se mueve otro: ${junta(otraCosa, (k) => k)}` : `en ${probados} toques, ninguno movió otra parte`); }
+    if (sigue) { const n = Object.entries(atras); di(4, n.length ? "mal" : "bien", n.length ? `no va con el dedo: ${n.map(([k, v]) => (v < 0 ? `${k} se va al revés` : `${k} se mueve ${pc(v)} de lo que se mueve el dedo`)).join(", ")}` : "lo que se desliza va con el dedo"); }
     { const t = [...new Set(tapan)]; di(7, t.length ? "mal" : "bien", t.length ? `tapado: ${t.slice(0, 4).join(" · ")}` : "nada tapa el control del paso ni se encima"); }
 
     // 9, 4 y 5 · lo que se mira de cerca: se arrastra la imagen, y los rótulos dicen para qué
