@@ -6,7 +6,7 @@
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `f602e513` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `6687f274` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
@@ -18,11 +18,11 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 Commit `5c7525e5` de `motores/ojos-y-manos`. Solo se mira y se apunta. Entrega: `docs/revision-interfaz-microscopio.md` en `interfaz/ojos-y-manos` y las capturas en `amoxtli-reunion/ojos-y-manos/revision-microscopio/`. Modo noche: solo mi rama, nadie une a main.
 
-**Falta:** jugar los ocho cuadros en 360, 433, 1366 y 1920; 433 en zurdo, con botones, con «Más contraste» y con letra grande; mirar cada captura a tamaño completo; segunda pasada; la tabla y el reporte.
+**Hecho:** 360, 433 y 1366 mirados uno por uno (102 fotos) y la tabla subida con 14 fallas. **Falta:** 1920; 433 en zurdo, con botones, con «Más contraste», con letra grande y con «Menos movimiento»; foco del teclado y hojas; segunda pasada y reporte. Las pruebas corren solas en turnos cortos; las fotos quedan en el borrador `scratchpad/rev/` y las notas en `notas.md`.
 
 ## Después de la revisión (encargo del 28 dic): «Mi cuaderno» con la interfaz nueva
 
-Rama `interfaz/ojos-y-manos`. Archivos: `plantilla/interactivos/kit/cuaderno.js` y `cuaderno.css` (A no los toca). **Sin empezar.**
+Rama `interfaz/ojos-y-manos`. Archivos: `plantilla/interactivos/kit/cuaderno.js` y `cuaderno.css` (A no los toca). **Borrador escrito en `biblioteca-f-interfaz`, sin probar y sin subir.** Reconoce la interfaz nueva por `[data-om]`. Falta: fotos de hoy en todas las piezas, probarlo y comparar.
 
 1. Lo usan todas las piezas: el aspecto nuevo sale SOLO si la pieza usa ojos y manos. En las demás queda idéntico; se comprueba con capturas de antes y después.
 2. Vidrio en Listo, Dibujar, Imprimir, Terminar clase, Deshacer, Empezar de nuevo, Volver y Guardar. Difuminados en los cambios de color. Títulos, letra y márgenes de Menú y Ajustes.
