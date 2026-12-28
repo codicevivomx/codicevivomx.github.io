@@ -21,9 +21,9 @@ export { PERSONAS };
 const de = (campo) => Object.fromEntries(Object.entries(CONTROLES.posturas).map(([k, p]) => [k, p[campo]]));
 export const MANO_PERSONAJE = { url: { alta: "manos/personaje.glb", ligera: "manos/personaje-ligera.glb" }, aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "cilindro", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" },
   puntos: { cilindro: [0.0391, 0.084, -0.0299], ...de("punto") }, ejes: { cilindro: [0.987, -0.101, 0.127], ...de("eje") } };
-/** Las posturas para controles chicos (27 dic): girar (tornillo grande), girar_chico, girar_orilla (el revólver), senalar (un solo índice) y laminilla (por el extremo).
- *  Cada una se midió en su control del microscopio. El centro del control va en `punto`:
- *    MANO.mostrar("girar"); MANO.colocar(punto, giroEn("girar", { eje: [-1, 0, 0], lado: "izq" }));
+/** Las posturas para controles chicos (27 dic): girar_grande (tornillo grande), girar_chico, girar_orilla (el revólver), senalar (un solo índice) y laminilla (por el extremo).
+ *  Cada una se midió en su control del microscopio. El centro del control va en `punto`. «girar», sin apellido, es la del .glb, con su punto y su eje de siempre:
+ *    MANO.mostrar("girar_grande"); MANO.colocar(punto, giroEn("girar_grande", { eje: [-1, 0, 0], lado: "izq" }));
  *  eje: el del control, hacia afuera (en laminilla, de la muestra al extremo; en senalar, de la pieza hacia el dedo) · desde: por dónde llega la muñeca; sin él, por donde se midió
  *  vuelta: cuánto ha girado la mano sobre el eje, en radianes. @param {string} id @param {{ eje: number[], desde?: number[], lado?: string, vuelta?: number }} o */
 export function giroEn(id, { eje, desde, lado = "der", vuelta = 0 }) {
