@@ -77,9 +77,28 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | F9 | Crear una pieza volvió a armar todas: cambió los archivos armados de otras 15 y de la página | **D** |
 | F10 | La pregunta sale con el dedo todavía puesto, y el dibujo se encoge de golpe (`f2`, en medio) | **E** y **D** |
 | F11 | La revisión de datos no conoce lo que se lleva en la mano (`mano.objetos`): marca mal la cucharadita y el agitador de La sal | **D** |
+| F12 | La prueba con la que nace cada pieza se cae si el modelo sigue a una cuenta de Ollin y no directo al dedo (`molde-pruebas.mjs`, busca `mueve` con el nombre del control). Aquí el disco sigue al resorte | **D** |
+| F13 | `revisar:comodidad` no sabe jugar lo que imprime `pieza:nueva`: 7 de las 10 reglas salen «sin dato» | **D** |
 
 **¿Aprendió la fábrica?** Todavía no. Hace una práctica que funciona, pero con F1 a F4 un alumno se queda sin saber qué hacer.
-Las pruebas automáticas de esta práctica (`revisar:comodidad` y la suya) siguen en la fila de Chrome; aquí anoto qué dijeron.
+**Sus pruebas.** Sin Chrome, todo bien. La suya: 7 bien (los textos se leen a 360, 433, PC y proyector) y se cayó en la octava (F12). `revisar:comodidad` a 433: 3 reglas bien y 7 sin dato (F13). Las dos **fallan**.
+**Mío, no de la fábrica:** no declaré los números de la escala, así que ninguna prueba los midió. A la vista no se leen.
+
+## «La sal que ya no se ve»: la misma prueba
+**Aquí no soy alumno nuevo: yo la hice.** Por eso toqué a propósito lo que alguien tocaría por error. No la cambié, porque la hoja dice que fuera del microscopio y Pesar solo se mide y se anota.
+
+| # | Tropiezo | Regla | Dueño | Captura |
+|---|---|---|---|---|
+| S1 | **La cucharadita está justo dentro del aro y sigue diciendo «Llévala sobre el vaso».** Solo la acepta unos 27 px más arriba. El aro se dibuja en la boca del vaso y la cucharadita viaja más alto (`lleva.js`) | 1, 6 | **D**: el lugar dibujado y el que acepta son el mismo | `s1` |
+| S2 | **Con la sal en la cucharadita, lo azul es «Soltar».** Al tocarlo regresa llena al frasco y hay que empezar, sin decir por qué (`mano.js`) | 1, 2 | **D** y **F**: azul solo cuando soltar cumple el paso | `s2` |
+| S3 | Para leer 8 g hay que arrastrar la regla cuatro veces: un arrastre entero avanza 2 g, y la regla no trae números | 3 | **D** y **F** | `s4` |
+| S4 | La lectura llega con tres renglones: la flecha, cuánto vale la rayita y los dos dedos | 1 | **G**, frases de **E** | `s4` |
+| S5 | «Desliza» queda encima de la pesita que hay que deslizar | 7 | **E** y **F** | — |
+| S6 | Tocar el vaso antes que la cucharadita no contesta nada | 3 | **G**, con `parece` del contrato | — |
+
+**Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas.
+Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
+<!--resto-->Falta jugar de «revuelve» en adelante: está en la fila de Chrome.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 
