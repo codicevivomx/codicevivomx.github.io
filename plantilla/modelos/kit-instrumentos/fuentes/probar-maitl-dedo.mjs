@@ -13,6 +13,7 @@ ok(q({ toque: { id: "revolver", directo: false, distPx: 60 }, paso: "objetivo" }
 { const r = q({ toque: { id: "laminilla", directo: true }, vacio: "macro", paso: "platina" }); ok(!r.control && r.dice.length > 0, "lo que espera no se mueve y dice por qué", r); }
 ok(q({ toque: { id: "laminilla", directo: true } }).control === "laminilla", "por mi cuenta, nada espera");
 for (const c of T.controles ? Object.keys(T.controles) : []) for (const p of ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro"]) { const r = q({ toque: { id: c, directo: true }, vacio: "macro", paso: p }); if (r.control !== c && !r.dice) ok(false, `${c} en «${p}» se queda quieto sin decir por qué`, r); }
+{ const d = datos().dedo; ok(D.enLaMano("laminilla", false, 360) === d.en_la_mano_corto.laminilla && D.enLaMano("laminilla", false, 433) === d.en_la_mano.laminilla && D.enLaMano("laminilla", true, 360) === D.enLaMano("laminilla", true, 433) && D.enLaMano("gotero", false, 360) === d.en_la_mano.gotero, "a 360 el aviso de la mano es el corto"); }
 ok(/falta «dice»/.test(falla((d) => { d.dedo.todavia_no.push({ control: "macro" }); })), "detener un control sin decir por qué es una falla");
 ok(/en_la_mano\.gotero/.test(falla((d) => { delete d.dedo.en_la_mano.gotero; })), "algo que se lleva y no avisa es una falla");
 ok(/no es un control/.test(falla((d) => { d.dedo.imagen.mueve = ["nada"]; })), "la imagen solo mueve controles que existen");

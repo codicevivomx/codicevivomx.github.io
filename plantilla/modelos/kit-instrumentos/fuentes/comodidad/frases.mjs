@@ -102,7 +102,7 @@ export async function revisar({ dir, C }) {
   const mide = await crearVista(dir, C.vista), fuente = readFileSync(join(dir, C.vista.cuadros_de), "utf8");
   for (const p of pasos) for (const zurdo of p.lado?.espeja ? [false, true] : [false]) {
     const t = leePaso(p, { zurdo }), dicho = `${t.accion} ${t.donde}`, en = zurdo ? " con zurdos" : "";
-    const aqui = (C.letreros?.[p.cuadro] || []).flatMap((/** @type {any} */ x) => [{ dice: x.hace, x }, { dice: x.que, x }]), botones = [p.boton?.dice, ...pasos.map((/** @type {any} */ q) => q.boton?.dice)];      // un letrero de ese cuadro, o un botón de la práctica
+    const aqui = (C.letreros?.[p.id] || C.letreros?.[p.cuadro] || []).flatMap((/** @type {any} */ x) => [{ dice: x.hace, x }, { dice: x.que, x }]), botones = [p.boton?.dice, ...pasos.map((/** @type {any} */ q) => q.boton?.dice)];      // un letrero de ese cuadro, o un botón de la práctica
     for (const l of dicho.match(/«[^»]*»/g) || []) { const n = l.slice(1, -1), en1 = aqui.find((/** @type {any} */ y) => y.dice === n)?.x, dl = en1 && (zurdo && en1.espeja ? (en1.lado === "derecha" ? "izquierda" : "derecha") : en1.lado);
       if (!en1 && !botones.includes(n) && !zurdo && !fuente.includes(`"${n}"`)) mal.push({ regla: 1, dice: `«${p.accion}»: nombra el letrero ${l}, que no está en ese cuadro` });
       if (en1 && t.lado && dl !== t.lado) mal.push({ regla: 1, dice: `«${p.accion}»: dice «${t.lado}» y el letrero ${l}${en} va a la ${dl}` }); }

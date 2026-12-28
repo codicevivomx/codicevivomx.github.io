@@ -225,6 +225,7 @@ const VALOR_DE = { macro: () => E.macroCrudo, micro: () => E.micro, revolver: ()
 // El carro no deja salir la muestra del campo (limitarCarro: una elipse en el marco de la muestra). Su tope de verdad es
 // ese, no el recorrido de la platina: aquí se calcula para un eje con el otro quieto, y Maitl avisa y vibra ahí.
 function topeCarro(eje) {
+  const F = topeFoto(); if (F) { const l = F.tope[eje === "carroX" ? 0 : 1] * 1e-6; return [-l, l]; }
   const d = TACTO.controles[eje], m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
   const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };
   const enX = eje === "carroX", otro = -(enX ? E.carroY : E.carroX) * 1e6;        // µm, como en limitarCarro
@@ -831,9 +832,22 @@ function cambio() { sucio = true; }
 const AGARRE = [0.0006, 0.0002, 0, 0];     // m: zona en la que el macro se queda en foco (4×, 10×; con 40× solo micro)
 
 // el carro no deja salir la muestra: el punto del tejido bajo el centro del campo se queda dentro del trozo
+// la foto que se ve ahora dice hasta dónde se mueve («tope», en µm, en celulas.js: datos de B): más allá se repetiría en espejo
+const topeFoto = () => { const f = E.laminilla && esFoto() ? fotoCampo() : null; return f?.tope ? f : null; };
+// al entrar a una foto con tope, el carro va a su entrada; al salir, regresa a donde estaba en el dibujo
+const FOTO_EN = { clave: "", antes: [0, 0] };
+function acomodarFoto() {
+  if (animandoRev()) return;
+  const F = topeFoto(), clave = F ? `${E.muestra}|${F.clave}` : "";
+  if (clave === FOTO_EN.clave) return;
+  if (F) { if (!FOTO_EN.clave) FOTO_EN.antes = [E.carroX, E.carroY]; const [x, y] = F.entrada || [0, 0]; E.carroX = x * 1e-6; E.carroY = y * 1e-6; }
+  else if (FOTO_EN.clave.startsWith(E.muestra + "|")) [E.carroX, E.carroY] = FOTO_EN.antes;
+  FOTO_EN.clave = clave;
+}
 function limitarCarro() {
   if (!Number.isFinite(E.carroX)) E.carroX = 0;                       // un número roto no se queda en el carro
   if (!Number.isFinite(E.carroY)) E.carroY = 0;
+  const F = topeFoto(); if (F) { const [x, y] = F.tope.map((/** @type {number} */ v) => v * 1e-6); E.carroX = limitar(E.carroX, -x, x); E.carroY = limitar(E.carroY, -y, y); return; }
   const m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
   const wx = -E.carroX * 1e6, wy = -E.carroY * 1e6;                 // punto de la muestra (girada) bajo el centro
   let qx = wx * cg + wy * sg, qy = -wx * sg + wy * cg;               // en el marco de la muestra
@@ -1669,6 +1683,7 @@ $("o-cuaderno").addEventListener("click", () => fotoAlCuaderno());
 $("b-cuaderno").addEventListener("click", () => CUAD.abrir());
 let guiaActual = { control: null };
 function pintarOculares() {
+  acomodarFoto();
   aOllin();                                                // el mundo al día con lo que hizo la mano, antes de dibujar y de evaluar los pasos
   const s = estadoOptico();
   let vistas = 0;
@@ -2244,7 +2259,7 @@ function conectarOjos() {
   camara.fov = 46;
   OJ = crearPractica({ E, camara, controles, lienzo: renderer.domElement, escena, partes, $, cambio, animar, proyectar, ajustar, aviso, calidad: () => CAL.nivel, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
-    controlEnGesto: () => gesto?.mano || gesto?.control || null, correMuestra, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
+    controlEnGesto: () => gesto?.mano || gesto?.control || null, correMuestra, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, lente: () => `${OBJ[objActual()].aum}×`, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),

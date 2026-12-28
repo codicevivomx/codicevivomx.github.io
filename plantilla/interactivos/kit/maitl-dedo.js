@@ -19,7 +19,7 @@ export const CERCA_PX = 24;       // una zona invisible cuenta como tocada solo 
 export const ESPERA_S = 2;
 export const ARRASTRE_MAX_PX = 200;      // un paso no pide más dedo que esto: cabe en un movimiento del pulgar
 
-/** @typedef {{ vacio: Record<string, string>, mitades: Record<string, { izquierda: string[], derecha: string[] }>, imagen: string[], todavia_no: { control: string, pasos: string[] | null, dice: string }[], parece: { nodo: string, control: string, dice: string, pasos?: string[] }[], arrastre_px: Record<string, number>, en_la_mano: Record<string, string> }} Dedo */
+/** @typedef {{ vacio: Record<string, string>, mitades: Record<string, { izquierda: string[], derecha: string[] }>, imagen: string[], todavia_no: { control: string, pasos: string[] | null, dice: string }[], parece: { nodo: string, control: string, dice: string, pasos?: string[] }[], arrastre_px: Record<string, number>, en_la_mano: Record<string, string>, en_la_mano_corto: Record<string, any> }} Dedo */
 const SOLTAR = "Sigue en tu mano. Toca Soltar.";      // ya está donde se deja: igual en todas las piezas
 /** Revisa el dato y lo regresa completo, o lanza «Dedo: …». Lo que espera sin decir por qué, o se lleva y no avisa, es una falla.
  * @param {any} d @param {{ objetos: Record<string, any>, controles: Record<string, any> }} T lo de tacto.json @param {any[]} [pasos] los del contrato: su `manos` dice qué mueve cada mitad, si `mitades` no lo dice @returns {Dedo} */
@@ -29,11 +29,11 @@ export function leerDedo(d, T, pasos = []) {
   const mitades = /** @type {Record<string, { izquierda: string[], derecha: string[] }>} */ ({}), L = (/** @type {any} */ x) => [x ?? []].flat();
   for (const { id: p, manos: m } of pasos) if (m && d.vacio?.[p] === "mitades" && L(m.izq).length && L(m.der).length) mitades[p] = { izquierda: L(m.izq), derecha: L(m.der) };
   for (const [p, m] of Object.entries(d.mitades ?? {})) mitades[p] = { izquierda: L(m.izquierda), derecha: L(m.derecha) };
-  return { vacio: { ...(d.vacio ?? {}) }, mitades, imagen: L(d.imagen?.mueve), todavia_no: L(d.todavia_no).map((x) => ({ control: x.control, pasos: x.pasos ? [x.pasos].flat() : null, dice: x.dice })), parece: L(d.parece), arrastre_px: { ...(d.arrastre_px ?? {}) }, en_la_mano: { ...(d.en_la_mano ?? {}) } };
+  return { vacio: { ...(d.vacio ?? {}) }, mitades, imagen: L(d.imagen?.mueve), todavia_no: L(d.todavia_no).map((x) => ({ control: x.control, pasos: x.pasos ? [x.pasos].flat() : null, dice: x.dice })), parece: L(d.parece), arrastre_px: { ...(d.arrastre_px ?? {}) }, en_la_mano: { ...(d.en_la_mano ?? {}) }, en_la_mano_corto: { ...(d.en_la_mano_corto ?? {}) } };
 }
 /** @param {Dedo | null} dato */
 export function crearDedo(dato) {
-  const T = dato || { vacio: {}, mitades: {}, imagen: [], todavia_no: [], parece: [], arrastre_px: {}, en_la_mano: {} };
+  const T = dato || { vacio: {}, mitades: {}, imagen: [], todavia_no: [], parece: [], arrastre_px: {}, en_la_mano: {}, en_la_mano_corto: {} };
   return {
     imagen: T.imagen,
     /** ¿En este paso lo vacío mueve algo? @param {string | null} paso */
@@ -51,8 +51,8 @@ export function crearDedo(dato) {
     parece: (nodo, paso) => T.parece.find((x) => x.nodo === nodo && (!x.pasos || (!!paso && x.pasos.includes(paso)))) ?? null,
     /** por cuánto se multiplica el avance para que el recorrido del paso cueste lo declarado @param {string} control @param {number} px lo que cuesta sin esto */
     rapidez: (control, px) => (T.arrastre_px[control] ? Math.max(1, px / T.arrastre_px[control]) : 1),
-    /** lo que se dice de algo que sigue en la mano; `lista`: ya está donde se suelta @param {string} id */
-    enLaMano: (id, lista = false) => (T.en_la_mano[id] ? (lista ? SOLTAR : T.en_la_mano[id]) : ""),
+    /** lo que se dice de algo que sigue en la mano; `lista`: ya está donde se suelta. En pantallas de hasta `hasta_px`, el corto @param {string} id */
+    enLaMano: (id, lista = false, ancho = globalThis.innerWidth || Infinity) => (!T.en_la_mano[id] ? "" : lista ? SOLTAR : (ancho <= (T.en_la_mano_corto.hasta_px || 0) && T.en_la_mano_corto[id]) || T.en_la_mano[id]),
   };
 }
 

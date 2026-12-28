@@ -104,18 +104,17 @@ export function crearPractica(X) {
     { id: "objetivo", n: 4, cuadro: "objetivo", hecho: () => X.objetivo() === 0 && !X.girando(), espera: 600, boton: () => [DATO.objetivo.alternativo, () => X.siguienteObjetivo()], pista: "revolver", hacia: () => X.haciaObjetivo(0) },
     { id: "platina", n: () => (cercaDelFoco() ? 6 : 5), cuadro: "platina", es: () => (cercaDelFoco() ? "platina_cerca" : E.platina > FINO.arriba ? "platina_baja" : "platina"),
       decide: () => (listaPlatina() ? [DATO.platina_cerca.boton.dice, () => { X.abrirOcular(); }] : null), pista: "macro", hacia: () => (E.platina > FINO.arriba ? "abajo" : "arriba") },
-    { id: "enfocar", n: () => (P.guardada || nitida() ? 7 : 6), va: 7, cuadro: "enfocas", ocular: true, es: () => (P.guardada ? "guardado" : !nitida() ? noAlcanza("enfocar") : P.vista < 0 ? "recorre" : "enfocar_nitida"),
-      decide: () => (P.guardada ? [DATO.guardado.boton.dice, salirDelOcular] : nitida() && P.vista < 0 ? [DATO.recorre.boton.dice, guardar] : regresaAl4()), pista: "micro" },
+    { id: "enfocar", n: () => (P.guardada || nitida() ? 7 : 6), va: 7, cuadro: "enfocas", ocular: true, es: () => (P.guardada ? "guardado" : !nitida() ? conQue("enfocar") : P.vista < 0 ? "recorre" : "enfocar_nitida"),
+      decide: () => (P.guardada ? [DATO.guardado.boton.dice, salirDelOcular] : nitida() && P.vista < 0 ? [DATO.recorre.boton.dice, guardar] : null), pista: "micro" },
     // la segunda parte (Gato, 28 dic): opcional, a 10× y a 40×. Se entra desde el cierre; quien no entra ya terminó
     { id: "segunda", n: 0, cuadro: "objetivo", decide: () => [DATO.segunda.boton.dice, () => irAPaso(SEGUNDA + 1)] },
     { id: "objetivo_10", n: 1, cuadro: "objetivo", es: () => (enLente(1) ? "objetivo_10_listo" : "objetivo_10"), decide: () => (enLente(1) ? [DATO.objetivo_10_listo.boton.dice, () => mira(SEGUNDA + 2)] : null), boton: () => [DATO.objetivo_10.alternativo, () => X.siguienteObjetivo()], pista: "revolver", hacia: () => X.haciaObjetivo(1) },
-    { id: "enfocar_10", n: () => (nitida() ? 3 : 2), cuadro: "enfocas", ocular: true, es: () => (nitida() ? "centra" : noAlcanza("enfocar_10")), decide: () => (nitida() ? [DATO.centra.boton.dice, () => masDeCerca(SEGUNDA + 3)] : regresaAl4()), pista: "micro" },
+    { id: "enfocar_10", n: () => (nitida() ? 3 : 2), cuadro: "enfocas", ocular: true, es: () => (nitida() ? "centra" : conQue("enfocar_10")), decide: () => (nitida() ? [DATO.centra.boton.dice, () => masDeCerca(SEGUNDA + 3)] : null), pista: "micro" },
     { id: "objetivo_40", n: 4, cuadro: "objetivo", es: () => (enLente(2) ? "objetivo_40_listo" : "objetivo_40"), decide: () => (enLente(2) ? [DATO.objetivo_40_listo.boton.dice, () => mira(SEGUNDA + 4)] : null), boton: () => [DATO.objetivo_40.alternativo, () => X.siguienteObjetivo()], pista: "revolver", hacia: () => X.haciaObjetivo(2) },
-    { id: "enfocar_40", n: 5, cuadro: "enfocas", ocular: true, es: () => (P.otra ? "guardado_40" : nitida() ? "nucleo" : noAlcanza("enfocar_40")), decide: () => (P.otra ? [DATO.guardado_40.boton.dice, salirDelOcular] : nitida() ? [DATO.nucleo.boton.dice, guardar] : regresaAl4()), pista: "micro" },
+    { id: "enfocar_40", n: 5, cuadro: "enfocas", ocular: true, es: () => (P.otra ? "guardado_40" : nitida() ? "nucleo" : conQue("enfocar_40")), decide: () => (P.otra ? [DATO.guardado_40.boton.dice, salirDelOcular] : nitida() ? [DATO.nucleo.boton.dice, guardar] : null), pista: "micro" },
   ]);
   for (const p of PASOS) p.texto = () => toca().accion;      // lo leen las pruebas
-  const SEGUNDA = ENF + 1, enLente = (/** @type {number} */ k) => X.objetivo() === k && !X.girando(), noAlcanza = (/** @type {string} */ id) => (acerca() ? "enfocar_acerca" : alcanza() ? id : "enfocar_regresa");
-  const regresaAl4 = () => (!alcanza() && !acerca() ? [DATO.enfocar_regresa.boton.dice, salirDelOcular] : null);
+  const SEGUNDA = ENF + 1, enLente = (/** @type {number} */ k) => X.objetivo() === k && !X.girando(), conQue = (/** @type {string} */ id) => (acerca() ? "enfocar_lejos" : alcanza() ? id : "enfocar_lejos_40");      // si el chico no alcanza, la frase de E dice con qué se arregla
   function mira(/** @type {number} */ k) { irAPaso(k); X.abrirOcular(); }
   /** lo del paso, con lo que cambia si la muestra no es la cebolla */
   const dato = (/** @type {string} */ id) => { const m = X.muestraElegida(), o = OTRA[id]; return !o || m === "cebolla" ? DATO[id] : { ...DATO[id], ...o.otras, ...o[m] }; };
@@ -232,7 +231,7 @@ export function crearPractica(X) {
   function pintar() {
     if (!P.activa || P.modo === "partes" || P.modo === "prueba") return; if (enDentro()) { pintaDentro(); return; } const enOcular = E.modo === "ocular", viaje = E.modo === "viaje", p = pasoDe(), libre = P.modo === "libre"; venia = P.modo; U.nodo.toggleAttribute("data-libre", libre); U.nodo.toggleAttribute("data-cerca", !libre && p.id === "laminilla" && enLaLuz());
     const cruza = O.viajando() && (p.id === "laminilla" || p.id === "objetivo");      // mientras la cabeza va y viene de la platina, el ocular pasa por atrás de la frase: se apaga y al llegar sale la nueva
-    const n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
+    const n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, i < 0 ? { frase: mano.replace(/\.$/, "") } : { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
     // «La tienes»: mientras la lleva, lo que se señala es a dónde va. La mano ya se ve: el ayudante no sale
     const lleva = !libre && !viaje && !cruza && p.id === "laminilla" && X.lleva() === "laminilla" && !enLaLuz() ? JSON.stringify(que) : ""; if (lleva !== tenida) { tenida = lleva; U.tienes(lleva ? { frase: que.frase, donde: que.donde, largo: que.largo, senala: "destino", ayuda: { junto: "nada" } } : null); }
     const o = opcion(), t = o ? o[0] : ""; if (t !== decidido) { decidido = t; lista = !o?.[2]; U.decide(t || null, () => { const hoy = opcion(); if (hoy?.[0] === t) hoy[1](); pintar(); X.cambio(); }, { lista, alterno: !!o?.[3] }); } else if (o && lista !== !o[2]) { lista = !o[2]; U.lista(lista); }
@@ -244,8 +243,8 @@ export function crearPractica(X) {
   const letrero = (/** @type {any} */ l) => /** @type {{ control: string, lado: "izquierda" | "derecha", espeja?: boolean, hace: string, que: string }} */ (l), chico = (/** @type {number} */ h) => { P.micro = 1; X.arrastrar("micro", 0, -18 * h); };
   /** en el ocular, qué hace cada mano, igual para zurdos. Con botones, el carro lleva dos: a los lados y arriba y abajo */
   function alMirar() {
-    const paso = 24, [e, r, a] = LETRERO.enfocas;
-    const L = [acerca() ? U.rotulo(letrero(a), (h) => X.arrastrar("macro", 0, -4 * h)) : U.rotulo(letrero(e), chico), U.rotulo(letrero(conBotones() ? { ...r, que: "a los lados" } : r), (h) => X.correMuestra(-paso * h, 0))];
+    const paso = 24, [e, r] = acerca() ? LETRERO.enfocar_lejos : LETRERO.enfocas;
+    const L = [acerca() ? U.rotulo(letrero(e), (h) => X.arrastrar("macro", 0, -4 * h)) : U.rotulo(letrero(e), chico), U.rotulo(letrero(conBotones() ? { ...r, que: "a los lados" } : r), (h) => X.correMuestra(-paso * h, 0))];
     if (conBotones()) { const y = U.rotulo(letrero({ ...r, control: "carroY", que: "arriba y abajo" }), (h) => X.correMuestra(0, -paso * h)); y.nodo.dataset.arriba = "si"; L.push(y); }
     return L;
   }
@@ -371,7 +370,7 @@ export function crearPractica(X) {
   }
   /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
-      if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso((P.modo === "pasos" && CTRL[c].tope_en?.[pasoDe().id]) || CTRL[c].tope); },
+      if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso((P.modo === "pasos" && CTRL[c].tope_en?.[pasoDe().id]) || CTRL[c].tope_con?.[X.lente()] || CTRL[c].tope); },      // tope_con: con 40× y 100× no se manda al grande
     paso: () => (enDentro() ? "dentro" : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (P.modo === "pasos" || enDentro()),
     mitades: () => P.activa && (enDentro() ? VISTAS[vistaD].id === "pinon" : P.modo === "pasos" ? E.modo === "ocular" || X.dedo.mitades(pasoDe().id) : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
