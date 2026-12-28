@@ -1,10 +1,11 @@
 // La interfaz única (kit/ojos-y-manos.js) en su ejemplo, usada como la usa un alumno: menú, Prácticas, Muestras, ajustes, la frase, llevar, soltar, mirar, enfocar, conocer, ver por dentro y contestar.
 // Compara las medidas con las que aprobó Gato y en cada pantalla corre revisaLugar. Al final comprueba que revisaLugar sí encuentra lo mal puesto.
-//   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "ojos-y-manos" "node plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> [360,433,1366,1920]"
+//   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "ojos-y-manos" "node plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> [360,433,1366,1920,1280x720,1280x720-clase,1024x768-clase,1366x768-clase]"
+//   Las que llevan «x» recorren solo las pantallas que se llenan más; «-clase», con «Modo clase» prendido en Ajustes.
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
 import { readFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { fileURLToPath } from "node:url";
 const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida: process.argv[2] || join(tmpdir(), "ojos-y-manos") });
-const cuales = (process.argv[3] || "360,433,1920").split(",");
+const cuales = (process.argv[3] || "360,433,1920,1280x720,1280x720-clase,1024x768-clase,1366x768-clase").split(",");
 let mal = 0, c = ""; const pide = (/** @type {string} */ q, /** @type {any} */ ok, /** @type {any} */ dato = "") => { if (!ok) mal++; console.log(`${ok ? "bien " : "FALLA"} ${c} ${q}${dato !== "" && !ok ? " · " + JSON.stringify(dato) : ""}`); };
 const lugar = ["revisar-lugar.js", "revisar-luz.js"].map((n) => readFileSync(new URL(n, import.meta.url), "utf8")).join("\n"), PAG = "plantilla/interactivos/kit/ejemplos/ojos-y-manos.html";
 /** @type {Record<string, [number, number, boolean, number]>} */
@@ -23,7 +24,7 @@ const captura = async () => (await A.cdp("Page.captureScreenshot", { format: "pn
 const punto = async (/** @type {number} */ x, /** @type {number} */ y) => dice(`(async()=>{const i=new Image();i.src="data:image/png;base64,${await captura()}";await i.decode();const k=document.createElement('canvas'),e=i.width/innerWidth;k.width=k.height=1;const g=k.getContext('2d');g.drawImage(i,-Math.round(${x}*e),-Math.round(${y}*e));return [...g.getImageData(0,0,1,1).data].slice(0,3)})()`);
 const T0 = Date.now();
 for (c of cuales) {
-  const [ancho, alto, movil, e] = PANTALLAS[c], T1 = Date.now();
+  const clase = c.endsWith("-clase"), [ancho, alto, movil, e] = PANTALLAS[c] || [...c.replace("-clase", "").split("x").map(Number), false, clase ? 1.25 : 1], T1 = Date.now();
   const pasa = async (/** @type {string} */ q, eReal = e) => { const r = await dice(`revisaLugar({e:${eReal}})`); pide(`${q}: cada cosa en su lugar`, r.botones > 0 && !r.mal.length, r.mal.map((/** @type {string[]} */ m) => m.join(": ")).join(" | ")); };
   const abre = async (/** @type {string} */ pantalla, guardado = "") => {
     await A.evalua(`localStorage.clear();${guardado};0`).catch(() => {});
@@ -48,6 +49,23 @@ for (c of cuales) {
     pide(`${q}: su letra, su desenfoque, el gris de la flecha y 0.2 s`, v === `rgb(38, 50, 74)|rgb(84, 97, 122)|blur(16px)|${+(17 * e).toFixed(2)}px|500|0.2s`, v);
     await pasa(`${q}, con la explicación abierta`); await seLee(`${q}, la explicación`);
   };
+
+  if (c.includes("x")) {
+    const G = clase ? "localStorage.setItem('codice-ajustes',JSON.stringify({modoClase:true}))" : "", cabe = (/** @type {string} */ s) => dice(`(()=>{const h=document.querySelector(${S(s)});return h.scrollHeight-h.clientHeight})()`);
+    await abre("mesa");      // la primera vez todavía no hay dónde guardar el ajuste
+    for (const p of ["mesa", "soltar", "objetivo", "ocular", "conocer", "dentro", "prueba", "equivocada", "larga"]) { await abre(p, G); await A.w(p === "ocular" ? 900 : 300); await pasa(p); await seLee(p); await foto(p); }
+    const F = await caja(".om-frase"), R = await caja(".om-esquina"); pide("con respuestas largas la pregunta se ve completa", F.y >= R.b, [F, R]);
+    await abre("objetivo", G); await clic(".om-frase > button"); await pasa("la explicación"); await foto("explica");
+    await abre("ocular", G); await A.w(900); await clic(".om-frase > button"); const x = await caja(".om-largo"), k = await caja(".om-campo"); pide("en el ocular, la explicación no pisa el campo", x.d <= k.x, [x, k]); await foto("ocular-explica");
+    await abre("ocular", G); await A.w(900); for (let i = 0; i < 6 && await boton() === null; i++) await A.arrastrar(ancho * .7, alto * .8, 0, -18, 4, 16); await foto("logro"); await pasa("el logro");
+    const L = await caja(".om-frase"), C = await caja(".om-campo"); pide("el logro no pisa el campo", await frase() === "¡Ya se ven las células!" && L.d <= C.x + 1, [await frase(), L, C]);
+    await abre("ocular", G + ";localStorage.setItem('codice-manos',JSON.stringify({botones:true}))"); await A.w(900); await pasa("el ocular con − y +"); await foto("ocular-botones");
+    await abre("objetivo", G); await clic(".om-ajustes"); await pasa("ajustes"); await foto("ajustes"); console.log(`     ajustes, lo que falta por ver: ${await cabe("dialog[open]")} px`);
+    pide("sin recorrer, nada borra el primer renglón de la hoja", await dice("getComputedStyle(document.querySelector('dialog[open] header'),'::before').opacity") === "0"); const mc = "dialog[open] .om-ancha"; pide("«Modo clase» está en Ajustes y dice cómo quedó", await dice(`(()=>{const m=document.querySelector(${S(mc)});return m.textContent+'|'+m.querySelector('input').checked})()`) === `Modo clase Letra para el proyector|${clase}`);
+    if (!clase) { await dice(`document.querySelector(${S(mc)}).scrollIntoView({block:'center'});0`); await clic(mc, 500); const i = await caja(mc), a = await dice("document.querySelector('.om-ajustes').offsetWidth"); pide("al prenderlo la letra crece al momento y el interruptor sigue a la vista", casi(a, 48 * 1.25) && i.y > 100 && i.b < alto, [a, i]); await foto("ajustes-prende-clase"); }
+    await abre("objetivo", G); await clic(".om-esquina"); await pasa("menú"); await foto("menu"); const cM = await cabe("dialog[open]"); await clic("dialog[open] [data-de=practicas]", 600); await pasa("Prácticas"); await foto("practicas"); const cP = await caja("dialog[open] .principal"); pide("el menú cabe completo, y en Prácticas se ve entero «Seguir»", cM <= 0 && cP.b <= alto - 12 * e, [cM, cP]); await clic("dialog[open] .om-cierra", 600); await clic("dialog[open] [data-de=muestras]", 600); await pasa("Muestras"); await foto("muestras");
+    console.log(`     ${c}: ${Math.round((Date.now() - T1) / 1000)} s`); continue;
+  }
 
   // ---- en la mesa
   await abre("mesa"); await pasa("en la mesa"); await seLee("en la mesa"); await foto("1-mesa");
@@ -119,12 +137,21 @@ for (c of cuales) {
   pide("enfocado: logro y se decide guardar", await boton() === "Guardar lo que veo azul" && await frase() === "¡Ya se ven las células!", [await boton(), await frase()]); await pasa("enfocado"); await foto("11-enfocado");
   // «Soy zurdo» y «Mover con botones»: sin arrastrar, sostenido y con teclado
   await clic(".om-ajustes"); await clic("dialog[open] fieldset:nth-of-type(2) .om-inter:nth-of-type(1)", 300); await clic("dialog[open] fieldset:nth-of-type(2) .om-inter:nth-of-type(2)", 300); await clic("dialog[open] .om-cierra");
-  const man = await dice(`JSON.parse(localStorage.getItem('codice-manos'))`); await pasa("zurdo y con − y +"); await foto("12-zurdo-botones"); const g2 = await caja(".om-rotulo[data-lado=izquierda]"), h2 = await caja(".om-rotulo[data-lado=derecha]"); pide("«Soy zurdo» cambia los rótulos de lado", man.zurdo && man.botones && g2.x > h2.x, [man, g2, h2]);
+  const man = await dice(`JSON.parse(localStorage.getItem('codice-ajustes'))`); await pasa("zurdo y con − y +"); await foto("12-zurdo-botones"); const g2 = await caja(".om-rotulo[data-lado=izquierda]"), h2 = await caja(".om-rotulo[data-lado=derecha]"); pide("«Soy zurdo» cambia los rótulos de lado", man.zurdo && man.botones && g2.x > h2.x, [man, g2, h2]);
   const nit = () => dice(`parseFloat(document.querySelector('#vista').style.filter.slice(5))`), mas = ".om-rotulo[data-lado=izquierda] button:last-child", n0 = await nit(); await clic(mas, 100); const n1 = await nit(), r = await caja(mas); await A.puntero("abajo", r.x + 20, r.y + 20); await A.w(1000); await A.puntero("arriba", r.x + 20, r.y + 20); const n2 = await nit(); await A.w(250); const n3 = await nit(); await dice(`document.querySelector(${S(mas)}).click();0`); const n4 = await nit();
   pide("+ mueve un paso, sostenido repite, al soltar para, y sirve con teclado", n1 !== n0 && Math.abs(n2 - n1) > 3 * Math.abs(n1 - n0) && n3 === n2 && (n4 !== n3 || n3 === 13), [n0, n1, n2, n3, n4]);
   pide("en el ocular, cinco rayitas de ocho", await dice("document.querySelectorAll('.om-rayas i').length+'|'+document.querySelectorAll('.om-rayas i:not([data-es])').length") === "8|5");
-  pide("la flecha no parte en dos una frase que cabe en un renglón", movil || await dice("(d => Math.round(d.offsetHeight / parseFloat(getComputedStyle(d).lineHeight)))(document.querySelector('.om-dicho'))") === 1);
   await clic(".om-esquina", 900); pide("Regresar sale del ocular y se lleva los rótulos", await esquina() === "Menú" && !(await caja(".om-campo")) && await dice(`!document.querySelector('.om-rotulo')`));
+  // se abre otra vez para medir siempre la misma frase: arriba, según la velocidad, puede estar el logro
+  await abre("ocular"); const una = await dice("document.fonts.ready.then(()=>{const d=document.querySelector('.om-dicho');return [d.textContent,Math.round(d.offsetHeight/parseFloat(getComputedStyle(d).lineHeight))]})"); pide("la flecha no parte en dos una frase que cabe en un renglón", una[0] === "Gira el tornillo chico" && !!(await flecha()) && (movil || una[1] === 1), una);
+
+  if (movil) { await clic(".om-frase > button"); const x = await caja(".om-largo"), k = await caja(".om-campo"); pide("en el ocular, la explicación va debajo del campo", x.y >= k.b && x.b < alto - 84, [x, k]); await pasa("en el ocular, con la explicación"); await foto("12b-ocular-explica"); }
+  // el ancho de la frase espera a que esté apagada
+  await abre("objetivo"); pide("si la pieza angosta la frase, el cambio espera a que se apague", await dice(`(async()=>{const t=document.querySelector('.om-titulo'),a=getComputedStyle(t).maxWidth;t.style.maxWidth='5.4em';const b=getComputedStyle(t).maxWidth;await new Promise((r)=>setTimeout(r,260));const d=getComputedStyle(t).maxWidth;t.style.maxWidth='';return a===b&&d!==a})()`));
+  // con el teclado no se arrastra: al usar Tab salen los botones, sin guardarse
+  const tab = async () => { for (const type of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }); await A.w(500); };
+  await abre("soltar"); const t0 = await boton(); await tab(); pide("con Tab salen los botones para mover", t0 === "Soltar vidrio" && await boton() === "Poner la laminilla azul" && await dice("document.querySelector('.om').dataset.botones") === "si" && !(await dice("JSON.parse(localStorage.getItem('codice-ajustes')||'{}').botones")), [t0, await boton()]); await foto("12c-con-tab");
+  await clic(".om-ajustes"); const mb = "dialog[open] fieldset:nth-of-type(2) .om-inter:nth-of-type(2)"; const b0 = await dice(`document.querySelector('${mb} input').checked`); await clic(mb, 300); await tab(); pide("Ajustes dice que están prendidos; apagados ahí, ya no regresan", b0 === true && await dice("document.querySelector('.om').dataset.botones") === "no", b0);
 
   // ---- conocer
   await abre("conocer"); pide("sin explicación no hay flecha ni se puede tocar", await flecha() === null && await dice("document.querySelector('.om-frase > button').disabled")); await pasa("Conocer"); await seLee("Conocer"); await foto("13-conocer"); const O = await dice(`[...document.querySelectorAll('.om-conocer button')].map((b)=>{const r=b.getBoundingClientRect();return [b.getAttribute('aria-label')||b.textContent,Math.round(r.width),Math.round(r.height)]})`);
@@ -139,9 +166,9 @@ for (c of cuales) {
   // ---- ver por dentro: aquí solo la interfaz
   await abre("dentro"); await pasa("Ver por dentro"); await foto("13c-dentro"); const cr = await caja(".om-cerca > div"), rp = await caja(".om-senal:not(.om-cerca .om-senal)"), rc = await caja(".om-cerca .om-senal");
   pide("Ver por dentro: Regresar, la frase con su porqué y sin botón", await esquina() === "Regresar" && await frase() === "El piñón sube la platina" && !!(await texto()) && await boton() === null);
-  pide("el círculo «de cerca»: su lugar y su tamaño", casi(cr.w, { 360: 126.5, 433: 149, 1366: 180, 1920: 297 }[c], 1.5) && (movil ? casi(ancho - cr.d, 14, 3) && casi((cr.y + cr.b) / 2 / alto, .81, .01) : casi((cr.x + cr.d) / 2 / ancho, .88, .01) && casi((cr.y + cr.b) / 2 / alto, .518, .01)), cr);
+  pide("el círculo «de cerca»: su lugar y su tamaño", casi(cr.w, { 360: 126.5, 433: 149, 1366: 180, 1920: 297 }[c], 1.5) && (movil ? casi(ancho - cr.d, 14, 3) && casi((cr.y + cr.b) / 2 / alto, .851, .01) : casi(ancho - Math.max(cr.d, rc.d), 24 * e, 3) && casi((cr.y + cr.b) / 2 / alto, .518, .01)), cr);
   pide("los rótulos van completos en la pantalla y no se tapan", [rp, rc].every((r) => r.x >= 8 && r.d <= ancho - 8 && r.b <= alto - 8) && (rp.b <= cr.y || rp.d <= cr.x), [rp, rc]);
-  pide("las líneas llegan a la orilla de lo que nombran, no adentro", await dice(`(()=>{const f=(s)=>document.querySelector(s).getAttribute('d').match(/-?[\\d.]+/g).map(Number).slice(2),a=f('.om-linea'),b=f('.om-linea-fuerte'),r=document.querySelector('.om-senal:not(.om-cerca .om-senal)').getBoundingClientRect(),k=document.querySelector('.om-cerca>div').getBoundingClientRect(),toca=[a[0]-r.left,r.right-a[0],a[1]-r.top,r.bottom-a[1]];return Math.abs(Math.min(...toca))<1&&Math.abs(Math.hypot(b[0]-k.left-k.width/2,b[1]-k.top-k.height/2)-k.width/2)<1})()`));
+  pide("las líneas llegan a la orilla de lo que nombran, no adentro", await dice(`(()=>{const f=(s)=>document.querySelector(s).getAttribute('d').match(/-?[\\d.]+/g).map(Number).slice(2),a=f('.om-linea'),b=f('.om-orilla-linea'),r=document.querySelector('.om-senal:not(.om-cerca .om-senal)').getBoundingClientRect(),k=document.querySelector('.om-cerca>div').getBoundingClientRect(),toca=[a[0]-r.left,r.right-a[0],a[1]-r.top,r.bottom-a[1]];return Math.abs(Math.min(...toca))<1&&Math.abs(Math.hypot(b[0]-k.left-k.width/2,b[1]-k.top-k.height/2)-k.width/2)<1})()`));
 
   // ---- ponte a prueba
   await abre("prueba"); await pasa("Ponte a prueba"); pide("una pregunta no lleva flecha", await flecha() === null); await seLee("Ponte a prueba"); await foto("14-prueba"); const rj = await caja(".om-reloj"), aj = await caja(".om-ajustes");
