@@ -419,6 +419,8 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   // 26 dic, revisión de A: estos 12, y el ejemplo de la mano, pasan sus datos por la calibración o por las tablas de Ollin (con «calibracion: {}», el módulo trae la suya).
   // Los 5 que traen números propios o son copias viejas están en NUMEROS_PROPIOS y en docs/propuestas/ollin-numeros-propios.md: al corregir uno, se pasa a CONECTADAS.
   const REVISADAS = [
+    // 28 dic, G: «La sal» arma su mesa con el conector del molde, la calibración y la-sal.json; el tope del giro sale de materia y cómo cae la sal, de sus datos («echar»). La anotó G; falta la mirada de A
+    "la-sal/la-sal.js", "la-sal/manos.js",
     // 27 dic, D: el agua de la célula usa los módulos laminilla y ósmosis con sus datos, sin cuentas propias; el ejemplo de la balanza, la calibración de mecánica
     "balanza/mesa.js", "entrar-celula/agua-ollin.js", "kit/ejemplos/balanza-molde.html", "dinamometro/fuerzas.js", "dinamometro-molde/dinamometro-molde.js", "maitl/ejemplos/mano-molde.html", "estereoscopio/estereo.js", "ph/mezclas.js", "probeta-modelo/probeta-modelo.js", "sub-celula-vegetal/c/index.html", "sub-celula-vegetal/comun/porta-ollin.js",
     "sub-celula-vegetal/pruebas/probar-ollin-laminilla.mjs", "sub-celula-vegetal/pruebas/probar-ollin-osmosis.mjs", "sub-celula-vegetal/pruebas/probar-porta-ollin.mjs", "sub-paramecio/index.html", "sub-paramecio/pruebas/probar-agua-ollin.mjs"];

@@ -462,6 +462,13 @@
     ],
     "vista": "fina"
   },
+  "echar": {
+    "gramos": 4,
+    "desde_grados": 25,
+    "lleno_grados": 75,
+    "minimo_g_s": 0.15,
+    "sube_g_s": 3
+  },
   "mesa": {
     "calibra": {
       "termico.disolver": {
@@ -924,6 +931,10 @@
     }
   ],
   "fuentes": [
+    {
+      "dato": "SUPUESTO · qué tan rápido cae la sal al ladear la cucharadita («echar»)",
+      "fuente": "Empieza a 25°, cerca del reposo de la sal seca; el caudal es el de Separación. Se cambia si se mide"
+    },
     {
       "dato": "La masa no cambia al disolver",
       "fuente": "OpenStax, Chemistry 2e, 1.2; Physics-Chemistry-Class; TERC (leídos el 25 dic 2026)"

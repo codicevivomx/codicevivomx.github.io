@@ -6,12 +6,13 @@ import { crearLiquido } from "../kit/liquido.js";
 import { arrastra } from "../kit/pieza/marca.js";
 import { crearGranosEnAgua, crearSal, granosEnHueco, granosQueCaen, SAL } from "../kit/sal.js";
 import { crearEchar, crearRevolver } from "./manos.js";
+import DATOS from "./la-sal.json" with { type: "json" };
 
 const V3 = THREE.Vector3, NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2;
 /** medidas de los modelos, en metros. La mesa las repite en la-sal.json («mano», «coloca») y en tacto.json (casa) */
 const VASO = { x: -0.14, y: 0.161, z: 0, piso: 0.0026, radio: 0.033, agua: 0.0159, boca: 0.0874, tabla: [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387]] };
 const FRASCO = { x: -0.1, y: 0.0535, z: 0.125 }, PALA = { hueco: 0.0134, fondo: 0.0142, mango: 0.072, giro: -0.9, metida: 1.05 }, VARILLA = { arriba: 0.164, mano: 0.021, recarga: 3.75, borde: 0.0292 };
-const DOS_G = 7.9, AGUA_ML = 50, VIAJE = { arriba: 0.262, abajo: 0.09, z: 0.055 };      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
+const DOS_G = 2 * DATOS.echar.gramos - 0.1, AGUA_ML = /** @type {any} */ (DATOS.mesa.cosas.find((c) => c.id === "vaso")).trae.agua_g, VIAJE = { arriba: 0.262, abajo: 0.09, z: 0.055 };      // shortcut: el agua no sube al echar la sal (sería cerca de 1 mm); cambiarlo si Ollin llega a dar el volumen con la sal
 const f1 = (/** @type {number} */ v) => v.toFixed(1), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
 /** el agua, aparte: el molde junta en una sola malla lo que está quieto y se la llevaba (se pidió a D poder decirle cuál no). Es el interior del vaso (vaso_liquido), con 48 lados en los tres niveles: con los 15 de ligera, de cerca se veían las esquinas */

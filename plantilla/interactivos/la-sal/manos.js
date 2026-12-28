@@ -1,13 +1,16 @@
 // «La sal que ya no se ve» · lo que hacen las manos: echar una cucharadita y revolver. Sin three ni página: se prueba con probar-manos.mjs.
 // La receta sale de Separación (C, 399e6746), que no se toca. No se copian sus dos fallas: aquí el dibujo y Ollin reciben la misma velocidad,
 // y la varilla no brinca al empezar ni al parar.
+import MATERIA from "../kit/ollin/datos/calibracion-materia.json" with { type: "json" };
+import DATOS from "./la-sal.json" with { type: "json" };
+
 /** gramos con que «ya no se ve». Con 1 mg quedaban puntos de 0.12 mm en el fondo, y en agua quieta casi no se deshacen (27 dic) */
 export const NADA_G = 0.0005;
 const limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v)), hacia = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ ms, /** @type {number} */ tau) => v + (a - v) * (1 - Math.exp(-ms / tau));
 
 /** El dedo lleva la varilla: avanza lo que avanza el dedo alrededor del centro del vaso.
  * @param {{ mundo: any, vaso: string, tope?: number, rQuieta?: number, rGira?: number, veces?: number, queda?: () => number }} o   radios en m; queda(): gramos sin disolver */
-export function crearRevolver({ mundo, vaso, tope = 12, rQuieta = 0.008, rGira = 0.012, veces = 15, queda = () => 1 }) {
+export function crearRevolver({ mundo, vaso, tope = MATERIA.materia.remolino.giro_pleno_rad_s, rQuieta = 0.008, rGira = 0.012, veces = 15, queda = () => 1 }) {
   const DETIENE_MS = 250, BOTON_MS = 1600, SUAVE_MS = 150, RADIO_MS = 200, CENTRO = 0.35, SOBRA = 0.9;
  
   let angulo = 0.6, k = 0, giro = 0, falta = 0, desde = Infinity, boton = 0, dado = -1;
@@ -41,16 +44,16 @@ export function crearRevolver({ mundo, vaso, tope = 12, rQuieta = 0.008, rGira =
 
 /** La cucharadita se ladea sobre la boca y la sal resbala según la inclinación. Cada gramo pasa por Ollin, de la cuchara al vaso, cuando cae.
  * Sin parada en el aire: algo que recibe y suelta en el mismo cuadro se queda con un resto de redondeo y Ollin lo aparta (27 dic).
- * Sale entre 25 y 32° (con fuente); el caudal es supuesto, el de Separación. @param {{ mundo: any, vaso: string, cuchara?: string, gramos?: number, cae_m?: number }} o */
-export function crearEchar({ mundo, vaso, cuchara = "cuchara", gramos = 4, cae_m = 0.09 }) {
-  const DESDE = 25, LLENO = 75, CAE_MS = Math.sqrt(2 * cae_m / 9.81) * 1000, RESTO_G = 0.02;
+ * Sale entre 25 y 32° (con fuente); el caudal es supuesto, el de Separación. Sus números van en la-sal.json, «echar». @param {{ mundo: any, vaso: string, cuchara?: string, gramos?: number, cae_m?: number }} o */
+export function crearEchar({ mundo, vaso, cuchara = "cuchara", gramos = DATOS.echar.gramos, cae_m = 0.09 }) {
+  const { desde_grados: DESDE, lleno_grados: LLENO, minimo_g_s: MINIMO, sube_g_s: SUBE } = DATOS.echar, CAE_MS = Math.sqrt(2 * cae_m / 9.81) * 1000, RESTO_G = 0.02;
   let trae = 0, cayeron = 0;
   /** @type {{ g: number, t: number }[]} */
   let vuelan = [];
   const E = {
     get trae() { return trae; }, get cayeron() { return cayeron; }, get enElAire() { return vuelan.reduce((a, v) => a + v.g, 0); }, /** 0 a 1 en su caída, para dibujar los granos */ get vuelo() { return vuelan.map((v) => ({ g: v.g, k: Math.min(1, v.t / CAE_MS) })); },
     /** gramos por segundo a esa inclinación */
-    caudal(/** @type {number} */ grados) { const f = limita((grados - DESDE) / (LLENO - DESDE), 0, 1); return f > 0 ? 0.15 + 3 * f * f : 0; },
+    caudal(/** @type {number} */ grados) { const f = limita((grados - DESDE) / (LLENO - DESDE), 0, 1); return f > 0 ? MINIMO + SUBE * f * f : 0; },
     /** del frasco: la cucharadita se llena de una cosa que ya pesaba en el mundo */
     llena(/** @type {string} */ frasco) { if (trae > 0) return false; mundo.pasar(frasco, cuchara, { solido_g: { sal: gramos } }); trae = gramos; return true; },
     /** @param {number} ms @param {{ grados: number, sobre: boolean }} mano   sobre: la pala está sobre la boca del vaso. Fuera de ahí no se ladea */
