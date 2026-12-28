@@ -6,16 +6,16 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { leer as leerAjuste, movimientoReducido } from "../ajustes.js";
 import { crearManos, registrarMano } from "../manos.js";
-import { crearOficios } from "../oficio-mano.js";
+import { crearOficios, llevaMano } from "../oficio-mano.js";
 import { crearDosManos, MANO_PERSONAJE } from "./mano-personaje.js";
 
 const TOPE = 0.35, REGRESA_S = 0.18;
 
 /** @param {any} comodidad comodidad.json */
 export const conOficio = (comodidad) => (/** @type {any} */ P) => {
-  const C = comodidad?.controles; if (!C || !Object.keys(C).length) return null;
+  const C = comodidad?.controles; if (!C || !Object.values(C).some(llevaMano)) return null;
   const MUEVE = P.datos.cuerpo?.mueve || [], TUERCE = /** @type {Record<string, { v: number, de: number }>} */ ({}), TL = () => P.motores.Tlahcuilo, CT = () => P.motores.Maitl?.CT; let OF = /** @type {any} */ (null), D = /** @type {any} */ (null), listo = /** @type {Promise<any> | null} */ (null);
-  const zurdo = () => !!leerAjuste("zurdo"), ids = Object.keys(C);
+  const zurdo = () => !!leerAjuste("zurdo"), ids = Object.keys(C).filter((id) => llevaMano(C[id]));
   /** cuánto lleva girado el control, en radianes, sobre hacia donde sale */
   function giro(/** @type {string} */ id) { const m = MUEVE.find((/** @type {any} */ x) => x.con === id && x.gira), t = P.motores.Maitl.tacto.controles[id]; if (!m) return 0; const [a, b] = m.de || [t.min, t.max]; return (CT().valor(id) - a) / (b - a || 1) * m.grados * Math.PI / 180 * (Math.sign(C[id].sale["xyz".indexOf(m.gira)]) || 1); }
   return {
