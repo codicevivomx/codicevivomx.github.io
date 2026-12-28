@@ -7,11 +7,18 @@
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
 | `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `f602e513` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
 
 Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**; es idéntica a la de `prototipos/f-laboratorio-oscuro` (`be29217c`).
+
+## En curso (28 dic): revisar el microscopio de A como revisor externo
+
+Commit `5c7525e5` de `motores/ojos-y-manos`. Solo se mira y se apunta. Entrega: `docs/revision-interfaz-microscopio.md` en `interfaz/ojos-y-manos` y las capturas en `amoxtli-reunion/ojos-y-manos/revision-microscopio/`. Modo noche: solo mi rama, nadie une a main.
+
+**Falta:** jugar los ocho cuadros en 360, 433, 1366 y 1920; 433 en zurdo, con botones, con «Más contraste» y con letra grande; mirar cada captura a tamaño completo; segunda pasada; la tabla y el reporte.
 
 ## Terminado
 
