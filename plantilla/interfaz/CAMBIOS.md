@@ -18,8 +18,11 @@ La versión no cambia. Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, vi
 - Las manos y «Más contraste» se guardan en `kit/ajustes.js`. Quien ya había elegido algo lo conserva. **«Más contraste» y «Contraste» de las demás piezas son ahora el mismo ajuste:** prenderlo en una lo prende en todas.
 - La línea del círculo «de cerca» es fina, sin punto, y no llega a tapar lo que señala. El círculo se corrió hacia la orilla.
 - En celular, la explicación del ocular sale debajo del campo.
-- El ancho de la frase cambia cuando ya está apagada, y el logro cabe en un renglón en PC.
+- El ancho de la frase cambia cuando ya está apagada, y el logro cabe en un renglón a 1280 y 1366. A 1920 sigue en dos: en uno entraría a la zona de las manos.
 - Con teclado, «Mover con botones» se prende solo.
+- A 1920, Ajustes vuelve a caber completo con la fila de «Modo clase», y el logro del ocular ya no entra a la zona de las manos.
+- A 1920, el letrero del círculo «de cerca» ya no tapa la punta de la platina.
+- Con una hoja abierta también se esconden «Grande» y «Chico»; antes se asomaban cortados.
 - En pantallas chicas con letra de proyector, «Grande» y «Chico» se acercan a las manos para no salirse.
 - `revisar-lugar.js` ya no marca «orilla» abajo en una hoja que se recorre; antes solo perdonaba a Ajustes.
 
