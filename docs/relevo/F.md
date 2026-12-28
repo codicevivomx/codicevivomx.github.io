@@ -20,6 +20,17 @@ Commit `5c7525e5` de `motores/ojos-y-manos`. Solo se mira y se apunta. Entrega: 
 
 **Falta:** jugar los ocho cuadros en 360, 433, 1366 y 1920; 433 en zurdo, con botones, con «Más contraste» y con letra grande; mirar cada captura a tamaño completo; segunda pasada; la tabla y el reporte.
 
+## Después de la revisión (encargo del 28 dic): «Mi cuaderno» con la interfaz nueva
+
+Rama `interfaz/ojos-y-manos`. Archivos: `plantilla/interactivos/kit/cuaderno.js` y `cuaderno.css` (A no los toca). **Sin empezar.**
+
+1. Lo usan todas las piezas: el aspecto nuevo sale SOLO si la pieza usa ojos y manos. En las demás queda idéntico; se comprueba con capturas de antes y después.
+2. Vidrio en Listo, Dibujar, Imprimir, Terminar clase, Deshacer, Empezar de nuevo, Volver y Guardar. Difuminados en los cambios de color. Títulos, letra y márgenes de Menú y Ajustes.
+3. Sube desde la mesa y regresa a ella; con «Menos movimiento», difuminado.
+4. No cambia lo que hace: guardar solo en el aparato, borrar con dos toques, imprimir y dibujar. Se queda «No escribas tu nombre».
+5. Vistas: vacío, con páginas, dibujo y Terminar clase, en 360, 433, 1366 y 1920, con «Más contraste» y letra grande.
+6. Sin acomodos nuevos: Diseño dibuja la pantalla completa y se ajusta después. Reporte con hoy y nuevo juntos.
+
 ## Terminado
 
 - Muestra: portada 3D, tlacuache, «Cómo funciona» jugable, Laboratorio y «Para maestros». Sin «En camino»; la maqueta dice «Muy pronto».
