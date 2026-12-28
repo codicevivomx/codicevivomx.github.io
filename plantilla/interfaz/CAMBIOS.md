@@ -21,6 +21,14 @@ La versión no cambia. Para que sea cómoda a la primera (28 dic, nombres de `co
 - **Corregido:** al tocar un renglón de Ajustes la lista se movía, y un segundo toque prendía el de junto.
 - Prueba nueva: `pruebas/revisar-tapado.js`.
 
+Con la hoja de Diseño que aprobó Gato (28 dic):
+
+- La señal del paso trae su **mano ayudante**. Sale sola; el paso puede afinarla con `ayuda`.
+- **Letrero del oficio:** dibujo, verbo y con qué, en lugar de «Grande» y «Chico». `U.rotulo(control, fn, lado, { de, fijo })`. Las llamadas de antes siguen sirviendo.
+- `U.sol`: Luz y Contraste, por el ocular. `U.nodo.dataset.hoja` puede valer ahora `"luz"`.
+- `U.tienes`: lo que se lee y se señala mientras lleva algo en la mano.
+- «Mover con botones» ya no se prende con Tab, y − y + van dentro del letrero.
+
 Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
 
 - «Modo clase» en Ajustes: letra de proyector desde 900 px, 1.25 a 1024, 1280 y 1366, y 1.65 desde 1600. En esta interfaz no quita la mano (Gato).

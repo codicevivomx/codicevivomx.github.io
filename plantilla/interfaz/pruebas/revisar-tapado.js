@@ -3,7 +3,8 @@
 //   revisaTapado()                 con la vista quieta. Regresa { mide: { "control interruptor": { tapado: 0, por: [] }, … }, mal }: pasa si «mal» está vacío
 //   vigilaTapado()                 mide en cada cuadro, para un movimiento o un cambio. termina() regresa lo peor de cada cosa, en qué cuadro y en cuántos la midió
 // Si la pieza no declara nada, falla: no sale bien callada. Límites, en % de su superficie: lo que se mira y el control, 2 (la orilla de una letra); la mano, 15.
-// La mano puede ser una lista de puntos de su modelo: hay más en los dedos que en el antebrazo, y así cuentan más.
+// La mano son los dedos de la que trabaja, en puntos o cajas: nada si no hay ninguna puesta o si ya se va. El antebrazo no cuenta: entra por la orilla y siempre pasa por debajo de lo de abajo.
+// Al revés, si la frase se lee sobre lo que tiene detrás, lo mide revisar-luz.js.
 // No ve lo que no es de la interfaz única, ni lo que tapa la propia mano: eso lo cuida `ve` en las manos.
 {
   const LIMITE = { mira: 2, control: 2, mano: 15 }, k = document.createElement("canvas").getContext("2d");
@@ -51,18 +52,19 @@
   const seTapa = (R, limite) => Object.entries(R).filter(([q, r]) => r && r.tapado > limite[q.split(" ")[0]]).map(([q, r]) => ["se tapa", `${q}: ${r.tapado} % · ${r.por.join(", ")}`]);
   /** lo que se revisa con la vista quieta */
   function pendientes(R) {
-    const U = om(), D = declara(), mal = [], abierta = !!U.dataset.hoja, azul = [...U.querySelectorAll(".om-abajo .om-decide.principal")].find((x) => seVe(x) > .5);
+    const U = om(), D = declara(), mal = [], masMenos = U.dataset.botones === "si" && U.querySelector(`.om-rotulo[data-control="${D.senala}"]`), abierta = !!U.dataset.hoja, azul = [...U.querySelectorAll(".om-abajo .om-decide.principal")].find((x) => seVe(x) > .5);
     if (!D.declara) mal.push(["sin datos", "la pieza no trae enPantalla: no se puede saber qué se tapa"]);
     for (const [q, r] of Object.entries(R)) if (!r && q !== "mano") mal.push(["sin datos", `${q} no dice dónde está en la pantalla`]);
-    if (D.senala && !abierta && !U.querySelector(`.om-trazos > g[data-senal="${D.senala}"]:not([data-fuera])`)) mal.push(["sin señal", `«${D.frase}» pide ${D.senala} y no está señalado`]);
+    if (D.senala && !abierta && !masMenos && !U.querySelector(`.om-trazos > g[data-senal="${D.senala}"]:not([data-fuera])`)) mal.push(["sin señal", `«${D.frase}» pide ${D.senala} y no está señalado`]);
     if (D.senala && azul) mal.push(["lo hace el azul", `«${azul.textContent.trim()}» es azul mientras el paso pide ${D.senala}`]);
-    for (const x of U.querySelectorAll(".om-rotulo:not([data-fuera])")) { const h = x.querySelector("small")?.textContent.trim() || ""; if (!h) mal.push(["sin oficio", `«${x.querySelector("b").textContent}» no dice qué hace`]); else if (h.split(/\s+/).length > 4) mal.push(["oficio largo", h]); }
+    for (const x of U.querySelectorAll(".om-rotulo:not([data-fuera])")) { const h = x.getAttribute("aria-label")?.split(": ")[1] || ""; if (!h) mal.push(["sin oficio", `«${x.querySelector("b").textContent}» no dice qué hace`]); else if (h.split(/\s+/).length > 4) mal.push(["oficio largo", h]); }
     return mal;
   }
-  window.revisaTapado = (limite = {}) => { const R = mide(); return { mide: R, mal: [...pendientes(R), ...("hoja" in om().dataset ? [] : seTapa(R, { ...LIMITE, ...limite }))] }; };      // una hoja que abrió el alumno sí tapa: la pidió
+  const pidio = () => (om().dataset.hoja || "luz") !== "luz";      // una hoja que abrió el alumno sí tapa: la pidió. La de Luz no: se abre para ver cómo cambia la muestra
+  window.revisaTapado = (limite = {}) => { const R = mide(); return { mide: R, mal: [...pendientes(R), ...(pidio() ? [] : seTapa(R, { ...LIMITE, ...limite }))] }; };
   window.vigilaTapado = (limite = {}) => {
     const peor = {}, veces = {}; let n = 0, sigue = true; const T0 = performance.now();
-    const cuadro = () => { if (!sigue) return; n++; if (!("hoja" in om().dataset)) for (const [q, r] of Object.entries(mide())) if (r) { veces[q] = (veces[q] || 0) + 1; if (!peor[q] || r.tapado > peor[q].tapado) peor[q] = { ...r, cuadro: n, ms: Math.round(performance.now() - T0) }; } requestAnimationFrame(cuadro); }; cuadro();
+    const cuadro = () => { if (!sigue) return; n++; if (!pidio()) for (const [q, r] of Object.entries(mide())) if (r) { veces[q] = (veces[q] || 0) + 1; if (!peor[q] || r.tapado > peor[q].tapado) peor[q] = { ...r, cuadro: n, ms: Math.round(performance.now() - T0) }; } requestAnimationFrame(cuadro); }; cuadro();
     return { termina: () => { sigue = false; return { cuadros: n, veces, peor, mal: seTapa(peor, { ...LIMITE, ...limite }) }; } };
   };
 }
