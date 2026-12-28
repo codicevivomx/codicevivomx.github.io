@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que necesita medir la mano en el microscopio (modelos/manos/fuentes/medir-oficios.mjs). Los controles están una sola vez, en microscopio-demo/comodidad.json. «medidas_nuevas» son las tres que midió C (450e5654) y que la pieza todavía no usa: al conectarlas, A las pasa a comodidad.json y se quitan de aquí.",
+  "nota": "Lo que necesita medir la mano en el microscopio (modelos/manos/fuentes/medir-oficios.mjs). Los controles están una sola vez, en microscopio-demo/comodidad.json.",
   "modelo": "interactivos/microscopio-demo/microscopio-{nivel}.glb",
   "escondidos": ["micro_funda", "micro_aceite", "micro_papel_seda"],
   "levanta": { "laminilla": 0.017 },
@@ -15,10 +15,5 @@
     { "solo": "papel", "nodo": "hoja_papel", "va": [0.008, 0, 0], "dice": "frotando a la derecha" }, { "solo": "papel", "nodo": "hoja_papel", "va": [-0.008, 0, 0], "dice": "frotando a la izquierda" },
     { "solo": "papel", "nodo": "hoja_papel", "va": [0, 0.0057, -0.0057], "dice": "frotando hacia arriba" }, { "solo": "papel", "nodo": "hoja_papel", "va": [0, -0.0057, 0.0057], "dice": "frotando hacia abajo" },
     { "solo": "papel", "nodo": "hoja_papel", "va": [0.06, -0.12, 0.1], "gira": [1, 0, 0, -0.7854], "dice": "en el aire, acostado" }],
-  "controles_de": "interactivos/microscopio-demo/comodidad.json",
-  "medidas_nuevas": {
-    "pinza": {"nombre":"Pinza","tipo":"desliza","nodo":"micro_pinza","sale":[0.6,0.8,0],"punto":[-0.0085,0.0019,0.0215],"oficio":{"hace":"Suelta la laminilla","mueve":"el brazo que la detiene","para":"poner y quitar la muestra","cuando":"antes de mover la laminilla"}},
-    "gotero": {"nombre":"Gotero del aceite","tipo":"se_lleva","nodo":"micro_aceite_gotero","sale":[0,1,0],"punto":[0,0.011,0],"oficio":{"hace":"Pone una gota","mueve":"el aceite","para":"ver claro con el de 100×","cuando":"antes de pasar al de 100×"}},
-    "papel": {"nombre":"Papel para lentes","tipo":"se_lleva","forma":"hoja","nodo":"hoja_papel","sale":[1,0,0],"punto":[0.021,0.0027,0],"oficio":{"hace":"Limpia la lente","mueve":"el polvo y la grasa","para":"que la imagen se vea limpia","cuando":"al terminar"}}
-  }
+  "controles_de": "interactivos/microscopio-demo/comodidad.json"
 }

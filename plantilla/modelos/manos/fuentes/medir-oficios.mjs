@@ -10,7 +10,7 @@ const { giroEn, MANO_PERSONAJE } = await import("../../../interactivos/manos/per
 const TOPE = 0.8, LEJOS = 2.5, GIRAN = new Set(["tornillo_grande", "tornillo_chico", "perilla"]);
 const MOLDE = { modelo: "molde", controles: { perilla_N: { nombre: "Perilla", tipo: "perilla", nodo: "m_perilla", sale: [0, 1, 0], oficio: { hace: "Jala", mueve: "el resorte", para: "ver cuánto jala", cuando: "al empezar" } } } };
 const casos = process.argv.slice(2).filter((a) => a.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(f, "utf8"))), SOLO = process.env.SOLO?.split(",");
-if (!casos.length) { const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8")), D = lee("interactivos/manos/controles-microscopio.json"); casos.push({ ...D, controles: { ...lee(D.controles_de).controles, ...D.medidas_nuevas } }, MOLDE, ...lee("modelos/manos/fuentes/controles-deslizan.json")); }
+if (!casos.length) { const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8")), D = lee("interactivos/manos/controles-microscopio.json"); casos.push({ ...D, controles: lee(D.controles_de).controles }, MOLDE, ...lee("modelos/manos/fuentes/controles-deslizan.json")); }
 const manos = Object.fromEntries(await Promise.all(["alta", "ligera"].map(async (n) => [n, await mano(n, { densa: true })]))); let mal = 0; const falla = (/** @type {string} */ t) => { console.log(`FALLA ${t}`); mal++; };
 /** Un papel es tan delgado que nunca se está «dentro». Cada dedo debe quedar de un solo lado: lo que asoma por el otro es lo que lo atraviesa. En mm, por dedo */
 function aLados(/** @type {number[][]} */ W, /** @type {any} */ H, /** @type {any} */ hoja) {

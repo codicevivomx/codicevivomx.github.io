@@ -10,16 +10,21 @@
 //
 //   const OF = crearOficios({ controles, nodo: (n) => TLA.nodos[n], zurdo });
 //   en cada cuadro:  D.poner("luz", OF.de("luz", { gira }));      D: crearDosManos (kit/pieza/mano-personaje.js)
-//     ocular: true mientras se mira por el ocular: ahí el tornillo chico es de la izquierda, también para zurdos (la derecha lleva el carro)
+//     ocular: true mientras se mira por el ocular: ahí los dos tornillos son de la izquierda, también para zurdos (la derecha lleva el carro)
 //     gira: cuánto se ha torcido la mano con él, en radianes, sobre «sale» · ve: lo que además no debe tapar
+//   OF.sigue(id, t, { … }), con t en segundos: lo mismo que «de», pero si esa mano ya tenía otro control sale de él, cambia de postura afuera y entra
+//     al nuevo. Así pasa del tornillo chico al grande sin atravesarlos y sin brincar.
 //   OF.problemas: lo que falta declarar o no tiene postura de su tamaño.
 import * as THREE from "three";
 import { CON_MANO, SIN_MANO } from "./contrato.js";
 import TABLA from "./datos/oficios.json" with { type: "json" };
+import { giroEn, MANO_PERSONAJE } from "../manos/personaje.js";
+import POSTURAS from "../manos/posturas.json" with { type: "json" };
 
 export { TABLA };
 /** los controles que no llevan mano: una tarjeta o un botón de la práctica (la lista está en contrato.js) */
 /** @param {any} C */ export const llevaMano = (C) => !SIN_MANO.includes(C?.tipo);
+const MANO_ESCALA = 0.176 / 0.1545 /* LARGO_M entre la malla, como en kit/pieza/mano-personaje.js */, FUERA_M = 0.03, SALE_S = 0.2, ACOMODA_S = 0.34, ENTRA_S = 0.26;
 const LADO_M = 0.04 /* a partir de aquí, algo ya está de un lado */, HACIA = { de_lado: [1, 0, 0], abajo: [0, -1, 0], arriba: [0, 1, 0] };      // cómo estaba el control donde se midió
 const largo = (/** @type {any} */ v) => Math.hypot(...v), uni = (/** @type {number[]} */ v) => { const l = largo(v) || 1; return v.map((x) => x / l); };
 const caraDe = (/** @type {number[]} */ s) => (s[1] > 0.7 ? "arriba" : s[1] < -0.7 ? "abajo" : "de_lado");
@@ -33,7 +38,7 @@ export function manoDe(C, { x = 0, radio = null, zurdo = false, ocular = false }
   // de qué lado está: por hacia dónde sale, y si no sale a un lado, por dónde queda
   const de = Math.abs(sale0[0]) > 0.5 ? sale0[0] : Math.abs(x) > LADO_M ? x : 0, lado = C.dos_lados || !de ? costumbre : de > 0 ? "der" : "izq";
   const volteado = !!C.dos_lados && Math.sign(sale0[0]) === (lado === "der" ? -1 : 1), sale = volteado ? [-sale0[0], sale0[1], sale0[2]] : sale0, s = lado === "der" ? 1 : -1, cara = caraDe(sale);
-  const lejos = (/** @type {any} */ p) => (radio && p.radio_mm ? Math.abs(radio * 1000 - p.radio_mm) : 0), sirven = T.posturas.filter((/** @type {any} */ p) => (p.forma || "") === (C.forma || "") && (!p.mano || p.mano === lado) && (p.eje === "punta" || p.eje === cara)).sort((/** @type {any} */ a, /** @type {any} */ b) => lejos(a) - lejos(b));
+  const lejos = (/** @type {any} */ p) => (radio && p.radio_mm ? Math.abs(radio * 1000 - p.radio_mm) : 0), sirven = T.posturas.filter((/** @type {any} */ p) => (p.forma || "") === (C.forma || "") && (!p.cara || p.cara === cara) && (!p.ocular || ocular) && (!p.mano || p.mano === lado) && (p.eje === "punta" || p.eje === cara)).sort((/** @type {any} */ a, /** @type {any} */ b) => lejos(a) - lejos(b) || (b.cara || b.ocular ? 1 : 0) - (a.cara || a.ocular ? 1 : 0));      // cara: la que se midió para algo que se empuja desde ahí · ocular: la que libra el carro cuando se recorre la muestra
   const postura = sirven[0] || T.posturas.find((/** @type {any} */ p) => !p.mano || p.mano === lado) || T.posturas[0], eje = postura.llega ? uni([postura.llega[0] * s, postura.llega[1], postura.llega[2]]) : sale;
   const aviso = !sirven.length ? `«${T.nombre}» que sale hacia ${cara.replace("_", " ")}: no hay postura medida` : lejos(postura) > TABLA.radio_tolera_mm ? `mide ${(radio * 1000).toFixed(0)} mm de radio y la postura más cercana (${postura.id}) es de ${postura.radio_mm}` : "";
   // la muñeca llega por donde se midió; si el control mira hacia otro lado, por abajo y del lado de esa mano
@@ -80,12 +85,31 @@ export function crearOficios({ controles, nodo, zurdo = () => false }) {
     const x = medirControl(n, C, manoDe(C, { zurdo: z, ocular })), en = n.localToWorld(p.copy(x.punto)).x, M = manoDe(C, { x: en, radio: x.radio, zurdo: z, ocular }), m = medirControl(n, C, M); if (M.aviso && !problemas.includes(`«${id}»: ${M.aviso}`)) problemas.push(`«${id}»: ${M.aviso}`);
     return (YA[k] = { M, C, n, ...m });
   }
-  return {
+  const TIENE = /** @type {Record<string, { id: string, t: number, de?: string, t0?: number, va?: any }>} */ ({}), suave = (/** @type {number} */ k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+  const giroDe = (/** @type {any} */ d) => giroEn(d.postura, { eje: d.eje, lado: d.lado, vuelta: d.gira, ...(d.llega ? { desde: d.llega } : {}) });
+  /** de la muñeca al punto donde toma esa postura, en el mundo */
+  const alcance = (/** @type {any} */ d, postura = d.postura) => { const a = MANO_PERSONAJE.puntos[postura]; return new THREE.Vector3(a[0] * (d.lado === "izq" ? 1 : -1), a[1], a[2]).multiplyScalar(MANO_ESCALA).applyQuaternion(giroDe(d)); };
+  /** la misma mano, girada en el mundo: así pasa de un giro al otro de a poco */
+  const girada = (/** @type {any} */ d, /** @type {any} */ g) => { const p = /** @type {any} */ (POSTURAS.posturas)[d.postura].desde, llega = d.llega || [p[0] * (d.lado === "izq" ? -1 : 1), p[1], p[2]], v = (/** @type {number[]} */ u) => new THREE.Vector3(...u).applyQuaternion(g).toArray(); return { ...d, eje: v(d.eje), llega: v(llega) }; };
+  const afuera = (/** @type {any} */ d, k = 1) => d.punto.clone().addScaledVector(new THREE.Vector3(...d.eje).normalize(), FUERA_M * k);
+  const OF = {
     problemas, tabla: TABLA, lista,
+    /** Como «de», y si la mano viene de otro control, por afuera @param {string} id @param {number} t segundos @param {any} [o] */
+    sigue(id, t, o = {}) {
+      const d = OF.de(id, o); if (!d) return null; const h = TIENE[d.lado];
+      if (!h || t - h.t > 0.5 || t < h.t) { TIENE[d.lado] = { id, t }; return d; }      // esa mano no estaba: llega por su camino de siempre
+      h.t = t; if (h.id !== id) { h.de = h.t0 !== undefined && t - h.t0 < SALE_S ? h.de : h.id; h.id = id; h.t0 = t; h.va = null; }
+      if (h.t0 === undefined) return d; const s = t - h.t0, viejo = h.de && h.de !== id && s < SALE_S ? OF.de(h.de, o) : null;
+      if (viejo) return { ...viejo, punto: afuera(viejo, suave(s / SALE_S)), queda_s: d.queda_s };
+      // al cambiar de postura cambia el punto por donde se toma: se empieza donde ya está la muñeca, para que no brinque
+      if (!h.va && h.de && h.de !== id) { const v = OF.de(h.de, o); if (v) h.va = { punto: afuera(v).sub(alcance(v)).add(alcance(v, d.postura)), giro: giroDe(v).multiply(giroDe(d).invert()) }; }
+      const k = s - SALE_S; if (k < ACOMODA_S && h.va) { const u = suave(k / ACOMODA_S); return { ...girada(d, h.va.giro.clone().slerp(new THREE.Quaternion(), u)), punto: h.va.punto.clone().lerp(afuera(d), u) }; }
+      const e = suave((k - ACOMODA_S) / ENTRA_S); if (e >= 1) { h.t0 = undefined; h.de = undefined; return d; } return { ...d, punto: afuera(d, 1 - e) };
+    },
     /** Listo para D.poner(…); null si el modelo no tiene esa parte @param {string} id @param {{ gira?: number, ve?: any[], queda_s?: number, ocular?: boolean }} [o] */
     de(id, { gira = 0, ve = [], queda_s = 0.4, ocular = false } = {}) {
       const L = lista(id, ocular); if (!L) return null; const { M, C } = L, lleva = C.tipo === "se_lleva", gq = lleva && L.n.getWorldQuaternion(new THREE.Quaternion()), con = (/** @type {number[]} */ u) => (gq ? new THREE.Vector3(...u).applyQuaternion(gq).toArray() : u), e = con(M.eje), sep = (M.postura.separa_mm || 0) / 1000; L.n.localToWorld(p.copy(L.punto)); const el = { id, x: p.x, y: p.y, z: p.z, radio: Math.min(0.016, Math.max(0.009, L.radio || 0)) };
       return { lado: M.lado, mide: true, postura: M.postura.id, tipo: C.tipo, punto: p.clone().addScaledVector(new THREE.Vector3(...e), -sep), eje: e, llega: M.desde && (C.forma ? con(M.desde) : M.desde), gira: M.volteado ? -gira : gira, queda_s, ve: [el, ...ve] };
     },
-  };
+  }; return OF;
 }

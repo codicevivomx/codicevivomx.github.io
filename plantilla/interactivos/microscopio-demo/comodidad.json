@@ -50,12 +50,13 @@
       "dice": "Perilla de arriba del carro: recorre la muestra adelante y atrás.", "oficio": { "hace": "Recorre adelante y atrás", "mueve": "la laminilla, adelante y atrás", "para": "recorrer la muestra", "cuando": "mirando por el ocular" },
       "tope": "Hasta aquí gira. Regrésala al otro lado.",
       "distingue": { "carroX": "La de arriba recorre adelante y atrás; la de abajo, a los lados." } },
-    "pinza": { "nombre": "Pinza", "tipo": "palanca", "nodo": "micro_pinza", "sale": [0,0,1],
+    "pinza": { "nombre": "Pinza", "tipo": "palanca", "nodo": "micro_pinza", "sale": [0.6,0.8,0], "punto": [-0.0085,0.0019,0.0215],
       "dice": "Pinza: detiene la laminilla. Se abre para cambiarla.", "oficio": { "hace": "Detiene", "mueve": "el brazo curvo que aprieta el vidrio", "para": "que la laminilla no se mueva", "cuando": "al cambiar de muestra" },
-      "tope": "Ya está abierta. Saca la laminilla por una orilla." },
-    "gotero": { "nombre": "Gotero del aceite", "tipo": "se_lleva", "nodo": "micro_aceite_gotero", "sale": [1,0,0],
+      "tope": "Ya está abierta. Saca la laminilla por una orilla.",
+      "distingue": { "diafragma": "La pinza está arriba y suelta la laminilla; el diafragma está abajo y cambia el contraste." } },
+    "gotero": { "nombre": "Gotero del aceite", "tipo": "se_lleva", "nodo": "micro_aceite_gotero", "sale": [0,1,0], "punto": [0,0.011,0],
       "dice": "Gotero: lleva el aceite. Solo se usa con el 100×.", "oficio": { "hace": "Lleva el aceite", "mueve": "una gota de aceite", "para": "que el 100× se vea nítido", "cuando": "antes de girar al 100×" } },
-    "papel": { "nombre": "Papel para lentes", "tipo": "se_lleva", "nodo": "micro_papel_seda", "sale": [1,0,0],
+    "papel": { "nombre": "Papel para lentes", "tipo": "se_lleva", "forma": "hoja", "nodo": "hoja_papel", "sale": [1,0,0], "punto": [0.021,0.0027,0],
       "dice": "Papel para lentes: limpia el ocular sin rayarlo.", "oficio": { "hace": "Limpia", "mueve": "la grasa y el polvo", "para": "limpiar la lente", "cuando": "si la imagen tiene una mancha" } }
   },
   "letreros": {

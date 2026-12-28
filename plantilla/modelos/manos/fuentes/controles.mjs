@@ -12,6 +12,8 @@ export function ponerHoja(/** @type {any} */ m, /** @type {{ en: number[], gira?
 const FIJO = ["micro_brazo", "micro_base", "micro_guia_platina", "micro_tornillo_macro", "micro_tornillo_micro"], CARRO = { lado: "der", uno: true, viaja: true, eje: [0, -1, 0], ojos: [[0.36, 0.30, 0.50], [0.03, 0.10, 0]] };
 export const CONTROLES = /** @type {Record<string, any>} */ ({
   girar_grande: { nombre: "Tornillo grande", control: ["micro_tornillo_macro"], resto: ["micro_tornillo_micro", ...CUERPO], lado: "izq", centro: [0.0265, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0.42, 0.20, 0.36], [-0.018, 0.186, 0.016]] },
+  // el grande con el ojo en el ocular (28 dic, noche): el carro corrido hasta la izquierda pasa por donde iba la mano
+  girar_grande_ocular: { nombre: "Tornillo grande, mirando por el ocular", carro_izq: true, control: ["micro_tornillo_macro"], resto: ["micro_tornillo_micro", ...CUERPO], lado: "izq", uno: true, centro: [0.0265, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0, 0.481, 0.346], [0, 0.08, -0.03]] },
   // el mismo tornillo del otro lado, para zurdos: la platina no es igual de los dos lados y la postura de la izquierda choca
   girar_grande_der: { nombre: "Tornillo grande, mano derecha", control: ["micro_tornillo_macro"], resto: ["micro_tornillo_micro", ...CUERPO], lado: "der", centro: [0.0265, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0.42, 0.20, 0.36], [-0.018, 0.186, 0.016]] },
   girar_chico: { nombre: "Tornillo chico", control: ["micro_tornillo_micro"], resto: ["micro_tornillo_macro", ...CUERPO], lado: "der", centro: [0.0342, 0.075, -0.076], eje: [1, 0, 0], ojos: [[0, 0.481, 0.346], [0, 0.08, -0.03]] },
@@ -50,6 +52,7 @@ export async function escena(/** @type {string} */ id, nivel = "alta", mano = CO
 
   const cien = /** @type {any[]} */ ([]); if (C.gotea) { cien.push(triangulos([girarRevolver(N, Math.PI / 2)], mano === "der")); girarRevolver(N, -Math.PI / 2); recargar(N); }
   const resto = C.resto.length ? [triangulos(C.resto.map(N), mano === "der", C.salvo_resto)] : []; if (C.viaja) resto.push(sinPlatina(triangulos(C.resto.filter((/** @type {string} */ n) => n !== "micro_platina").map(N), mano === "der"))); else if (C.resto.includes("micro_platina")) resto.push(platinaAbajo(triangulos([N("micro_platina")], mano === "der")));
+  if (C.carro_izq) for (const z of [-0.015, 0, 0.015]) for (const y of [PLATINA_MIN, 0, 0.004]) resto.push(triangulos([N("micro_carro")], mano === "der").map((v, i) => v + [mano === "der" ? 0.025 : -0.025, y, z][i % 3]));
   resto.push(...cien); if (id === "laminilla") resto.push(...alSoltar(N, mano === "der").map(([, T]) => /** @type {any} */ (T)));
   const k = 1 / ESCALA, chico = (/** @type {number[]} */ v) => v.map((x) => x * k);      // en vez de agrandar la mano, se achica lo demás
   return { C: { ...C, centro: chico(C.centro), ojos: C.ojos.map(chico) }, control: triangulos(C.control.map(N), mano === "der", C.salvo).map((x) => x * k), resto: Float64Array.from(resto.flatMap((l) => [...l]), (x) => x * k) };
