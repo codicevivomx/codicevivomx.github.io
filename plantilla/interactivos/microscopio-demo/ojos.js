@@ -131,25 +131,26 @@ export function crearPractica(X) {
   const VISTAS = /** @type {any[]} */ ([
     { id: "pinon", cuadro: "platina", frase: () => "El piñón sube la platina", texto: () => "Empuja la cremallera.", mas: "Gira el tornillo grande y míralo. El piñón y la cremallera también son un esquema.", rotulos: () => [["Grande", (/** @type {number} */ h) => X.arrastrar("macro", 0, -20 * h), "izquierda"]] },
     { id: "luz", cuadro: "luz", frase: () => (E.luz ? "La luz sube hasta tu ojo" : "Prende la luz"), texto: () => (E.luz ? "Pasa por la muestra y las lentes." : "Así ves su camino."), mas: ESQUEMA, senala: ["Prisma (esquema)", "prisma"], rotulos: () => [["Luz", (/** @type {number} */ h) => X.luz(h > 0), "derecha"]] },
-    { id: "diafragma", cuadro: { p: [0.2, 0.17, 0.36], t: [0.004, 0.082, 0.004] }, frase: () => "El diafragma angosta la luz", texto: () => (E.luz ? "Mueve su palanca y mira el haz." : "Prende la luz para verlo."), mas: ESQUEMA, senala: ["Condensador (esquema)", "condensador"], rotulos: () => [["Luz", (/** @type {number} */ h) => X.luz(h > 0), "izquierda"], ["Diafragma", (/** @type {number} */ h) => X.diafragma(h * 0.12), "derecha"]] },
+    { id: "diafragma", get cuadro() { return innerWidth < 900 ? { p: [0.33, 0.27, 0.585], t: [0.03, 0.16, 0] } : { p: [0.2, 0.17, 0.36], t: [0.004, 0.082, 0.004] }; },      // en celular, más lejos: el cabezal quedaba detrás de la frase
+      cerca: () => VID.nodoHaz, frase: () => "El diafragma angosta la luz", texto: () => (E.luz ? "Mueve su palanca y mira el haz." : "Prende la luz para verlo."), mas: ESQUEMA, senala: ["Condensador (esquema)", "condensador"], rotulos: () => [["Luz", (/** @type {number} */ h) => X.luz(h > 0), "izquierda"], ["Diafragma", (/** @type {number} */ h) => X.diafragma(h * 0.12), "derecha"]] },
   ]);
-  /** @type {any} */ let VID = null; let vistaD = 0, masD = false, dichoD = "", senal = /** @type {any} */ (null), cualSenal = "", rotulosD = /** @type {any[]} */ ([]), yendo = 0;
+  /** @type {any} */ let VID = null; let vistaD = 0, masD = false, yaD = false, dichoD = "", senal = /** @type {any} */ (null), cualSenal = "", rotulosD = /** @type {any[]} */ ([]), yendo = 0;
   const enDentro = () => P.modo === "dentro";
   async function verDentro() {
     if (E.modo !== "normal") return; VID ||= X.porDentro(); modo("dentro"); U.adentro(regresar); VID.abre();
-    dichoD = ""; vistaD = 0; masD = false; clearTimeout(yendo); yendo = window.setTimeout(() => { if (enDentro()) irAVista(0); }, VID.VELO_MS);      // primero se vuelve de vidrio; después caminan los ojos
+    dichoD = ""; vistaD = 0; masD = yaD = false; clearTimeout(yendo); yendo = window.setTimeout(() => { if (enDentro()) irAVista(0); }, VID.VELO_MS);      // primero se vuelve de vidrio; después caminan los ojos
     ponNav(); X.cambio();
   }
   const ponNav = () => U.conocer({ anterior: () => irAVista(vistaD + VISTAS.length - 1), siguiente: () => irAVista(vistaD + 1), mas: () => { masD = !masD; dichoD = ""; X.cambio(); } });
-  function irAVista(/** @type {number} */ k) { vistaD = k % VISTAS.length; masD = false; dichoD = ""; quitaSenal(); for (const x of rotulosD) x.quitar(); rotulosD = []; O.ir(VISTAS[vistaD].cuadro, { dur: 700 }); X.cambio(); }
+  function irAVista(/** @type {number} */ k) { vistaD = k % VISTAS.length; masD = false; dichoD = ""; quitaSenal(); for (const x of rotulosD) x.quitar(); rotulosD = []; yaD = true; O.ir(VISTAS[vistaD].cuadro, { dur: 700 }); X.cambio(); }
   function quitaSenal() { senal?.quitar(); senal = null; cualSenal = ""; }
   function saleDeDentro() { clearTimeout(yendo); quitaSenal(); for (const x of rotulosD) x.quitar(); rotulosD = []; U.conocer(null); U.nodo.removeAttribute("data-dentro"); VID?.cierra(); }
   function pintaDentro() {
     const q = VISTAS[vistaD], t = { frase: q.frase(), texto: masD ? q.mas : q.texto() }, k = JSON.stringify(t); U.nodo.setAttribute("data-dentro", q.id); if (k !== dichoD) { dichoD = k; U.paso(t); }
-    const quieto = VID.abierto() && !O.viajando() && !hoja && O.actual !== "" && O.viajes > 0, r = lienzo.getBoundingClientRect(), en = (/** @type {number[]} */ p) => { v.fromArray(p).project(camara); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+    const quieto = yaD && VID.abierto() && !O.viajando() && !hoja, r = lienzo.getBoundingClientRect(), en = (/** @type {number[]} */ p) => { v.fromArray(p).project(camara); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
     if (!quieto) { quitaSenal(); return; }
     const p3 = VID.punto(q.senala ? q.senala[1] : "pinon"); if (!p3) return; const p = en(p3), PC = innerWidth >= 900, lado = zurdo() && q.id === "pinon" ? -1 : 1, donde = { x: p.x + lado * (PC ? 190 : innerWidth * 0.25), y: p.y + (PC ? -46 : 52) };
-    if (cualSenal !== q.id) { quitaSenal(); cualSenal = q.id; senal = q.senala ? U.senala(q.senala[0], p, donde) : U.cerca("Piñón y cremallera", VID.nodo, p); } else senal.mueve(p, q.senala ? donde : undefined);
+    if (cualSenal !== q.id) { quitaSenal(); cualSenal = q.id; senal = q.senala && !q.cerca ? U.senala(q.senala[0], p, donde) : U.cerca(q.senala ? q.senala[0] : "Piñón y cremallera", q.cerca ? q.cerca() : VID.nodo, p); } else senal.mueve(p, q.senala && !q.cerca ? donde : undefined);
     const pide = conBotones(); if (pide !== !!rotulosD.length) { for (const x of rotulosD) x.quitar(); rotulosD = pide ? q.rotulos().map((/** @type {any[]} */ a) => U.rotulo(a[0], a[1], a[2])) : []; }
   }
   /** de Conocer o de la prueba, a lo que se estaba haciendo */

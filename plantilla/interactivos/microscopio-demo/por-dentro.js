@@ -19,7 +19,7 @@ gl_Position = projectionMatrix * p; }`;
 const VIDRIO = `varying vec3 vN, vV, vC;
 void main() { float d = abs(dot(normalize(vN), normalize(vV))), orilla = pow(1.0 - d, 2.4), negro = 1.0 - smoothstep(0.02, 0.3, dot(vC, vec3(0.3333)));
   float a = mix(0.11, 0.36, negro) + orilla * 0.55; gl_FragColor = vec4(mix(mix(vec3(0.66, 0.72, 0.79), vec3(0.15, 0.18, 0.24), negro), vec3(0.2, 0.25, 0.33), orilla * 0.8), min(a, 0.86)); }`;
-const SOLIDO = `varying vec3 vN, vV, vC; void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float l = dot(n, normalize(vec3(-0.45, 0.6, 0.66))) * 0.5 + 0.5; gl_FragColor = vec4(vC * mix(0.62, 1.04, smoothstep(0.3, 0.85, l)), 1.0); }`;
+const SOLIDO = `varying vec3 vN, vV, vC; void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float l = dot(n, normalize(vec3(-0.45, 0.6, 0.66))) * 0.5 + 0.5; gl_FragColor = vec4(vC * mix(0.62, 1.04, smoothstep(0.3, 0.85, l)) * (vV.z < 0.2 ? mix(1.0, 0.72, smoothstep(0.084, 0.092, vV.z)) : 1.0), 1.0); }`;      // en el círculo, lo de atrás va más oscuro: así el eje no se confunde con el piñón
 const TINTE = `uniform float uF; varying vec3 vN, vV, vC; void main() { float o = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.6); gl_FragColor = vec4(mix(vC, vC * 0.6, o), uF * (0.6 + 0.35 * o)); }`;
 const VERT_HAZ = `attribute vec3 radial; attribute float tramo; varying vec3 vN, vV; varying float vT; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * radial; vV = -p.xyz; vT = tramo; gl_Position = projectionMatrix * p; }`;
 const HAZ = `uniform float uF, uArriba; uniform vec3 uColor; varying vec3 vN, vV; varying float vT;
@@ -44,19 +44,22 @@ export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, di
   const uHaz = { uF: { value: 0 }, uArriba: { value: 1 }, uColor: { value: color(RAYO) } }, haz = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT_HAZ, fragmentShader: HAZ, uniforms: uHaz, transparent: true, depthWrite: false, side: THREE.DoubleSide })); haz.frustumCulled = false; haz.raycast = () => {}; haz.renderOrder = 3; g.add(haz);
 
   const velo = document.createElement("canvas"); velo.id = "velo-dentro"; velo.setAttribute("aria-hidden", "true"); velo.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0"; lienzo.after(velo);
-  const P = { puesto: false, camino: /** @type {Record<string, any>} */ ({}), nodo: document.createElement("canvas"), abre, cierra, reviste, antes, punto, abierto: () => P.puesto };
-  P.nodo.setAttribute("aria-hidden", "true"); P.nodo.style.cssText = "display:block;width:100%;height:100%";
+  const P = { puesto: false, camino: /** @type {Record<string, any>} */ ({}), nodo: document.createElement("canvas"), nodoHaz: document.createElement("canvas"), abre, cierra, reviste, antes, punto, abierto: () => P.puesto };
+  for (const n of [P.nodo, P.nodoHaz]) { n.setAttribute("aria-hidden", "true"); n.style.cssText = "display:block;width:100%;height:100%"; }
   let pide = /** @type {boolean | null} */ (null), guardado = /** @type {any[]} */ ([]), f = 0, arriba = 1, era = "", reloj = 0, luces = /** @type {any[] | null} */ (null), dientes = /** @type {any[]} */ ([]), vista = "";
   function abre() { pide = true; cambio(); } function cierra() { if (P.puesto || pide) { pide = false; cambio(); } }
 
+  const delCondensador = (/** @type {any} */ o) => { for (; o; o = o.parent) if (o === partes.micro_condensador || o === partes.micro_diafragma_palanca) return true; return false; };
+  for (const m of [haz, L.cond1, L.cond2]) m.layers.enable(2);
   function viste() {
     guardado = []; dientes = []; const vidrio = [];
     for (const o of mallas()) {
       const que = queEs(o); if (que === "igual" || o.material.visible === false) continue; guardado.push([o, o.material, o.visible, o.renderOrder, o.layers.mask]);
-      if (que === "contorno") { o.visible = false; continue; }
+      if (que === "contorno" || que === "fuera") { o.visible = false; continue; }
       if (que === "engrane") { if (!o.geometry.attributes.normal) continue; o.material = ambar; o.layers.enable(1); dientes.push(o); continue; }
       const junta = !!o.geometry.attributes.aColor; let m = junta ? junto : null;
       if (!m) { const c = o.material.uniforms?.uColor?.value || o.material.color || new THREE.Color(0.8, 0.8, 0.8), k = c.getHexString(); if (!sueltos.has(k)) { const n = nuevo(VIDRIO, claro); n.uniforms.uColor.value = c.clone(); sueltos.set(k, n); } m = sueltos.get(k); }
+      if (delCondensador(o)) o.layers.enable(2);
       o.material = m; if (o.userData.cable) continue; o.renderOrder = 5; vidrio.push(o);
     }
     rayo?.solo(true); g.visible = true; luces = escena.userData.trasTinta || []; escena.userData.trasTinta = [...luces, haz, ...Object.values(L), prisma, ...vidrio];      // deluxe: la tinta no se dibuja sobre el vidrio
@@ -84,13 +87,15 @@ export function crearPorDentro({ escena, lienzo, camara, renderer, partes, E, di
   /** @param {string} n una parte del camino @returns {number[] | undefined} */
   function punto(n) { return P.camino[n]; }
 
-  /** el círculo «Piñón y cremallera»: solo esas dos piezas, de costado */
-  const cam = new THREE.PerspectiveCamera(20, 1, 0.02, 1), caben = new THREE.Vector4(); cam.layers.set(1);
+  /** los círculos: «Piñón y cremallera», solo esas dos piezas y casi de frente al eje; y el haz al cruzar el diafragma y el condensador, de costado */
+  const cam = new THREE.PerspectiveCamera(5.6, 1, 0.02, 1), camHaz = new THREE.PerspectiveCamera(12, 1, 0.02, 1), caben = new THREE.Vector4(), fondo = new THREE.Color(), CLARO = color("#dfe5ea"); cam.layers.set(1); camHaz.layers.set(2);
   function deCerca() {
-    if (!P.nodo.clientWidth || !dientes.length) return; const v = [E.platina, E.micro, P.nodo.clientWidth].join(); if (v === vista) return; vista = v;
-    const lado = Math.min(renderer.domElement.width, renderer.domElement.height, Math.round(P.nodo.clientWidth * Math.min(2, devicePixelRatio || 1))), r = renderer.getPixelRatio(), c = /** @type {CanvasRenderingContext2D} */ (P.nodo.getContext("2d")); if (P.nodo.width !== lado) P.nodo.width = P.nodo.height = lado;
-    partes.micro_pinon.getWorldPosition(a); a.z -= 0.0035; cam.position.set(a.x - 0.09, a.y + 0.012, a.z + 0.02); cam.lookAt(a); cam.updateMatrixWorld(); renderer.getViewport(caben);
-    try { renderer.setViewport(0, 0, lado / r, lado / r); renderer.clear(); renderer.render(escena, cam); c.clearRect(0, 0, lado, lado); c.drawImage(renderer.domElement, 0, renderer.domElement.height - lado, lado, lado, 0, 0, lado, lado); } finally { renderer.setViewport(caben); }
+    const esHaz = P.nodoHaz.clientWidth > 0, nodo = esHaz ? P.nodoHaz : P.nodo, ojo = esHaz ? camHaz : cam; if (!nodo.clientWidth || (!esHaz && !dientes.length)) return;
+    const v = [esHaz, E.platina, E.micro, nodo.clientWidth, ...(esHaz ? [E.diafragma, uHaz.uF.value.toFixed(2)] : [])].join(); if (v === vista) return; vista = v;
+    const lado = Math.min(renderer.domElement.width, renderer.domElement.height, Math.round(nodo.clientWidth * Math.min(2, devicePixelRatio || 1))), r = renderer.getPixelRatio(), c = /** @type {CanvasRenderingContext2D} */ (nodo.getContext("2d")); if (nodo.width !== lado) nodo.width = nodo.height = lado;
+    if (esHaz) { a.fromArray(P.camino.condensador).setX(0); a.y -= 0.004; ojo.position.set(a.x + 0.06, a.y + 0.012, a.z + 0.16); } else { partes.micro_pinon.getWorldPosition(a); a.z -= 0.001; ojo.position.set(a.x - 0.09, a.y + 0.003, a.z + 0.004); }
+    ojo.lookAt(a); ojo.updateMatrixWorld(); renderer.getViewport(caben); renderer.getClearColor(fondo); const alfa = renderer.getClearAlpha();
+    try { renderer.setViewport(0, 0, lado / r, lado / r); renderer.setClearColor(CLARO, 1); renderer.clear(); renderer.render(escena, ojo); c.clearRect(0, 0, lado, lado); c.drawImage(renderer.domElement, 0, renderer.domElement.height - lado, lado, lado, 0, 0, lado, lado); } finally { renderer.setViewport(caben); renderer.setClearColor(fondo, alfa); }
   }
   /** justo antes de dibujar la escena @param {number} dt s */
   function antes(dt) {
