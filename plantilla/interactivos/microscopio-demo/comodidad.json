@@ -59,7 +59,7 @@
   },
   "letreros": {
     "platina": [ { "control": "macro", "lado": "izquierda", "espeja": true, "hace": "Acerca", "que": "tornillo grande" } ],
-    "enfocas": [ { "control": "micro", "lado": "izquierda", "hace": "Enfoca", "que": "tornillo chico" }, { "control": "carroX", "tambien": ["carroY"], "lado": "derecha", "hace": "Recorre", "que": "la laminilla" } ]
+    "enfocas": [ { "control": "micro", "lado": "izquierda", "hace": "Enfoca", "que": "tornillo chico" }, { "control": "carroX", "tambien": ["carroY"], "lado": "derecha", "hace": "Recorre", "que": "la laminilla" }, { "control": "macro", "en": ["enfocar_acerca"], "lado": "izquierda", "hace": "Acerca", "que": "tornillo grande" } ]
   },
   "dedo": {
     "nota": "De quién es el dedo: lo lee Maitl (kit/maitl-dedo.js). «mitades» en «enfocar»: a la izquierda enfoca y a la derecha recorre («letreros»); eso lo conecta A.",
@@ -82,10 +82,11 @@
     "mano_ocupada": { "cuando": "Ya trae algo en la mano", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
     "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
+    "pellizco": { "borrador": true, "cuando": "Pellizca la imagen para acercarse", "dice": "Para ver más de cerca, cambia de objetivo." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
-  "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "nucleo", "guardado_40", "cierre_40"] },
+  "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "enfocar_regresa", "nucleo", "guardado_40", "cierre_40"] },
   "pasos": [
     { "id": "llegas", "de": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "momento": "Llega a la mesa",
       "accion": "¿De qué está hecha una cebolla?", "donde": "",
@@ -131,6 +132,10 @@
       "accion": "El chico no alcanza", "donde": "Toca la flecha, arriba a la {lado}.",
       "para": "Sal del ocular, acomoda la platina con el tornillo grande y vuelve a mirar.",
       "senala": "macro", "usa": ["macro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "la flecha" }, "boton": null, "alternativo": null },
+    { "id": "enfocar_acerca", "borrador": true, "de": "enfocar", "tipo": "accion", "cuadro": "enfocas", "posicion": "con_4", "momento": "El chico no alcanza, con 4× o 10×: «Acerca» toma el lugar de «Enfoca» (Gato, 28 dic)",
+      "accion": "Primero, el tornillo grande", "donde": "A la {lado}, donde dice «Acerca».",
+      "para": "Desde aquí el chico no alcanza a enfocar. El grande acerca la muestra y luego el chico termina.",
+      "senala": "macro", "usa": ["macro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "«Acerca»" }, "nombra": { "tornillo grande": "«Acerca»" }, "boton": null, "alternativo": null },
     { "id": "enfocar_nitida", "de": "enfocar", "tipo": "logro", "cuadro": "enfocas", "posicion": "con_4", "momento": "Quedó enfocada (cebolla): contesta la pregunta mientras se ven",
       "accion": "¡Ya se ven las células!", "donde": "De eso está hecha la cebolla.",
       "para": "Cada rectángulo largo es una célula. Las líneas que las separan son sus paredes.",
@@ -179,6 +184,10 @@
       "accion": "Enfoca despacio", "donde": "A la {lado}, donde dice «Enfoca».",
       "para": "Con más aumento se necesita más luz. Si se ve oscuro, toca el botón de sol: cambia la luz y el contraste.",
       "senala": "micro", "usa": ["micro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "«Enfoca»" }, "manos": { "izq": ["micro"], "der": ["carroX", "carroY"], "zurdos": "igual" }, "boton": null, "alternativo": null },
+    { "id": "enfocar_regresa", "borrador": true, "de": "enfocar_40", "parte": 2, "tipo": "logro", "cuadro": "enfocas", "posicion": "con_40", "momento": "El chico no alcanza, con 40× o 100×: se regresa al 4× (Gato, 28 dic)",
+      "accion": "El chico no alcanza", "donde": "Toca el botón de abajo.",
+      "para": "Con esta lente no se usa el tornillo grande: podría romper el vidrio.",
+      "senala": null, "usa": [], "mira": ["imagen"], "boton": { "dice": "Regresar al 4×", "hace": "sigue" }, "alternativo": null },
     { "id": "nucleo", "de": "enfocar_40", "parte": 2, "tipo": "logro", "cuadro": "enfocas", "posicion": "con_40", "momento": "Quedó enfocada a 40× (cebolla)",
       "accion": "¡Ya se ve el núcleo!", "donde": "Es el punto café de adentro.",
       "para": "El núcleo guarda las instrucciones de la célula. ¿Todas tienen uno? Recorre la muestra y búscalo.",
