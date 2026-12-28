@@ -52,6 +52,8 @@ html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, .maitl-flecha, .mai
 html.con-ojos #escena[hidden] { display: block !important; } html.con-ojos .escena::after { display: none; }
 #mesa { display: none; } html.con-ojos #mesa { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 html.con-ojos #lienzo { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+/* con el botón de abajo, el círculo sube: su rótulo quedaba debajo */
+@media (max-width: 899.9px) { .om .om-cerca { transition: opacity .25s, visibility .25s, transform .35s ease-out; } .om[data-lista] .om-cerca { transform: translateY(-40px); } }
 #lienzo { transition: opacity .45s ease-out; } html.ojos-espera :is(#lienzo, .om) { opacity: 0; }
 /* el campo de la pieza, adentro del de F: ahí manda su tamaño */
 .om-campo > .campo { position: relative !important; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; border: 0; border-radius: 50%; box-shadow: none; pointer-events: none; }
@@ -70,7 +72,9 @@ export function crearPractica(X) {
   const aro = document.createElement("span"); aro.id = "ojos-aro"; const orilla = document.createElement("div"), brillo = document.createElement("div"); orilla.id = "ojos-orilla"; brillo.id = "ojos-brillo"; for (const x of [aro, orilla, brillo]) { x.setAttribute("aria-hidden", "true"); $("app").append(x); }
 
   const laminillaEn = () => partes.micro_laminilla.getWorldPosition(new THREE.Vector3());
-  const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => (zurdo() ? espejo(CUADROS.platina) : CUADROS.platina), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
+  const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => { const c = zurdo() ? espejo(CUADROS.platina) : CUADROS.platina; return innerWidth < 400 ? { ...c, corre: [Math.sign(c.corre[0]) * 0.05, 0.02] } : c; },      // en celular angosto, el botón de Ajustes tocaba el ocular
+      enfocas: () => (innerWidth >= 900 ? { ...CUADROS.enfocas, corre: [0, 0.3] } : CUADROS.enfocas),      // en PC el campo tapaba el objetivo y media laminilla
+      mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
     cerca: {
       laminilla: [{ id: "platina", punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.095, sale: 0.125, hecho: () => E.laminilla && !X.asentando() }],      // a la caja no se acerca: la platina quedaba detrás de la frase (F, 28 dic)
@@ -165,7 +169,7 @@ export function crearPractica(X) {
   /** @type {any} */ let lupa = null; let marco = /** @type {any} */ (null);
   function deCerca() {
     const p = P.activa && P.modo === "pasos" && E.modo === "normal" && !hoja && !O.viajando() && pasoDe().id === "platina";
-    if (!p) { marco?.quitar(); marco = null; return; }
+    U.nodo.toggleAttribute("data-lista", p && listaPlatina()); if (!p) { marco?.quitar(); marco = null; return; }
     lupa ||= X.lupa(() => Object.values(D.H).map((h) => h.MANO.raiz)); v.copy(lupa.punta()).project(camara); const r = lienzo.getBoundingClientRect(), en = { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     if (!marco) marco = U.cerca("El objetivo, de cerca", lupa.nodo, en); else marco.mueve(en);
   }
