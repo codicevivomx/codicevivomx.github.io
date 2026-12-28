@@ -507,6 +507,18 @@ tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahc
 **Queda** (no es de estos retoques): en ligera, la caja de laminillas y el papel seda casi no llevan contorno y la funda
 doblada lo lleva a medias; el paquete ligera no trae tres textos chicos (ver `carriles/A.md`, 22 dic).
 
+## 14. Pintura suave (27 dic 2026, apagada y sin aprobar)
+
+La receta de Diseño, en `kit/pintura-suave.js`. Sale igual en ligera, alta y deluxe; la pintura de siempre ni se compila cuando esta va prendida.
+
+- **Prenderla:** `"pintura": { "suave": true, … }` en el `niveles.json` de la pieza. Para probar, `?pintura=suave` en la dirección de cualquier pieza.
+- **Lugar y exposición:** `en` es el sitio del instrumento en el laboratorio de Diseño, en metros: de ahí salen las distancias a las lámparas. Exposición 0.8 en el microscopio y 1 en la balanza. Ya están escritos en esas dos piezas, con `suave: false`.
+- **Mesas de luces:** `observar` es la de Diseño, número por número. `pesar` (balanza) son las mismas tres lámparas recorridas 3.95 m: Diseño no dio la suya en fórmula corta y esta se comprobó contra sus imágenes.
+- **Dónde va la cuenta:** lo caro (distancia, cono y luz de cielo) por vértice; el ángulo con cada lámpara, por pixel. Todo por vértice dejaba las caras grandes 20 puntos más claras. Las luces van escritas en el programa (`THREE.ShaderChunk`), no como uniforms: así costaban 34 % más en tamaño de celular; ahora ligera y alta salen cerca de 10 % más rápidas que con la pintura de siempre (PC, 28 dic).
+- **Lo translúcido** (vidrio, agua) recibe la mitad de la sombra. Los líquidos de `kit/liquido.js` y la botella de la balanza siguen con su propia pintura.
+- **Comprobar:** `medir-pintura.mjs` (color contra las imágenes de Diseño y tiempo por cuadro) y `fotos-pintura.mjs` (hoy y suave, lado a lado), en `modelos/kit-instrumentos/fuentes/`.
+- **No trae** los rincones oscurecidos de Diseño ni la mesa, el fondo o el rayo.
+
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
 El modelo deluxe (`plantilla/modelos/microscopio/microscopio-deluxe.glb`, lo arma `fuentes/exportar-deluxe.sh`) trae

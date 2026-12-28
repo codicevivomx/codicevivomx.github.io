@@ -1,5 +1,6 @@
 {
   "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel de la balanza. Los paquetes, el esqueleto y las huellas los escribe «node plantilla/modelos/balanza/fuentes/armar-paquetes.mjs».",
+  "pintura": {"suave": false, "mesa": "pesar", "en": [8.9,0.8,6.1], "exposicion": 1},
   "niveles": {
     "ligera": {
       "archivo": "balanza-ligera.glb",

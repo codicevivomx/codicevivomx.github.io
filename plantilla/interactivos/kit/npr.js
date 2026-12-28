@@ -3,6 +3,7 @@
 // .glb traen extras {cv_tipo, cv_hex, cv_gris} (exportar-microscopio.py).
 import * as THREE from "three";
 import { TINTA_FRIA, pintura } from "./pintura.js";
+import { GLSL_FINAL, TINTA_SUAVE, suave } from "./pintura-suave.js";
 
 // Grano pintado (prueba, 9 dic): con usarGrano() los materiales se compilan con GRANO y pintan, como las portadas de
 // Blender (kit/npr.py, rampa_pintada): orilla de pincel en los cambios de tono, manchas suaves y grano de papel en lo
@@ -16,6 +17,9 @@ import { TINTA_FRIA, pintura } from "./pintura.js";
 // limpio) y cv_opacidad (vidrios). Sin perfil, todo se pinta como siempre: las piezas que no migran no cambian.
 const VS = /* glsl */ `
 varying vec3 vN; varying vec3 vV;
+#ifdef SUAVE
+#include <suave_vertice>
+#endif
 #ifdef GRANO
 varying vec3 vP;
 #endif
@@ -57,9 +61,15 @@ void main() {
   #endif
   vMV = mv.xyz;                     // Tlahcuilo: las formas que cambian (el iris que se cierra) usan los morph del modelo
   #endif
+  #ifdef SUAVE
+  ponerLuz((modelMatrix * vec4(transformed, 1.0)).xyz, normalize((vec4(vN, 0.0) * viewMatrix).xyz));
+  #endif
   gl_Position = projectionMatrix * mv;
 }`;
 const FS = /* glsl */ `
+#ifdef SUAVE
+#include <suave_pixel>${GLSL_FINAL}
+#endif
 #ifdef JUNTO
 uniform vec3 uSol; uniform float uOpacidad, uAtenuar, uElegida;
 varying vec3 vColor; varying vec3 vSombra; varying vec4 vPar;
@@ -108,6 +118,10 @@ void main() {
   #endif
   vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(vV);
+  #ifdef SUAVE
+  vec3 luzS = luzSuave(); if (uOpacidad < 1.0) luzS = mix(luzS, vec3(1.0), 0.5);      // lo translúcido, con media sombra: entera, la probeta se veía de vidrio oscuro
+  vec3 c = finalSuave(luzS * (uColor + (dot(uColor, vec3(0.3333)) < 0.06 ? 0.024 : 0.012) * (1.0 - uColor)), EXPOSICION);
+  #else
   #ifdef TLA
   #ifdef FACETADO
   if (MAS.y > 0.5) {                // moleteado: cada cara con su normal (el modelo comparte vértices para no pesar)
@@ -194,6 +208,7 @@ void main() {
   c = mix(c, min(c * 1.25 + mix(vec3(0.08, 0.05, 0.0), vec3(0.05, 0.055, 0.07), neutra) * clamp(dot(uColor, vec3(0.299, 0.587, 0.114)) * 5.0, 0.0, 1.0), vec3(1.0)), borde);
   #else
   c = mix(c, min(c * 1.25 + mix(vec3(0.08, 0.05, 0.0), vec3(0.05, 0.055, 0.07), neutra), vec3(1.0)), borde);
+  #endif
   #endif
   // atenuado (modo «Conocer»: todo menos la parte elegida): menos saturación y contraste, sin transparencia
   float gris = dot(c, vec3(0.299, 0.587, 0.114));
@@ -322,7 +337,7 @@ const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
 export const materiales = { led: null };
 
-const oscuro = () => new THREE.Color(TINTA_FRIA);      // un solo contorno para todos los instrumentos (antes, el color de cada pieza oscurecido)
+const oscuro = () => new THREE.Color(suave() ? TINTA_SUAVE : TINTA_FRIA);      // un solo contorno para todos los instrumentos (antes, el color de cada pieza oscurecido)
 
 let GRANO = false;
 export function usarGrano(si = true) { GRANO = !!si; }       // antes de crear los materiales (hoy solo el estereoscópico, con ?grano=1)
@@ -345,6 +360,7 @@ function juegoDeBandas(pos, gris) {
 }
 /** Un perfil de Tlahcuilo: cómo pinta un nivel. tinta y vela son uniforms compartidos (los cambia Tlahcuilo en vivo).
  * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tintaPantalla?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
+const conSuave = () => (suave() ? { SUAVE: 1 } : {});
 const definesDe = (/** @type {Perfil} */ p) => ({ TLA: 1, ...(p.bandas ? { BANDAS: 1 } : {}), ...(p.facetado ? { FACETADO: 1 } : {}), ...(p.grano ? { GRANO: 1 } : {}) });
 const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F2024": 0.5 };   // lo mate; lo demás, 0.2 (como material_toon sin ajuste sería 1: aquí va discreto)
 
@@ -390,7 +406,7 @@ export function materialNPR(m, perfil = null) {
         ...(perfil ? { ...BANDAS, uVela: perfil.vela, uMas: { value: new THREE.Vector4(
           (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
-      ...(perfil ? { defines: { ...definesDe(perfil), ...(vidrio ? { VIDRIO: 1 } : {}) } } : GRANO ? { defines: { GRANO: 1 } } : {}),
+      ...(perfil ? { defines: { ...definesDe(perfil), ...conSuave(), ...(vidrio ? { VIDRIO: 1 } : {}) } } : GRANO || suave() ? { defines: { ...(GRANO ? { GRANO: 1 } : {}), ...conSuave() } } : {}),
       transparent: transl, depthWrite: !transl || velo, side: vidrio ? THREE.FrontSide : THREE.DoubleSide,
     });
     if (vidrio) {
@@ -573,7 +589,7 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
       geo.setAttribute("aPar", new THREE.BufferAttribute(par, 4, true));
       if (mas) geo.setAttribute("aMas", new THREE.BufferAttribute(mas, 4, true));
       nueva(cuerpo, geo, new THREE.ShaderMaterial({
-        vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, defines: { JUNTO: 1, ...(pf ? definesDe(pf) : GRANO ? { GRANO: 1 } : {}) },
+        vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, defines: { JUNTO: 1, ...conSuave(), ...(pf ? definesDe(pf) : GRANO ? { GRANO: 1 } : {}) },
         uniforms: { uSol: uSolVista, uOpacidad: { value: 1 }, uAtenuar, uElegida: { value: 0 }, ...(grano ? { uPapel: { value: 1 } } : {}), ...(pf ? { ...BANDAS, uVela: pf.vela } : {}) },
       }), "cv_junta");
       for (const o of G.toon) o.material = materialOculto(o.material);

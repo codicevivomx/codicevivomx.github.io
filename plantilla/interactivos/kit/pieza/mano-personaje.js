@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { tapado } from "../mano-clara.js";
 import { crearZonas } from "../mano-zonas.js";
-import { crearPersonaje, giroEn, MANO_PERSONAJE } from "../../manos/personaje.js";
+import { AZUL_SUAVE, LUZ_SUAVE, crearPersonaje, giroEn, MANO_PERSONAJE } from "../../manos/personaje.js";
+import { suave } from "../pintura-suave.js";
 
 export { MANO_PERSONAJE };
 const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
@@ -12,15 +13,15 @@ const DEDOS = ["pulgar", "indice", "medio", "anular", "menique"];
 /** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
 export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der", escala = 1 }) {
   const HACIA = lado === "izq" ? -1 : 1, MANGA = MANGA_M * escala;
-  const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas });
+  const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas }); if (suave()) YO.uniformes.uSol = { value: LUZ_SUAVE };
   const Z = crearZonas(), hombro = new THREE.Vector3(), punto = new THREE.Vector3(), desde = new THREE.Vector3(), eje = new THREE.Vector3(), derecha = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
   let kit = /** @type {any} */ (null), cadaT = 0, tapas = /** @type {Record<string, number>} */ ({}), ultimas = /** @type {any[]} */ ([]), va = false;
   const px = (/** @type {any} */ v) => { p3.copy(v).project(camara()); return [(p3.x + 1) / 2 * lienzo.width, (p3.y + 1) / 2 * lienzo.height]; };
   const deUnMetro = (/** @type {any} */ v) => { const c = camara(), a = px(v); derecha.setFromMatrixColumn(c.matrixWorld, 0); const b = px(p2.copy(v).addScaledVector(derecha, 0.01)); return Math.hypot(a[0] - b[0], a[1] - b[1]) * 100; };
 
   /** el hombro: fuera de la pantalla, abajo y más cerca de quien mira. Así el brazo entra siempre de su lado */
-  function ponerHombro(/** @type {any} */ de) {
-    const c = camara(), lejos = p1.copy(de).applyMatrix4(c.matrixWorldInverse).z; p1.copy(de).project(c); const x = p1.x * 0.6 + 0.3 * HACIA;
+  function ponerHombro(/** @type {any} */ de, adentro = 0) {
+    const c = camara(), lejos = p1.copy(de).applyMatrix4(c.matrixWorldInverse).z; p1.copy(de).project(c); const x = p1.x * 0.6 + (0.3 - adentro) * HACIA;
     p2.set(0, 0, lejos * 0.62).applyMatrix4(c.projectionMatrix); hombro.set(x, -1.7, p2.z).unproject(c);
   }
   /** la manga llega hasta la orilla de abajo aunque la mano esté muy arriba */
@@ -77,8 +78,10 @@ export const LARGO_M = 0.176;
 const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
 // Valores de Diseño, por confirmar en movimiento: el azul se pinta en tres tonos (sombra, medio y luz), sin rayas de escáner
 const AZUL_DE = /** @type {Record<string, string>} */ ({ mano: "#3f9df5", unas: "#a9d6ff", puno: "#2f86df", manga_ropa: "#3c97ee", manga_bata: "#7cbcfa", boton: "#cfe6ff" });
+const AZUL_DE_SUAVE = /** @type {typeof AZUL_DE} */ ({ mano: "#5795f3", unas: "#b9d3ff", puno: "#5b97f0", manga_ropa: "#6ba2f4", manga_bata: "#8fb8fa", boton: "#cfe6ff" });      // con la pintura suave
 const LUZ = new THREE.Vector3(-0.78, 0.5, 0.12).normalize();      // en la pantalla: de la izquierda y un poco de arriba
-const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, CONTORNO = "#0a3f88";
+const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, PINTA_SUAVE = { ...PINTA, uMezcla: AZUL_SUAVE.tinte[1], uForma: 0 }, CONTORNO = "#0a3f88";
+const DIAGONAL = 1.2;      // en el tornillo grande el brazo entra a 57° y no a 86°, como lo dibujó Diseño: libra el microscopio por 26 mm (modelos/manos/fuentes/medir-brazo.mjs)
 
 /** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean }} o */
 export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, calidad = "alta", zonas = true, zurdo = () => false, reducido = () => false }) {
@@ -87,10 +90,10 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     const P = crearManoPersonaje({ lienzo, camara, zonas, lado, escala });
     const pintadas = /** @type {[string, any][]} */ ([]);
     // personaje.js vuelve a poner el color de piel en todas cada vez que viste una malla: el azul se pone otra vez en todas
-    const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); pintadas.push([n, mat]); for (const [k, x] of pintadas) if (AZUL_DE[k]) x.uniforms.uBase.value.set(AZUL_DE[k]); return mat; };
+    const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); pintadas.push([n, mat]); for (const [k, x] of pintadas) { const AZUL = suave() ? AZUL_DE_SUAVE : AZUL_DE; if (AZUL[k]) x.uniforms.uBase.value.set(AZUL[k]); } return mat; };
     const MANO = crearManos({ escena, renderer: { domElement: lienzo }, cargador, calidad, modelo: "personaje", lado, escala, particulas: 1, vestir }), U = P.YO.uniformes;
-    U.uSol = { value: LUZ };      // su propia luz, de lado: con la de la mesa, que cae de arriba, el dorso salía de un solo tono y no se distinguían los dedos
-    for (const [k, x] of Object.entries(PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
+    U.uSol = { value: suave() ? LUZ_SUAVE : LUZ };      // su propia luz, de lado: con la de la mesa, que cae de arriba, el dorso salía de un solo tono y no se distinguían los dedos
+    for (const [k, x] of Object.entries(suave() ? PINTA_SUAVE : PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
     return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };
   };
   const H = { izq: una("izq"), der: una("der") }, todas = [H.izq, H.der]; let cargando = /** @type {Promise<any> | null} */ (null);
@@ -102,7 +105,7 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     return h.q.setFromRotationMatrix(m4.makeBasis(eX.crossVectors(eY, eZ), eY, eZ));
   }
   function acomodar(/** @type {any} */ h) {
-    const D = h.D, c = camara(), desde = v; h.donde.copy(D.punto); h.P.ponerHombro(h.donde); desde.copy(h.P.hombro).sub(h.donde).normalize(); if (D.desde) desde.lerp(w.fromArray(D.desde).normalize(), 0.6).normalize();
+    const D = h.D, c = camara(), desde = v; h.donde.copy(D.punto); h.P.ponerHombro(h.donde, suave() && /^girar_grande/.test(D.postura) ? DIAGONAL : 0); desde.copy(h.P.hombro).sub(h.donde).normalize(); if (D.desde) desde.lerp(w.fromArray(D.desde).normalize(), 0.6).normalize();
     let q; if (D.mide) q = giroEn(D.postura, { eje: D.eje, lado: h.lado, vuelta: D.gira || 0 }); else if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
     if (q !== h.q) h.q.copy(q); if (D.gira && D.eje && !D.mide) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
     // entra y sale por abajo: del hombro a su lugar, frenando
