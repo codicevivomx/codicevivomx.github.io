@@ -1,12 +1,13 @@
 # Relevo F: muestra, interfaz, laboratorio y personajes
 
-27 dic 2026, 05:06. La historia completa está en `archivo/F.md` (no se lee al empezar).
+27 dic 2026, noche. La historia completa está en `archivo/F.md` (no se lee al empezar).
 
 ## Dónde se trabaja
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | **La vigente**: muestra, portada 3D e interfaz |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `7ef04f2e` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
 
@@ -20,6 +21,14 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 - `docs/interfaz.md`: la guía de diseño, única que manda.
 
 **A medias:** la portada de Probeta. Gato aprobó la imagen el 27 dic; ya funciona en la muestra (`d08b75f7`) y **espero su respuesta al movimiento**: videos y capturas en `amoxtli-reunion/muestra-video/portada-probeta/`. Código: `plantilla/laboratorio/umbral-probeta.js`; se graba con `plantilla/laboratorio/tomas/graba-probeta-umbral.mjs` (lee la pieza de E de su commit `f71ead25`) y se revisa con `plantilla/muestra/pruebas/probar-umbral-probeta.mjs`. **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
+
+**Interfaz única («Ojos y manos»), 27 dic:** Gato aprobó el diseño (`amoxtli-reunion/ojos-y-manos/LEEME.md`, secciones 4 y 5) y F fabricó sus piezas en `kit/ojos-y-manos.js` y `.css`. Falta que Gato vea las piezas. Ejemplo: `kit/ejemplos/ojos-y-manos.html`. Prueba: `plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> 360,433,1366,1920`. Uso: `docs/interfaz.md`, «La interfaz única». **No está en ninguna práctica:** la coloca el dueño de cada una. Lo que cada quien debe saber:
+
+- La página enlaza `kit/ojos-y-manos.css` y **después** `interfaz/luz.css`.
+- `manos()` dice verManos, zurdo, botones y luzSalon. Se guardan en `codice-manos`; esconder la mano o cambiarla de lado le toca a A.
+- No trae: avisos de error, logro y peligro, la pista a los 8 segundos, ni las listas de Prácticas y Muestras.
+- `demo.css` deja botones de 40 px en todas las piezas; solo se arregló la probeta (`probeta.css`), que fue lo pedido.
+- «Códice Vivo» sigue en otras páginas; las lista `npm run revisar:reglas`.
 
 ## Siguiente (la fábrica ya está abierta, 26 dic)
 
