@@ -66,14 +66,14 @@
     "La gente está muy junta"
   ],
   "tarjetas_balanza": [
-    { "id": "protege", "texto": "La vacuna triple viral (SRP) protege contra sarampión, rubéola y parotiditis (paperas).", "lado": "beneficio", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
-    { "id": "rebano", "texto": "Si casi todos están vacunados (unos 95 de cada 100, con dos dosis), el sarampión deja de circular y protege a bebés y a quien no puede vacunarse.", "lado": "beneficio", "tipo": "social", "fuente": "OMS, nota descriptiva «Sarampión»", "verificar": true },
-    { "id": "muertes", "texto": "La vacunación contra el sarampión evitó millones de muertes en el mundo en lo que va del siglo.", "lado": "beneficio", "tipo": "salud", "fuente": "OMS, nota descriptiva «Sarampión»", "verificar": true },
-    { "id": "gratis", "texto": "En México se aplica gratis en las unidades de salud públicas.", "lado": "beneficio", "tipo": "económico", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
-    { "id": "gastos", "texto": "Prevenir cuesta menos que atender un brote: hospital, medicinas y días sin escuela ni trabajo.", "lado": "beneficio", "tipo": "económico", "fuente": "OMS, «Vacunas e inmunización»", "verificar": true },
-    { "id": "fiebre", "texto": "Puede dar fiebre o un sarpullido leve unos días después; se quita solo.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
-    { "id": "dolor", "texto": "Dolor o enrojecimiento donde se inyecta.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
-    { "id": "alergia", "texto": "Muy rara vez, una reacción alérgica grave; por eso se espera un rato en la unidad de salud después de vacunarse.", "lado": "riesgo", "tipo": "salud", "fuente": "OMS, «Seguridad de las vacunas»", "verificar": true }
+    { "id": "protege", "texto": "La vacuna triple viral (SRP) protege contra sarampión, rubéola y parotiditis (paperas).", "lado": "beneficio", "tipo": "salud", "fuente": "Secretaría de Salud, «Vacuna Triple Viral (SRP) y Doble Viral (SR)»" },
+    { "id": "rebano", "texto": "Si casi todos están vacunados (unos 95 de cada 100, con dos dosis), el sarampión deja de circular y protege a bebés y a quien no puede vacunarse.", "lado": "beneficio", "tipo": "social", "fuente": "OMS, 28 nov 2025; UNICEF, guía de vacunas" },
+    { "id": "muertes", "texto": "La vacunación contra el sarampión evitó millones de muertes en el mundo en lo que va del siglo.", "lado": "beneficio", "tipo": "salud", "fuente": "OMS, nota descriptiva «Sarampión», 27 nov 2026" },
+    { "id": "gratis", "texto": "En México se aplica gratis en las unidades de salud públicas.", "lado": "beneficio", "tipo": "económico", "fuente": "Secretaría de Salud (CeNSIA), Línea 079, 29 ago 2025" },
+    { "id": "gastos", "texto": "Prevenir cuesta menos que atender un brote: hospital, consultas y pruebas de laboratorio.", "lado": "beneficio", "tipo": "económico", "fuente": "OPS, costo de los brotes de sarampión en Brasil, 2018 a 2020; OMS, «Sarampión», 27 nov 2026" },
+    { "id": "fiebre", "texto": "Puede dar fiebre o un sarpullido leve unos días después; se quita solo.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, «Vacuna Triple Viral (SRP) y Doble Viral (SR)»" },
+    { "id": "dolor", "texto": "Dolor o enrojecimiento donde se inyecta.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, «Vacuna Triple Viral (SRP) y Doble Viral (SR)»" },
+    { "id": "alergia", "texto": "Muy rara vez, una reacción alérgica grave.", "lado": "riesgo", "tipo": "salud", "fuente": "MedlinePlus, «Vacuna MMR: lo que usted necesita saber»" }
   ],
   "variables": [
     { "id": "vista", "tipo": "estado", "valores": ["agentes", "brote", "balanza"], "inicial": "agentes", "lo_cambia": "las pestañas de arriba" },
@@ -162,13 +162,14 @@
   "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos de Guíame completados", "predicciones acertadas", "errores por tipo", "corridas hasta detener el brote", "tiempo del reto"], "no_se_guarda": "la hipótesis escrita y la conclusión: no se guardan ni se envían" },
   "fuentes": {
     "agentes": [
-      "Secretaría de Salud (México). Esquema Nacional de Vacunación. gob.mx/salud (verificar la página vigente)",
-      "Organización Mundial de la Salud. Nota descriptiva «Sarampión». who.int/es/news-room/fact-sheets (verificar la versión vigente)",
-      "Organización Mundial de la Salud. «Vacunas e inmunización» y «Seguridad de las vacunas». who.int/es (verificar)"
+      "Secretaría de Salud (México). «Vacuna Triple Viral (SRP) y Doble Viral (SR)» y «Línea de Información de vacunas 079». gob.mx/salud",
+      "Organización Mundial de la Salud. Nota descriptiva «Sarampión» (27 nov 2026) y «Las muertes por sarampión se han reducido un 88 %…» (28 nov 2025). who.int/es",
+      "UNICEF. Guía de vacunas. unicef.org/chile",
+      "Organización Panamericana de la Salud. «Economic burden of measles outbreaks» (Brasil, 2018 a 2020). journal.paho.org",
+      "MedlinePlus. «Vacuna (sarampión, paperas y rubéola) MMR: lo que usted necesita saber». medlineplus.gov/spanish"
     ],
     "verificar": [
       "Tamaños de bacterias y virus y límite del microscopio óptico (≈ 0.2 µm): confirmar con un libro de texto de Biología o de Microbiología.",
-      "Cobertura de 95 % con dos dosis para frenar el sarampión, muertes evitadas y efectos adversos de la SRP: confirmar en la nota descriptiva de la OMS y en el Esquema de la Secretaría de Salud vigentes, y citar la fecha.",
       "Eficacia de 97 de cada 100 con que se protege a los vacunados en el modelo: cifra ilustrativa; si se cita, de la OMS.",
       "Las reglas del brote son un modelo simplificado: el umbral que da (≈ 90 %) no es el real."
     ]

@@ -23,7 +23,7 @@
 </main>
 <script type="module">
 // Ejemplo de kit/pieza/mano.js, con la mesa de ../../dinamometro-molde/ (no la cambia). Lo de la mano: la clave "mano", el tacto y conMano().
-//   ?mano=solida: otra mano del catálogo · ?otra=1: una mano registrada aquí mismo, como llegará la del personaje · ?sin=1: la misma pieza sin mano
+//   ?mano=solida: otra mano del catálogo · ?otra=1: una mano registrada aquí mismo, como llegará la del personaje · ?sin=1: la misma pieza sin mano · ?sin_pedir=1: la pieza no pide la azul y sale la holograma
 import { crearPieza } from "../../kit/pieza.js";
 import { conTlahcuilo } from "../../kit/pieza/tlahcuilo.js";
 import { conOllin } from "../../kit/pieza/ollin.js";
@@ -40,7 +40,7 @@ const mano = {
   objetos: { aluminio: { nodo: "cilindro_aluminio", nombre: "el aluminio" }, laton: { nodo: "cilindro_laton", nombre: "el latón" } },
   superficies: [{ id: "platillo", nodo: "balanza_platillo", sube: 0.0032, radio: 0.06, pesa: "masa_platillo_g" }],
   altura: 0.2, ve: [{ de: [-0.1, 0.2736, 0.0125], a: [-0.1, 0.3736, 0.0125], radio: 0.0125, lee: true }],
-  dice: { ocupado: "Ahí ya hay un cilindro.", aqui_no: "Ahí no se puede dejar." }, ...(Q.get("otra") ? { modelo: "prueba" } : {}),
+  dice: { ocupado: "Ahí ya hay un cilindro.", aqui_no: "Ahí no se puede dejar." }, ...(Q.get("otra") ? { modelo: "prueba" } : Q.get("sin_pedir") ? {} : { modelo: "personaje" }),
 };
 const cilindro = (masa_g, material) => ({ material, masa_g, forma: { tipo: "cilindro", radio: 0.0125, alto: 0.0556 }, agarres: [{ id: "costado", en: [0.0005, 0.0315, 0.0048], postura: "puño", desde: [0.9, 0.1, -0.3] }] });
 const tacto = {

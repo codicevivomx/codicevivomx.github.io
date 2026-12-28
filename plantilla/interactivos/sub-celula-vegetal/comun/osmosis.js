@@ -10,10 +10,13 @@
 // Todos los números de abajo son una ESCALA DE PRUEBA (verificar): concentraciones relativas, tiempos para que la
 // plasmólisis se vea en ~10 s, volumen de la gota y lo que bebe un papel.
 
+import osm from "../../kit/ollin/datos/osmosis.json" with { type: "json" };
+import lam from "../../kit/ollin/datos/laminilla.json" with { type: "json" };
+
 export const PARAM = {
   k: 0.09,          // rapidez del agua por la membrana (1/s) — verificar
-  n: 0.5,           // solutos de la vacuola (relativo; cada célula varía ±12 %) — verificar
-  cLlave: 0.05,     // agua de la llave (relativo) — verificar
+  n: osm.cuerpos.cebolla.solutos.valor,   // solutos de la vacuola (relativo; cada célula varía ±12 %): de los datos de Ollin
+  cLlave: lam.liquidos.llave.solutos,     // agua de la llave (relativo): de los datos de Ollin
   cSal: 1.2,        // agua con sal (relativo) — verificar
   vMin: 0.25,       // el protoplasto no se encoge más que esto
   anchoMm: 22,      // cubreobjetos de 22 mm — verificar con el material de la escuela

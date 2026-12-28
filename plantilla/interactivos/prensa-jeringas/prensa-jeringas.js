@@ -476,9 +476,11 @@ function prepararRealces() {
   for (const k of [10, 20, 50]) apuntes[`salida_${k}`] = [marca(B[k], V3(0, 0.04, 0), [0.02, 0.06, 0.02])];
   apuntes.cilindro = [marca(DIN.cil, V3(0, 0.028, 0), [0.026, 0.05, 0.026])];
   apuntes.pinza = [marca(N.soporte_pinza, V3(0, 0, 0.06), [0.02, 0.02, 0.06])];
-  apuntes.ver_chica = [marca(B[5], V3(-0.02, 0.04, -0.018), [0.03, 0.02, 0.004])];
+  // al leer, la flecha llega al sello, que cuelga de su émbolo y se mueve con él: con una marca fija en el barril señalaba la madera de atrás (pasos 9 y 15)
+  const sello = (k) => marca(EM[k], V3(0, 0, 0), [0.008, 0.002, 0.008]);
+  apuntes.ver_chica = [sello(5)];
   apuntes.ver_grande_marca = {};
-  for (const k of [10, 20, 50]) apuntes.ver_grande_marca[k] = marca(B[k], V3(0, 0.025, 0), [0.024, 0.04, 0.024]);
+  for (const k of [10, 20, 50]) apuntes.ver_grande_marca[k] = sello(k);
   apuntes.ver_dinamometro = [marca(DIN.indicador, V3(0, 0.002, 0), [0.02, 0.004, 0.02])];   // la flecha llega al disco por arriba: antes tapaba la escala que hay que leer
 }
 
@@ -1735,6 +1737,7 @@ const GANCHO = window.__prensa = {
     if (que.startsWith("embolo_suelto_")) return EM[+que.slice(14)].localToWorld(V3(0, JER[+que.slice(14)].apoyo / 2, 0));
     if (que === "embolo_chico") return EM[5].localToWorld(V3(0, JER[5].apoyo - 0.002, 0));
     if (que === "embolo_salida") return EM[S()].localToWorld(V3(0, JER[S()].apoyo - 0.002, 0));
+    if (que === "sello_chico" || que === "sello_grande") return EM[que === "sello_chico" ? 5 : S()].localToWorld(V3(0, 0, 0));
     if (que === "carga") return N[PRE + "carga"].localToWorld(V3(0, 0.014, 0));
     if (que === "plato") return N[PRE + "plato"].localToWorld(V3(0.018, 0.002, 0.008));
     if (que === "regla") return N[PRE + "regla"].localToWorld(V3(0, 0.12, 0));

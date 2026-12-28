@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor, leerPNG, brillo } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { medirMotores } from "../../balanza/fuentes/medir-motores.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SITIO = join(AQUI, "..", "..", "..", "interactivos");
@@ -39,7 +40,10 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, +(process.env.TOPE_MS || 2700000));
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);
+// 27 dic: medidas que solo corren si se piden. ANCHO=433|1366|1920 en Guíame; TAM=360|433|1366|1920 cambia la pantalla de los demás grupos (412 si no); GPU=1 usa la tarjeta de video de la PC
+const MAS = /** @type {[number, number, boolean][]} */ (process.env.ANCHO ? [[433, 872, true], [1366, 768, false], [1920, 1080, false]] : []);
+const TAM = /** @type {Record<string, [number, number, boolean]>} */ ({ 360: [360, 800, true], 433: [433, 872, true], 1366: [1366, 768, false], 1920: [1920, 1080, false] })[process.env.TAM || ""] || [412, 915, true];
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -88,6 +92,7 @@ async function foto(archivo) {
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  await medirMotores(evalua, "mechero");
   MOVIL = movil; VP = { w: ancho, h: alto };
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
@@ -97,7 +102,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   if (process.env.FRENO) await cdp("Emulation.setCPUThrottlingRate", { rate: +process.env.FRENO });      // como un celular lento
   await pulso();
 }
-const cel = () => abrir(412, 915, true);
+const cel = () => abrir(...TAM);
 async function puntero(tipo, x, y) {
   if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
   else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
@@ -149,7 +154,7 @@ async function adelantar() { const b = await botonDe("b-adelantar"); if (b) awai
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
 // los Guíame (el del mechero y los de las dos prácticas) se recorren completos, con toques reales, en los tres anchos de
 // celular y en PC (18 dic: 1552 × 762, la pantalla donde a Gato le tronó «Combustión»); ANCHO=412 corre uno solo
-const TAMANOS = [[360, 800, true], [390, 844, true], [412, 915, true], [1552, 762, false]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a);
+const TAMANOS = [[360, 800, true], [390, 844, true], [412, 915, true], [1552, 762, false], ...MAS].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a);
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
 const vista = async (n) => { await evalua(`__mechero.irA("${n}", true)`); await w(900); };
@@ -1638,6 +1643,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
 
 // kit/ajustes.js todavía no acepta «deluxe» (pedido a A en docs/carriles/C.md): el selector funciona, solo no se recuerda
 for (let i; (i = consola.findIndex((c) => /«calidad» no acepta "deluxe"/.test(c))) >= 0;) consola.splice(i, 1);
+await medirMotores(evalua, "mechero");
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));

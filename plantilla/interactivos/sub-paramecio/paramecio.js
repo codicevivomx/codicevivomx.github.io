@@ -21,13 +21,16 @@
 // SIMPLIFICACIÓN (verificar): la metilcelulosa que ya llegó a un lugar se queda ahí aunque después corra otra agua.
 // Claves de las fuentes: docs/sub-simuladores.md.
 
+import osm from "../kit/ollin/datos/osmosis.json" with { type: "json" };
+import lam from "../kit/ollin/datos/laminilla.json" with { type: "json" };
+
 export const PARAM = {
   largo: 240, ancho: 64,        // µm ([PC]: 200–300 lo usual; el ancho sale de las fotos: verificar)
   radioVacuola: 6.5,            // µm ([CV]: 13 µm de diámetro en promedio)
   n: 0.5,                       // solutos de adentro (relativo) — verificar
-  cCharco: 0.2, cDestilada: 0, cSal: 0.38,   // relativos; el agua con sal es «una pizca»: sigue más diluida que el paramecio — verificar
+  cCharco: lam.liquidos.charco.solutos, cDestilada: 0, cSal: 0.38,   // relativos; el charco, de los datos de Ollin; el agua con sal es «una pizca»: sigue más diluida que el paramecio — verificar
   periodoCharco: 8,             // s entre latidos de una vacuola en agua de charco — verificar (la fuente solo dice «varios segundos»)
-  sistole: 0.35,                // s que tarda en vaciarse — verificar
+  sistole: osm.vacuolas.paramecio.sistole_s.valor,   // s que tarda en vaciarse: de los datos de Ollin
   rapidezLibre: 949,            // µm/s en agua sola ([N18]: 948.9 ± 30.0 µm/s, P. caudatum)
   rapidez: 42,                  // µm/s ya frenado con metilcelulosa — verificar
   metilFrena: 0.25,             // con cuánta metilcelulosa (0‥1 del frasco) ya va frenado del todo — verificar

@@ -1,0 +1,199 @@
+/* Kit · LA CAJA COMÚN de los instrumentos, con la interfaz 1.3.1 «Tinta y vidrio» (plantilla/interfaz/, docs/interfaz.md). 27 dic 2026, encargo de Gato.
+   Viste lo que demo.css acomoda: mismo vidrio, un solo botón azul por pantalla, avisos y estados iguales. No mueve ni quita nada: el acomodo nuevo espera a la balanza del motor.
+   Para usarla, en el index.html de la pieza (para quitarla, se quitan estos renglones):
+     <link rel="stylesheet" href="../../interfaz/fundamentos.css"> … cuaderno.css, tlamatini.css … luz.css, kit/caja.css y al final la hoja de la pieza
+     <body class="… ax" data-tema="claro" style="--tema-sombra:#…;--tema-velo:#…">   los dos colores de su tema: docs/interfaz.md, «Claro y oscuro»
+     <div class="o-zona-campo" data-tema="oscuro">                                    en la lectura de cerca, lo que va sobre lo oscuro
+   piezas.css no se enlaza: sus clases (.boton, .aviso, .estado, .sobre) ya las usa demo.css con otra cosa. Aquí van los mismos valores, con los nombres del kit. */
+
+/* 1 · los nombres viejos toman los colores nuevos. A diferencia de puente.css, --anil es tinta: lo usan lo elegido y lo hecho, y el azul es solo del botón que toca */
+body.ax, body.ax [data-tema="oscuro"] {
+  --crema: var(--hoja-2); --papel: var(--hoja); --panel: var(--hoja); --tinta-3: var(--tinta-2); --linea: var(--raya);
+  --anil: var(--tinta); --anil-osc: var(--tinta); --anil-suave: var(--hoja-2); --coral: var(--otra); --coral-osc: var(--otra); --coral-suave: var(--otra-suave);
+  --sombra: var(--v-sombra); --ui: Inter, system-ui, sans-serif;
+}
+body.ax { background: var(--tema-velo); }
+body.ax :is(.escena, .portada) { background: radial-gradient(110% 80% at 50% 42%, var(--hoja) 0%, var(--tema-velo) 78%); }
+body.ax :is(button, summary, input, select, [tabindex]):focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+/* 2 · el vidrio de todo botón: el cuerpo, el borde de luz y el resorte de .sobre. Dentro de una hoja, el mismo borde con el cuerpo lleno.
+   Tlamatini, la predicción y el misterio ya traen los suyos (kit/tlamatini.css) */
+:where(body.ax) :where(.boton, .laminilla-btn, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn) { position: relative; }
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .reto-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) {
+  min-height: var(--toque); min-width: var(--toque); border: 0; border-radius: var(--r-control); color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra);
+  -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); font-weight: var(--peso);
+  transition: scale var(--largo) var(--resorte), background-color var(--rapido), opacity var(--rapido);
+}
+body.ax :is(.pasos, .cajon-panel, .ficha, .conocer-banda, .mandos, .kit-reto-campo, .reto-campo, .o-zona-mandos) :is(.boton:not(.principal), button.secundario, .recorrido button, .cerrar, .pasos-min, .prueba-op, .reto-op, .laminilla, summary):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *),
+body.ax .conocer-banda button.secundario:not(.cerrar) { color: var(--v-tinta); background: var(--v-brillo), var(--v-lleno); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before {
+  content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border: 1.5px solid #0000; border-radius: inherit; pointer-events: none; background: var(--v-luz) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+}
+/* en pantallas de un punto por píxel, 1.5 px se vuelve 1 y la orilla clara se pierde (igual que en luz.css) */
+@media (max-resolution: 1.4dppx) { body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .cerrar, .pasos-min, .pasos-pastilla, .prueba-op, .laminilla):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { border-width: 2px; } }
+body.ax :is(.boton, .laminilla-btn, .sonido-btn, .o-vertodo, .conocer-banda button, .recorrido button, .alternativos > summary, .preparar > summary, .portada summary, .cuaderno-btn, .o-btn, .cerrar, .pasos-min, .prueba-op, .vistas button):not(.maitl-soltar):active { scale: .95 .91; transform: none; transition-duration: .07s; }
+body.ax .aviso-x { width: var(--toque); height: var(--toque); right: 2px; color: var(--tinta); opacity: 1; }
+body.ax .portada summary { display: inline-flex; align-items: center; justify-content: center; padding: 0 var(--s4); text-decoration: none; color: var(--v-tinta); }
+body.ax .laminilla-guia summary { min-height: var(--toque); }
+body.ax :is(.alternativos, .preparar) > summary:not(.o-btn) { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
+body.ax .escena > :is(.alternativos, .preparar) { border-radius: var(--r-control); }
+body.ax :is(.cerrar, .aviso-x, .pasos-min) { font-size: calc(22px * var(--e)); }
+/* lo elegido va en tinta, nunca en azul */
+body.ax :is(.boton, .o-btn)[aria-pressed="true"]:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *), body.ax .acciones .alternativos.alt-mesa[open] > summary { background: var(--tinta); color: var(--tinta-reves); box-shadow: 4px 10px 22px -14px color-mix(in srgb, var(--tema-sombra) 80%, #0000); }
+body.ax :is(.boton, .o-btn)[aria-pressed="true"]:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { display: none; }
+/* apagado: plano, sin luz ni sombra */
+body.ax :is(.boton, .o-btn, .recorrido button):disabled:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { opacity: 1; color: var(--tinta-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 45%, #0000); scale: 1; cursor: default; }
+body.ax :is(.boton, .o-btn, .recorrido button):disabled:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { display: none; }
+/* lo que el paso pide tocar en la interfaz: aro de tinta por fuera, sin tapar el borde de luz */
+body.ax :is(.guiada, .guiado):not([data-tlamatini] *) { outline: 3px solid var(--v-flecha); outline-offset: 3px; }
+body.ax .guiada:not(button, summary, .boton) { box-shadow: none; }
+/* los botones chicos de «Controles alternativos», «Prepárate» y la calidad: huecos de su hoja, del mismo tamaño que los demás */
+body.ax :is(.mandos, .preparar-lista, .nivel-sel) button:not(.boton, .o-btn, .perilla) { min-width: var(--toque); min-height: var(--toque); border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); }
+body.ax :is(.mandos, .preparar-lista, .nivel-sel) button[aria-pressed="true"]:not(.boton, .o-btn, .perilla) { background: var(--tinta); color: var(--tinta-reves); }
+body.ax .b-paso { grid-template-columns: var(--toque) auto var(--toque); border: 0; background: var(--hoja-2); }
+body.ax :is(.t-altura, .m-altura, .m-pesa) { border: 0; background: var(--hoja-2); }
+
+/* la fila de abajo cae a veces sobre la mesa gris o el instrumento: su orilla empieza un poco antes, para que se distinga entera */
+body.ax .acciones { --v-cuerpo: var(--v-denso); --v-luz: linear-gradient(148deg, color-mix(in srgb, var(--tema-sombra) 0%, #0000), color-mix(in srgb, var(--tema-sombra) 14%, #0000) 12%, color-mix(in srgb, var(--tema-sombra) 74%, #0000) 30%, color-mix(in srgb, var(--tema-sombra) 92%, #0000)); }
+
+/* 3 · un solo azul: el botón principal. Si una hoja encima trae el suyo, el de atrás es de vidrio mientras tanto */
+body.ax :is(.boton.principal, .o-barra .boton.principal):not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *) { background: var(--acento); color: var(--acento-tinta); box-shadow: none; font-weight: 700; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *):active { background: var(--acento-hondo); }
+body.ax .boton.principal:not(:is([data-tlamatini], .cv-predice, .kit-bienvenida) *)::before { background: var(--acento-luz) border-box; }
+body.ax:has(.cajon:not([hidden])) #app .acciones .boton.principal,
+body.ax:has(.kit-bienvenida) #app .acciones .boton.principal,
+body.ax:has(.cajon:not([hidden])) #app .o-barra .boton.principal,
+body.ax:has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton.principal:not([hidden])) #app .acciones .boton.principal,
+body.ax:has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton.principal:not([hidden])) #app .o-barra .boton.principal,
+body.ax:has(.kit-reto-campo, .reto-campo:not([hidden])) #app .acciones > .boton.principal { background: var(--v-brillo), var(--v-lleno); color: var(--v-tinta); box-shadow: var(--v-sombra); }
+
+/* 4 · pestañas: el vidrio es del grupo; la elegida, en tinta */
+body.ax .vistas { border: 0; border-radius: calc(18px * var(--e)); background: var(--hoja-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; --vistas-fondo: var(--hoja-2); }
+body.ax .vistas button { min-height: var(--toque); min-width: var(--toque); border-radius: var(--r-control); color: var(--tinta); font-weight: 600; transition: scale var(--largo) var(--resorte), background-color var(--rapido); }
+body.ax .vistas button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); box-shadow: none; font-weight: 700; }
+
+/* 5 · lo que se lee va en una hoja lisa */
+body.ax .escena::after { background: var(--hoja); border-left: 0; box-shadow: -14px 0 28px -22px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
+body.ax :is(.pasos:not(.minimizada), .ficha, .cajon-panel, .conocer-banda, .kit-reto-campo, .reto-campo) { border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tema-sombra) 14%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
+body.ax .cajon { background: #0a0d12b8; }
+body.ax :is(.estado, .pista) { border: 0; border-radius: var(--r-chico); background: var(--v-denso); color: var(--v-tinta-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ax :is(.paso-num, .prueba-num) { color: var(--tinta-2); font-weight: 600; }
+body.ax .pasos-lista li { background: var(--hoja-2); color: var(--tinta-2); }
+body.ax .pasos-lista li[data-estado="actual"] { color: var(--tinta); box-shadow: inset 0 0 0 2.5px var(--tinta); }
+body.ax .pasos-lista li[data-estado="hecho"] { background: var(--tinta); color: var(--tinta-reves); }
+body.ax .pasos-riel { background: var(--hoja-3); }
+body.ax :is(.pasos .cerrar, .cajon-panel > .cerrar, .ficha .cerrar, .pasos-min) { width: var(--toque); height: var(--toque); border-radius: 50%; padding: 0; }
+body.ax .cajon-panel > h2 { min-height: var(--toque); padding-right: calc(var(--toque) + 8px); display: flex; align-items: center; }
+body.ax .laminilla-tarjeta .laminilla:not(.boton) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+body.ax .laminilla[aria-pressed="true"]:not(.boton) { box-shadow: inset 0 0 0 2.5px var(--tinta); }
+body.ax .laminilla[aria-pressed="true"]:not(.boton)::before { display: none; }
+/* la × no toca «Siguiente»: el número va en su renglón y los dos botones debajo */
+body.ax .escena .ficha { padding-right: calc(var(--toque) + 18px); }
+body.ax .ficha .recorrido { gap: 8px; }
+body.ax .ficha .recorrido button:not(.cerrar) { padding: 0 8px; white-space: nowrap; }
+/* el nombre de lo que tocaste: tinta, con su línea */
+body.ax .etiqueta { border: 0; border-radius: var(--r-chico); background: var(--tinta); color: var(--tinta-reves); box-shadow: 0 0 0 2px var(--v-halo); }
+body.ax .etiqueta-linea line { stroke: var(--v-flecha); stroke-width: 2; }
+body.ax .etiqueta-linea circle { fill: var(--v-flecha); stroke: var(--v-halo); }
+
+/* 6 · avisos: una hoja con su figura, nunca una barra negra. El kit usa el mismo aviso para «Guardado» y para «Así no se puede», y desde el CSS no se distinguen:
+   todos llevan la «i» de tinta. El triángulo naranja de «cuidado» espera a que el motor diga cuál es cuál */
+body.ax :is(.escena .aviso, .o-aviso) { min-height: 48px; padding: 10px calc(var(--toque) + 4px) 10px 50px; border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); text-align: left;
+  box-shadow: inset 0 0 0 2px var(--v-flecha), 1px 1px 2px color-mix(in srgb, var(--tema-sombra) 18%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
+body.ax :is(.escena .aviso, .o-aviso)::before { content: ""; position: absolute; left: 11px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%;
+  background: var(--v-flecha) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.8%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M12 11v7M12 6v.1%22/%3E%3C/svg%3E") center / 22px no-repeat; }
+/* una respuesta: la que es, verde y con palomita; la que no, a rayas. Nunca rojo */
+body.ax .prueba-op:not(.boton) { position: relative; border-radius: var(--r-chico); }
+body.ax .cajon-panel .prueba-op[data-estado="bien"]:not(.boton) { background: var(--bien-suave); color: var(--tinta); box-shadow: inset 0 0 0 2.5px var(--bien); }
+body.ax .cajon-panel .prueba-op[data-estado="mal"]:not(.boton) { background: var(--otra-suave); color: var(--tinta); box-shadow: none; outline: 2.5px dashed var(--otra); outline-offset: -2.5px; }
+body.ax .cajon-panel .prueba-op[data-estado]:not(.boton)::before { display: none; }
+body.ax .prueba-op[data-estado="bien"]::after { content: "✓"; float: right; margin-left: 10px; font-weight: 800; color: var(--bien); }
+
+/* 7 · las flechas de la guía: tinta con halo, como las de los ayudantes */
+body.ax :is(.kit-senal, .flecha) path, body.ax .flecha .anillo { stroke: var(--v-flecha); filter: none; }
+body.ax :is(.kit-senal, .flecha) svg { filter: drop-shadow(0 0 1.5px var(--v-halo)) drop-shadow(0 0 1.5px var(--v-halo)) drop-shadow(0 0 1.5px var(--v-halo)); }
+
+/* 8 · la lectura de cerca: lo oscuro, frío; sus botones, de vidrio oscuro; los mandos, una hoja */
+body.ax .ocular { background: radial-gradient(90% 60% at 50% 30%, #18202c 0%, #0b0f16 72%); color: #eef3fa; }
+body.ax .velo { background: #000; }      /* luz.css usa .velo para otra cosa; aquí es lo negro del ocular */
+body.ax #app .o-fila .o-btn { min-height: var(--toque); }
+body.ax .e-lupa button { width: var(--toque); height: var(--toque); }
+body.ax .campo { box-shadow: 0 0 0 8px #1c2430, 0 0 0 9px #36414f, 0 24px 60px rgba(0, 0, 0, .6); }
+body.ax .o-zona-mandos { border-radius: var(--r-tarjeta); background: var(--hoja); }
+body.ax .o-zona-mandos .guia-texto { border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.ax #app:has(#ocular:not([hidden])) .sonido-btn { --v-cuerpo: rgb(15 19 27 / .78); --v-luz: linear-gradient(155deg, #ffffffd9, #ffffff40 26%, #ffffff14 54%, #ffffff4d 82%, #ffffff9e); --v-brillo: linear-gradient(#ffffff24, #fff0 46%);
+  background: var(--v-brillo), var(--v-cuerpo); color: #fff; box-shadow: 0 1px 2px #0005, 0 14px 34px -14px #000c; }
+body.ax .mandos { border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tema-sombra) 14%, #0000), 7px 13px 24px -11px color-mix(in srgb, var(--tema-sombra) 60%, #0000); }
+body.ax .mandos :is(.ocular-nota, .control, .perilla-valor, .alt-nota) { color: var(--tinta-2); }
+body.ax .mandos .perilla { color: var(--tinta); }
+body.ax .mandos .perilla .cuerpo { fill: var(--hoja-3); stroke: var(--borde); }
+body.ax .mandos .perilla :is(.marca, .moleteado) { stroke: var(--borde); }
+body.ax .mandos .perilla .indice { stroke: var(--tinta); }
+body.ax .mandos .perilla .centro { fill: var(--hoja); }
+body.ax .mandos .perilla[data-prendida="true"] .centro { fill: var(--tinta); }
+
+body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
+
+/* 9 · medidas de la interfaz: 48 px de toque y 8 entre botones. Los lugares son los de demo.css, corridos solo lo que creció cada botón */
+@media (max-width: 599px) {
+  body.ax .vistas { top: max(calc(var(--arriba) + 124px), calc(var(--barra-abajo, 0px) + 6px)); }
+  body.ax .escena:has(#pasos[hidden]) > :is(.alternativos, .preparar) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 72px)); }
+  body.ax #app .pasos:not([data-lado="abajo"], .minimizada) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 72px)); }
+  /* «–» y «×» ocupan su esquina y el texto les da la vuelta: así la tarjeta no crece y deja ver lo que pide tocar */
+  body.ax .pasos:not(.minimizada) { padding-right: 12px; }
+  body.ax .pasos:not(.minimizada)::before { content: ""; float: right; width: 104px; height: 46px; }
+  body.ax #app .pasos:not(.minimizada) :is(.pasos-barra, .paso-acciones, .pasos-lista) { width: 100%; }
+  body.ax #app .pasos .paso-acciones .boton { padding-inline: 12px; }
+  body.ax .pasos-min { right: 60px; }
+  /* con una pregunta en la tarjeta, el aviso necesita ese lugar: sin él tapaba las respuestas. «Controles alternativos» regresa en cuanto el aviso se va */
+  body.ax .escena:has(.aviso:not([hidden])):has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton) > .alternativos { display: none; }
+  /* el kit le busca lugar una sola vez, con la tarjeta anterior: cuando llegan las respuestas, el aviso se pasa al hueco que dejó ese botón */
+  body.ax:not(.mechero, .prensa) .escena:has(#pasos:not([hidden]) .paso-acciones:not([hidden]) .boton) > .aviso { top: auto !important; bottom: calc(var(--abajo) + 142px) !important; }
+  body.ax .escena:not(:has(.mini)) .estado { padding: 6px 8px; }
+  body.ax .escena:not(:has(.mini)) .barra { right: 60px; }      /* sin el ocular chico arriba, el título y el estado caben en un renglón */
+  body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
+  body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
+  body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
+  body.ax .acciones .alt-mesa > summary { padding: 4px; }      /* en la fila de abajo: con más orilla, a 433 se partía «Controles alternativos» */
+  body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
+  body.ax .escena .aviso { max-height: none; }
+  body.ax.mechero .escena .aviso { top: calc(var(--arriba) + 57px) !important; }      /* su hoja lo fija arriba, para que no tape el mechero: aquí, sin tocar «Ajustes» */
+  body.ax .pasos-barra { min-height: var(--toque); margin-bottom: -8px; }      /* se toca en 48 px, pero no hace más alta la tarjeta: con 8 px menos de mesa, la cámara de la balanza se alejaba y no se podía guardar */
+}
+/* seis pestañas a 360: caben las cinco que se ven */
+@media (max-width: 380px) { body.ax .vistas { gap: 2px; } body.ax .vistas:has(> button:nth-child(6)) button { padding: 0 5px; } }
+@media (min-aspect-ratio: 1/1) {
+  body.ax .pasos { padding-right: 70px; }
+  body.ax .escena .zona-conocer { top: 194px; }
+  body.ax #app:has(.laminilla-btn) .pasos { top: max(166px, calc(var(--barra-abajo, 0px) + 10px)); }
+  body.ax .escena:has(#pasos[hidden]) > .alternativos, body.ax .escena:has(#pasos) > .t-alternativos, body.ax.prensa .escena:has(#pasos) > .alternativos { top: 194px; bottom: auto; }      /* con Guíame, mechero y separación lo bajan ellos */
+  body.ax .escena > .alternativos { right: 20px; }
+  body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 250px; }
+  body.ax .escena .ficha { max-height: calc(100vh - 410px); }
+  body.ax .ficha .recorrido { grid-template-columns: 1fr 1fr; }
+  body.ax .ficha .rec-num { grid-column: 1 / -1; order: -1; min-height: 32px; text-align: left; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { body.ax .escena .aviso { right: 662px; } }
+/* proyector: todo crece 1.65, también lo que se toca */
+@media (min-width: 1600px) {
+  body.ax .acciones { gap: 13px; }
+  body.ax .escena .zona-conocer, body.ax .escena:has(#pasos[hidden]) > .alternativos, body.ax .escena:has(#pasos) > .t-alternativos, body.ax.prensa .escena:has(#pasos) > .alternativos { top: 292px; }
+  body.ax:not(.prensa) .escena:has(#pasos:not([hidden])) > .m-alternativos { bottom: 206px; }
+  body.ax .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 376px; }
+  body.ax .escena .ficha { max-height: calc(100vh - 480px); }
+  body.ax .cajon-panel.bajado::before { height: 96px; margin-bottom: -78px; }
+  body.ax .sonido-btn { height: var(--toque); }
+  body.ax .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos) .cv-porque { margin-top: 93px; }
+  body.ax .pasos { padding-right: 104px; }
+  body.ax #app:has(.laminilla-btn) .pasos { top: max(214px, calc(var(--barra-abajo, 0px) + 13px)); }
+  body.ax :is(.conocer-banda, .prueba-botones, .prueba-cuerpo, .prueba-ops, .cajon-lista, .o-fila, .o-fila:has(#o-verfoto:not([hidden])), .ficha .recorrido, .o-zona-mandos) { gap: 13.5px; }
+  body.ax .escena > .preparar { left: 14px; }
+  body.ax .barra-fila { gap: 13.5px; } body.ax .sonido-btn { right: 670px; }
+  body.ax .escena .ficha { padding-right: calc(var(--toque) + 26px); }
+  body.ax #app:has(#ocular:not([hidden])) .sonido-btn { left: 14px; top: 14px; }
+  body.ax :is(.escena .aviso, .o-aviso) { min-height: 80px; padding-left: 76px; }
+  body.ax :is(.escena .aviso, .o-aviso)::before { left: 16px; width: 46px; height: 46px; margin-top: -23px; background-size: 30px; }
+  body.ax .escena .aviso { right: 850px; }
+}

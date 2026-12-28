@@ -47,6 +47,12 @@
 .boton.poner { width: 100%; margin-top: var(--s2); box-shadow: inset 0 0 0 2px var(--tinta); }
 #b-otro-grupo { width: 100%; margin: var(--s2) 0; background: none; } .aparte h3 { margin: 0; }
 
+/* cel angosto: «Se reproduzca como sea» no cabía junto a su letrero */
+@media (max-width: 399px) {
+  .criterio label + label { grid-template-columns: minmax(0, 1fr); gap: calc(4px * var(--e)); }
+  .criterio select { padding: 0 calc(26px * var(--e)) 0 calc(8px * var(--e)); background-position: right calc(4px * var(--e)) center; letter-spacing: -.025em; }
+}
+
 /* 3 · árbol */
 #v-arbol > .pestanas { --hueco: var(--hoja-3); margin-bottom: var(--s2); } #v-arbol > .pestanas .pestana { flex: 1 1 0; }
 .bosque { display: grid; gap: calc(6px * var(--e)); }
@@ -64,7 +70,7 @@
 @media (min-aspect-ratio: 1/1) {
   .rejilla { grid-template-columns: repeat(auto-fill, minmax(calc(150px * var(--e)), 1fr)); }
   .ficha-org:not([hidden]) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s3) var(--s5); } .fo-cabeza, .ficha-org > .foto-credito { grid-column: 1 / -1; }
-  .charolas { grid-template-columns: repeat(auto-fill, minmax(calc(290px * var(--e)), 1fr)); align-items: start; }
+  .charolas { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(360px * var(--e))), 1fr)); align-items: start; }   /* con 290 «Diatomea» se partía y los criterios salían cortados */
 }
 
 /* el círculo de la opción elegida engordaba hacia afuera y empujaba el texto (pedido a F) */

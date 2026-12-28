@@ -892,6 +892,9 @@
         "id": "crisol_caliente",
         "nombre": "Crisol recién calentado",
         "masa_g": 32.5,
+        "area_aire_cm2": 55,
+        "area_supuesto": true,
+        "area_nota": "Supuesto, sin fuente: superficie del crisol del modelo, por dentro y por fuera. Ollin la usa para enfriarlo. No se le muestra al alumno.",
         "caliente": true,
         "fuente": "valor de ejemplo",
         "verificar": true

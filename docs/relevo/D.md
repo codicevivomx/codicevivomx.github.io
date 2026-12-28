@@ -3,7 +3,7 @@
 Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no hace falta leerlo.
 
 ## Dónde
-- **Rama:** `integracion/ronda-4`, la única a la que sube D. Lo último que se unió: siete ramas el 27 dic (abajo).
+- **Rama:** `integracion/ronda-4`, la única a la que sube D. Lo último que se unió: la tercera tanda del 27 dic (abajo).
 - **Carpeta:** `%LOCALAPPDATA%\Temp\claude\s\973568055865\scratchpad\antes`, sin rama puesta y con node_modules. Si ya no está: `git worktree add --detach <carpeta nueva> origin/integracion/ronda-4` y `npm ci`.
 - No se trabaja en `biblioteca-infografias` ni en carpetas de otros chats. Las otras carpetas de D en ese scratchpad son copias viejas: lo útil ya está en ronda-4. No se borran sin permiso.
 
@@ -35,8 +35,28 @@ Nada a medio unir.
 - **Pruebas de E, unidas (`d0e5c786`, 27 dic):** `probar-por-que` ya acepta el botón en cualquiera de las dos orillas, y `probar-mide` espera a que la hoja llegue al cuaderno.
 - **Guardar, en el molde (27 dic):** «Guardando…» y solo «Guardado» cuando la hoja llegó al cuaderno; si falla, lo dice y queda «Volver a guardar» (`kit/pieza/practica.js`; `docs/molde.md`). En la probeta lo hace E. Pruebas: `probar-practica.mjs` y `probar-guardar-molde.mjs`.
 - **Visto en Chrome ya junto (27 dic):** ejemplo de la balanza (360, 433, 1366, 1920 y a 6 cuadros por segundo), mano, aguja a 433, balanza (arranque, toques y física), célula a 390 y en proyector, probeta a 433, mesas de Maitl y «¿Por qué?».
-- **Fallas que ya estaban y siguen:** estereoscopio, Guíame a 360 × 800 y 390 × 844: «Seguir» queda fuera de la pantalla en los oculares (lo dice `069c5287`). Mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
-- **No unir:** `arreglo/letra-proyector` ni `arreglo/fallas-conocidas`.
+- **Falla que ya estaba y sigue:** mesa «agarres» de Maitl: falla si antes se abrió otra mesa en el mismo Chrome; sola pasa, y con el código viejo pasa lo mismo.
+- **Tercera tanda, unida la noche del 27 dic con el sí de Gato (`0bfa04f5`):** `766b29b4` pruebas-e · `896afabb` letra-proyector · `93f21104` probeta-guardando · `9402f77a` estereoscopio-celular · `a01beeb9` clasifica-mouse · `056f6243` balanza-dos-avisos. Sin choques.
+- **Tabla de piezas:** `npm run panel:piezas` lee el código y escribe `docs/panel-piezas.md`; con `-- --revisar` falla si ya no está al día. Los motores salen de `revisar-motores.mjs --json`.
+- **Pedidos de G al molde, sin hacer (no estaban en el encargo de esa noche; los decide Gato):**
+  1. «La aguja, de cerca» (`kit/pieza/balanza.js`): en celular el rótulo sale a la izquierda y tapa el vaso donde cae la sal. Debe ir arriba o abajo del círculo si a la izquierda no hay lugar. Es el único que le estorba.
+  2. `conTlahcuilo`: decir en los datos qué nodos no se juntan (el agua del vaso).
+  3. `conMarca`: la flecha «distancia» en escalas acostadas.
+  4. `conBalanza`: aceptar más de una `vista`.
+  5. `conMano`: por dónde se toma y a qué altura viaja cada objeto, quitar la sombra y la línea de Maitl, y un conector para `kit/escribe.js`.
+  6. Los que llegaron después están en `historia/estilos-3d`, `docs/propuestas/practica-con-el-molde.md`, «Registro de la fábrica».
+- **Visto en Chrome ya junto (`0bfa04f5`):** estereoscopio Guíame en cinco tamaños de celular, clasifica (arranque, grupos y errores), probeta a 433, balanza (arranque, errores y prueba), célula en proyector, y la letra del kit a 1920 en diez piezas y a 360 en cuatro. Todo en verde.
+- **Unión del 27 dic por la tarde (Gato la aprobó).** Entraron, cada una en su commit: `arreglo/quimica-noche` (`627c404a`), `arreglo/vivo-noche` (`82743364`), `arreglo/medir-noche` (`15365000`), `arreglo/microscopio-360` (`29c5f4a4`), `arreglo/prensa-noche` (`270a8b77`), `interfaz/caja-comun` (`3a44b22b`) y `motores/mano-personaje` (`d00b7fb7`) con su arreglo. No entraron `piezas/la-sal`, el motor gráfico nuevo ni `diseno/muestra`.
+  - **Mano azul:** sale solo donde la pieza dice `"modelo": "personaje"` dentro de `"mano"`; sin eso, la holograma. Hoy solo la pide `maitl/ejemplos/mano-molde.html`.
+  - **El arreglo de la mano, corregido:** tal como venía, también cambiaba el puño: los dedos se metían 5 mm en el cilindro y el brazo entraba de lado. Ahora el «desde» del agarre vale para todo menos el puño. El agarre del mango no se ha visto aquí: lo usa la sal.
+  - **Caja común, corregida:** a 412 y 433 px se partía «Controles alternativos» en estereoscopio y microscopio (una regla en `kit/caja.css`).
+  - `probar-ollin.mjs`: la lista de B sin `balanza/mesa.js`; quedan 4 pendientes.
+- **Rama `prueba/todo-junto` (`e9af9acd`): de ahí solo falta la sal, que no pasa sin el sí de Gato.** Trae ronda-4, `motores/mano-personaje` (`d00b7fb7`) `piezas/la-sal` (`05881062`) e `interfaz/caja-comun` (`3a44b22b`, sumada a las 09:27 con el EN VERDE de E). 12 revisiones en verde; en Chrome, mano, ejemplo de la balanza a 433 y la sal completa a 433 y 360.
+  - **Falla que solo se ve ahí:** en la sal, la mano azul no pinza la cucharadita ni la varilla y tapa el vaso. Las pruebas no lo notan. Causa probable, según A y sin comprobar: a la azul solo se le midió el agarre «cilindro», y la sal pide «pellizco». Salida reversible, sin probar: `"modelo": "holograma"` dentro de `"mano"` en los datos de la sal.
+  - **Caja común, ya junta:** `captura-caja` en las ocho piezas a 360, 1366 y 1920: 198 pantallas bien. Guíame del estereoscopio en cinco tamaños de celular: bien. No jugué prácticas completas con ella; E jugó cinco a 360.
+  - **Letra que no crece en proyector:** en el microscopio, los botones de calidad (13 px) y su aviso (12 px) son fijos. Ya estaba en ronda-4, no viene de la caja. `panel-piezas.mjs` no lo ve: solo mira las reglas desde 1600 px. Falta enseñarle también la letra fija de fuera.
+- **Guardado con dos textos:** al fallar, el molde dice «Tu hoja no se guardó» y «Volver a guardar»; la probeta, «La hoja no se guardó» y «Guardar en mi cuaderno».
+- **No unir:** `arreglo/fallas-conocidas`.
 - No editar `docs/estandar-instrumentos.md` (lo divide B) ni el bloque de proyector de `kit/demo.css`: E trae ronda-4 y lo resuelve en su rama.
 
 ## Qué se probó, ya todo junto (PC, Chrome con turno, 26 dic)
@@ -48,7 +68,7 @@ Nada a medio unir.
 
 **Sin ver ya junto:** celular real, Safari, sonido con oído, deluxe a 360 y su costo en un celular lento, Deluxe elegido desde Ajustes, prácticas completas de mechero y estereoscopio con el blanco frío, y computadora y proyector (salvo la sal). Gato no ha jugado la balanza y la probeta ya unidas.
 
-**Siguiente paso exacto:** G arma «La sal que ya no se ve» con esto. Lo que le falte al molde lo pide aquí.
+**Siguiente paso exacto:** esperar el encargo de Gato sobre `piezas/la-sal`. Al unirla, pedir ahí la mano azul y ver el agarre del mango.
 
 ## Después de abrir, en este orden
 - Pestañas del kit: «Ver todo» y la tocada se ven elegidas a la vez; solo una. Guíame trae letra de 11 px.

@@ -738,7 +738,7 @@ async function elegirPractica(id) {
 // Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
 // después el alumno gira como quiera) y la flecha cae sobre esa pieza (la caja o el cerillo, no los dos)
 const VISTA_PASO = { manguera: "manguera", aire: "collarin", sacar: "raspar", cerillo: "raspar", boca: "completa", gas: "gas", azul: "completa",
-  caliente: "flama", apagar: "gas", enfriar: "completa", cerrar: "collarin",
+  predice_parte_caliente: "flama", caliente: "flama", compara_parte_caliente: "flama", apagar: "gas", enfriar: "completa", cerrar: "collarin",
   // prácticas 2 y 3: cerrar la llave, de cerca (en la vista de la práctica la palanca queda en la orilla y la flecha no cabe)
   c_amarilla: "collarin", c_apagar: "llave", t_apagar: "llave" };
 let encuadreDe = "";
@@ -750,7 +750,8 @@ function encuadrarPaso() {
   if (gesto) return;      // 16 dic: con algo en la mano la cámara no se mueve (el tubo se salía de la flama); encuadra al soltar
   encuadreDe = clave;
   const v = guiaActual && (otra || VISTA_PASO[guiaActual.id] || (PR?.id ? "completa" : null));
-  if (v && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
+  // la flama se vuelve a encuadrar en cada paso: la tarjeta de la pregunta es más alta y a 360 la tapaba (27 dic)
+  if (v && !REC.activo && (v !== vistaNormal || orbitado || v === "flama")) irA(v);
 }
 function mallasFlecha(g) {
   const pr = PR?.id && PR.flecha(g.id); if (pr) return pr;    // prácticas: a lo que la mano agarra (aros, mango, fondo del tubo)

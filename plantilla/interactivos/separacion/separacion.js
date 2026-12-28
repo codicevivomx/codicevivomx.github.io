@@ -34,7 +34,7 @@ import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente 
 import { conOrilla, orillaDe } from "./orilla.js";
 import { conTintaLimpia } from "./tinta-deluxe.js";
 import { indiceSustancias } from "../kit/mezcla.js";
-import { crearMesa, CAPSULA_G } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
+import { crearMesa } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -115,7 +115,7 @@ const E = { ...MECHERO0, ...INICIAL };
 let S = {}, MESA = null, cA = null, cP = null, cB = null, cC = null;      // MESA: el mundo de Ollin; contenidos: vaso de la mezcla, papel, vaso del filtrado, cápsula
 function nuevosContenidos() {
   if (MESA) return MESA.vaciar();                    // los líquidos (kit/liquido.js) guardan su contenido: es la misma mesa, vacía
-  MESA = crearMesa(S); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
+  MESA = crearMesa(S, L.datos.ollin); ({ A: cA, P: cP, B: cB, C: cC } = MESA.c);
 }
 const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0);   // como quemador.js: sin gas los primeros LLAVE_0 grados
 // el agua que se queda en la arena mojada del papel (no gotea)
@@ -125,7 +125,7 @@ const nivelPapel = () => (cP?.volumen || 0) + (cP?.solidos.arena || 0) / ARENA_G
 const retenido = () => (cP?.solidos.arena ? Math.min(RETIENE_ML, cP.solidos.arena * 0.4) : 0);
 function carga() {
   if (E.en_platillo === "papel_sal" || E.en_platillo === "papel_arena") return E.papel_g;      // el papel ya está tarado
-  if (E.en_platillo === "la_capsula") return MESA ? MESA.masaCapsula() : CAPSULA_G;
+  if (E.en_platillo === "la_capsula") return MESA ? MESA.masaCapsula() : 0;
   return 0;
 }
 let CERILLO = null;
@@ -221,6 +221,7 @@ function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
+  if (n === "brazos" && camara.aspect >= 1) { tt.add(V3(-0.068, 0.02, -0.03)); return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(0.14)), t: tt }; }      // en PC y proyector la tarjeta de Guíame tapaba el platillo (27 dic)
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); camara.updateMatrixWorld(); }   // al día antes del siguiente dibujo: aPantalla() y el dedo la leen
@@ -1052,7 +1053,7 @@ function empezarDe(arr) {
   }
   pz.charco.visible = false;
   CERILLO?.reiniciar(); MQ?.reiniciar(E); sincronizarMechero();
-  ERRORES?.reiniciar(); PQ?.limpiar();
+  ERRORES?.reiniciar(); PQ?.limpiar(); limpiarAvisos();      // el aviso del intento anterior no se queda: tapaba el agitador y su × se comía el toque (27 dic)
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 function prepararKit() {
@@ -1887,7 +1888,8 @@ function cuadro(t) {
   if (MQ) { if (MQ.paso(dt)) sucio = true; if (GIROS.paso(dt)) sucio = true; sincronizarMechero(); }
   if (L && fisica(dt, t)) sucio = true;      // la balanza, la piseta y el filtro no esperan a que cargue el mechero (antes iba dentro de «if (MQ)»)
   if (MQ) {
-    if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
+    // esperar mirando cómo se evapora no es dejarlo solo: Guíame lo pide («Espera sin irte») y antes el aviso regañaba (27 dic); salir de la página sí cuenta
+    if (E.encendido && !(E.capsula === "tripie" && (cC?.volumen || 0) > 0.05)) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
   }
   if (MQ && CERILLO.paso(dt)) sucio = true;
   if (CERILLO.pasoChispa(dt)) sucio = true;

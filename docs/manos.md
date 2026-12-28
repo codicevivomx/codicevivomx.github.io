@@ -29,6 +29,22 @@ La mano que se ve vive en `plantilla/interactivos/kit/manos.js`. Qué modelo usa
 
 Si el modelo no carga, sale la mano de siempre y la consola dice por qué.
 
+## La mano de las prácticas: la de los personajes, en azul (27 dic)
+
+Gato la aprobó el 27 dic. Sale **solo donde una pieza la pide**, con `"modelo": "personaje"` dentro de `"mano"` (`kit/pieza/mano.js`); sin eso sale la holograma. Hoy solo la pide el ejemplo `maitl/ejemplos/mano-molde.html`.
+
+| Qué | Dónde |
+|---|---|
+| Forma y pintura (estilo `azul`) | `manos/personaje.js` |
+| El brazo sale siempre de abajo de la pantalla y la mano se acomoda a lo que toma | `kit/pieza/mano-personaje.js` |
+| Qué partes se aclaran | `kit/mano-zonas.js`: solo lo que tapa la escala, el lugar a donde va, lo que lleva y el dedo; tres a lo más |
+| Elegir Azul u Holograma | Ajustes → Mano y sonido → Mano. En las pruebas, `?mano=personaje` o `?mano=holograma` |
+
+Se aclara completa solo si el paso es de leer (`"lee": true`) o si tapa casi todo. `?sin_zonas` la aclara completa siempre, para comparar lo que cuesta.
+
+La postura «cilindro» sale de la del puño, con los dedos más abiertos (`DERIVA` en `manos/personaje.js`), y está medida para un cilindro de 25 mm.
+**Falta:** para algo mucho más grueso o más delgado hay que medir otra.
+
 ## Qué dice cada campo
 
 | Campo | Qué es |

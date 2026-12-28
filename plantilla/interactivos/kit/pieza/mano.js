@@ -11,7 +11,10 @@
 //             "ve": [{ "de": [x, y, z], "a": [x, y, z], "radio": 0.01, "lee": true }],      lo que se lee: si la mano lo tapa, se hace transparente.
 //                                                     También { "nodo": "x_aguja", "radio": 0.01 }, que se mueve con el modelo
 //             "dice": { "ocupado": "Ahí ya hay algo." },      qué se avisa si no se puede (los motivos de kit/maitl-nucleo.js)
-//             "modelo": "personaje" }                 otra mano registrada; sin él, la de kit/datos/manos.json. ?mano=<id> manda en las pruebas
+//             "modelo": "solida" }                    otra mano registrada; sin él, la holograma. ?mano=<id> manda en las pruebas
+//             "modelo": "personaje"                   la de los personajes, en azul: sale SOLO donde la pieza la pide así (Gato, 27 dic). Ahí Ajustes deja cambiarla por la holograma
+// La de los personajes (kit/pieza/mano-personaje.js) solo aclara lo que estorba: lo que se lee («ve»), su lugar, lo que lleva y lo que queda bajo el dedo.
+// Se aclara completa si el paso es de leer («lee») o si tapa casi todo.
 // Un paso puede decir "toma": ["aluminio"] (solo eso se toma; [] nada) y "ve": […] en lugar del general. Con "lleva" (kit/pieza/lleva.js) y sin
 // «toma», solo se toma lo que se lleva.
 // Otra mano, sin tocar el catálogo:  conMano(tacto, { manos: { personaje: { url, aspecto, posturas, … } }, vestir })      (docs/manos.md)
@@ -21,10 +24,12 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { alCambiar, leer as leerAjuste } from "../ajustes.js";
 import { proteger } from "../aviso-error.js";
 import { crearMano } from "../maitl.js";
 import { crearManos, manoElegida, registrarMano, seguirMaitl } from "../manos.js";
 import { leerTacto } from "../tacto.js";
+import { crearManoPersonaje, MANO_PERSONAJE } from "./mano-personaje.js";
 
 const REPOSO_MS = 8000, GOLPE = 1.5, PASO_M = 0.01, CUADRO_S = 1 / 60, RADIO_M = 0.02;      // quieta en la mano ese rato, ya no se dibuja · m/s que ya son fuerza 1 · lo que avanza una flecha del teclado · un cuadro
 const CSS = `
@@ -47,13 +52,14 @@ html[data-alto-contraste="si"] .pz-mano-suelta:not([data-lista]) { background: #
 export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** @type {any} */ P) => {
   const D = P.datos.mano; if (!D) return null;
   const T = leerTacto(datosTacto), IDS = Object.keys(D.objetos || {}), problemas = /** @type {string[]} */ ([]);
-  for (const [id, m] of Object.entries(manos)) registrarMano(id, m);
-  const pedida = new URLSearchParams(location.search).get("mano"), elegida = manoElegida(), modelo = pedida === elegida ? elegida : D.modelo || elegida;
+  registrarMano("personaje", MANO_PERSONAJE); for (const [id, m] of Object.entries(manos)) registrarMano(id, m);
+  const pedida = new URLSearchParams(location.search).get("mano"), elegida = manoElegida(), elige = pedida !== elegida && D.modelo === "personaje", fija = pedida === elegida ? elegida : elige ? null : D.modelo || "holograma", cual = () => fija || leerAjuste("mano");
+  let modelo = cual(); if (elige) document.documentElement.dataset.manos = "elige";      // Ajustes enseña el renglón «Mano» solo donde cambia algo
   const TL = () => P.motores.Tlahcuilo, paso = () => P.motores.Tlamatini?.v || {}, nodo = (/** @type {string} */ n) => TL().TLA.nodos[n], v3 = new THREE.Vector3();
   // la cámara es de Tlahcuilo: Maitl mira con una copia. Su «zoom» dice cuánto mide de verdad un pixel, porque el molde encuadra en un hueco de la pantalla
   const ojos = new THREE.PerspectiveCamera(), sinGirar = { target: new THREE.Vector3(), dispatchEvent() {} };
   const mirar = () => { const c = TL().camara; ojos.copy(c, false); ojos.zoom = c.projectionMatrix.elements[5] * Math.tan(c.fov * Math.PI / 360); };
-  /** @type {any} */ let M = null, MANO = null, seguir = null, suelta = null, listo = null, par = null;
+  /** @type {any} */ let M = null, MANO = null, YO = null, seguir = null, lienzo = null, suelta = null, listo = null, par = null;
   let abierta = false, reposo = 0, antes = "", lleva = "", cuadros = 0, ensayada = false;
   const donde = new THREE.Vector3();      // dónde estaba lo que lleva, en el cuadro anterior
   const CASA = /** @type {Record<string, any>} */ ({}), dedos = new Map(), TECLAS = /** @type {HTMLButtonElement[]} */ ([]);
@@ -75,7 +81,7 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     for (const id of IDS) { if (!T.objetos[id]) problemas.push(`«${id}» no está en tacto.json`); if (!nodo(D.objetos[id].nodo)) problemas.push(`el modelo no tiene «${D.objetos[id].nodo}»`); if ((P.datos.cuerpo?.mueve || []).some((/** @type {any} */ m) => m.nodo === D.objetos[id].nodo)) problemas.push(`«${id}» también está en cuerpo.mueve: lo moverían dos`); }
     for (const q of [...(D.superficies || []), ...(D.ve || [])]) if (q.nodo && !nodo(q.nodo)) problemas.push(`el modelo no tiene «${q.nodo}»`);
     if (problemas.length || !IDS.length) return;
-    const lienzo = P.$("lienzo").querySelector("canvas"), caja = document.createElement("div"), mudo = document.createElement("button"), botones = P.$("botones");
+    lienzo = P.$("lienzo").querySelector("canvas"); const caja = document.createElement("div"), mudo = document.createElement("button"), botones = P.$("botones");
     if (!document.getElementById("pz-mano-css")) { const s = document.createElement("style"); s.id = "pz-mano-css"; s.textContent = CSS; document.head.append(s); }
     caja.className = "pz-mano"; P.$("lienzo").after(caja);
     suelta = document.createElement("button"); suelta.type = "button"; suelta.id = "soltar"; suelta.className = "pz-mano-suelta"; suelta.textContent = "Soltar"; suelta.dataset.vacia = ""; if (botones) botones.prepend(suelta); else caja.append(suelta);
@@ -84,7 +90,6 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     for (const id of IDS) { const b = document.createElement("button"); b.type = "button"; b.className = "pz-mano-toma"; b.textContent = `Tomar ${D.objetos[id].nombre || id}`; b.addEventListener("click", () => { if (M.tomar(id)) { pintarBoton(); suelta.focus(); } }); caja.append(b); TECLAS.push(b); }
     suelta.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => { const d = /** @type {Record<string, number[]>} */ ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] })[e.key], m = M.nucleo.mano; if (!d || !m) return; e.preventDefault(); M.llevar(m.tx + d[0] * PASO_M, m.tz + d[1] * PASO_M); });
 
-    MANO = crearManos({ escena: TL().escena, renderer: { domElement: lienzo }, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), calidad: TL().CAL.nivel, modelo, vestir });
     // antes que Maitl: el dedo que mueve no queda tapado por la mano, y con dos se acerca la vista (kit/pieza/lupa.js) sin soltar nada
     const medio = () => { const [a, b] = [...dedos.values()], r = lienzo.getBoundingClientRect(); return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
     addEventListener("pointerdown", (e) => { if (e.target !== lienzo || !M.sostiene()) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); par = dedos.size === 2 && TL().LUPA ? { ...medio(), de: { ...TL().LUPA.L } } : null; MANO.dedo(e.clientX, e.clientY); }, true);
@@ -102,14 +107,28 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
     });
     // Maitl también suelta con dos toques; aquí solo con el botón
     const N = M.nucleo, deja = N.soltar; N.soltar = () => (abierta ? deja() : false);
-    MANO.hayQueVer(loQueSeLee, ojos); seguir = seguirMaitl(MANO, M, ojos);
+    ponerMano(); if (!fija) alCambiar(proteger(() => { if (modelo === cual()) return; modelo = cual(); ponerMano(); MANO.cargar(); TL().pedir(); }, "cambiar de mano"), "mano");
+  }
+  /** la mano que se ve; al elegir otra en Ajustes, la nueva toma lo que se llevaba */
+  function ponerMano() {
+    if (MANO) { TL().escena.remove(MANO.raiz); for (const x of TL().escena.children.filter((/** @type {any} */ q) => q.isPoints && q.renderOrder === 21)) TL().escena.remove(x); } ensayada = false;
+    YO = modelo === "personaje" && !vestir ? crearManoPersonaje({ lienzo, camara: () => TL().camara, zonas: !new URLSearchParams(location.search).has("sin_zonas") }) : null;
+    MANO = crearManos({ escena: TL().escena, renderer: { domElement: lienzo }, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), calidad: TL().CAL.nivel, modelo, vestir: YO ? YO.vestir : vestir, ...(YO ? { particulas: 1 } : {}) });
+    if (!YO) { MANO.hayQueVer(loQueSeLee, ojos); seguir = seguirMaitl(MANO, M, ojos); return; }
+    seguir = () => YO.seguir(MANO, M, ojos, T.objetos[M.sostiene()]?.forma);
+  }
+  /** lo que la mano no debe tapar, de lo más importante a lo menos: lo que se lee, a dónde va y lo que lleva */
+  function queVer() {
+    const id = M.sostiene(), o = id && M.nucleo.objeto(id), f = id && T.objetos[id].forma, l = paso().lleva; if (!o) return [];
+    const lugar = superficies().filter((/** @type {any} */ s) => (l ? l.a === s.id : Math.hypot(o.x - s.x, o.z - s.z) < (s.radio || RADIO_M) * 2.5)).map((/** @type {any} */ s) => ({ id: `lugar_${s.id}`, x: s.x, y: s.y, z: s.z, radio: s.radio || RADIO_M, plano: true }));
+    return [...loQueSeLee().map((/** @type {any} */ q, /** @type {number} */ k) => ({ id: `ve_${k}`, ...q })), ...lugar.slice(0, 1), f?.alto ? { id: "lleva", fuera: true, de: [o.x, o.y + f.alto * 0.15, o.z], a: [o.x, o.y + f.alto * 0.85, o.z], radio: f.radio || 0.015 } : { id: "lleva", fuera: true, x: o.x, y: o.y + 0.02, z: o.z, radio: 0.02 }];
   }
   /** la mano viaja pegada a lo que lleva: kit/manos.js suaviza su lugar (≈ 40 ms) y, sin esto, los dedos se atrasaban y lo atravesaban (hasta 18 mm al tomarlo) */
   function pegada(/** @type {any} */ o) { if (o && o.id === lleva && MANO.raiz.visible) MANO.raiz.position.add(v3.set(o.x, o.y, o.z).sub(donde)); lleva = o ? o.id : ""; if (o) donde.set(o.x, o.y, o.z); }
   /** la mano y lo que Maitl enseña al tomar algo se dibujan una vez antes, con la pieza quieta: estrenar sus materiales detiene la página y caía justo al tomar.
    * El cuadro bueno se pinta encima ahí mismo: el ensayo nunca llega a la pantalla */
   function ensayar() {
-    ensayada = true; const E = TL().escena, todo = [...E.children, ...(E.getObjectByName("maitl_ayudas")?.children || [])].filter((/** @type {any} */ x) => !x.visible); for (const x of todo) x.visible = true;
+    ensayada = true; YO?.YO.paso(0.001); const E = TL().escena, todo = [...E.children, ...(E.getObjectByName("maitl_ayudas")?.children || [])].filter((/** @type {any} */ x) => !x.visible); for (const x of todo) x.visible = true;
     try { TL().TLA.dibujar(); } finally { for (const x of todo) x.visible = false; TL().TLA.dibujar(); }
   }
   /** el lugar que tiene debajo lo que se lleva, si ahí se puede dejar. Con "lleva" en el paso, solo cuenta el suyo */
@@ -125,7 +144,7 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
   }
 
   return {
-    nombre: "mano", soltar, sobre, get preparada() { return ensayada; }, get M() { return M; }, get MANO() { return MANO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
+    nombre: "mano", soltar, sobre, get preparada() { return ensayada; }, get M() { return M; }, get MANO() { return MANO; }, get YO() { return YO; }, ocupado: () => !!M?.sostiene(), /** dónde está una superficie ahora @param {string} id */ lugar: (id) => superficies().find((/** @type {any} */ s) => s.id === id) || null,
     conectar() { if (TL()) listo = TL().listo.then(armar); else problemas.push("hace falta el dibujo (Tlahcuilo)"); }, get listo() { return listo; },
     abre() { if (MANO) setTimeout(() => MANO.cargar(), 800); },      // después del arranque: no pesa en él
     estado() {
@@ -142,7 +161,8 @@ export const conMano = (datosTacto, { manos = {}, vestir = null } = {}) => (/** 
       reposo = (o ? va !== antes || M.gesto() : movio) || TL().moviendo ? 0 : reposo + ms; antes = va;
       pegada(o); if (o && reposo > REPOSO_MS) return;
       if (!ensayada && !o && MANO.lista && !MANO.visible && reposo > 300) ensayar();
-      seguir(); if (MANO.paso(dt) || movio) TL().pedir();
+      seguir(); const cambio = MANO.paso(dt); if (YO && (MANO.visible || M.sostiene())) YO.paso(dt, MANO, queVer(), !!paso().lee);
+      if (cambio || movio) TL().pedir();
     },
     /** el platillo ya se movió en este cuadro: lo que tiene encima va con él antes de que Tlahcuilo dibuje */
     dibujar() { if (M?.acompanar()) TL().pedir(); },

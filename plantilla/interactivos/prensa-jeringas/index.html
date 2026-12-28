@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/tlamatini.css">
+<!-- la caja común con la interfaz 1.3.1 (kit/caja.css): para volver a la de antes se quitan estos dos renglones y el «ax» del cuerpo de la página -->
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<link rel="stylesheet" href="../kit/caja.css">
 <link rel="stylesheet" href="prensa-jeringas.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -23,12 +26,12 @@
 <!-- armado:inicio entrada="prensa-jeringas.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/prensa-jeringas.js">
 <link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
-<link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
+<link rel="modulepreload" href="armado/parte-5NZNAYAU.js">
 <link rel="modulepreload" href="armado/parte-H6F3M3MF.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./prensa-jeringas.js" : "./armado/prensa-jeringas.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="prensa">
+<body class="prensa ax" data-tema="claro" style="--tema-sombra:#1f4663;--tema-velo:#ebf4fa">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
