@@ -1,8 +1,8 @@
 # El molde: hacer una pieza con datos
 
 Una pieza del molde no trae código propio. Trae datos, y `kit/pieza.js` los convierte en una pieza que abre. Un arreglo en el kit llega a todas.
-El plan y las fechas están en `docs/propuestas/molde.md`. **Hoy está la parte de adentro.** La página y el `.css` que escribe son provisionales:
-la entrada, la pantalla y el ritmo salen de las dos piezas modelo cuando Gato las apruebe.
+El plan y las fechas están en `docs/propuestas/molde.md`. **La pantalla ya es la de «Ojos y manos»** (28 dic): los botones, los letreros y la frase son de
+`kit/ojos-y-manos.js`; quién dice qué, de `kit/pieza/interfaz.js`; el salón y la mesa, de `kit/pieza/interfaz.css`. El `.css` de la pieza nace vacío.
 
 ## Crear una
 
@@ -13,6 +13,14 @@ Sin él, o si le falta algo, la pieza no se crea.
 npm run pieza:nueva -- --hoja comodidad.json
 npm run pieza:nueva -- mi-pieza --comodidad comodidad.json --nombre "Mi pieza" --tipo instrumento --impresion detalle
 ```
+
+Con otro modelo, `--modelo <pieza que ya existe>`: usa el suyo sin copiarlo y esconde lo que el contrato no nombra. Si una parte no está en ese modelo, dice cuáles hay.
+
+**Lo que sale del contrato sin tocar código:** los controles y su recorrido, el tacto, los sonidos, los pasos con su acción y su lugar, la seña, el letrero que dice
+qué hace cada control, la mano que le toca, el aviso del tope y el encuadre. **Lo que falta escribir** dice «Escribe…» y está en la lista `ejemplo`: la pregunta, la
+predicción, el porqué, la mesa de Ollin, qué se descubre y las fuentes. Mientras siga ahí, `revisar:piezas` no la deja pasar.
+
+Crear una pieza **no cambia nada de las demás**: ni el kit ni sus paquetes. Solo se arma la nueva.
 
 | Tipo | Motores | Para |
 |---|---|---|
@@ -30,7 +38,7 @@ Para quitar otro motor: `--sin ollin:"por qué no aplica"`. Sin razón, el coman
 | `cuerpo` | desde dónde se mira y qué parte del modelo sigue a qué número | Tlahcuilo |
 | `gestos` y `tacto.json` | qué toma el dedo, topes y muescas | Maitl |
 | `mesa` | qué hay, qué le hace la mano y qué se lee | Ollin |
-| `sonidos` | qué suena al mover, al llegar al tope, al tocar un botón o al pasar algo | Caquiztli |
+| `sonidos` | qué suena al mover, al llegar al tope, al tocar un botón o al pasar algo. `eventos` dice cuál es cada uno, «material · acción»: `{ "perilla.gira": "metal · girar" }` (vocabulario: `kit/caquiztli-nucleo.js`) | Caquiztli |
 | `comodidad.json` | qué hace cada control, qué se dice y dónde, qué hay que mirar y qué encontrar. La acción y el lugar de cada paso de la `guia` salen de aquí | todos |
 | `guia`, `tlamatini` | pasos, misterio, predicción y su porqué | Tlamatini |
 | `instrumentos` | con `un_paso`: cómo se llama, qué mide y cómo se usa lo que el paso pide (abajo) | Tlamatini, Maitl |
@@ -147,7 +155,7 @@ el mismo cuadro y responden con esa fuerza. Suave: olas chicas y sonido bajo. Fu
 ```
 
 - La clave es el evento de Ollin. `fuerte` dice qué dato de ese evento ya es fuerza 1; aquí, 40 cm/s. Si siempre es igual, `"fuerza": 0.5`.
-- `suena` está en `kit/sonidos/eventos.js`. `vibra` son milisegundos con fuerza 1.
+- `suena` está en `sonidos.eventos` de la pieza, o en `kit/sonidos/eventos.js`. `vibra` son milisegundos con fuerza 1.
 - Lo que se ve (olas, gotas) lo dibuja la pieza en `propio.js`: `momento({ que, donde, fuerza, cuando }) { … }`.
 - Un paso de la guía puede responder: `"al_entra_al_agua": { "variable": valor }`.
 - Lo que cuelga de un hilo (Maitl, control `cuelga`) avisa solo: `entra_agua`, `hundido`, `sale_agua`, `topa`, `fondo` y `tensa`, ya con su fuerza; no llevan `fuerte`. Si Ollin también avisa ese hecho, se declara uno de los dos.
@@ -181,6 +189,8 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 
 ## Lo que todavía no hace
 
+- Lo que se toma y se lleva (`se_lleva`) no nace solo: el comando dice qué falta conectar a mano.
+- La interfaz nueva no presenta el instrumento (`instrumentos`) ni abre minijuegos: eso sigue con `un_paso` y su página de antes.
 - Girar la mesa. Acercarse sí se puede, con `un_paso`.
 - Con `un_paso`, los extras opcionales: tabla, resumen y «Ponte a prueba».
 - El comando solo conecta el módulo de fuerzas de Ollin. Para otro, cambia en el `.js` de la pieza lo que va en `conOllin`:

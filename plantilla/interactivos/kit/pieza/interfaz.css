@@ -1,0 +1,25 @@
+/* Molde · la escena de una pieza con la interfaz de «Ojos y manos» (kit/pieza/interfaz.js): el salón borroso, la mesa, el instrumento y la lectura. Todo lo
+   que se lee y se toca sale de kit/ojos-y-manos.css; aquí no hay botones. La página enlaza, en este orden: interfaz/fundamentos.css, kit/cuaderno.css,
+   kit/ojos-y-manos.css, interfaz/luz.css y esta. --pz-mesa: dónde termina la mesa, en px (lo escribe interfaz.js al moverse la cámara). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd3dd; }
+#app { position: fixed; inset: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+#fondo { position: absolute; inset: 0; overflow: hidden; background: url(../ejemplos/ojos-y-manos/fondo.webp) 34% 0 / auto 92% #a9b4c1; }
+#fondo::after { content: ""; position: absolute; left: -20%; right: -20%; top: 0; height: 160%; translate: 0 var(--pz-mesa, 53dvh); background: radial-gradient(60% 50% at 50% 24%, #b5a8df, #c3b9e4); box-shadow: 0 0 14px 6px #c3b9e4; }
+/* el instrumento aparece ya en su lugar; mientras baja no se enseña otro */
+#lienzo { position: absolute; inset: 0; touch-action: none; outline: none; cursor: grab; opacity: 0; transition: opacity .45s ease-in-out; } #app[data-listo] #lienzo { opacity: 1; } #lienzo:active { cursor: grabbing; }
+#lienzo canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } #lienzo:focus-visible { outline: 3px solid #1d33d1; outline-offset: -6px; }
+#cargando { position: absolute; inset: 56% 18px auto; margin: 0; text-align: center; font: var(--peso) calc(17px * var(--e))/1.3 Inter, system-ui, sans-serif; color: #15203b; animation: pz-espera .4s .6s both; } #cargando[hidden] { display: none; } @keyframes pz-espera { from { opacity: 0; } to { opacity: 1; } }
+
+/* la lectura: siempre a la vista mientras se mueve algo, y nunca encima de lo que se contesta */
+#pie { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--pz-pie, 18px)); translate: -50% 0; width: max-content; max-width: calc(100% - 36px); z-index: 6; display: grid; gap: 6px; justify-items: center; transition: opacity .2s, visibility .2s; font: 600 calc(16px * var(--e))/1.3 Inter, system-ui, sans-serif; color: #15203b; }
+#pie > p { margin: 0; padding: calc(8px * var(--e)) calc(14px * var(--e)); border-radius: calc(14px * var(--e)); background: rgb(250 252 255 / .95); box-shadow: 0 0 0 .5px #1d2f5026, 0 4px 12px -4px #1d2f5059; text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; } #pie > p:empty { display: none; }
+#pie input[type="range"] { width: min(300px * var(--e), 100vw - 60px); height: calc(48px * var(--e)); margin: 0; accent-color: #15203b; touch-action: pan-y; }
+#app:not([data-modo="accion"], [data-modo="libre"]) #pie, #app:not([data-listo]) #pie, #app:has(.om[data-hoja]) #pie { opacity: 0; visibility: hidden; transition-duration: .16s; }
+@media (max-width: 899.9px) { #app .om-rotulo { bottom: calc(env(safe-area-inset-bottom) + var(--pz-rotulo, 84px)); } }
+@media (min-width: 900px) { #fondo { background-size: 100% auto; background-position: 0 20%; } #pie { left: 62.5vw; max-width: calc(290px * var(--e)); bottom: calc(env(safe-area-inset-bottom) + 18px * var(--e)); } #cargando { left: 40vw; } }
+
+/* el gesto que se enseña cuando no hay una mano que lo haga: un dedo, y por dónde va */
+.pz-gesto { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; overflow: visible; pointer-events: none; fill: none; }
+.pz-gesto path { stroke: #fff; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 1.5px #15203b); } .pz-gesto circle { fill: rgb(255 255 255 / .9); stroke: #15203b; stroke-width: 2.4; }
+html[data-movimiento-reducido="si"] :is(#lienzo, #pie) { transition: none; }

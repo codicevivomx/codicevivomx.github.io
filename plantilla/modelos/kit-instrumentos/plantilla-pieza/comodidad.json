@@ -13,9 +13,11 @@
     "todavia_no": [],
     "en_la_mano": {}
   },
+  "vista": { "molde": true },
+  "nombres": { "perilla": "__ID___perilla" },
   "pasos": [
-    { "id": "tensar", "tipo": "accion", "accion": "Gira la perilla", "donde": "Está en el centro del aparato.", "para": "El resorte se estira hasta que jala igual que tú.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" },
-    { "id": "tope", "tipo": "accion", "accion": "Llévala hasta el tope", "donde": "Es la misma perilla.", "para": "Ahí el resorte jala lo más que puede.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" }
+    { "id": "tensar", "tipo": "accion", "accion": "Gira la perilla", "donde": "Está al centro del aparato.", "para": "El resorte se estira hasta que jala igual que tú.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" },
+    { "id": "tope", "tipo": "accion", "accion": "Llévala hasta el tope", "donde": "Es la misma, al centro.", "para": "Ahí el resorte jala lo más que puede.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" }
   ],
   "encontrar": { "no_aplica": "Es un solo resorte de muestra: lo que se descubre es la relación entre dos fuerzas, no un lugar." }
 }

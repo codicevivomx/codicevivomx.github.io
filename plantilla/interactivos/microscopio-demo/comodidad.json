@@ -1,6 +1,7 @@
 {
   "contrato": 1,
   "nota": "Las palabras son de E, aprobadas por Gato el 28 dic; falta su sí en las respuestas de «preguntas». La lista: docs/propuestas/comodidad-cambios.md. «de»: el paso de ojos.js al que pertenece. «parte» 2: opcional. Se revisa con «npm run revisar:frases».",
+  "ritmo": { "nota": "De D. Decisión de Gato, 28 dic: la parte se señala desde el principio y el gesto sale a los 2.5 s.", "senala_ms": 0, "gesto_ms": 2500 },
   "vista": {
     "modelo": "microscopio-ligera.glb", "cuadros_de": "ojos.js", "escondidos": ["micro_funda"],
     "posiciones": {
@@ -63,7 +64,8 @@
   },
   "dedo": {
     "nota": "De quién es el dedo: lo lee Maitl (kit/maitl-dedo.js). «mitades» en «enfocar»: a la izquierda enfoca y a la derecha recorre («letreros»); eso lo conecta A.",
-    "vacio": { "platina": "macro", "enfocar": "mitades" },
+    "vacio": { "platina": "mitades", "enfocar": "mitades" },
+    "mitades": { "platina": { "izquierda": "macro", "derecha": "macro" }, "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "enfocar_nitida", "recorre", "enfocar_10", "centra", "enfocar_40", "nucleo"] },
     "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." }, { "control": "micro", "pasos": ["platina"], "dice": "Ese es el chico. Toma el grande, por la orilla." } ],
     "en_la_mano": {

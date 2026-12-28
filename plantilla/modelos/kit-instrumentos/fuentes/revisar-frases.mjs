@@ -38,7 +38,7 @@ ok(leePaso(base).donde.includes("derecha") && leePaso(base, { zurdo: true }).don
 console.log("El microscopio, con los textos de antes");
 const P = lee(join(DOCS, "comodidad-microscopio.json")), dir = join(RAIZ, "plantilla", "interactivos", P.pieza), H = P.hoy, C = lee(join(dir, "comodidad.json"));
 const antes = await revisar({ id: P.pieza, dir, C: { ...P, controles: H.controles, pasos: H.pasos } }), piden = H.pasos.filter((/** @type {any} */ p) => p.tipo === "accion");
-ok(piden.every((/** @type {any} */ p) => antes.some((x) => x.dice.startsWith(`«${p.accion}»`) && /dónde/.test(x.dice))), `las ${piden.length} frases que piden algo fallan por no decir dónde`);
+ok(piden.every((/** @type {any} */ p) => antes.some((x) => x.dice.startsWith(`pasos.${p.id}:`) && /dónde/.test(x.dice))), `las ${piden.length} frases que piden algo fallan por no decir dónde`);
 ok(antes.some((x) => /tornillo chico.* se ve/.test(x.dice)), "«Gira el tornillo chico» falla: nombra algo que no se ve"); ok(antes.filter((x) => x.regla === 2).length === 3, "fallan los tres botones que hacen el paso");
 
 console.log("El microscopio, con comodidad.json");

@@ -90,13 +90,14 @@ export async function revisar({ dir, C }) {
   const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), pasos = C.pasos || [], controles = C.controles || {}, ya = new Set();
   if (!pasos.length) return [{ regla: 1, dice: "no trae pasos: nadie puede revisar sus frases", sinDato: true }];
   for (const p of pasos) {
-    for (const d of revisaPaso(p)) mal.push({ regla: /botón principal/.test(d) ? 2 : 1, dice: `«${p.accion}»: ${d}` });
+    for (const d of revisaPaso(p)) mal.push({ regla: /botón principal/.test(d) ? 2 : 1, dice: `pasos.${p.id}: ${d}` });      // con las mismas palabras que el contrato: no sale dos veces
     for (const c of p.usa || []) { if (ya.has(c)) continue; ya.add(c); if (!controles[c]) mal.push({ regla: 5, dice: `«${p.accion}»: usa «${c}», que no está en controles` }); else for (const d of revisaOficio(controles[c])) mal.push({ regla: 5, dice: `«${p.accion}»: ${controles[c].nombre || c}, ${d}` }); }
   }
   for (const [id, c] of Object.entries(controles)) if (!ya.has(id)) for (const d of revisaOficio(c)) mal.push({ regla: 5, dice: `${c.nombre || id}: ${d}` });
   for (const [id, V] of Object.entries(C.por_muestra || {})) { const p = pasos.find((/** @type {any} */ x) => x.id === id); if (id === "nota") continue; if (!p) { mal.push({ regla: 1, dice: `por_muestra: el paso «${id}» no existe` }); continue; }
     for (const [m, v] of Object.entries(/** @type {any} */ (V))) for (const d of revisaPaso({ ...p, .../** @type {any} */ (V).otras, .../** @type {any} */ (v) })) mal.push({ regla: 1, dice: `${id}, con ${m}: ${d}` }); }
   mal.push(...revisaRespuestas(C));
+  if (C.vista?.molde) return mal;      // la cámara la pone el molde: que la parte se vea lo mide pantalla.mjs
   if (!C.vista || !C.nombres) return [...mal, { regla: 1, dice: "no trae «vista» ni «nombres»: no se puede medir si lo que nombra se ve", sinDato: true }];
   const mide = await crearVista(dir, C.vista), fuente = readFileSync(join(dir, C.vista.cuadros_de), "utf8");
   for (const p of pasos) for (const zurdo of p.lado?.espeja ? [false, true] : [false]) {

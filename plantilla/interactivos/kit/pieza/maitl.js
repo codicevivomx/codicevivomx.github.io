@@ -31,7 +31,7 @@ export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
     if (!lienzo || !GESTOS.length) return;
     const cual = (/** @type {PointerEvent} */ e) => (GESTOS.length === 1 && !GESTOS[0].nodo ? GESTOS[0] : GESTOS.find((/** @type {any} */ g) => g.nodo === vista?.queToca(e.clientX, e.clientY, GESTOS.map((/** @type {any} */ x) => x.nodo), PUNTOS)));
     lienzo.addEventListener("pointerdown", proteger((/** @type {PointerEvent} */ e) => {
-      const g = !dedo && cual(e); if (!g) return;
+      const g = !dedo && cual(e), I = P.motores.interfaz; if (!g) { if (!dedo) I?.toco(e); return; } if (I?.espera(g.control)) return;
       dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, g }; try { lienzo.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ }
       CT.tomar(g.control);
     }, "tomar un control"));

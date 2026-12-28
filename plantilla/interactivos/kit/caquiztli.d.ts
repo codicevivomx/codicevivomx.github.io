@@ -12,7 +12,7 @@ export interface Sonido {
   vaciarRegistro(): void;
   quitar(): void;
 }
-export function crearSonido(o: { pieza: string; paso?: () => string | null }): Sonido;
+export function crearSonido(o: { pieza: string; paso?: () => string | null; eventos?: Record<string, string> }): Sonido;
 export function deOllin(M: { ver: (id: string) => any }, id: string, campo: string): () => number;
 export function callar(on: boolean): void;
 export function vetarEnAparato(lista: string[]): void;

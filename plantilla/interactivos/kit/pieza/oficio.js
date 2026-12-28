@@ -6,14 +6,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { leer as leerAjuste, movimientoReducido } from "../ajustes.js";
 import { crearManos, registrarMano } from "../manos.js";
-import { crearOficios } from "../oficio-mano.js";
+import { crearOficios, llevaMano } from "../oficio-mano.js";
 import { crearDosManos, MANO_PERSONAJE } from "./mano-personaje.js";
 
 const TOPE = 0.35, REGRESA_S = 0.18;
 
 /** @param {any} comodidad comodidad.json */
 export const conOficio = (comodidad) => (/** @type {any} */ P) => {
-  const C = comodidad?.controles; if (!C || !Object.keys(C).length) return null;
+  // lo que no lleva mano (una tarjeta de la pantalla, o lo que se desliza mientras no tenga postura medida) lo avisa revisar:comodidad; aquí la pieza abre igual
+  const C = Object.fromEntries(Object.entries(comodidad?.controles || {}).filter(([, c]) => llevaMano(c))); if (!Object.keys(C).length) return null;
   const MUEVE = P.datos.cuerpo?.mueve || [], TUERCE = /** @type {Record<string, { v: number, de: number }>} */ ({}), TL = () => P.motores.Tlahcuilo, CT = () => P.motores.Maitl?.CT; let OF = /** @type {any} */ (null), D = /** @type {any} */ (null), listo = /** @type {Promise<any> | null} */ (null);
   const zurdo = () => !!leerAjuste("zurdo"), ids = Object.keys(C);
   /** cuánto lleva girado el control, en radianes, sobre hacia donde sale */
@@ -25,6 +26,11 @@ export const conOficio = (comodidad) => (/** @type {any} */ P) => {
         registrarMano("personaje", MANO_PERSONAJE); OF = crearOficios({ controles: C, nodo: (n) => TL().TLA.nodos[n], zurdo }); for (const id of ids) if (!OF.lista(id)) P.problemas.push(`comodidad.json: el modelo no tiene «${C[id].nodo}»`);
         D = crearDosManos({ escena: TL().escena, lienzo: P.$("lienzo").querySelector("canvas"), camara: () => TL().camara, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), crearManos, calidad: TL().CAL.nivel, zurdo, reducido: movimientoReducido });
       }); },
+    /** la mano enseña el gesto, sin mover el control. k: de 0 a 1. false: no puede, y la interfaz lo dibuja @param {string} id @param {number} k */
+    ensena(id, k) {
+      if (!D?.lista || !C[id] || !leerAjuste("verManos") || !OF.lista(id)) return false; const q = Math.min(1, k / 0.75), s = CT().estado(id).tope > 0 ? -1 : 1;
+      const p = OF.de(id, { gira: s * (-TOPE / 2 + TOPE * 1.5 * q * q * (3 - 2 * q)) * 0.66 }); if (!p) return false; D.poner(id, p); return true;
+    },
     abre() { setTimeout(() => D?.cargar(), 800); },      // después del arranque: no pesa en él
     paso(/** @type {number} */ ms) {
       if (!D || !CT()) return; const dt = Math.min(0.05, ms / 1000);

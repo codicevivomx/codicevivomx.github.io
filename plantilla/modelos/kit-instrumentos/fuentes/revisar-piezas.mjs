@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { revisarAprobadas } from "./comodidad/aprobadas.mjs";
+import { revisarConectores } from "./conectores.mjs";
 import { deEjemplo, revisarDatos } from "../../../interactivos/kit/pieza/datos.js";
 import { conPalabras, revisarConDatos, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 
@@ -64,6 +65,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const x of A.avisos) console.log(`aviso ${x.pieza}: ${x.dice}`);
     if (!A.mal.length) console.log(`ok    las ${A.sanas} partes que Gato aprobó siguen en su lugar`);
     for (const f of execFileSync("git", ["ls-files", "*.json"], { cwd: REPO, encoding: "utf8" }).split("\n").filter((x) => x && existsSync(join(REPO, x)))) { const x = repetidas(readFileSync(join(REPO, f), "utf8")); if (x.length) { malas++; console.log(`FALLA ${f}: dos veces «${x.join("», «")}»`); } }
+    { const T = revisarConectores(INTER); malas += T.length; for (const x of T) console.log(`FALLA ${x}`); if (!T.length) console.log("ok    ningún conector tapa una función del molde"); }
     if (malas) { console.log("\nHay pendientes"); process.exit(1); }
   }
   console.log(ids.length ? `\n${malas ? `${malas} de ${ids.length} piezas del molde con pendientes` : `TODO BIEN: ${ids.length} piezas del molde`}` : "TODO BIEN: todavía no hay piezas hechas con el molde");

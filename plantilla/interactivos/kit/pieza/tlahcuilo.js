@@ -13,6 +13,7 @@
 //   ve de frente y de lejos, para leer una escala sin paralaje; "pc": { "caja", "hacia" } cambia lo que se ve en pantallas anchas
 // La cámara viaja sola y lo encuadra en el hueco que dejan los textos y los botones: nada tapa nada, en ningún tamaño de pantalla.
 //   "sigue": { "con": "marca_N", "metros": [0, -0.02, 0] }: la caja se corre con ese número (por unidad), para ver de cerca donde quedó la aguja
+// Con la interfaz de «Ojos y manos» (kit/pieza/interfaz.js) basta con «camara»: de ella se toma hacia dónde se mira, y el encuadre lo saca del modelo.
 //   "detalles": una parte del modelo, de cerca y en un círculo, con el modelo de verdad (kit/pieza/detalle.js)
 // El alumno se acerca más con dos dedos (kit/pieza/lupa.js), en todas las vistas.
 // shortcut: sin girar la mesa; cuando Gato lo pida, crearCamara de kit/camara.js entra aquí y sirve a todas
@@ -24,17 +25,19 @@ import { leer as leerAjuste } from "../ajustes.js";
 import { crearCalidad } from "../calidad.js";
 import { uSolVista } from "../npr.js";
 import { crearTlahcuilo } from "../tlahcuilo.js";
+import { silueta } from "../silueta.js";
 import { crearDetalle } from "./detalle.js";
 import { crearLupa } from "./lupa.js";
 
 const NOMBRES = /** @type {Record<string, string>} */ ({ ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" });
+const SILUETA_MS = 120;
 const CERCA_PX = 44;      // un dedo que no le atina a la malla toma el control más cercano, hasta esta distancia
 
 const VIAJE_MS = 750, VIAJE_LARGO_MS = 1150, suave = (/** @type {number} */ k) => k * k * (3 - 2 * k);
 
 /** @param {any} manifiesto @param {{ alArmar?: (V: any) => void }} [o] alArmar: para tocar los materiales de un nivel antes de vestirlo */
 export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} */ P) => {
-  const lienzo = P.$("lienzo"), { camara: CAM = {}, vistas: VISTAS = null, mueve = [], coloca = [], oculta = [], fondo = null } = P.datos.cuerpo;
+  const lienzo = P.$("lienzo"), { camara: CAM = {}, mueve = [], coloca = [], oculta = [], fondo = null } = P.datos.cuerpo, AUTO = !P.datos.cuerpo.vistas && P.$("app")?.dataset.interfaz === "ojos-y-manos", VISTAS = P.datos.cuerpo.vistas || (AUTO ? { todo: {} } : null);
   let sucio = true, pintado = false, ancho = 0, alto = 0;
   /** @type {any} */ let TLA = null; const DETALLES = /** @type {any[]} */ ([]);
   const CAL = crearCalidad({ alCambiar: (/** @type {any} */ _p, /** @type {any} */ Q) => { renderer.setPixelRatio(Q.dpr()); medir(); TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad"); repintar(); } });
@@ -62,6 +65,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   const LUPA = VISTAS && crearLupa({ app: P.$("app"), lienzo, quieto, alCambiar() { ponerCamara(); sucio = true; } });
   /** lo que dejan libre los textos y los botones, en px del lienzo */
   function hueco() {
+    if (P.motores.interfaz) return P.motores.interfaz.hueco();
     const W = lienzo.clientWidth, H = lienzo.clientHeight, r = (/** @type {string} */ x) => { const e = P.$(x); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect() : null; }, d = r("dice");
     if (W >= 900) { const x = (d ? d.right : 0) + 44; return { x, y: 76, w: W - x - 24, h: H - 100 }; }
     const abajo = Math.min(H - 14, ...["opciones", "lector", "soltar", "sigue", "sigue2", "cargando"].map((x) => { const q = r(x); return q ? q.top - 12 : H; })), y = (d ? d.bottom - 14 : 0);
@@ -78,7 +82,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   const entre = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ k, cabe = a.cabe * (b.cabe / a.cabe) ** k, u = Math.abs(Math.log(b.cabe / a.cabe)) > 0.05 ? (cabe - a.cabe) / (b.cabe - a.cabe) : k) => ({ centro: a.centro.clone().lerp(b.centro, u), hacia: a.hacia.clone().lerp(b.hacia, k).normalize(), angulo: a.angulo + (b.angulo - a.angulo) * k, cabe, z: Object.fromEntries(Object.keys(b.z).map((x) => [x, a.z[x] + (b.z[x] - a.z[x]) * k])) });
   /** va a la vista que pide el paso; si solo cambió el hueco, se reacomoda igual de suave */
   function mirar(deUna = false) {
-    const v = VISTAS && (VISTAS[P.motores.Tlamatini?.vista] || Object.values(VISTAS)[0]); if (!v || !lienzo.clientWidth) return;
+    const v = VISTAS && (VISTAS[P.motores.Tlamatini?.vista] || Object.values(VISTAS)[0]); if (!v?.caja || !lienzo.clientWidth) return;
     const nueva = buscaPose(v), otra = (P.motores.Tlamatini?.vista || "") !== nombreVista;
     if (meta && !otra && !deUna && ["x", "y", "w", "h"].every((k) => Math.abs(nueva.z[k] - meta.z[k]) < 1)) return;      // cambió el texto, no el lugar que deja
     meta = nueva; nombreVista = P.motores.Tlamatini?.vista || "";
@@ -86,6 +90,15 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     if (!pose || deUna || quieto()) { pose = meta; viaje = null; ponerCamara(); } else viaje = { de: pose, t0: performance.now(), ms: Math.abs(Math.log(meta.cabe / pose.cabe)) > 0.9 ? VIAJE_LARGO_MS : VIAJE_MS, otra: otra || !!viaje?.otra };
     sucio = true;
   }
+  /** sin «vistas»: todo el modelo, en cualquier punto de su recorrido, visto desde donde dice «camara» */
+  function encuadraSolo() {
+    const caja = new THREE.Box3(), una = new THREE.Box3(), E = P.estado();
+    for (const f of [0, 1]) { mover(Object.fromEntries(MUEVE.map((/** @type {any} */ m) => [m.con, recorrido(m)[f]]))); escena.updateMatrixWorld(true); for (const o of mallasA()) caja.union(una.setFromObject(o)); }
+    mover(E); if (caja.isEmpty()) return; caja.expandByScalar(caja.getSize(new THREE.Vector3()).length() * 0.02); const de = (/** @type {any} */ c) => c.desde.map((/** @type {number} */ x, /** @type {number} */ k) => x - c.mira[k]);
+    Object.assign(VISTAS.todo, { caja: [caja.min.toArray(), caja.max.toArray()], hacia: de(CAM.vertical || CAM), pc: { hacia: de(CAM) } });
+  }
+  /** las mallas del instrumento que se ven: ni el fondo, ni la mesa, ni la mano */
+  function mallasA() { const r = /** @type {any[]} */ ([]); escena.traverseVisible((/** @type {any} */ o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes.position && !o.userData.cvLuz && deQueNodo(o)) r.push(o); }); return r; }
   // la pose de la cámara se escribe solo aquí (revisar:duenos, C2)
   function ponerCamara() {
     if (VISTAS) {
@@ -131,10 +144,11 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   const MUEVE = mueve.filter((/** @type {any} */ m) => TLA.nodos[m.nodo] || (P.problemas.push(`cuerpo.mueve: el modelo no tiene «${m.nodo}»`), false)).map((/** @type {any} */ m) => {
     const n = TLA.nodos[m.nodo], que = m.gira ? n.rotation : m.estira ? n.scale : n.position, eje = m.gira || m.estira || m.va; return { ...m, que, eje, base: que[eje], tope: m.gira ? m.grados * Math.PI / 180 : m.estira ? que[eje] * (m.veces - 1) : m.metros };
   });
+  /** de dónde a dónde va lo que lo mueve */
+  function recorrido(/** @type {any} */ m) { const c = P.motores.Maitl?.tacto.controles[m.con], v = (P.datos.variables || []).find((/** @type {any} */ x) => x.id === m.con); return m.de || [c?.min ?? v?.min ?? 0, c?.max ?? v?.max ?? 1]; }
   function mover(/** @type {any} */ s) {
     for (const m of MUEVE) {
-      const c = P.motores.Maitl?.tacto.controles[m.con], v = (P.datos.variables || []).find((/** @type {any} */ x) => x.id === m.con);
-      const [a, b] = m.de || [c?.min ?? v?.min ?? 0, c?.max ?? v?.max ?? 1], f = (Number(s[m.con]) - a) / (b - a || 1);
+      const [a, b] = recorrido(m), f = (Number(s[m.con]) - a) / (b - a || 1);
       if (Number.isFinite(f)) m.que[m.eje] = m.base + f * m.tope;
     }
     sucio = true;
@@ -158,6 +172,15 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     const r = lienzo.getBoundingClientRect(), caja = new THREE.Box3().setFromObject(n); (en ? n.localToWorld(punto.fromArray(en)) : caja.isEmpty() ? n.getWorldPosition(punto) : caja.getCenter(punto)); punto.project(camara);
     return { x: r.left + (punto.x + 1) / 2 * r.width, y: r.top + (1 - punto.y) / 2 * r.height };
   }
+  /** la orilla de un nodo en la pantalla, para señalarlo. Se calcula al cambiar la vista o el nodo, no en cada cuadro; mientras la cámara viaja, no hay @type {{ que: string, clave: string, d: string, t: number }} */
+  let ULTIMA = { que: "", clave: "", d: "", t: 0 };
+  function siluetaDe(/** @type {string} */ nodo) {
+    const n = TLA.nodos[nodo]; if (!n || !pintado || viaje || LUPA?.anima) return null;
+    const clave = [...camara.matrixWorld.elements, ...camara.projectionMatrix.elements, ...n.matrixWorld.elements].map((x) => x.toFixed(4)).join() + TLA.nivel, t = performance.now();
+    if (ULTIMA.que === nodo && (ULTIMA.clave === clave || t - ULTIMA.t < SILUETA_MS)) return ULTIMA.d || null;
+    const suya = (/** @type {any} */ o) => { for (; o; o = o.parent) if (o === n) return true; return false; };
+    ULTIMA = { que: nodo, clave, t, d: silueta({ renderer, camara, lienzo, mallas: mallasA().map((malla) => ({ malla, suya: suya(malla) })) }) }; return ULTIMA.d || null;
+  }
   /** cuál de esos nodos está bajo el dedo; si ninguno, el más cercano a su centro o a donde se toma: puntos[nodo], medido desde el nodo */
   function queToca(/** @type {number} */ x, /** @type {number} */ y, /** @type {string[]} */ nodos, /** @type {Record<string, number[]>} */ puntos = {}) {
     const r = lienzo.getBoundingClientRect();
@@ -168,14 +191,14 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   }
 
   return {
-    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
+    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla, silueta: siluetaDe }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
     alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, /** va a otra vista: nada que tocar todavía. Si solo se reacomoda, se puede seguir tocando */ get viajando() { return !!viaje?.otra; }, get moviendo() { return !!viaje || !!LUPA?.anima; }, LUPA, get sucio() { return sucio; }, hueco,
     DETALLES, /** el círculo de cerca de los datos ("detalles"); «donde» dice en qué lugar va @param {string} id @param {() => any} donde */
     detalle(id, donde) { const x = DETALLES.find((y) => y.id === id) || null; x?.en(donde); return x; },
     /** un punto del mundo, en px de la ventana */
     px(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const r = lienzo.getBoundingClientRect(); punto.set(x, y, z).project(camara); return [r.left + (punto.x + 1) / 2 * r.width, r.top + (1 - punto.y) / 2 * r.height]; },
     momento() { sucio = true; },                                       // lo que se ve de un momento (olas, salpicadura) lo dibuja la pieza; aquí solo se pide el cuadro
-    listo: TLA.empezar().then(marcarNivel),
+    listo: TLA.empezar().then(() => { marcarNivel(); if (AUTO) encuadraSolo(); }), /** se acomoda ya, sin viaje: al abrir */ acomoda() { mirar(true); },
     dibujar(/** @type {number} */ t) {
       if (TLA.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }
       if (viaje) { const k = Math.min(1, (performance.now() - viaje.t0) / viaje.ms); pose = k < 1 ? entre(viaje.de, meta, suave(k)) : meta; if (k >= 1) viaje = null; ponerCamara(); sucio = true; }

@@ -78,7 +78,9 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .pista:empty { display: none; }
 /* arranque rápido (kit/arranque.js): mientras baja el modelo 3D, la imagen de la portada ocupa su lugar */
 .entrada-previa { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity .2s; }
-.entrada-previa img { max-height: 52%; max-width: 80%; width: auto; height: auto; opacity: .5; }
+.entrada-previa img { max-height: 52%; max-width: 80%; width: auto; height: auto; }
+/* nunca dos a la vez: el 3D aparece cuando la imagen de espera se va (G, 14) */
+#lienzo > canvas { transition: opacity .25s; } html.con-previa #lienzo > canvas { opacity: 0; transition: none; }
 html.con-previa .cargando { top: auto; bottom: 20%; }
 html.entrando .escena { pointer-events: none; }
 #empezar[aria-busy="true"] { opacity: .6; }

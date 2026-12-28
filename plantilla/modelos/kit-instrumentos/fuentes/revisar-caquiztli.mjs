@@ -16,13 +16,15 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS, ACCIONES } from "../../../interactivos/kit/caquiztli-nucleo.js";
 import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
-import { EVENTOS } from "../../../interactivos/kit/sonidos/eventos.js";
+import { EVENTOS as DEL_KIT } from "../../../interactivos/kit/sonidos/eventos.js";
 import { BANCO } from "../../../interactivos/kit/sonidos/banco.js";
 import { VETOS } from "../../../interactivos/kit/sonidos/vetos.js";
 import { armarBanco } from "./hacer-banco-sonidos.mjs";
 
 const INTER = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const fallas = [], avisos = [];
+/** los del kit y los que trae cada pieza del molde en sus datos («sonidos.eventos») @type {Record<string, string>} */
+const EVENTOS = { ...DEL_KIT }; for (const id of readdirSync(INTER)) { const f = join(INTER, id, `${id}.json`); if (existsSync(f)) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, "utf8")).sonidos?.eventos || {})) EVENTOS[`${id}/${k}`] = /** @type {string} */ (v); }
 let ok = 0;
 const revisa = (cond, texto) => { if (cond) ok++; else fallas.push(texto); };
 

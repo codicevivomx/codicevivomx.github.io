@@ -1,5 +1,6 @@
 // Molde · lo que se puede saber de una pieza sin abrirla: llenar textos y revisar sus datos. Sin DOM ni three: lo usan la
 // página, «npm run revisar:piezas» y la prueba de cada pieza.
+import { etiqueta } from "../caquiztli-nucleo.js";
 import { compilar } from "../condicion.js";
 
 export const MOTORES = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Tlamatini", "Amatl"];
@@ -102,6 +103,8 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   if (!mueveAlgo) mal("no hay nada que mover: el alumno solo leería (regla 1)");
 
   // el sonido
+  for (const [k, v] of Object.entries(d.sonidos?.eventos || {})) { try { etiqueta(v); } catch (e) { mal(`sonidos.eventos «${k}»: ${/** @type {any} */ (e).message.replace("Caquiztli: ", "")}`); } if (!/^[a-z0-9-]+\.[a-z0-9-]+$/.test(k)) mal(`sonidos.eventos «${k}»: el nombre es cosa.hecho, en minúsculas y sin acentos`); }
+  eventos = { ...eventos, ...Object.fromEntries(Object.entries(d.sonidos?.eventos || {}).map(([k, v]) => [`${id}/${k}`, v])) };
   const s = d.sonidos || {}, pide = [s.mueve, s.tope, s.muesca, s.accion].flatMap((x) => Object.values(x || {})).concat(lista(s.hechos).map((h) => h.suena), Object.values(s.lectura || {}));
   for (const e of new Set(pide)) if (!eventos[`${id}/${e}`]) mal(`sonidos: «${id}/${e}» no está en kit/sonidos/eventos.js`);
   const momentos = Object.entries(d.momentos || {});
