@@ -69,9 +69,9 @@ for (const nivel of NIVELES) {
     // el cambio de un tornillo al otro, cuadro por cuadro, con las mismas cuentas de kit/manos.js (paso) y kit/pieza/mano-personaje.js (paso)
     { const Z = crearOficios({ controles: D.controles, nodo: N, zurdo: () => true }); for (const id of ["micro", "macro"]) { const x = OF.de(id, { ocular: true }), z = Z.de(id, { ocular: true }); di(x.lado === z.lado && x.postura === z.postura && x.punto.distanceTo(z.punto) < 1e-9, `${id}: para zurdos, la misma mano en el mismo lugar`); } }
     if (process.env.QUIETA) continue;
-    for (const [de, a] of [["micro", "macro"], ["macro", "micro"]].filter(([x]) => !process.env.DE || x === process.env.DE)) for (const fps of [60, 30]) for (const directo of process.env.ANTES ? [true, false] : [false]) {
+    for (const [de, a] of [["micro", "macro"], ["macro", "micro"]].filter(([x]) => !process.env.DE || x === process.env.DE)) for (const [py, cx] of [[0, 0], [-0.02, -CARRO_X]]) for (const fps of [60, 30]) for (const directo of process.env.ANTES ? [true, false] : [false]) {
       const O = crearOficios({ controles: D.controles, nodo: N }), poses = [O.de(de, { ocular: true }).postura, O.de(a, { ocular: true }).postura], peso = /** @type {Record<string, number>} */ ({ [poses[0]]: 1, [poses[1]]: 0 }), q = new THREE.Quaternion(), dt = 1 / fps, p = { control: 0, en: 0, salto: 0, giro: 0, otro: 0, que: "" }; let antes = /** @type {any} */ (null), t = 0;
-      quieto(); const ini = O.de(de, { ocular: true }); q.copy(giroEn(ini.postura, { eje: ini.eje, lado: "izq", vuelta: 0 }));
+      quieto(); platina(py); carro(cx, 0); m.updateMatrixWorld(true); const ini = O.de(de, { ocular: true }); q.copy(giroEn(ini.postura, { eje: ini.eje, lado: "izq", vuelta: 0 }));
       for (let i = 0; i < 1.2 * fps; i++, t += dt) {
         const id = t < 0.1 ? de : a, d = directo ? O.de(id, { ocular: true }) : O.sigue(id, t, { ocular: true }); if (d.lado !== "izq") throw new Error("cambia de lado");
         q.slerp(giroEn(d.postura, { eje: d.eje, lado: d.lado, vuelta: d.gira || 0, ...(d.llega ? { desde: d.llega } : {}) }), 1 - Math.exp(-dt * 25)); for (const n of poses) peso[n] += ((n === d.postura ? 1 : 0) - peso[n]) * Math.min(1, dt * 12);
@@ -79,7 +79,7 @@ for (const nivel of NIVELES) {
         const W = enMundo(pielDe(G), MANO_PERSONAJE.puntos[d.postura], q.toArray(), d.punto.toArray(), "izq"), r1 = choca(W, "micro_tornillo_macro", [...SIN, "micro_tornillo_micro"]), r2 = choca(W, "micro_tornillo_micro", L.map((g) => g.n).filter((n) => n !== "micro_tornillo_micro")), c = Math.max(r1.control, r2.control), o = r1.otro; if (c > p.control) { p.control = c; p.en = t - 0.1; } if (o > p.otro) { p.otro = o; p.que = r1.que; }
         if (antes) for (let k = 0; k < palma.length; k += 7) if (palma[k]) p.salto = Math.max(p.salto, Math.hypot(W[k * 3] - antes[k * 3], W[k * 3 + 1] - antes[k * 3 + 1], W[k * 3 + 2] - antes[k * 3 + 2]) / dt); antes = W;
       }
-      const t2 = `de ${de} a ${a}, ${fps} cuadros · tornillos ${p.control.toFixed(2)}${p.control > 0.4 ? ` (a ${p.en.toFixed(2)} s)` : ""} · lo demás ${p.otro.toFixed(2)}${p.que ? ` (${p.que})` : ""} · lo más rápido ${(p.salto * 100).toFixed(0)} cm/s`; if (directo) console.log(`antes ocular  ${nivel.padEnd(6)} ${t2}`); else di(Math.max(p.control, p.otro) <= TOPE, t2);
+      const t2 = `de ${de} a ${a}, ${py ? "platina abajo y carro a la izquierda" : "en foco"}, ${fps} cuadros · tornillos ${p.control.toFixed(2)}${p.control > 0.4 ? ` (a ${p.en.toFixed(2)} s)` : ""} · lo demás ${p.otro.toFixed(2)}${p.que ? ` (${p.que})` : ""} · lo más rápido ${(p.salto * 100).toFixed(0)} cm/s`; if (directo) console.log(`antes ocular  ${nivel.padEnd(6)} ${t2}`); else di(Math.max(p.control, p.otro) <= TOPE, t2);
     }
   }
 }

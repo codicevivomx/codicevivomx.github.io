@@ -7,7 +7,7 @@
 <!-- Página del taller: cada control del microscopio, tomado por la mano que elige el kit sola (kit/oficio-mano.js) a partir de controles-microscopio.json.
      ?cerca enseña el agarre: ahí la mano no se aclara.
      ?c=intensidad (o dos a la vez: ?c=micro,carroY) · ?zurdo · ?cerca · ?calidad=alta|ligera · ?gira=0.3 (quieta y girada) · ?quieta · ?foto (sin letreros)
-     ?muestra: «una mano enfoca y la otra mueve la laminilla». Es solo una muestra: el juego no la usa, decide Gato. -->
+     ?muestra: por el ocular, la izquierda enfoca (tornillo chico, o el grande con &t=macro) y la derecha mueve la laminilla. -->
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
@@ -30,9 +30,9 @@ import { crearOficios } from "../kit/oficio-mano.js";
 import D from "./controles-microscopio.json" with { type: "json" };
 
 const q = new URLSearchParams(location.search), muestra = q.has("muestra"), zurdo = q.has("zurdo"), calidad = q.get("calidad") || "alta", cerca = q.has("cerca");
-const ids = muestra ? ["micro", q.get("muestra") === "carroX" ? "carroX" : "carroY"] : (q.get("c") || "intensidad").split(",").filter((k) => D.controles[k]);
-// En la muestra manda el carro, que solo está a la derecha: esa mano mueve la laminilla y la otra enfoca, para derechos y para zurdos
-const controles = structuredClone(D.controles); if (muestra) controles.micro = { ...controles.micro, sale: [-1, 0, 0], dos_lados: false };
+const ids = muestra ? [q.get("t") === "macro" ? "macro" : "micro", q.get("muestra") === "carroX" ? "carroX" : "carroY"] : (q.get("c") || "intensidad").split(",").filter((k) => D.controles[k]);
+// En la muestra se mira por el ocular: la izquierda enfoca y la derecha mueve la laminilla, para derechos y para zurdos (opción B de Gato)
+const controles = D.controles;
 // los ojos de la práctica (microscopio-demo/ojos.js) y, con ?cerca, desde donde se ven los dedos
 const OJOS = { luz: [[0.36, 0.37, 0.54], [0.03, 0.165, 0]], platina: [[-0.42, 0.20, 0.36], [0.018, 0.186, 0.016]], enfocas: [[0, 0.481, 0.346], [0, 0.08, -0.03]], objetivo: [[-0.15, 0.31, 0.52], [0.012, 0.172, 0]], laminilla: [[0.15, 0.42, 0.60], [0.072, 0.15, 0.05]], frente: [[0.10, 0.30, 0.62], [0.01, 0.13, 0]], lente: [[0, 0.48, 0.66], [0, 0.24, 0.04]] };
 const VE = { interruptor: ["luz", [0.16, 0.10, 0.32]], intensidad: ["luz", [0.05, 0.13, 0.34]], laminilla: ["laminilla", [-0.12, 0.16, 0.26]], revolver: ["objetivo", [0.10, 0.20, 0.24]], macro: ["platina", [-0.20, 0.30, -0.06]], micro: ["enfocas", [0.20, 0.02, -0.30]], diafragma: ["frente", [0.06, 0.02, 0.36]], carroX: ["frente", [0.10, 0.02, 0.34]], carroY: ["frente", [0.10, 0.06, 0.34]], pinza: ["laminilla", [-0.10, 0.12, 0.28]], gotero: ["laminilla", [0.16, 0.12, 0.28]], papel: ["lente", [-0.12, 0.10, 0.30]] };
@@ -41,7 +41,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserv
 const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(46, 1, 0.01, 10), cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const g = await cargador.loadAsync(`../microscopio-demo/microscopio-${calidad}.glb`), N = (n) => g.scene.getObjectByName(n), mallas = [], mats = new Map();
 g.scene.traverse((o) => { if (o.isMesh) mallas.push(o); }); for (const m of mallas) { if (!mats.has(m.material)) mats.set(m.material, materialNPR(m.material)); m.material = mats.get(m.material); contorno(m, 0.0007); }
-for (const n of ["micro_funda", "micro_laminilla_mejilla", "micro_laminilla_mejilla_puntos", "micro_laminilla_agua"]) { const o = N(n); if (o) o.visible = false; }
+for (const n of ["micro_funda", "micro_laminilla_mejilla", "micro_laminilla_mejilla_puntos", "micro_laminilla_agua", ...(muestra ? ["micro_aceite"] : [])]) { const o = N(n); if (o) o.visible = false; }
 escena.add(g.scene); if (ids.includes("laminilla")) N("micro_laminilla").position.add(new THREE.Vector3(0, 0.06, 0.06)); // lo que se lleva, donde se usa: el gotero recargado sobre la muestra (?frasco: en su frasco) y el papel en la lente. Las mismas cuentas de microscopio-demo/objetos.js
 if (ids.includes("gotero") && !q.has("frasco")) { const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0.45, 0, 1).normalize(), 0.95), en = N("micro_aceite").position; for (const [n, d] of [["micro_aceite_gotero", 0.05], ["micro_aceite_tapa", 0.0385]]) { N(n).quaternion.copy(giro); N(n).position.set(0, d, 0).applyQuaternion(giro).add(new THREE.Vector3(0, 0.1215, 0.008)).sub(en); } }
 if (ids.includes("papel")) { const f = new THREE.PlaneGeometry(0.05, 0.044, 10, 8).rotateX(-Math.PI / 2), p = f.attributes.position; for (let i = 0; i < p.count; i++) { const k = p.getX(i) / 0.05 + 0.5; p.setY(i, 0.0006 + 0.0034 * k * k * (0.6 + 0.4 * p.getZ(i) / 0.044) + 0.0004 * Math.sin(k * 9)); } f.computeVertexNormals(); const mt = materialNPR({ name: "papel_hoja", userData: { cv_tipo: "toon", cv_hex: "F1F4F8" } }); mt.side = THREE.DoubleSide; const h = new THREE.Mesh(f, mt); h.name = "hoja_papel"; h.position.fromArray(D.hoja.en); h.rotation.x = D.hoja.gira[3]; contorno(h, 0.0006); g.scene.add(h); }
@@ -49,11 +49,11 @@ g.scene.updateMatrixWorld(true);
 
 registrarMano("personaje", MANO_PERSONAJE);
 const OF = crearOficios({ controles, nodo: N, zurdo: () => zurdo }), H = crearDosManos({ escena, lienzo: renderer.domElement, camara: () => camara, cargador, crearManos, calidad, zurdo: () => zurdo, reducido: () => true });
-const quien = ids.map((id) => ({ id, L: OF.lista(id) })), nombre = { izq: "izquierda", der: "derecha" };
+const quien = ids.map((id) => ({ id, L: OF.lista(id, muestra) })), nombre = { izq: "izquierda", der: "derecha" };
 document.getElementById("r").innerHTML = q.has("foto") ? "" : quien.map(({ id, L }) => `${controles[id].nombre} · mano ${nombre[L.M.lado]}<small>${controles[id].oficio.hace}: ${controles[id].oficio.para}.</small>`).join("");
 if (!q.has("foto")) document.getElementById("n").innerHTML = [...Object.entries(D.controles).map(([k, c]) => `<a href="?c=${k}${zurdo ? "&zurdo" : ""}"${!muestra && ids[0] === k ? " aria-current=page" : ""}>${c.nombre}</a>`), `<a href="?muestra"${muestra ? " aria-current=page" : ""}>Las dos manos (muestra)</a>`].join("");
 function medida() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camara.aspect = w / h; const c = OF.de(ids.at(-1)).punto, [cuadro, de] = VE[ids.at(-1)], s = quien.at(-1).L.M.lado === "izq" && de[0] > 0 || quien.at(-1).L.M.lado === "der" && ids.at(-1) === "macro" ? -1 : 1;
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camara.aspect = w / h; const c = OF.de(ids.at(-1), { ocular: muestra }).punto, [cuadro, de] = VE[ids.at(-1)], s = quien.at(-1).L.M.lado === "izq" && de[0] > 0 || quien.at(-1).L.M.lado === "der" && ids.at(-1) === "macro" ? -1 : 1;
   if (muestra) { const [p, t] = cerca ? [[0.10, 0.36, 0.30], [0.012, 0.09, -0.03]] : OJOS.enfocas; camara.position.set(...p); camara.lookAt(...t); }
   else if (cerca) { camara.position.set(c.x + de[0] * s, c.y + de[1], c.z + de[2]); camara.lookAt(c); }
   else { const [p, t] = OJOS[cuadro], e = ids[0] === "macro" ? s : 1; camara.position.set(p[0] * e, p[1], p[2]); camara.lookAt(t[0] * e, t[1], t[2]); }
@@ -65,7 +65,7 @@ function cuadro(t) {
   const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; T += dt;
   quien.forEach(({ id, L }, k) => {
     const v = !GIRA.has(L.C.tipo) ? 0 : q.has("gira") ? +q.get("gira") : q.has("quieta") || q.has("foto") ? 0 : Math.sin(T * 1.4 + k * 1.8) * 0.3;
-    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); const p = OF.de(id, { gira: L.M.volteado ? -v : v }); H.poner(id, cerca ? { ...p, ve: [] } : p);
+    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); const p = OF.de(id, { ocular: muestra, gira: L.M.volteado ? -v : v }); H.poner(id, cerca ? { ...p, ve: [] } : p);
   });
   H.paso(n < 20 ? 0.05 : dt); uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara); if (++n === 60) document.title = "lista"; requestAnimationFrame(cuadro);
 }
