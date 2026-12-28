@@ -6,7 +6,7 @@
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `e79c7ccb` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `7d7253ee` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
@@ -16,9 +16,40 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 ## Encargo vigente: secciones 15 a 18 (28 dic, noche)
 
-Gato aprobó las secciones 15 a 18 de Diseño. Los cinco puntos están en el kit, en `interfaz/ojos-y-manos` (de `340e245e` a `e79c7ccb`): número de cada lente (`U.posiciones`), cuatro flechas, letrero que cambia (`cambia()`), «Ver la respuesta» (`U.pregunta`) y aviso de tope en dos partes. También un segundo botón de vidrio (`otro` en `U.decide`), que pidió A para el cierre. Cómo se usa: cabecera de `kit/ojos-y-manos.js` y `comodidad/F.md`.
+Gato aprobó las secciones 15 a 18 de Diseño. Los cinco puntos están en el kit, en `interfaz/ojos-y-manos` (de `340e245e` a `7d7253ee`): número de cada lente (`U.posiciones`), cuatro flechas, letrero que cambia (`cambia()`), «Ver la respuesta» (`U.pregunta`) y aviso de tope en dos partes. También un segundo botón de vidrio (`otro` en `U.decide`), que pidió A para el cierre. Cómo se usa: cabecera de `kit/ojos-y-manos.js` y `comodidad/F.md`.
 
-- **Falta:** la prueba completa del kit a 433, 360 y 1920; las fotos junto a las imágenes de Diseño; medir qué se tapa en una copia del microscopio con el kit nuevo (guiones en la carpeta temporal: `com/cadena2.sh` y `com/cadena3.sh`), y el reporte.
+**Gato pidió subir y parar (28 dic, 17:35). No está entregado: la prueba a 360 tiene 10 fallas sin revisar.**
+
+**Hecho**
+- Los cinco puntos y el segundo botón. Tipos y `revisar:reglas` sin errores en `7d7253ee`.
+- Vistas las 17 parejas nuevas con el dibujo de Diseño (360, 433 y 1920). De ahí salieron dos arreglos: al quedar la parte en su lugar queda solo la palomita, y la mano ayudante ya no se encima en el cabezal a 1920. Los dos se vieron solo a 1920.
+- El riel «Luz» ya tiene nombre para un lector de pantalla (su `id` estaba repetido).
+
+**Prueba del kit (`probar-ojos-y-manos.mjs`)**
+- **433:** con `e79c7ccb`, 133 bien, 1 falla y un corte. Las dos causas se corrigieron, pero **no se ha repetido**. Además salió con la letra de Windows y no con Inter: esas medidas no cuentan.
+- **1920:** no se ha corrido.
+- **360:** con `7d7253ee` y Inter, 191 bien y **10 fallas**. La corté cuando iba en «letra grande»; lo que sigue no se corrió. Todavía no se sabe cuáles son del kit y cuáles de la prueba:
+  1. La respuesta de «Ver la respuesta» tapa 4.6 % de la imagen al salir.
+  2. Cierre con dos botones: «Ver otra muestra» entra en la zona de las manos.
+  3. «Abre Luz y Contraste en lugar de los letreros»: no pasa.
+  4. Con esa hoja abierta, `carroX` sale tapado al 100 %.
+  5. Con teclado en esa hoja: el foco no aparece en la luz al abrir o Escape no la cierra.
+  6. «Tab no prende los controles alternativos»: no pasa. El foco que leyó está fuera de la interfaz.
+  7. «Controles alternativos»: cuatro textos de Ajustes con contraste de 1.1 a 1.8 (puede ser foto a media entrada).
+  8. Con el aviso de la pieza, el paso de la platina pide `grande` y no está señalado.
+  9. Letra grande, luz del salón y botones: «Poner la laminilla» y el velo tapan 61 % de la caja.
+  10. Lo mismo con la explicación abierta, que además entra en la zona de las manos.
+
+**Falta**
+- Revisar esas 10 fallas; pasar la prueba completa a 360, 433 y 1920.
+- Repetir las fotos de `tope` y `grande` a 1920 (el aviso dura 5 s y ya se había ido) y las de `objetivo` y `llegada` en los tres anchos, con los dos arreglos.
+- Medir qué tapa la interfaz en la copia del microscopio con el kit nuevo, y con eso justificar los límites 2, 2 y 15 %.
+- Poner `7d7253ee` en `comodidad/F.md`, repetir el ensayo de unión (el último fue con `e79c7ccb`) y hacer el reporte con capturas de cerca.
+
+**Siguiente paso:** abrir el ejemplo a 360 y revisar las fallas 3, 4, 5 y 8, una por una, antes de volver a formar la prueba.
+
+- Carpeta temporal (se puede borrar sola): `C:/Users/Gato/AppData/Local/Temp/claude/s/837415972874/scratchpad`. Resultados en `com/t360.txt` y `com/t433.txt`; fotos en `com/ve3`; parejas en `dis/nue` (17) y `dis/fin` (27, del encargo anterior); `com/seis.sh` repite las fotos y mide el microscopio en un solo turno; `com/congela.sh k2` copia el último commit para probar.
+- **Lección:** no pares la cadena de pruebas sin ver en su registro que el ancho terminó. Lo hice, y la prueba a 360 siguió sin turno unos dos minutos; ya está cerrada.
 - «Ver la respuesta» y el segundo botón no tienen dibujo de Diseño.
 - La unión con `motores/ver-por-dentro`, `integracion/comodidad`, `arreglo/comodidad-e`, `arreglo/comodidad-d` y `piezas/oficio-manos` sale sin choques (ensayada, no hecha).
 
