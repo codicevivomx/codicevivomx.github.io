@@ -1,0 +1,56 @@
+{
+  "molde": 1,
+  "id": "quien-jala-mas",
+  "nombre": "¿Quién jala más?",
+  "tipo": "instrumento",
+  "impresion": "detalle",
+  "nota": "Práctica chica de prueba, hecha SOLO con datos, para saber qué le falta a la fábrica (G, 28 dic 2026). Las condiciones se escriben contra el estado, nunca contra un toque.",
+  "variables": [{ "id": "jalon_N", "nombre": "cuánto jalas del gancho", "unidad": "N", "inicial": 0, "min": 0, "max": 5 }],
+  "derivadas": [{ "id": "disco_N", "formula": "min(lectura_N, 5.4)" }],
+  "cuerpo": {
+    "camara": { "desde": [0.12, 0.2, 0.86], "mira": [0, 0.19, 0], "angulo": 30, "vertical": { "desde": [0.12, 0.2, 0.98], "mira": [0, 0.19, 0] } },
+    "oculta": ["cilindro_aluminio", "cilindro_hierro", "cilindro_laton", "balanza", "soporte"],
+    "mueve": [
+      { "nodo": "dinamometro_indicador", "con": "disco_N", "va": "y", "metros": -0.1, "de": [0, 5] },
+      { "nodo": "dinamometro_resorte", "con": "disco_N", "estira": "y", "veces": 3.193, "de": [0, 5] }
+    ]
+  },
+  "gestos": [{ "control": "jalon_N", "nodo": "dinamometro_indicador", "eje": "y", "sentido": -1 }],
+  "mesa": {
+    "cosas": [{ "id": "dina", "tipo": "dinamometro", "con": {} }],
+    "mano": [{ "cosa": "dina", "pon": { "jalon_N": "jalon_N" } }],
+    "lee": { "lectura_N": "dina.lectura_N", "quieto": "dina.quieto" }
+  },
+  "lecturas": [{ "id": "principal", "texto": "El resorte jala {lectura_N:1} N · todavía se mueve", "textos": [{ "si": "quieto", "texto": "Tú jalas {jalon_N:1} N · el resorte jala {lectura_N:1} N" }] }],
+  "acciones": [
+    { "id": "menos", "cambia": "jalon_N", "suma": -0.5 },
+    { "id": "mas", "cambia": "jalon_N", "suma": 0.5 },
+    { "id": "anotar", "anota": { "titulo": "Quién jala más", "datos": [["Tú", "{jalon_N:1} N"], ["El resorte", "{lectura_N:1} N"]] } }
+  ],
+  "sonidos": { "mueve": { "jalon_N": "perilla.gira" }, "tope": { "jalon_N": "perilla.tope" } },
+  "guia": [
+    { "id": "jala", "se_cumple": "jalon_N > 1 y quieto" },
+    { "id": "fuerte", "se_cumple": "jalon_N >= 4 y quieto" }
+  ],
+  "guia_lista": "Nadie gana: quieto, el resorte jala igual que tú.",
+  "tlamatini": {
+    "misterio": { "titulo": "¿Quién jala más: tú o el resorte?", "texto": "Jalas el gancho y el resorte se estira. Cuando se queda quieto, ¿quién gana?" },
+    "predicciones": [
+      { "id": "quien_gana", "antes_de": "fuerte", "pregunta": "Vas a jalar con 4 newtons. Ya quieto, ¿cuánto jalará el resorte?",
+        "opciones": [
+          { "texto": "Lo mismo que tú", "si": "lectura_N == jalon_N (± 0.1 N)" },
+          { "texto": "Menos que tú", "si": "lectura_N < jalon_N" },
+          { "texto": "Más que tú", "si": "lectura_N > jalon_N" }
+        ],
+        "porque": "Si uno jalara más, el gancho se movería hacia ese lado. Está quieto: las dos fuerzas son iguales." }
+    ]
+  },
+  "coleccion": [{ "id": "empate", "nombre": "Nadie gana", "pista": "Jala con 4 newtons y espera a que se quede quieto", "cuando": "jalon_N >= 4 y quieto", "datos": [["Tú", "{jalon_N:1} N"], ["El resorte", "{lectura_N:1} N"]] }],
+  "instrumentos": [{ "id": "dinamometro", "titulo": "Este es un dinamómetro", "texto": "Mide con qué fuerza lo jalas." }],
+  "receta": { "gancho": "El resorte se estira en cuanto jalas.", "sorpresa": "Quieto, nadie gana: las dos fuerzas son iguales.", "vida_real": "Una báscula de resorte marca cuando deja de moverse." },
+  "recorrido": [{ "lleva": { "jalon_N": 2 } }, { "predice": "Lo mismo que tú" }, { "lleva": { "jalon_N": 4 } }],
+  "fuentes": [
+    { "dato": "Quieto, la fuerza del resorte es igual a la que lo jala", "fuente": "Primera ley de Newton: si las fuerzas no fueran iguales, el gancho se movería. No usa ningún número medido" },
+    { "dato": "Dinamómetro de 5 N con rayas de 0.1 N", "fuente": "Ficha del Eisco PH0033C; ya leída en la pieza «dinamometro» (dinamometro.json)" }
+  ]
+}

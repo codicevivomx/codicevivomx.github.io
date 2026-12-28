@@ -1,0 +1,9 @@
+{
+  "parametros": "lectura=1",
+  "listo": "window.__pieza?.abierta === true",
+  "vistas": {
+    "al_abrir": {},
+    "guiame": { "toca": "#misterio button[value=investigar]" },
+    "sin_guia": { "toca": "[data-accion=guia]" }
+  }
+}

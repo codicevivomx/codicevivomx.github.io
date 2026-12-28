@@ -1,0 +1,2 @@
+{ "version": 1, "pieza": "quien-jala-mas", "nota": "Maitl: el gancho del dinamómetro. 5 N es lo que mide este aparato.",
+  "controles": [{ "id": "jalon_N", "tipo": "desliza", "min": 0, "max": 5, "topes": "duros", "muescas": { "cada": 0.1 }, "friccion": 1 }] }

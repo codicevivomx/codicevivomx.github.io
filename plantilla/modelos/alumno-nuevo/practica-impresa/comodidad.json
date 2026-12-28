@@ -1,0 +1,20 @@
+{
+  "contrato": 1,
+  "controles": {
+    "jalon_N": {
+      "nombre": "Gancho", "tipo": "desliza", "nodo": "dinamometro_indicador", "sale": [0, -1, 0],
+      "oficio": { "hace": "Estira el resorte", "mueve": "el resorte y su disco", "para": "sentir cuánto jala él de regreso", "cuando": "en los dos pasos" }
+    }
+  },
+  "dedo": {
+    "vacio": {},
+    "imagen": { "no_aplica": "El dinamómetro completo cabe en la pantalla: no hay nada más grande que recorrer." },
+    "todavia_no": [],
+    "en_la_mano": {}
+  },
+  "pasos": [
+    { "id": "jala", "tipo": "accion", "accion": "Jala el gancho hacia abajo", "donde": "Cuelga debajo del tubo.", "para": "Al estirarse, el resorte te jala de regreso.", "senala": "jalon_N", "usa": ["jalon_N"], "mira": ["dinamometro_tubo"], "boton": null, "alternativo": "Jalar un poco" },
+    { "id": "fuerte", "tipo": "accion", "accion": "Jálalo hasta 4 newtons", "donde": "Es el mismo gancho.", "para": "Con más fuerza se ve mejor quién gana.", "senala": "jalon_N", "usa": ["jalon_N"], "mira": ["dinamometro_tubo"], "boton": null, "alternativo": "Jalar un poco" }
+  ],
+  "encontrar": { "no_aplica": "Lo que se descubre es una relación entre dos fuerzas, no un lugar de la imagen." }
+}

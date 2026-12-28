@@ -1,0 +1,60 @@
+# G · El alumno nuevo
+
+28 dic 2026. Vuelta 1 del microscopio, a 433 × 940, en `motores/ver-por-dentro` (`cbd70278`).
+
+**Quién jugó: una IA, no una persona.** Vi fotos fijas, no movimiento. No oí nada. No me canso ni me da pena preguntar. Mis segundos no son los de un alumno: cuento **intentos**.
+**Qué sabía ya.** No leí el código del microscopio, ni antes ni después. Sí había leído los siete tropiezos de Gato en `COMODIDAD.md`. Las notas de A a F y el contrato los abrí al terminar de jugar.
+**Cómo.** Toques y arrastres de dedo de verdad, uno por uno: veo la foto, decido, toco.
+
+## Paso por paso
+| Paso | Qué creí que había que hacer | Intentos | Toqué y no respondió | Qué no entendí |
+|---|---|---|---|---|
+| Portada | Tocar «Entrar» | 1 | — | El microscopio de la portada es crema y adentro es blanco. Al cargar se ven los dos encimados |
+| «¿De qué está hecha una cebolla?» | Tocar «Empezar» | 1 | — | Nada. La pregunta da ganas |
+| «Prende la luz» | Tocar el foco, la clavija, el botón rojo | 4 | el foco, la clavija | Dónde. Y prendió con el cable **desenchufado a la vista** |
+| «Lleva la laminilla a la platina» | Arrastrarla de la caja azul a la mesa negra | 1 | — | Qué es «platina». Acerté por descarte |
+| «Justo en la luz» | ¿Me felicita o me lo pide? | 1 | — | Levanté el dedo y la mano siguió agarrando. Me salvó «Soltar», en azul |
+| «Gira hasta el objetivo de 4×» | Tocar el tubito rojo | 5 | — | Cuál es el de 4×: los números no se leen. **Los tubitos se van al lado contrario del dedo** |
+| «Sube la platina sin tocar el vidrio» | Agarrar la platina y subirla | 4 | casi nada, en 3 de los 4 | Que era con el tornillo, cuánto falta y hacia dónde |
+| «Ya está cerca» | Tocar «Mirar por el ocular» | 1 | — | En el círculo todavía se ve lejos |
+| «Gira el tornillo chico» | Jalar la imagen, tocar «Chico», deslizar encima | 22, **sin pasar** | la imagen, el letrero «Chico» | No hay tornillo a la vista. Se veía casi nítida, el tornillo ya no movía nada y nadie me dijo por qué |
+| «¡Ya se ven las células!» (partida 2) | Jalar la imagen para ver más | 1 | la imagen | Por qué se puede explorar después y no ahora |
+| «Guardado en tu cuaderno» | Tocar «Dejar de mirar» | 1 | — | La respuesta («Está hecha de células») sale cuando ya no las estoy viendo |
+| Por mi cuenta: perilla de la luz | Girarla | 1 | — | La página falla: sale un aviso rojo de error encima de todo. 2 de 2 veces |
+| Por mi cuenta: la imagen | Jalarla y pellizcarla | 2 | el pellizco no acerca: la corre | Nada. Explorar se siente muy bien |
+
+## Tropiezos y su dueño
+Primero los que no dejan seguir. «Ya lo tienen» quiere decir que su dueño lo encontró antes que yo.
+
+| # | Qué pasó | Regla | Dueño | Qué arreglo pido, para todas las piezas | Captura |
+|---|---|---|---|---|---|
+| 1 | **El paso del tornillo chico se puede volver imposible.** Si antes subiste un poco de más la platina, el chico topa antes de que la imagen quede nítida. No dice que topó ni qué falta. Repetido desde cero: con los mismos giros, un camino pasa y el otro no | 1, 6 | **A** (Maitl) y **E** (guía) | Todo tope se siente y dice hacia dónde seguir. Si alguien lleva varios intentos sin avanzar, la guía dice qué falta | `m6`, `m11` |
+| 2 | **Al terminar, mover la perilla de la luz hace fallar la página:** «Cannot read properties of undefined (reading 'map')», `demo.js:4919` del armado. 2 de 2. Falta saber si es la perilla o cualquier control que toques primero ahí; lo estoy separando | 3 | **A** | Tocar todo lo que se mueve, también sin guía, y fallar si la página da un error | `m8` |
+| 3 | Los objetivos giran al lado contrario del dedo | 4 | **A** | Lo que está bajo el dedo va hacia donde va el dedo | `m3` |
+| 4 | No se sabe cuál es el de 4×. Toqué el rojo y nada me dijo cuál era | 1, 5 | **F** y **C** | Al tocar una posición, su rótulo dice cuál es | `m3` |
+| 5 | «Todavía no: el de 100× necesita aceite» tapó la instrucción | 1 | **F** | El aviso sale aparte. La instrucción nunca se va | `m3` |
+| 6 | «Sube la platina», pero agarrar la platina no la sube | 4 | **A** y **E** | Si tocan lo que nombra la frase, responde o dice con qué se mueve | `m4` |
+| 7 | El tornillo pide un arrastre larguísimo (400 px) y nada dice cuánto falta | 1, 6 | **A** y **F** | Un paso con meta enseña que te acercas | `m4` |
+| 8 | «Prende la luz» no dice dónde; el foco y la clavija no contestan | 1 | **E** y **F** (ya lo tienen) | Falta lo segundo: que conteste lo que uno toca por error | `m2` |
+| 9 | La luz prende con el cable desenchufado a la vista | «Real» | **A** | Enchufarlo o que no se vea la clavija suelta | `m2` |
+| 10 | Dentro del ocular no hay tornillos, solo dos letreros | 1, 5 | **F** (ya lo tiene) y **Gato** (las dos manos) | — | `m5` |
+| 11 | La imagen no se mueve en la práctica, y por mi cuenta sí | 3, 9 | **A** (ya lo tiene) | — | `m9` |
+| 12 | La respuesta sale cuando ya no miras las células | 9 | **E** y **B** | El porqué se dice viendo aquello que explica | — |
+| 13 | «Justo en la luz» no se sabe si es premio u orden | 1 | **E** | Un logro no se escribe como instrucción | `m7` |
+| 14 | Al cargar se enciman dos microscopios: uno crema y uno blanco | 7 | **D** (molde de la portada) | La portada enseña el mismo objeto que vas a usar | `m1` |
+| 15 | Pellizcar para acercar corre la muestra | 4 | **A** | Dos dedos no hacen lo de uno. Si no se puede, dice «cambia de objetivo» | — |
+
+## Contrato de D: de acuerdo, y me faltaron cinco datos
+Los siete tropiezos de Gato caben en el borrador 3. Estos míos no:
+1. `controles.*.tope`: qué se dice al llegar al final del recorrido. Sin eso, el #1 pasa la prueba.
+2. `controles.*.posiciones`: el revólver es un solo control con cuatro lugares. `[{ "es": "4×", "se_reconoce": "la raya roja" }]`.
+3. `pasos.*.meta`: qué se acerca y hacia dónde, para enseñar cuánto falta.
+4. `dedo.parece`: lo que uno toca creyendo que es el control (el foco, la platina) y qué contesta.
+5. **Hacia dónde.** La regla 4 revisa que se mueva lo que tocas, no que se mueva hacia donde vas. El #3 pasaría.
+
+Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a la mitad y en su máximo, y ver que el paso todavía se pueda terminar con el control que pide.
+
+Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
+
+## Qué no comprobé
+El sonido, el movimiento, un celular de verdad, Safari, otros tamaños y cuánto tarda una persona. Solo jugué la muestra de cebolla con el objetivo de 4×; no abrí el cuaderno, Ajustes ni las otras muestras.
