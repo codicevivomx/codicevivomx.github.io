@@ -170,6 +170,8 @@ for (c of cuales) {
   await abre("soltar"); const t0 = await boton(); await tab(); pide(movil ? "en un celular, Tab no prende los botones" : "con Tab salen los botones para mover", t0 === "Soltar vidrio" && await boton() === (movil ? "Soltar vidrio" : "Poner la laminilla vidrio") && await dice("document.querySelector('.om').dataset.botones") === (movil ? "no" : "si") && !(await dice("JSON.parse(localStorage.getItem('codice-ajustes')||'{}').botones")), [t0, await boton()]); await foto("12c-con-tab");
   if (!movil) { await clic(".om-ajustes"); const mb = "dialog[open] fieldset:nth-of-type(5) .om-inter:nth-of-type(1)"; const b0 = await dice(`document.querySelector('${mb} input').checked`); await clic(mb, 300); await tab(); pide("Ajustes dice que están prendidos; apagados ahí, ya no regresan", b0 === true && await dice("document.querySelector('.om').dataset.botones") === "no", b0); }
 
+  await abre("soltar"); await A.arrastrar(ancho * (movil ? .5 : .6), alto * .75, 0, -alto * .05, 3, 16); await A.w(2500); const n1a = [await frase(), await texto(), await dice("document.querySelectorAll('.om-rayas i').length")]; await pasa("con el aviso de la pieza"); await foto("12e-sigue-en-tu-mano"); await A.w(5000);
+  pide("si algo se queda en la mano lo dice sin quitar la instrucción, y a los cinco segundos regresa el dónde", n1a.join("|") === "Llévala a la platina|Sigue en tu mano. Llévala a la platina.|8" && await texto() === "Es la mesita negra, a la izquierda.", [n1a, await texto()]);
   await abre("objetivo"); await A.w(300); await pasa("el objetivo"); await seLee("con el instrumento hasta arriba"); await foto("12d-objetivo");      // la vista que llega más arriba: el dónde no debe caer sobre lo negro del ocular
 
   // ---- conocer

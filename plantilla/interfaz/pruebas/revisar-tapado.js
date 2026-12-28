@@ -14,20 +14,20 @@
   const seVe = (x) => { let o = 1; for (let q = x; q instanceof Element; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === "hidden" && q === x || s.display === "none") return 0; o *= +s.opacity; } return o; };
   /** un lugar, en puntos: una lista tal cual; una silueta o una caja, cada pocos píxeles */
   function puntos(lugar) {
-    if (!lugar) return []; if (lugar instanceof Element) lugar = lugar.getBoundingClientRect(); if (Array.isArray(lugar)) return lugar.filter((p) => p.x >= 0 && p.y >= 0 && p.x < innerWidth && p.y < innerHeight);
+    if (!lugar) return []; const redondo = lugar instanceof Element && getComputedStyle(lugar).borderRadius === "50%"; if (lugar instanceof Element) lugar = lugar.getBoundingClientRect(); if (Array.isArray(lugar)) return lugar.filter((p) => p.x >= 0 && p.y >= 0 && p.x < innerWidth && p.y < innerHeight);
     const d = typeof lugar === "string" ? new Path2D(lugar) : null; let r = lugar;
     if (d) { const g = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", lugar); g.style.cssText = "position:fixed;left:0;top:0;visibility:hidden"; g.append(p); document.body.append(g); const b = p.getBBox(); g.remove(); r = { left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height }; }
     const paso = Math.max(1, Math.sqrt((r.right - r.left) * (r.bottom - r.top) / 900)), L = [];
-    for (let y = r.top + paso / 2; y < r.bottom; y += paso) for (let x = r.left + paso / 2; x < r.right; x += paso) if (!d || k.isPointInPath(d, x, y, "evenodd")) L.push({ x, y });
+    for (let y = r.top + paso / 2; y < r.bottom; y += paso) for (let x = r.left + paso / 2; x < r.right; x += paso) if (d ? k.isPointInPath(d, x, y, "evenodd") : !redondo || Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) < (r.right - r.left) / 2) L.push({ x, y });
     return L;
   }
   /** todo lo que la interfaz tiene encima del instrumento. El velo de la frase va detrás de él y no cuenta */
-  function encima(menos) {
+  function encima() {
     const U = om(), L = []; const pon = (x, que, r = x.getBoundingClientRect(), redondo = false) => { if (r.width > 1 && r.height > 1 && seVe(x) > .1) L.push({ que, redondo, nodo: x, ...caja(r) }); };
     const dice = (x) => (x.getAttribute("aria-label") || x.textContent).trim().replace(/\s+/g, " ").slice(0, 30);
     for (const x of U.querySelectorAll(".om-v, .om-senal, .om-ficha, .om-largo, .om-hoja[open]")) if (!x.closest("dialog") || x.matches("dialog")) pon(x, `«${dice(x)}»`, undefined, x.matches(".om-redondo"));
     for (const x of U.querySelectorAll(".om-cerca > div")) pon(x, "el círculo «de cerca»", undefined, true);
-    if (!menos.includes("campo")) for (const x of U.querySelectorAll(".om-campo")) pon(x, "el campo del ocular", undefined, true);
+    for (const x of U.querySelectorAll(".om-campo")) pon(x, "el campo del ocular", undefined, true);
     const t = document.createRange(); for (const x of U.querySelectorAll(".om-dicho, .om-frase .om-texto")) { t.selectNodeContents(x); for (const r of t.getClientRects()) pon(x, `la frase «${dice(x)}»`, r); }
     for (const x of U.querySelectorAll(".om-rayas")) pon(x, "las rayitas");
     // el velo del botón de abajo, en celular: desde donde ya tapa más de la mitad
@@ -38,7 +38,7 @@
   /** la orilla que señala va por fuera de su control, pero puede pisar otra cosa */
   const trazos = () => [...om().querySelectorAll(".om-trazos > g:not([data-fuera])")].map((g) => ({ de: g.dataset.senal, d: g.querySelector(".om-orilla-blanca")?.getAttribute("d"), a: parseFloat(getComputedStyle(g.querySelector(".om-orilla-blanca") || g).strokeWidth) })).filter((x) => x.d);
   function mide() {
-    const D = declara(), mira = D.mira, E = encima(mira), T = trazos(), R = {};
+    const D = declara(), mira = D.mira, E = encima(), T = trazos(), R = {};
     const cosas = [...mira.map((q) => ["mira", q]), ...(D.senala ? [["control", D.senala]] : []), ["mano", "mano"]];
     for (const [tipo, id] of cosas) {
       const sitio = D.enPantalla(id), P = puntos(sitio); if (!P.length) { R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = null; continue; }

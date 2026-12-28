@@ -75,8 +75,10 @@ const U = ojosYManos({
   enPantalla: (id) => { if (letreros[id]) return letreros[id].nodo; const [vista, d] = DONDE[id] || []; return vista === app.dataset.vista ? enFoto(vista).silueta(d) : null; },
   alCambiar: (clave) => { if (clave === "botones" && n === 2) lleva(); },
 });
+let espera = 0;      // dejar la laminilla en la mano dos segundos sin tocar: se dice, para que no parezca trabada
+const cuentaEspera = (si) => { clearTimeout(espera); if (si) espera = setTimeout(() => U.aviso("Sigue en tu mano. Llévala a la platina."), 2000); };
 let letreros = {};      // por el ocular no se ven los tornillos: se señala el letrero que los nombra
-function limpia() { for (const s of senales) s.quitar(); senales = []; letreros = {}; coloca = alMoverse = alTocar = null; U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); }
+function limpia() { cuentaEspera(false); for (const s of senales) s.quitar(); senales = []; letreros = {}; coloca = alMoverse = alTocar = null; U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); }
 
 // ---- señalar sobre una foto: de px de la foto de celular a px de la pantalla. La de PC es la misma vista, corrida 866. En la pieza lo da la cámara
 function enFoto(v) {
@@ -107,7 +109,7 @@ function lleva() {
   limpia(); n = 2; pide();
   if (manos().botones) { mira("lleva"); U.decide("Poner la laminilla", suelta, { alterno: true }); return; }
   // soltarla fuera de la platina también sirve: regresa a su caja y se puede volver a tomar
-  const toma = () => { sube = 0; mira("lleva"); U.decide("Soltar", (lista) => { if (lista) suelta(); else { sube = -1; mira("mesa"); U.decide(null); pide("caja"); lienzo.focus(); } }, { lista: false }); pide(); };
+  const toma = () => { sube = 0; mira("lleva"); U.decide("Soltar", (lista) => { if (lista) suelta(); else { cuentaEspera(false); sube = -1; mira("mesa"); U.decide(null); pide("caja"); lienzo.focus(); } }, { lista: false }); pide(); };
   toma(); alMoverse = (_, dy) => { if (sube < 0) toma(); sube = Math.max(0, Math.min(1, sube - dy / (innerHeight * .2))); const llego = sube > .7; mira(llego ? "puesta" : "lleva"); U.lista(llego); };
 }
 function suelta() { irA(3); U.logro("¡Quedó en su lugar!"); }
@@ -128,9 +130,9 @@ function enfoca(cuanto) {
 }
 let y = null;      // tocar el control del paso, arrastrar, o las flechas
 lienzo.addEventListener("click", (e) => { if (toca(e)) alTocar(); });
-lienzo.addEventListener("pointerdown", (e) => { if (!alMoverse) return; y = e.clientY; lienzo.setPointerCapture(e.pointerId); });
+lienzo.addEventListener("pointerdown", (e) => { if (!alMoverse) return; cuentaEspera(false); U.aviso(""); y = e.clientY; lienzo.setPointerCapture(e.pointerId); });
 lienzo.addEventListener("pointermove", (e) => { if (y === null) return; alMoverse?.(e.clientX, e.clientY - y); y = e.clientY; });
-for (const s of ["pointerup", "pointercancel"]) lienzo.addEventListener(s, () => { y = null; });
+for (const s of ["pointerup", "pointercancel"]) lienzo.addEventListener(s, () => { if (y !== null) cuentaEspera(app.dataset.vista === "lleva"); y = null; });
 lienzo.addEventListener("keydown", (e) => { const d = { ArrowUp: -20, ArrowDown: 20 }[e.key]; if (d && alMoverse) { e.preventDefault(); alMoverse(e.shiftKey ? innerWidth : 0, d); } });
 
 // ---- Conocer las partes y Ver por dentro

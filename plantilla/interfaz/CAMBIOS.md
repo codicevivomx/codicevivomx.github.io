@@ -12,7 +12,16 @@ Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs
 
 ## La interfaz única («Ojos y manos») · 28 dic 2026
 
-La versión no cambia. Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
+La versión no cambia. Para que sea cómoda a la primera (28 dic, nombres de `comodidad.json`):
+
+- `U.paso` acepta `donde`, `senala` y `mira`. El kit señala la parte del paso desde el principio, por fuera.
+- `U.rotulo` toma `{ nombre, oficio: { hace } }`. Con solo texto sigue sirviendo, pero la prueba falla.
+- `U.decide(…, { alterno: true })` para el botón que hace el paso. `U.aviso` para avisar sin quitar la instrucción.
+- «Controles alternativos» en Ajustes: apagados de inicio, y se avisa si se prenden.
+- **Corregido:** al tocar un renglón de Ajustes la lista se movía, y un segundo toque prendía el de junto.
+- Prueba nueva: `pruebas/revisar-tapado.js`.
+
+Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
 
 - «Modo clase» en Ajustes: letra de proyector desde 900 px, 1.25 a 1024, 1280 y 1366, y 1.65 desde 1600. En esta interfaz no quita la mano (Gato).
 - Las manos y «Más contraste» se guardan en `kit/ajustes.js`. Quien ya había elegido algo lo conserva. **«Más contraste» y «Contraste» de las demás piezas son ahora el mismo ajuste:** prenderlo en una lo prende en todas.

@@ -19,6 +19,7 @@
 //   U.paso({ frase: "Revólver", texto: "Cambia el objetivo que queda sobre la muestra." });        // texto: siempre a la vista, en lugar de las rayitas
 //   U.paso({ frase: "¡Ya se ven las células!", largo: "Cada…", n: 7, de: 8, bien: true });           // bien: un logro que se queda, con su palomita y su explicación. No se repite con U.logro
 //   U.paso({ frase: "Prende la luz", donde: "Interruptor, a la derecha de la base.", senala: "interruptor", mira: ["foco"], n: 1, de: 8 });      // los nombres son los de comodidad.json. donde: siempre a la vista, junto con las rayitas. senala: el kit lo marca desde el principio, por fuera, y se quita mientras el dedo trabaja; ya hecho, va sin él. mira: lo que nada debe tapar; el campo del ocular ya cuenta
+//   U.aviso("Sigue en tu mano. Llévala a la platina.");       // cinco segundos en el lugar del dónde: la instrucción no se va. Para lo que comodidad.json llama en_la_mano, todavia_no, tope y parece. U.aviso("") lo quita
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
@@ -257,6 +258,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @type {{ error: Paso | null, logro: Paso | null }} */ const avisos = { error: null, logro: null };
   let visto = "", escrito = "", reloj = 0;
   // un control alternativo prendido se avisa al abrir y al prenderlo: debajo de la frase, cinco segundos por lo menos y hasta que cambie el paso. Si el paso dice dónde, toma ese lugar cinco segundos; si no hay frase, sale solo, otros cinco
+  let nota = "", relojNota = 0;                                                    // lo que avisa la pieza (U.aviso)
   /** @type {Paso | null} */ let aviso = null; let avisoDesde = 0, solo = false, relojSolo = 0, plazo = 0;
   const sinLugar = () => innerWidth < 900 && !campo.hasAttribute("data-fuera");      // en celular, el campo del ocular llega hasta la frase: ahí ya se ven − y +, y el aviso sale al regresar a la mesa
   const quitaReloj = () => { clearTimeout(relojSolo); plazo = 0; solo = false; };
@@ -268,26 +270,28 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     const que = avisos.error ? "error" : avisos.logro ? "logro" : "paso"; let p = (que === "paso" ? null : avisos[/** @type {"error"} */ (que)]) || base;
     clearTimeout(reloj); visto = que;
     // la frase también se vacía un momento cuando se mueve la vista: solo cuenta si sigue vacía
-    const conAviso = aviso && que === "paso" && !sinLugar(), falta = !conAviso || "hoja" in U.dataset ? 0 : p.frase ? (p.donde ? ERROR_MS : 0) : solo ? ERROR_MS : 1200; if (p.frase) solo = false;
+    const conAviso = aviso && que === "paso" && !nota && !sinLugar(), falta = !conAviso || "hoja" in U.dataset ? 0 : p.frase ? (p.donde ? ERROR_MS : 0) : solo ? ERROR_MS : 1200; if (p.frase) solo = false;
     if (falta !== plazo) { clearTimeout(relojSolo); plazo = falta; if (falta) relojSolo = window.setTimeout(() => { plazo = 0; solo = falta === 1200; if (!solo) aviso = null; dice(); }, falta); }
     if (conAviso && solo) p = aviso;
     const junto = conAviso && p !== aviso && p.frase ? `${aviso.frase}. ${aviso.texto}` : "";
     if (que !== "paso") reloj = window.setTimeout(() => { avisos[/** @type {"error"} */ (que)] = null; dice(); }, que === "logro" ? LOGRO_MS : ERROR_MS);
-    const { frase: f, texto: t = "", donde = "", largo: l = "", n = 0, de = 0 } = p, cara = p.bien ? "logro" : que, clave = JSON.stringify([cara, f, t, donde, l, n, de, junto]); if (clave === escrito) return; escrito = clave;
-    cierraFrase(); voz.textContent = [f, t, donde, junto].filter(Boolean).map((x) => x.replace(/\.$/, "")).join(". ");
-    frase.toggleAttribute("data-vacia", !f); if (!f) { velo.setAttribute("data-fuera", ""); return; }
+    const { frase: f, texto: t = "", donde = "", largo: l = "", n = 0, de = 0 } = p, debajo = (que === "paso" && nota) || (junto ? "" : t || donde), cara = p.bien ? "logro" : que, clave = JSON.stringify([cara, f, t, debajo, l, n, de, junto]); if (clave === escrito) return; escrito = clave;
+    cierraFrase(); voz.textContent = [f, debajo, junto].filter(Boolean).map((x) => x.replace(/\.$/, "")).join(". ");
+    frase.toggleAttribute("data-vacia", !f && !debajo); if (!f && !debajo) { velo.setAttribute("data-fuera", ""); return; }
     difumina(toca, () => {
-      frase.dataset.que = cara; ponFrase(f, !!l); texto.textContent = junto ? "" : t || donde; otros.textContent = junto; largo.firstElementChild.textContent = l; toca.disabled = !l;
+      frase.dataset.que = cara; ponFrase(f, !!l); texto.textContent = debajo; otros.textContent = junto; largo.firstElementChild.textContent = l; toca.disabled = !l;
       const van = t ? 0 : de; cuenta.textContent = de ? `. Paso ${n} de ${de}` : "";   // las rayitas no llevan número a la vista; a quien no ve, sí se le dice
       rayas.replaceChildren(...Array.from({ length: van }, (_, k) => { const i = document.createElement("i"); if (k >= n) i.dataset.es = "falta"; return i; }));
       velos();
     }, !dicho.textContent);
   }
   /** @param {Paso} p */
-  function paso(p) { if (p.n !== base.n || p.frase !== base.frase) avisos.error = null; if (p.frase && p.frase !== base.frase && performance.now() - avisoDesde > ERROR_MS && !sinLugar()) aviso = null; base = p; senalaPaso(); if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
+  function paso(p) { if (p.n !== base.n || p.frase !== base.frase) { avisos.error = null; nota = ""; } if (p.frase && p.frase !== base.frase && performance.now() - avisoDesde > ERROR_MS && !sinLugar()) aviso = null; base = p; senalaPaso(); if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
   const cabe = (/** @type {string} */ t) => { if (t.trim().split(/\s+/).length > 10) console.warn(`Ojos y manos: «Todavía no» y «${t}» pasan de 12 palabras`); };      // las pruebas de cada pieza fallan con esto
   /** Lo que salió mal: arriba dice «Todavía no» y aquí va solo qué revisar. @param {string} revisa */
   function error(revisa) { cabe(revisa); avisos.error = { frase: "Todavía no", texto: revisa }; dice(); }
+  /** @param {string} que */
+  function ponNota(que) { clearTimeout(relojNota); nota = que; if (que) relojNota = window.setTimeout(ponNota, ERROR_MS, ""); dice(); }
   /** @param {string} f */
   function logro(f) { avisos.logro = { frase: f, n: base.n, de: base.de }; if (!avisos.error) dice(); }
   // el velo llega hasta donde llega lo escrito. En celular, el campo del ocular empieza después; mientras se mira no vuelve a subir, para que la imagen no brinque
@@ -447,6 +451,6 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
 
   refleja();
   // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
-  U.mide = () => ({ senala: base.senala, mira: [...new Set([...(base.mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: base.frase, enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo.getBoundingClientRect() : enPantalla?.(que)), declara: !!enPantalla });
-  return { nodo: U, paso, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
+  U.mide = () => ({ senala: base.senala, mira: [...new Set([...(base.mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: base.frase, enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : enPantalla?.(que)), declara: !!enPantalla });
+  return { nodo: U, paso, aviso: ponNota, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }
