@@ -18,7 +18,7 @@ export function separaCable(mallas) {
     }
     const r = hechas.get(g.index); if (!r) continue;
     let c = o;
-    if (r.queda) { const suya = new THREE.BufferGeometry(); for (const q of Object.keys(g.attributes)) suya.setAttribute(q, g.attributes[q]); suya.setIndex(r.de); suya.boundingSphere = g.boundingSphere?.clone() ?? null; c = new THREE.Mesh(suya, o.material); c.raycast = () => {}; Object.assign(c.userData, o.userData); c.name = `${o.name}_cable`; o.add(c); g.setIndex(r.queda); }
+    if (r.queda) { const suya = new THREE.BufferGeometry(); for (const q of Object.keys(g.attributes)) suya.setAttribute(q, g.attributes[q]); suya.setIndex(r.de); suya.boundingSphere = g.boundingSphere?.clone() ?? null; c = new THREE.Mesh(suya, o.material); c.raycast = () => {}; Object.assign(c.userData, o.userData); c.name = `${o.name}_cable`; c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); (o.parent || o).add(c); g.setIndex(r.queda); }
     const m = o.material.clone(); if (o.material.uniforms) m.uniforms = o.material.uniforms; m.transparent = true; c.material = m; c.renderOrder = DESPUES; c.userData.cable = true; suyas.push(c);
   }
   return suyas;

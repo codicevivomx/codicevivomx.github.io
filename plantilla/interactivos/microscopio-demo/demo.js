@@ -38,6 +38,7 @@ import { crearRayo } from "./rayo.js";
 import { crearMesa } from "./mesa.js";
 import { crearLupa } from "./lupa.js";
 import { separaCable } from "./cable.js";
+import { crearPorDentro } from "./por-dentro.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -522,6 +523,7 @@ function crearPintor() {
       if (CON_OJOS && !V.datos.cable) { const l = /** @type {any[]} */ ([]); for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (o.isMesh && !deMesa(o) && !bajo(o, "micro_aceite")) l.push(o); }); V.datos.cable = separaCable(l); }
       escena.userData.trasTinta = RAYO?.luces || []; escena.userData.trasManos = V.datos.cable || [];      // en deluxe la mano va después de la tinta (kit/tinta.js)
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
+      OJ?.dentro?.reviste();
       if (CUARTO) {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
         const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
         CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...pisa((o) => parteDe(o) === "micro_aceite")]);
@@ -2185,7 +2187,7 @@ function conectarObjetos() {
   actualizarModelo();
   OBJETOS = crearObjetos({ escena, camara, lienzo: renderer.domElement, controles, camaraKit: CAM, contenedor: $("escena"), boton: $("b-soltar"), tacto: TACTO, nodos: TLA.nodos, E, S, afuera,
     altoPlatina: () => partes.micro_platina.position.y + 0.0002, aviso, cambio,
-    activo: () => E.modo === "normal" && !E.conocer && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
+    activo: () => E.modo === "normal" && !E.conocer && !OJ?.enDentro() && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
     conOjos: CON_OJOS, alza: CON_OJOS ? 72 : 0, listoGota: () => !OJ || (OJ.O.enCerca() === "gota" && dedosAbajo > 0),
     puedeTomar: () => true, gotear: ponerAceite, limpiar: limpiarOcular,
     alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
@@ -2206,6 +2208,11 @@ function conectarOjos() {
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enLaPlatina, regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
+    diafragma: (/** @type {number} */ d) => { E.diafragma = Math.max(0, Math.min(1, E.diafragma + d)); ajustar(); cambio(); },
+    porDentro: () => crearPorDentro({ escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
+      mallas: () => { const V = TLA.vestidos[TLA.nivel], l = /** @type {any[]} */ ([]); for (const p of V?.perchas.values() || []) p.traverseVisible((/** @type {any} */ o) => { if (o.isMesh) l.push(o); }); return l; },
+      // qué se vuelve vidrio: el instrumento. La laminilla, el foco y lo que está en la mesa siguen igual
+      queEs: (/** @type {any} */ o) => (deMesa(o) || ["micro_aceite", "micro_laminilla", "micro_luz_led"].some((n) => bajo(o, n)) ? "igual" : o.userData.cvContorno || o.userData.cvContornoJunto ? "contorno" : o.material.isMeshBasicMaterial || o.isLine || o.material.userData?.tipo === "vidrio" || o.userData.cvVidrio ? "igual" : bajo(o, "micro_pinon") || bajo(o, "micro_cremallera") ? "engrane" : "vidrio") }),
     lupa: (manos) => crearLupa({ renderer, TLA, objetivo: partes.micro_objetivo_4x, vidrio: partes.micro_laminilla, manos, sol: SOL, uSol: uSolVista }), poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(), reinicia: estadoInicial,
     // lo que abren el menú y Ajustes (interfaz.js)
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
@@ -2375,7 +2382,7 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
-      if (CUARTO?.cuadro()) sucio3d = true; OJ?.antesDeDibujar(t); TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
+      if (CUARTO?.cuadro()) sucio3d = true; OJ?.antesDeDibujar(t, dt); TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
       CAL.cuadro(t);
       vista3d(t);
     }

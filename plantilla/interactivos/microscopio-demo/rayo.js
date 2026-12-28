@@ -32,7 +32,7 @@ export function crearRayo({ led, platina, muestra, condensador }) {
   rayo.renderOrder = 3; foco.renderOrder = 3; foco.visible = false;
   for (const [o, n] of /** @type {[THREE.Mesh, string][]} */ ([[foco, "luz_foco"], [hueco, "luz_orificio"], [rayo, "luz_rayo"]])) { o.name = n; o.raycast = () => {}; }
   led.add(foco); platina.add(hueco, rayo);
-  const luces = [foco, hueco, haz, rayo]; let f = 0, antes = 0;
+  const luces = [foco, hueco, haz, rayo]; let f = 0, antes = 0, oculto = false;
   return {
     /** para la tinta de deluxe: se dibujan después de ella (kit/tinta.js) */ luces,
     /** el foco mide lo que mide la lente del nivel que se ve */
@@ -46,13 +46,15 @@ export function crearRayo({ led, platina, muestra, condensador }) {
     },
     /** el de abajo se alarga y se acorta con la platina: del foco a la muestra */
     sigue() { if (!listo || !haz.visible) return; const y = platina.getWorldPosition(w).y; haz.material.uniforms.uBoca.value = Math.max(0.002, y + boca - nace.y); haz.material.uniforms.uAlto.value = Math.max(0.01, platina.localToWorld(w.copy(p)).y - nace.y); },
+    /** «Ver por dentro» trae su propio haz: aquí queda solo el foco */
+    solo(/** @type {boolean} */ si) { oculto = si; hueco.visible = rayo.visible = f > 0 && !si; haz.visible = listo && f > 0 && !si; },
     /** prende y apaga en 0.2 s; dice si todavía falta */
     poner(/** @type {boolean} */ prendida, /** @type {number} */ intensidad, /** @type {number} */ abertura) {
       const ahora = performance.now(), va = prendida ? 1 : 0, paso = Math.min(50, ahora - antes) / SUBE_MS; antes = ahora;
       f = va > f ? Math.min(va, f + paso) : Math.max(va, f - paso);
       const luz = f * (0.45 + 0.55 * intensidad), pasa = luz * (0.6 + 0.4 * abertura);
       foco.material.uniforms.uF.value = Math.min(1, luz * 1.25); hueco.material.uniforms.uF.value = pasa; rayo.material.uniforms.uF.value = pasa * 0.9;
-      haz.material.uniforms.uF.value = Math.min(1, luz * 1.1); hueco.visible = rayo.visible = f > 0; haz.visible = listo && f > 0; this.sigue();
+      haz.material.uniforms.uF.value = Math.min(1, luz * 1.1); hueco.visible = rayo.visible = f > 0 && !oculto; haz.visible = listo && f > 0 && !oculto; this.sigue();
       return f !== va;
     },
   };
