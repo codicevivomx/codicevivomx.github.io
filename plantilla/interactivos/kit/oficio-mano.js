@@ -33,7 +33,7 @@ export function manoDe(C, { x = 0, radio = null, zurdo = false } = {}) {
   const aviso = !sirven.length ? `«${T.nombre}» que sale hacia ${cara.replace("_", " ")}: no hay postura medida` : lejos(postura) > TABLA.radio_tolera_mm ? `mide ${(radio * 1000).toFixed(0)} mm de radio y la postura más cercana (${postura.id}) es de ${postura.radio_mm}` : "";
   // la muñeca llega por donde se midió; si el control mira hacia otro lado, por abajo y del lado de esa mano
   const como = /** @type {any} */ (HACIA)[postura.eje], medida = como && sale[0] * como[0] * s + sale[1] * como[1] > 0.8;
-  return { lado, sale, volteado, postura, eje, desde: medida ? null : [0.7 * s, -0.5, 0.5], aviso };
+  return { lado, sale, volteado, postura, eje, desde: medida ? null : postura.muneca ? [postura.muneca[0] * s, postura.muneca[1], postura.muneca[2]] : [0.7 * s, -0.5, 0.5], aviso };
 }
 
 /** Lo que falta declarar. Sin 3D: también la corre la prueba de datos. @param {Record<string, any>} controles @returns {string[]} */

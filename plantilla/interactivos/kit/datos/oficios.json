@@ -31,7 +31,7 @@
     },
     "palanca": {
       "nombre": "Palanca", "costumbre": "der", "no_tapa": ["la punta de la palanca", "lo que cambia al moverla"],
-      "posturas": [{ "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.98, 0.17, 0], "separa_mm": 2 }]
+      "posturas": [{ "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.72, 0.34, 0.6], "muneca": [-0.09, -0.81, 0.57], "separa_mm": 1.5 }]
     },
     "boton": {
       "nombre": "Botón", "costumbre": "der", "no_tapa": ["el botón"],
