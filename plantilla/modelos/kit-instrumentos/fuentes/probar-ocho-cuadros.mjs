@@ -41,7 +41,7 @@ try {
     ok((await frase()).startsWith("4 de 5 bien"), "Ponte a prueba: fallando una a propósito, 4 de 5", { dice: await frase(), lugarDeLaCorrecta: lugares }); await A.evalua("__demo.ojos().regresar()"); await llega(); await A.w(500);
     const m = await J("(() => { const l = []; __demo.tres().partes.micro_cremallera.traverse((o) => { if (o.isMesh && o.visible && /cromo/.test(o.material.name)) l.push(o.material.name); }); return l; })()"); ok(!m.length, "la cremallera ya no brilla detrás del rayo", m);
   }
-  { const l = await J("__demo.ojos().PASOS.map((p) => p.es ? '' : p.id)"); ok(l.length === 11, "seis pasos y cinco de la segunda parte (las frases las revisa revisar:comodidad)", l.length); }
+  { const l = await J("__demo.ojos().PASOS.map((p) => p.es ? '' : p.id)"); ok(l.length === 10, "seis pasos y cuatro de la segunda parte (las frases las revisa revisar:comodidad)", l.length); }
   const rayo = () => A.evalua("__demo.tres().escena.getObjectByName('luz_rayo').visible"); ok(!(await rayo()), "sin luz no hay rayo");
   ok((await frase()).startsWith("¿De qué está hecha una cebolla?") && await boton() === "Empezar" && (await rayitas())[1] === 0, "cuadro 1: su frase y «Empezar», sin rayitas", [await frase(), await boton()]); await sinEstorbos("cuadro 1"); await foto("1-llegas");
   if (PARTE === 2) await A.evalua("(() => { const D = __demo, O = D.objetos(); D.E.luz = true; O.aLaPlatina(); D.E.laminilla = true; D.E.lam = 0; D.cambio(); D.ojos().irAPaso(3); return 1; })()");

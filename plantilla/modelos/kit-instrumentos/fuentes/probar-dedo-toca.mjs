@@ -22,7 +22,7 @@ async function tocaCada(cuadro, k) {
   for (const c of ["intensidad", "diafragma", "carroX", "carroY", "macro", "micro"]) {
     if (k) { await prepara(k); await llega(); await A.w(250); } else await A.evalua('(__demo.E.carroX = __demo.E.carroY = 0, __demo.E.intensidad = 0.6, __demo.cambio(), 1)'); const p = await donde(c); if (!p) { console.log(`  —   ${cuadro}: «${c}» no se ve en este cuadro`); continue; }
     const a = await J(VER); let [dx, dy] = MUEVE[c]; await A.puntero("abajo", p[0], p[1]); for (let n = 1; n <= 8; n++) { await A.puntero("mover", p[0] + dx * n / 8, p[1] + dy * n / 8); await A.w(30); } if (c === "intensidad") await foto(`${cuadro}-${c}`); const b0 = await J(VER); if (c.startsWith("carro") && casi(a[c], b0[c])) { dx = 0; dy = -40; for (let n = 1; n <= 8; n++) { await A.puntero("mover", p[0] + 40, p[1] + dy * n / 8); await A.w(30); } } await A.puntero("arriba", p[0] + dx, p[1] + dy);
-    const b = await J(VER), movidos = Object.keys(a).filter((x) => !casi(a[x], b[x])), solo = movidos.length > 0 && movidos.every((x) => x === c || (c.startsWith("carro") && x.startsWith("carro"))); ok(solo, `${cuadro}: tocar «${c}» mueve «${c}» y nada más`, { movió: movidos, puntos: p[2] });
+    const b = await J(VER), movidos = Object.keys(a).filter((x) => !casi(a[x], b[x])); if (cuadro === "platina" && c === "micro") { const d = await dicho(); ok(!movidos.length && /ese es el chico/i.test(d), "platina: tocar el chico, en el centro de la rueda, dice que es el grande", d); await foto("platina-chico"); continue; } const solo = movidos.length > 0 && movidos.every((x) => x === c || (c.startsWith("carro") && x.startsWith("carro"))); ok(solo, `${cuadro}: tocar «${c}» mueve «${c}» y nada más`, { movió: movidos, puntos: p[2] });
   }
 }
 try {

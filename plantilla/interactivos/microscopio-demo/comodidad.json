@@ -26,14 +26,14 @@
     "vacio": { "platina": "macro", "enfocar": "mitades", "afina": "mitades" },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "celulas", "ves_diez", "afina", "ves_cuarenta"] },
     "en_la_mano": { "laminilla": "Sigue en tu mano. Llévala a la platina, a la izquierda.", "gotero": "Sigue en tu mano. Llévalo sobre la laminilla.", "papel": "Sigue en tu mano. Frótalo en el ocular." },
-    "todavia_no": [{ "control": "laminilla", "pasos": ["objetivo", "platina", "enfocar"], "dice": "Déjala ahí: ya está sobre la luz." }],
+    "todavia_no": [{ "control": "laminilla", "pasos": ["objetivo", "platina", "enfocar"], "dice": "Déjala ahí: ya está sobre la luz." }, { "control": "micro", "pasos": ["platina"], "dice": "Ese es el chico. Toma el grande, por la orilla." }],
     "parece": [
       { "nodo": "micro_platina", "control": "macro", "pasos": ["platina"], "dice": "La platina se sube con el tornillo grande." },
       { "nodo": "micro_luz_led", "control": "interruptor", "pasos": ["luz"], "dice": "Se prende con el interruptor naranja." }
     ],
     "arrastre_px": { "macro": 130, "micro": 150 }
   },
-  "avisos": { "borrador": true, "oscuro": "Se ve oscuro. Sube la luz con su perilla.", "invitacion": "Ya terminaste. Sigue solo si quieres.", "no_alcanza": "Regresa y mueve el tornillo grande." },
+  "avisos": { "borrador": true, "oscuro": "Se ve oscuro. Sube la luz con su perilla.", "invitacion": "Ya terminaste. Sigue si quieres.", "no_alcanza": "Regresa y mueve el tornillo grande." },
   "segunda": { "opcional": true, "despues_de": "guardado", "invita": "Ver más de cerca", "pasos": ["diez", "ves_diez", "cuarenta", "afina", "ves_cuarenta"] },
   "pasos": [
     { "id": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "momento": "Llega a la mesa", "accion": "¿De qué está hecha una cebolla?", "donde": "", "para": "Cada capa de la cebolla tiene una piel transparente. Vas a verla muy de cerca.", "senala": null, "usa": [], "boton": { "dice": "Empezar", "hace": "empieza" }, "alternativo": null },

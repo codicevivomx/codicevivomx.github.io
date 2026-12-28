@@ -61,7 +61,7 @@ html.con-ojos #lienzo { position: absolute !important; inset: 0 !important; widt
 /* la imagen se mueve con el dedo siempre, también en la práctica (28 dic) */
 .om .om-campo:not([data-fuera]) > .campo canvas { pointer-events: auto; touch-action: none; }
 /* con los ojos cerca de una parte, el instrumento llega hasta arriba: el velo pasa delante de él para que la ficha se lea */
-.om::before { content: ""; position: absolute; inset: 0 0 auto; height: 218px; pointer-events: none; opacity: 0; transition: opacity .5s; --c: var(--tema-velo, #eef3f9); background: linear-gradient(var(--c) 62%, color-mix(in srgb, var(--c) 82%, #0000) 74%, color-mix(in srgb, var(--c) 34%, #0000) 88%, #0000); } .om[data-junto]::before { opacity: .96; }
+.om::before { content: ""; position: absolute; inset: 0 0 auto; height: 218px; pointer-events: none; opacity: 0; transition: opacity .5s; --c: var(--tema-velo, #eef3f9); background: linear-gradient(var(--c) 62%, color-mix(in srgb, var(--c) 82%, #0000) 74%, color-mix(in srgb, var(--c) 34%, #0000) 88%, #0000); } .om[data-junto]::before { opacity: .96; } @media (max-width: 899.9px) { .om[data-cerca]::before { height: 170px; opacity: .94; } }      /* al soltar la laminilla, el tubo quedaba detrás de lo que se lee (G, 28 dic) */
 .om-rotulo[data-arriba] { margin-bottom: 92px; }
 .micro-hoja { padding: 0 var(--om-orilla) 24px; font-weight: 500; line-height: 1.45; } .micro-hoja p { margin: 0 0 12px; } .micro-hoja b { font-weight: 700; } .micro-hoja a { color: inherit; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { #ojos-aro { transition: none; } }
