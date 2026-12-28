@@ -156,6 +156,7 @@ body.ax .o-fila, body.ax .o-fila:has(#o-verfoto:not([hidden])) { gap: 8px; }
   body.ax .escena:has(.mini) .estado { padding: 6px 8px; font-size: 13px; }      /* con el ocular chico, en un renglón: así la tarjeta de Guíame no baja */
   body.ax .escena:has(#pasos:not([hidden])) > .alternativos > summary { min-height: var(--toque); }
   body.ax .escena > :is(.alternativos, .preparar) > summary { padding: 0 10px; }
+  body.ax .acciones .alt-mesa > summary { padding: 4px; }      /* en la fila de abajo: con más orilla, a 433 se partía «Controles alternativos» */
   body.ax .escena:not(:has(.mini)) .aviso { right: 12px; }
   body.ax .escena .aviso { max-height: none; }
   body.ax.mechero .escena .aviso { top: calc(var(--arriba) + 57px) !important; }      /* su hoja lo fija arriba, para que no tape el mechero: aquí, sin tocar «Ajustes» */

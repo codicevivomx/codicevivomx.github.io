@@ -46,7 +46,12 @@ Nada a medio unir.
   5. `conMano`: por dónde se toma y a qué altura viaja cada objeto, quitar la sombra y la línea de Maitl, y un conector para `kit/escribe.js`.
   6. Los que llegaron después están en `historia/estilos-3d`, `docs/propuestas/practica-con-el-molde.md`, «Registro de la fábrica».
 - **Visto en Chrome ya junto (`0bfa04f5`):** estereoscopio Guíame en cinco tamaños de celular, clasifica (arranque, grupos y errores), probeta a 433, balanza (arranque, errores y prueba), célula en proyector, y la letra del kit a 1920 en diez piezas y a 360 en cuatro. Todo en verde.
-- **Rama `prueba/todo-junto` (`e9af9acd`): NADA de ahí pasa a ronda-4 sin el sí de Gato.** Trae ronda-4, `motores/mano-personaje` (`d00b7fb7`) `piezas/la-sal` (`05881062`) e `interfaz/caja-comun` (`3a44b22b`, sumada a las 09:27 con el EN VERDE de E). 12 revisiones en verde; en Chrome, mano, ejemplo de la balanza a 433 y la sal completa a 433 y 360.
+- **Unión del 27 dic por la tarde (Gato la aprobó).** Entraron, cada una en su commit: `arreglo/quimica-noche` (`627c404a`), `arreglo/vivo-noche` (`82743364`), `arreglo/medir-noche` (`15365000`), `arreglo/microscopio-360` (`29c5f4a4`), `arreglo/prensa-noche` (`270a8b77`), `interfaz/caja-comun` (`3a44b22b`) y `motores/mano-personaje` (`d00b7fb7`) con su arreglo. No entraron `piezas/la-sal`, el motor gráfico nuevo ni `diseno/muestra`.
+  - **Mano azul:** sale solo donde la pieza dice `"modelo": "personaje"` dentro de `"mano"`; sin eso, la holograma. Hoy solo la pide `maitl/ejemplos/mano-molde.html`.
+  - **El arreglo de la mano, corregido:** tal como venía, también cambiaba el puño: los dedos se metían 5 mm en el cilindro y el brazo entraba de lado. Ahora el «desde» del agarre vale para todo menos el puño. El agarre del mango no se ha visto aquí: lo usa la sal.
+  - **Caja común, corregida:** a 412 y 433 px se partía «Controles alternativos» en estereoscopio y microscopio (una regla en `kit/caja.css`).
+  - `probar-ollin.mjs`: la lista de B sin `balanza/mesa.js`; quedan 4 pendientes.
+- **Rama `prueba/todo-junto` (`e9af9acd`): de ahí solo falta la sal, que no pasa sin el sí de Gato.** Trae ronda-4, `motores/mano-personaje` (`d00b7fb7`) `piezas/la-sal` (`05881062`) e `interfaz/caja-comun` (`3a44b22b`, sumada a las 09:27 con el EN VERDE de E). 12 revisiones en verde; en Chrome, mano, ejemplo de la balanza a 433 y la sal completa a 433 y 360.
   - **Falla que solo se ve ahí:** en la sal, la mano azul no pinza la cucharadita ni la varilla y tapa el vaso. Las pruebas no lo notan. Causa probable, según A y sin comprobar: a la azul solo se le midió el agarre «cilindro», y la sal pide «pellizco». Salida reversible, sin probar: `"modelo": "holograma"` dentro de `"mano"` en los datos de la sal.
   - **Caja común, ya junta:** `captura-caja` en las ocho piezas a 360, 1366 y 1920: 198 pantallas bien. Guíame del estereoscopio en cinco tamaños de celular: bien. No jugué prácticas completas con ella; E jugó cinco a 360.
   - **Letra que no crece en proyector:** en el microscopio, los botones de calidad (13 px) y su aviso (12 px) son fijos. Ya estaba en ronda-4, no viene de la caja. `panel-piezas.mjs` no lo ve: solo mira las reglas desde 1600 px. Falta enseñarle también la letra fija de fuera.
@@ -63,7 +68,7 @@ Nada a medio unir.
 
 **Sin ver ya junto:** celular real, Safari, sonido con oído, deluxe a 360 y su costo en un celular lento, Deluxe elegido desde Ajustes, prácticas completas de mechero y estereoscopio con el blanco frío, y computadora y proyector (salvo la sal). Gato no ha jugado la balanza y la probeta ya unidas.
 
-**Siguiente paso exacto:** Gato ve `prueba/todo-junto` y decide qué pasa a ronda-4: la mano azul, la sal y la caja común, cada una por separado.
+**Siguiente paso exacto:** esperar el encargo de Gato sobre `piezas/la-sal`. Al unirla, pedir ahí la mano azul y ver el agarre del mango.
 
 ## Después de abrir, en este orden
 - Pestañas del kit: «Ver todo» y la tocada se ven elegidas a la vez; solo una. Guíame trae letra de 11 px.
