@@ -36,6 +36,7 @@ npm run pieza:nueva -- --hoja comodidad.json                    la hoja en blanc
 npm run pieza:nueva -- mi-pieza --comodidad comodidad.json      la pieza; si falta algo, no se crea y dice qué
 ```
 
+Para que nazca moviéndose y sonando, cada control lleva también `recorrido` y, si no te sirve el sonido de siempre, `suena` (abajo).
 Un ejemplo completo: `plantilla/modelos/kit-instrumentos/plantilla-pieza/comodidad.json`.
 
 ## Lo que Gato aprobó
@@ -89,6 +90,8 @@ Todas las frases del ejemplo son borrador: la redacción es de E y la última pa
 | Dato | Lo escribe | Lo lee | Para qué | Regla |
 |---|---|---|---|---|
 | `controles.*.tipo`, `nodo`, `sale`, `punto`, `dos_lados` | la pieza | mano (C), Maitl (A) | mano, postura y qué parte manda bajo el dedo | 4, 5 |
+| `controles.*.recorrido` | la pieza | la fábrica | de cuánto a cuánto se mueve: `{ "min": 0, "max": 5, "unidad": "N", "cada": 0.1, "inicial": 0 }`; `cada` son las muescas. Opcional en una pieza que ya existe | 3 |
+| `controles.*.suena` | la pieza | la fábrica | `{ "mueve": "metal · girar", "tope": "metal · golpe" }`. Opcional | 5 |
 | `controles.*.nombre`, `oficio.hace` | la pieza; palabras de E | interfaz (F) | el rótulo: qué hace, en 4 palabras | 5 |
 | `controles.*.oficio.mueve`, `oficio.para`, `oficio.cuando`; `controles.*.distingue` | la pieza; palabras de E | Tlamatini (E), interfaz (F) | explicarlo la primera vez que se usa | 5 |
 | `dedo.vacio`, `dedo.imagen` | la pieza | Maitl (A) | qué hace el dedo en lo vacío y sobre lo que se ve | 3, 4, 9 |
@@ -118,12 +121,13 @@ Caquiztli y Ollin no leen nada nuevo.
 4. `boton` es `null` o `{ "dice": "Empezar", "hace": "empieza" }`. `hace` solo puede ser `empieza`, `confirma` o `sigue`. Lo que hace la acción va en `alternativo`, que nunca sale en el botón principal.
 5. Una pieza sin nada que explorar lo dice: `"encontrar": { "no_aplica": "la razón" }`. Igual con `dedo.imagen`. Sin razón, falla.
 6. Todo control que se nombre en `dedo` o en `pasos` tiene que estar en `controles`.
-7. `tope` es obligatorio en tornillos, perillas y palancas; si de verdad no tiene, `{ "no_aplica": "la razón" }`. `posiciones` es obligatorio en una corona. `parece` y `meta` son opcionales.
+7. `tope` es obligatorio en tornillos, perillas y palancas; si de verdad no tiene, `{ "no_aplica": "la razón" }`. `posiciones` es obligatorio en una corona. `sale`, hacia dónde sale el control, es obligatorio en todo lo que se toma con la mano: sin eso no sabe por dónde tomarlo. `parece` y `meta` son opcionales.
 8. Cada frase se escribe una sola vez. En el molde, los pasos de la guía toman de aquí su acción y su lugar.
 
 ## Cómo se agrega una revisión
 - **Datos, sin Chrome:** un archivo en `plantilla/modelos/kit-instrumentos/fuentes/comodidad/<tema>.mjs` con `export function revisar({ id, dir, C }) { return [{ regla: 5, dice: "…" }]; }`. `C` es el `comodidad.json` ya leído. Vacío quiere decir bien; `sinDato: true` en un renglón quiere decir que no se pudo comprobar. Puede ser una promesa. `revisar:comodidad` los llama a todos.
-- **En pantalla:** la página presta `window.__comodidad`. En `comodidad/en-pagina.js` ya hay un lector para el microscopio de hoy y otro para el molde, así que nadie espera por esto; si su pieza presta el suyo, manda ese.
+- **La imagen de espera** (`comodidad/portada.mjs`, regla 7): tiene que ser del modelo que se va a usar. Se toma con `hacer-portada.mjs`; si el modelo cambia después, falla.
+- **En pantalla:** la página presta `window.__comodidad`. En `comodidad/en-pagina.js` ya hay un lector para el microscopio de hoy, otro para el molde y otro para las piezas que nacen con la interfaz nueva, así que nadie espera por esto; si su pieza presta el suyo, manda ese.
 
 | Función | Regresa |
 |---|---|
