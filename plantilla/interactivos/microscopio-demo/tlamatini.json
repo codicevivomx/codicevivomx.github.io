@@ -25,6 +25,6 @@
   "coleccion": [
     { "id": "primera_nitida", "nombre": "Mi primera muestra enfocada", "pista": "Enfoca cualquier laminilla hasta verla nítida" },
     { "id": "cuatrocientos", "nombre": "A 400 aumentos", "pista": "Enfoca con el objetivo de 40×, solo con el tornillo chico" },
-    { "id": "inmersion", "nombre": "Con aceite de inmersión", "pista": "El objetivo de 100× necesita una gota de aceite" }
+    { "id": "inmersion", "nombre": "Con aceite de inmersión", "pista": "Al objetivo de 100× le falta algo para verse nítido. ¿Qué será?" }
   ]
 }

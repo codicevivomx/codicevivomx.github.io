@@ -68,6 +68,7 @@
 //   arrastrando el dedo sobre ella (a la izquierda, o como reloj si se ve desde arriba, aprieta); M.enroscar(id, grados); alRosca avisa.
 //   Agua y contacto (24 dic): `aguas: () => [{ id, x, z, radio, y, fondo?, de? }]` frena lo que entra; alContacto(c, obj) avisa qué tocó
 //   qué, dónde y con qué fuerza (kit/maitl-contacto.js). Algo colgado de un hilo: kit/maitl-hilo.js.
+//   `unaSenal`: una sola luz azul difuminada donde va lo que se lleva, en vez de sombra, hilo, punto y aros. La zona dice su tamaño con `senal` (si no, su radio).
 //   `alza`: px que sube lo que se acaba de tomar con el dedo, para que el dedo quede debajo y no lo tape (sube con lo que avanza el dedo, sin brinco). Lo que se levantó de más abajo se junta con el dedo en el camino.
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
@@ -109,7 +110,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, aguas = () => [], ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
-  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
+  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, unaSenal = false, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
   alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -236,8 +237,28 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     }
     return a;
   }
+  // `unaSenal` (28 dic): en vez de sombra, hilo, punto y aros, una sola luz azul de orilla difuminada donde va lo que se lleva. Llega y se va suave
+  let senal = /** @type {any} */ (null);
+  function pintarSenal(dt) {
+    const m = N.mano, n = m && N.objeto(m.id); let z = null;
+    if (m) { try { z = (zonas() || []).find((q) => typeof q.acepta !== "function" || q.acepta(n) !== false) || null; } catch { z = null; } }
+    z ||= m ? N.libres(m.id).map((e) => ({ id: e.id, x: e.x, y: e.y, z: e.z, radio: Math.max(0.012, e.tol_m * 2) }))[0] || null : null;
+    for (const a of AROS.values()) a.estado = null;
+    if (!senal) {
+      if (!z) return false;
+      const c = document.createElement("canvas"); c.width = c.height = 128; const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), d = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      for (const [k, a] of [[0, 0.16], [0.35, 0.2], [0.62, 0.85], [0.72, 0.9], [0.86, 0.32], [1, 0]]) d.addColorStop(k, `rgba(255,255,255,${a})`); x.fillStyle = d; x.fillRect(0, 0, 128, 128);
+      senal = sinRayo(new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3b8cff, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })));
+      senal.name = "maitl_senal"; senal.renderOrder = 5; ayudas.add(senal);
+    }
+    const mt = senal.material, dentro = !!z && m.zona === z.id, meta = !z ? 0 : dentro ? 1 : 0.8;
+    if (z) { if (senal.userData.id !== z.id && mt.opacity > 0.02) { mt.opacity = Math.max(0, mt.opacity - dt / 0.12); return true; } senal.userData.id = z.id; senal.position.set(z.x, z.y + 0.0006, z.z); senal.scale.setScalar(z.senal ?? z.radio); AROS.get(z.id) || AROS.set(z.id, { aro: { visible: false }, halo: { visible: false }, estado: null }); AROS.get(z.id).estado = dentro ? "dentro" : m.alineada === z.id ? "alineada" : "tenue"; }
+    const antes = mt.opacity; mt.opacity += (meta - antes) * (1 - Math.exp(-dt / 0.12)); if (Math.abs(meta - mt.opacity) < 0.01) mt.opacity = meta; senal.visible = mt.opacity > 0;
+    return mt.opacity !== antes;
+  }
   let tAyudas = 0;
   function pintarAyudas(dt) {
+    if (unaSenal) { sombra.visible = linea.visible = punto.visible = false; return pintarSenal(dt); }
     tAyudas += dt;
     const m = N.mano, n = m ? N.objeto(m.id) : N.objetos().find((q) => q.estado === "cae");
     const ver = !!n;
@@ -549,8 +570,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   function cuadro(dt) {
     const movio = N.paso(dt);
     for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio || n.llevado) { n.llevado = false; colocarNodo(o); o.sucio = vivo; } }
-    pintarAyudas(dt); pintarControles();
-    return movio || !!N.mano;
+    const luz = pintarAyudas(dt); pintarControles();
+    return movio || !!N.mano || luz === true;
   }
   const M = {
     // la página acaba de mover una superficie (el platillo): lo que tiene encima va con ella en este mismo cuadro, antes de dibujar
