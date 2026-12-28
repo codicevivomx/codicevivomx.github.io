@@ -34,6 +34,7 @@ const C = {
   senalar: { nombre: "Interruptor", lado: "der", centro: [0.0705, 0.016, -0.045], eje: [1, 0, 0], ojos: [[0.36, 0.37, 0.54], [0.03, 0.165, 0]], uno: true },
   laminilla: { nombre: "Laminilla", lado: "der", centro: [0.0375, 0.1808, 0.06], eje: [1, 0, 0], ojos: [[0.15, 0.42, 0.60], [0.072, 0.15, 0.05]] },
 };
+const ESCALA = 0.176 / 0.1545;      // 17.6 cm, como en kit/pieza/mano-personaje.js
 const q = new URLSearchParams(location.search), id = C[q.get("p")] ? q.get("p") : "girar", K = C[id], lado = q.get("lado") || K.lado, calidad = q.get("calidad") || "alta", cerca = q.has("cerca"), s = lado === "izq" && !K.uno ? -1 : 1, e = (v) => new THREE.Vector3(v[0] * s, v[1], v[2]);
 document.getElementById("r").textContent = `${K.nombre} · mano ${lado === "izq" ? "izquierda" : "derecha"} · ${calidad}`;
 if (!q.has("foto")) document.getElementById("n").innerHTML = Object.entries(C).map(([k, c]) => `<a href="?p=${k}&gira=1"${k === id ? " aria-current=page" : ""}>${c.nombre}</a>`).join("");
@@ -50,7 +51,7 @@ for (const n of ["micro_funda", "micro_laminilla_mejilla", "micro_laminilla_meji
 escena.add(g.scene); if (id === "laminilla") N("micro_laminilla").position.add(new THREE.Vector3(0, 0.06, 0.06)); g.scene.updateMatrixWorld(true);
 
 registrarMano("personaje", MANO_PERSONAJE);
-const YO = crearPersonaje({ renderer, prenda: "bata", estilo: q.has("solida") ? "suave" : "azul" }), MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", calidad, particulas: 0, lado, vestir: YO.vestir });
+const YO = crearPersonaje({ renderer, prenda: "bata", estilo: q.has("solida") ? "suave" : "azul" }), MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", calidad, particulas: 0, lado, escala: ESCALA, vestir: YO.vestir });
 await MANO.cargar(); if (!q.has("sin_mano")) MANO.mostrar(id);
 // el hombro, fuera de la pantalla y abajo, como en kit/pieza/mano-personaje.js
 const p = centro.clone().project(camara), z = new THREE.Vector3(0, 0, centro.clone().applyMatrix4(camara.matrixWorldInverse).z * 0.62).applyMatrix4(camara.projectionMatrix).z, hombro = new THREE.Vector3(p.x * 0.6 + (lado === "izq" ? -0.3 : 0.3), -1.7, z).unproject(camara); YO.brazo(hombro);

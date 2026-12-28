@@ -55,7 +55,7 @@ Se midieron contra el microscopio real. Los ángulos están en `manos/posturas.j
 | `girar_chico` | tornillo chico, 26 mm | su centro, a 34.2 mm | hacia afuera del brazo | ±20° |
 | `girar_orilla` | orilla del revólver, 71 mm | centro del disco | su eje, hacia arriba | la mano quieta y el disco girando |
 | `senalar` | interruptor y Conocer: un solo índice | lo que toca la punta | de la pieza hacia el dedo | |
-| `laminilla` | de 1.2 mm, por el extremo | centro del extremo | de la muestra hacia el extremo | |
+| `laminilla` | de 1.2 mm, por los dos cantos largos, junto al extremo; pulgar del lado del alumno | centro del extremo | de la muestra hacia el extremo | |
 
 ```js
 import { giroEn } from "../manos/personaje.js";
@@ -66,7 +66,11 @@ MANO.mostrar("girar"); MANO.colocar(centro, giroEn("girar", { eje: [-1, 0, 0], l
 Los números exactos de cada control: `modelos/manos/fuentes/controles.mjs`. Para verlas: `manos/posturas.html?p=girar&gira=1`.
 Para medir otra vez cuánto se mete la piel: `node plantilla/modelos/manos/fuentes/medir-posturas.mjs`. Si cambia el microscopio o la mano, se buscan con `buscar-posturas.mjs`, sin Blender.
 
-**Cuidado:** valen para la mano a escala 1. Más chica o más grande, los dedos ya no llegan igual.
+**Cuidado:**
+- Valen para la mano de 17.6 cm (`escala` 0.176 / 0.1545, la de `kit/pieza/mano-personaje.js`). A otro tamaño, los dedos ya no llegan igual.
+- **Laminilla:** se suelta con la platina hasta abajo y el vidrio 17 mm arriba de ella; ahí la derecha libra la pinza, el revólver y el objetivo 10×. Con la platina arriba, o con la izquierda, la mano choca.
+- **Interruptor:** solo con la derecha, también para zurdos. Está de ese lado y la izquierda tendría que entrar por detrás.
+- La palma y los dedos no cruzan la mesa (y = 0). El antebrazo sí sale de abajo, como en todas las piezas.
 
 El bote del pH se usa en otra mesa con `crearBote({ r, alto })`, de `ph/bote.js`.
 

@@ -3,20 +3,22 @@
 // Lo que encuentra se escribe en interactivos/manos/posturas.json. Se comprueba aparte, con todas las mallas: medir-posturas.mjs.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { mano, rejilla, gira, THREE, PLANTILLA } from "./mano-en-node.mjs";
-import { CONTROLES, escena, canon } from "./controles.mjs";
+import { CONTROLES, ESCALA, escena, canon } from "./controles.mjs";
 import { armar, giros, yema, DEDOS, radioDe } from "./dedos.mjs";
 const SALIDA = new URL(process.env.SALIDA || "interactivos/manos/posturas.json", PLANTILLA), arg = (/** @type {string} */ n, /** @type {number} */ d) => +(process.argv.find((a) => a.startsWith(`--${n}=`))?.split("=")[1] ?? d);
 const mas = (/** @type {number[]} */ a, /** @type {number[]} */ b, t = 1) => a.map((v, i) => v + b[i] * t), por = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uni = (/** @type {number[]} */ a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, fuera = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => Math.max(0, a - x, x - b), dist = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const LIM = [[-4, 80], [0, 95], [0, 60], [-4, 85], [0, 95], [0, 60], [0, 85], [5, 95], [0.05, 0.9], [-50, 115], [-12, 60], [-8, 65], [-12, 62], [-75, 75]];
+const ANCHO = 0.0125 / ESCALA, GRUESO = 0.0006 / ESCALA;      // media laminilla
+const LIM = [[-4, 80], [0, 95], [0, 60], [-4, 85], [0, 95], [0, 60], [0, 85], [5, 95], [0.05, 0.9], [-50, 75], [-12, 60], [-8, 65], [-12, 62], [-40, 40]];
 const cruda = (/** @type {number[]} */ x) => ({ indice: x.slice(0, 3), medio: x.slice(3, 6), anular: [x[6], x[7], x[7] * 0.5], menique: [x[6] + 3, x[7], x[7] * 0.5], abre: x[8], pulgar: x.slice(9, 14) });
 const GIRAR = [40, 46, 26, 44, 48, 26, 50, 52, 0.35, 45, 10, 25, 20, 0];
 // de: por dónde llega la muñeca, en mundo de la derecha (se prueba alrededor); hacia: a dónde apunta la palma. toca: las yemas que hacen contacto y cuánto se separan alrededor del eje
 const META = /** @type {Record<string, any>} */ ({
-  girar: { x0: GIRAR, toca: ["indice", "pulgar", "medio"], abre: [125, 180], de: [[0.6, -0.5, 0.6], [0.8, -0.2, 0.5], [0.5, -0.8, 0.3], [0.7, 0.1, 0.7]], vueltas_eje: [-0.36, 0, 0.36] },
-  girar_chico: { x0: GIRAR, toca: ["indice", "pulgar"], abre: [130, 180], de: [[0.6, 0.5, 0.6], [0.6, 0.2, 0.8], [0.8, 0.4, 0.4], [0.4, 0.6, 0.7]], vueltas_eje: [-0.36, 0, 0.36] },
+  girar: { x0: GIRAR, toca: ["indice", "pulgar", "medio"], alto: true, abre: [115, 180], de: [[0.5, 0, 0.8], [0.8, -0.1, 0.5], [0.6, 0.3, 0.7], [0.7, 0.1, 0.7]], vueltas_eje: [-0.4, 0, 0.4] },
+  girar_chico: { x0: GIRAR, toca: ["indice", "pulgar"], abre: [130, 180], de: [[0.6, 0.5, 0.6], [0.6, 0.2, 0.8], [0.8, 0.4, 0.4], [0.4, 0.6, 0.7]], vueltas_eje: [-0.4, 0, 0.4] },
   girar_orilla: { x0: GIRAR, toca: ["indice", "pulgar"], abre: [55, 110], llega: [0.8, -0.2, 0.55], de: [[0.8, -0.2, 0.55], [0.9, 0, 0.3], [0.6, -0.5, 0.6], [0.7, 0.2, 0.7]], vueltas_eje: [-0.15, 0, 0.15] },
-  senalar: { x0: [6, 6, 5, 66, 80, 0.4 * 80, 68, 80, 0.2, 60, 25, 35, 30, 0], toca: ["indice"], punta: true, de: [[0.8, 0.5, 0.5], [0.9, 0.3, 0.6], [0.7, 0.6, 0.8]], fijos: { indice: [[0, 14], [0, 12], [0, 10]], medio: [[58, 80], [70, 95], [25, 60]], anular: [[60, 85], [70, 95]] }, vueltas_eje: [0] },
-  laminilla: { x0: [60, 34, 6, 34, 34, 18, 28, 32, 0.45, 47, 8, 6, 0, 60], toca: ["indice", "pulgar"], caras: true, llega: [0.93, -0.28, 0.2], de: [[0.93, -0.28, 0.2], [0.9, 0, 0.4], [0.85, -0.5, 0.1]], vueltas_eje: [0] },
+  senalar: { x0: [6, 6, 5, 66, 80, 0.4 * 80, 68, 80, 0.2, 60, 25, 35, 30, 0], toca: ["indice"], punta: true, alto: true, de: [[0.8, 0.5, 0.5], [0.9, 0.3, 0.6], [0.7, 0.6, 0.8]], fijos: { indice: [[0, 14], [0, 12], [0, 10]], medio: [[58, 80], [70, 95], [25, 60]], anular: [[60, 85], [70, 95]] }, vueltas_eje: [0] },
+  // por los cantos largos, junto al extremo: pulgar del lado del alumno, índice atrás. Por las caras, el índice queda abajo del vidrio y choca con la platina
+  laminilla: { x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], toca: ["indice", "pulgar"], cantos: true, llega: [0.93, 0.15, 0.33], de: [[0.93, 0.1, 0.35], [0.95, 0.3, 0.1], [0.85, 0.1, 0.5], [0.95, 0, 0]], vueltas_eje: [0] },
 });
 
 /** @param {(x: number[]) => number} f @param {number[]} x0 @param {number[]} s0 */
@@ -44,19 +46,20 @@ async function buscar(/** @type {string} */ id, /** @type {any} */ MANO) {
     pon("natural", x.slice(0, 9).reduce((s, y, i) => s + ((y - Z.x0[i]) * (i === 8 ? 30 : 1)) ** 2, 0) * 0.0009 + Math.abs(x[13]) * 0.006 + (x[2] - x[1] * 0.6) ** 2 * 0.001);
     const P = cruda(x), M = armar(P), G = giros(M), S = MANO.posar(G); r.set(x[17], x[18], x[19]); const an = r.length(); q.setFromAxisAngle(an > 1e-9 ? r.multiplyScalar(1 / an) : r.set(0, 1, 0), an); const Q = q.toArray(), T = [x[14] / 1000, x[15] / 1000, x[16] / 1000], al = (/** @type {number[]} */ p) => mas(gira(Q, p), T);
     // la piel: contra el control y contra lo demás, también con la mano girada un poco sobre el eje
-    const cerca = /** @type {any} */ ({}); let mete = 0, tope = 0;
+    const cerca = /** @type {any} */ ({}); let mete = 0, tope = 0, bajo = 0, suelo = 0;
     for (const vu of Z.vueltas_eje) {
-      const g = new THREE.Quaternion().setFromAxisAngle(v.fromArray(eje), vu), GQ = g.clone().multiply(q).toArray(), GT = mas(gira(g.toArray(), mas(T, c, -1)), c), salto = vu ? 6 : 3, [m0, m1, m2, m3, m4, m5, m6, m7, m8] = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q2.fromArray(GQ))).elements;
-      for (let k = 0; k < S.length; k += salto) { const sx = S[k], sy = S[k + 1], sz = S[k + 2], X = m0 * sx + m3 * sy + m6 * sz + GT[0], Y = m1 * sx + m4 * sy + m7 * sz + GT[1], W = m2 * sx + m5 * sy + m8 * sz + GT[2], d = dC(X, Y, W) * 1000, h = dR(X, Y, W) * 1000, f = dedoDe[k / 3]; if (!vu && f && d < (cerca[f] ?? 9e9)) cerca[f] = d; const hondo = Z.caras && f && Math.abs(X - c[0]) < 0.02 && Math.abs(W - c[2]) < 0.0125 ? (f === "pulgar" ? c[1] + 0.0006 - Y : f === "indice" ? Y - c[1] + 0.0006 : 0) * 1000 : 0, t = Math.max(0, Math.max(-d, hondo) - (FINA ? 0.05 : 0.15)), u = Math.max(0, 0.5 - h); mete += (t * t + u * u) * (vu ? 0.6 : 1); tope = Math.max(tope, t, u); }
+      const g = new THREE.Quaternion().setFromAxisAngle(v.fromArray(eje), vu), GQ = g.clone().multiply(q).toArray(), GT = mas(gira(g.toArray(), mas(T, c, -1)), c), salto = vu ? (FINA ? 3 : 6) : 3, [m0, m1, m2, m3, m4, m5, m6, m7, m8] = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q2.fromArray(GQ))).elements;
+      for (let k = 0; k < S.length; k += salto) { const sx = S[k], sy = S[k + 1], sz = S[k + 2], X = m0 * sx + m3 * sy + m6 * sz + GT[0], Y = m1 * sx + m4 * sy + m7 * sz + GT[1], W = m2 * sx + m5 * sy + m8 * sz + GT[2], d = dC(X, Y, W) * 1000, h = dR(X, Y, W) * 1000, f = dedoDe[k / 3]; if (!vu && f && d < (cerca[f] ?? 9e9)) cerca[f] = d; const hondo = Z.cantos && f && Math.abs(X - c[0]) < 0.02 && Math.abs(Y - c[1]) < 0.001 ? (f === "pulgar" ? ANCHO - W + c[2] : f === "indice" ? W - c[2] + ANCHO : 0) * 1000 : 0; if (Z.cantos) bajo = Math.max(bajo, (c[1] - GRUESO - Y) * 1000); if (MANO.palma[k / 3]) suelo = Math.max(suelo, (0.001 - Y) * 1000); const t = Math.max(0, Math.max(-d, hondo) - (FINA ? 0.05 : 0.15)), u = Math.max(0, 0.5 - h); mete += (t * t + u * u) * (vu ? 0.6 : 1); tope = Math.max(tope, t, u); }
     }
     pon("piel", mete * 0.5 + tope * tope * (FINA ? 60 : 14));
+    pon("suelo", suelo ** 2 * 0.15);      // la mano no atraviesa la mesa donde está el microscopio (el antebrazo sí sale de abajo: así entra en todas las piezas)
     // las yemas tocan, de frente
     const y = /** @type {any} */ ({}); for (const d of DEDOS) { const s = yema(M[d], d); y[d] = { p: al(s.p), n: gira(Q, s.n), punta: al(mas(M[d].pts[3], M[d].dirs[2], radioDe(d))), centro: al(M[d].pts[3]) }; }
     const ang = /** @type {any} */ ({});
     for (const d of Z.toca) {
       const u = y[d], rad = mas(u.p, c, -1), al_eje = por(rad, eje), ra = mas(rad, eje, -al_eje); pon("toca", Math.max(0, (cerca[d] ?? 30)) ** 2 * (d === "medio" ? 1.2 : 5));
       if (Z.punta) { pon("de_frente", dist(u.punta, c) ** 2 * 1e6 * 0.25 + (1 + por(gira(Q, M.indice.dirs[2]), eje)) * 8); continue; }
-      if (Z.caras) { const lado = d === "pulgar" ? 1 : -1, meta = mas(c, [eje[0] * -0.008, lado * (radioDe(d) + 0.0006), 0]); pon("de_frente", dist(u.centro, meta) ** 2 * 1e6 * 0.4 + (1 + por(u.n, [0, lado, 0])) * 5); continue; }
+      if (Z.cantos) { const lado = d === "pulgar" ? 1 : -1, meta = mas(c, [eje[0] * -0.006, 0.002, lado * (radioDe(d) + ANCHO)]); pon("de_frente", dist(u.centro, meta) ** 2 * 1e6 * 0.4 + (1 + por(u.n, [0, 0, lado])) * 5); continue; }
       ang[d] = uni(ra); pon("de_frente", (1 + por(u.n, ang[d])) * (d === "medio" ? 4 : 9)); pon("centro", (al_eje * 1000) ** 2 * 0.05);
     }
     if (ang.pulgar) { const g = Math.acos(Math.max(-1, Math.min(1, por(ang.pulgar, ang.indice)))) * 57.3; pon("enfrente", fuera(g, Z.abre[0], Z.abre[1]) ** 2 * 0.03); }
@@ -66,10 +69,13 @@ async function buscar(/** @type {string} */ id, /** @type {any} */ MANO) {
     // se ven: del ojo a la yema del pulgar y del índice no se cruza nada
     for (const d of ["indice", "pulgar"]) { const o = y[d].centro, dir = uni(mas(ojo, o, -1)); let tapa = 0; for (const B of caps) { if (B.d === d) continue; const s = segmentos(o, mas(o, dir, 0.16), al(B.a), al(B.b)); tapa += Math.max(0, B.r * 0.9 - s) * 1000; } for (let k = 9; k < 40; k += 3) { const p = mas(o, dir, k / 1000 * 1.6), h = Math.min(dR(...p), dC(...p)); if (h < 0) tapa += 1; } const pal = segmentos(o, mas(o, dir, 0.16), al([0.018, 0.025, 0]), al([-0.018, 0.065, 0])); tapa += Math.max(0, 0.026 - pal) * 1000; pon("se_ve", Math.min(tapa, 14) ** 2 * (Z.punta && d === "pulgar" ? 0.005 : 0.05)); }
     // el brazo sale de abajo: la muñeca dobla lo que dobla
-    const mu = al([0, -0.022, 0]), H = uni(mas(hombro(mu), mu, -1)), dobla = Math.acos(Math.max(-1, Math.min(1, -por(gira(Q, [0, 1, 0]), H)))) * 57.3; pon("brazo", fuera(dobla, 0, Z.llega ? 48 : 32) ** 2 * 0.04);
+    const mu = al([0, -0.022, 0]), H = uni(mas(hombro(mu), mu, -1)), dobla = Math.acos(Math.max(-1, Math.min(1, -por(gira(Q, [0, 1, 0]), H)))) * 57.3; pon("brazo", fuera(dobla, 0, Z.llega || Z.alto ? 48 : 32) ** 2 * 0.04);
     if (Z.llega) pon("llega", fuera(Math.acos(Math.max(-1, Math.min(1, -por(gira(Q, [0, 1, 0]), uni(canon(Z.llega)))))) * 57.3, 0, 22) ** 2 * 0.04);
-    if (Z.caras) { const o = mas(c, [-eje[0] * 0.008, 0, 0.0125]), dir = uni(mas(ojo, o, -1)); let tapa = 0; for (const B of caps) tapa += Math.max(0, B.r - 0.001 - segmentos(mas(o, dir, 0.008), mas(o, dir, 0.2), al(B.a), al(B.b))) * 1000; tapa += Math.max(0, 0.03 - segmentos(mas(o, dir, 0.008), mas(o, dir, 0.2), al([0.018, 0.02, 0]), al([-0.018, 0.065, 0]))) * 1000; pon("hueco", Math.min(tapa, 20) ** 2 * 0.1); }
-    if (ver) Object.assign(detalle, { mete_mm: +tope.toFixed(2), dobla: Math.round(dobla), cerca: Object.fromEntries(Object.entries(cerca).map(([k, w]) => [k, +(/** @type {number} */ (w)).toFixed(1)])) });
+    // la platina: nada baja más de 12 mm del vidrio, así se suelta desde poco. El hueco entre los dedos y la muestra se ven
+    if (Z.cantos) { pon("mesa", Math.max(0, bajo - 12) ** 2 * 0.5); for (const [que, dx, w] of /** @type {[string, number, number][]} */ ([["hueco", 0.008, 0.05], ["muestra", 0.026, 0.4], ["muestra", 0.0375, 0.4], ["muestra", 0.049, 0.4]])) { const o = mas(c, eje, -dx / ESCALA), fin = mas(o, uni(mas(ojo, o, -1)), 0.25); let t = 0; for (const B of caps) t += Math.max(0, B.r + 0.001 - segmentos(o, fin, al(B.a), al(B.b))) * 1000; t += Math.max(0, 0.028 - segmentos(o, fin, al([0.018, 0.02, 0]), al([-0.018, 0.065, 0]))) * 1000; pon(que, Math.min(t, 25) ** 2 * w); } }
+    // el índice se ve entero: el puño queda abajo de él, con el dorso a la vista
+    if (Z.punta) { pon("dorso", fuera(por(gira(Q, [0, 0, 1]), [0, 1, 0]), 0.55, 1) ** 2 * 80); for (const k of [0.25, 0.6]) { const m = al(mas(M.indice.pts[1], mas(M.indice.pts[3], M.indice.pts[1], -1), k)), h = uni(mas(ojo, m, -1)); let t = 0; for (const B of caps) if (B.d !== "indice") t += Math.max(0, B.r - segmentos(m, mas(m, h, 0.25), al(B.a), al(B.b))) * 1000; pon("se_ve", Math.min(t, 20) ** 2 * 0.1); } }
+    if (ver) Object.assign(detalle, { mete_mm: +tope.toFixed(2), bajo: +bajo.toFixed(1), suelo: +suelo.toFixed(1), dobla: Math.round(dobla), cerca: Object.fromEntries(Object.entries(cerca).map(([k, w]) => [k, +(/** @type {number} */ (w)).toFixed(1)])) });
     return e;
   };
   // semillas: la yema (o el centro entre yemas) en el control, con la muñeca por varios lados y varios giros
@@ -92,5 +98,6 @@ function segmentos(/** @type {number[]} */ p, /** @type {number[]} */ p2, /** @t
 
 const MANO = /** @type {any} */ (await mano(process.env.MALLA || "ligera")), S = MANO.posar({}), ids = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 MANO.dedoDe = Array.from({ length: S.length / 3 }, (_, k) => { const p = [S[k * 3], S[k * 3 + 1], S[k * 3 + 2]], R = armar(null); let m = 9, n = null; for (const d of DEDOS) { const e = segmentos(p, mas(p, [1e-6, 0, 0]), R[d].pts[2], R[d].pts[3]); if (e < radioDe(d) * 1.35 && e < m) { m = e; n = d; } } return n; });
+MANO.palma = Array.from({ length: S.length / 3 }, (_, k) => S[k * 3 + 1] > -0.022);
 const todo = existsSync(SALIDA) ? JSON.parse(readFileSync(SALIDA, "utf8")) : { nota: "Posturas de la mano de los personajes para controles chicos. Las escribe modelos/manos/fuentes/buscar-posturas.mjs y las lee manos/personaje.js. En metros y en el sistema de la mano: punto, el centro del control; eje, su eje hacia afuera; hacia, de ese eje a la muñeca. desde: por dónde llega la muñeca en el microscopio, con la mano derecha.", posturas: {} };
 for (const id of ids.length ? ids : Object.keys(CONTROLES)) { todo.posturas[id] = await buscar(id, MANO); writeFileSync(SALIDA, JSON.stringify(todo, null, 1).replace(/\[\s+([^\][]*?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`) + "\n"); }

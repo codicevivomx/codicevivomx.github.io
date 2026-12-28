@@ -11,6 +11,10 @@ export const CONTROLES = /** @type {Record<string, any>} */ ({
 });
 /** La platina recorre 2 cm: hay que librarla también hasta abajo (PLATINA_MIN del microscopio) */
 export const PLATINA_MIN = -0.02, platinaAbajo = (/** @type {Float64Array} */ T) => T.map((v, i) => (i % 3 === 1 ? v + PLATINA_MIN : v));
+/** La mano se usa a 17.6 cm (Diseño, 27 dic; LARGO_M en kit/pieza/mano-personaje.js) y la malla mide MIDE_M: los dedos se acomodan a ese tamaño */
+export const ESCALA = 0.176 / 0.1545;
+/** Al soltar la laminilla: platina hasta abajo (2 cm) y el vidrio 17 mm arriba de ella. En vez de bajar la mano 3 mm, se sube lo demás */
+export const alSoltar = (/** @type {(n: string) => any} */ N, espejo = false) => { const alza = (/** @type {Float64Array} */ T, /** @type {number} */ d) => T.map((v, i) => (i % 3 === 1 ? v + d : v)); return [["platina al soltar", alza(triangulos([N("micro_platina")], espejo), PLATINA_MIN + 0.003)], ["objetivos al soltar", alza(triangulos(["micro_revolver", ...OBJ.slice(0, 2), "micro_brazo"].map(N), espejo), 0.003)]]; };
 const micros = /** @type {any} */ ({});
 /** Los triángulos del control y de lo que lo rodea, en «canónico»: como si la mano fuera siempre izquierda (la malla) y su control estuviera en −x. Una derecha es el mundo en espejo */
 export async function escena(/** @type {string} */ id, nivel = "alta", mano = CONTROLES[id].lado) {
@@ -18,7 +22,9 @@ export async function escena(/** @type {string} */ id, nivel = "alta", mano = CO
 
   const resto = C.resto.length ? [triangulos(C.resto.map(N), mano === "der")] : []; if (C.resto.includes("micro_platina")) resto.push(platinaAbajo(triangulos([N("micro_platina")], mano === "der")));
   if (id === "girar") resto.push(platinaAbajo(triangulos([N("micro_platina")], mano !== "der")), triangulos([N("micro_base")], mano !== "der"));      // de un lado estorban las perillas del carro y el interruptor: la postura sirve para los dos
-  return { C, control: triangulos(C.control.map(N), mano === "der", C.salvo), resto: Float64Array.from(resto.flatMap((l) => [...l])) };
+  if (id === "laminilla") resto.push(...alSoltar(N, mano === "der").map(([, T]) => /** @type {any} */ (T)));
+  const k = 1 / ESCALA, chico = (/** @type {number[]} */ v) => v.map((x) => x * k);      // en vez de agrandar la mano, se achica lo demás
+  return { C: { ...C, centro: chico(C.centro), ojos: C.ojos.map(chico) }, control: triangulos(C.control.map(N), mano === "der", C.salvo).map((x) => x * k), resto: Float64Array.from(resto.flatMap((l) => [...l]), (x) => x * k) };
 }
 /** Los números de CONTROLES vienen con el control a la derecha del alumno (+x): a canónico */
 export const canon = (/** @type {number[]} */ v) => [-v[0], v[1], v[2]];
