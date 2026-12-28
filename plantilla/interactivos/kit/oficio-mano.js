@@ -9,6 +9,7 @@
 //
 //   const OF = crearOficios({ controles, nodo: (n) => TLA.nodos[n], zurdo });
 //   en cada cuadro:  D.poner("luz", OF.de("luz", { gira }));      D: crearDosManos (kit/pieza/mano-personaje.js)
+//     ocular: true mientras se mira por el ocular: ahí el tornillo chico es de la izquierda, también para zurdos (la derecha lleva el carro)
 //     gira: cuánto se ha torcido la mano con él, en radianes, sobre «sale» · ve: lo que además no debe tapar
 //   OF.problemas: lo que falta declarar o no tiene postura de su tamaño.
 import * as THREE from "three";
@@ -22,11 +23,11 @@ const largo = (/** @type {any} */ v) => Math.hypot(...v), uni = (/** @type {numb
 const caraDe = (/** @type {number[]} */ s) => (s[1] > 0.7 ? "arriba" : s[1] < -0.7 ? "abajo" : "de_lado");
 const tiene = (/** @type {any} */ t) => typeof t === "string" && t.trim().length > 0;
 
-/** Qué mano y qué postura. Solo números. @param {any} C el control declarado @param {{ x?: number, radio?: number | null, zurdo?: boolean }} [o] x: dónde está, en metros desde el centro del instrumento · radio: el suyo, en metros
+/** Qué mano y qué postura. Solo números. @param {any} C el control declarado @param {{ x?: number, radio?: number | null, zurdo?: boolean, ocular?: boolean }} [o] x: dónde está, en metros desde el centro del instrumento · radio: el suyo, en metros
  *  @returns {{ lado: string, sale: number[], volteado: boolean, postura: any, eje: number[], desde: number[] | null, aviso: string }} */
-export function manoDe(C, { x = 0, radio = null, zurdo = false } = {}) {
+export function manoDe(C, { x = 0, radio = null, zurdo = false, ocular = false } = {}) {
   const T = /** @type {any} */ (TABLA.tipos)[C.tipo]; if (!T) throw new Error(`el tipo «${C.tipo}» no existe: ${Object.keys(TABLA.tipos).join(", ")}`);
-  const sale0 = uni(C.sale), otra = (/** @type {string} */ m) => (m === "izq" ? "der" : "izq"), costumbre = zurdo ? otra(T.costumbre) : T.costumbre;
+  const sale0 = uni(C.sale), otra = (/** @type {string} */ m) => (m === "izq" ? "der" : "izq"), costumbre = (ocular && T.en_ocular) || (zurdo ? otra(T.costumbre) : T.costumbre);
   // de qué lado está: por hacia dónde sale, y si no sale a un lado, por dónde queda
   const de = Math.abs(sale0[0]) > 0.5 ? sale0[0] : Math.abs(x) > LADO_M ? x : 0, lado = C.dos_lados || !de ? costumbre : de > 0 ? "der" : "izq";
   const volteado = !!C.dos_lados && Math.sign(sale0[0]) === (lado === "der" ? -1 : 1), sale = volteado ? [-sale0[0], sale0[1], sale0[2]] : sale0, s = lado === "der" ? 1 : -1, cara = caraDe(sale);
@@ -72,16 +73,16 @@ export function medirControl(n, C, M) {
 export function crearOficios({ controles, nodo, zurdo = () => false }) {
   const YA = /** @type {Record<string, any>} */ ({}), problemas = revisarControles(controles), p = new THREE.Vector3();
   /** se mide una vez por mano, no en cada cuadro */
-  function lista(/** @type {string} */ id) {
-    const z = zurdo(), k = `${id} ${z}`; if (YA[k]) return YA[k]; const C = controles[id], n = C && llevaMano(C) && C.tipo in TABLA.tipos && nodo(C.nodo); if (!n) return null;
-    const x = medirControl(n, C, manoDe(C, { zurdo: z })), en = n.localToWorld(p.copy(x.punto)).x, M = manoDe(C, { x: en, radio: x.radio, zurdo: z }), m = medirControl(n, C, M); if (M.aviso && !problemas.includes(`«${id}»: ${M.aviso}`)) problemas.push(`«${id}»: ${M.aviso}`);
+  function lista(/** @type {string} */ id, ocular = false) {
+    const z = zurdo(), k = `${id} ${z} ${ocular}`; if (YA[k]) return YA[k]; const C = controles[id], n = C && llevaMano(C) && C.tipo in TABLA.tipos && nodo(C.nodo); if (!n) return null;
+    const x = medirControl(n, C, manoDe(C, { zurdo: z, ocular })), en = n.localToWorld(p.copy(x.punto)).x, M = manoDe(C, { x: en, radio: x.radio, zurdo: z, ocular }), m = medirControl(n, C, M); if (M.aviso && !problemas.includes(`«${id}»: ${M.aviso}`)) problemas.push(`«${id}»: ${M.aviso}`);
     return (YA[k] = { M, C, n, ...m });
   }
   return {
     problemas, tabla: TABLA, lista,
-    /** Listo para D.poner(…); null si el modelo no tiene esa parte @param {string} id @param {{ gira?: number, ve?: any[], queda_s?: number }} [o] */
-    de(id, { gira = 0, ve = [], queda_s = 0.4 } = {}) {
-      const L = lista(id); if (!L) return null; const { M, C } = L, e = M.eje, sep = (M.postura.separa_mm || 0) / 1000; L.n.localToWorld(p.copy(L.punto)); const el = { id, x: p.x, y: p.y, z: p.z, radio: Math.min(0.016, Math.max(0.009, L.radio || 0)) };
+    /** Listo para D.poner(…); null si el modelo no tiene esa parte @param {string} id @param {{ gira?: number, ve?: any[], queda_s?: number, ocular?: boolean }} [o] */
+    de(id, { gira = 0, ve = [], queda_s = 0.4, ocular = false } = {}) {
+      const L = lista(id, ocular); if (!L) return null; const { M, C } = L, e = M.eje, sep = (M.postura.separa_mm || 0) / 1000; L.n.localToWorld(p.copy(L.punto)); const el = { id, x: p.x, y: p.y, z: p.z, radio: Math.min(0.016, Math.max(0.009, L.radio || 0)) };
       return { lado: M.lado, mide: true, postura: M.postura.id, tipo: C.tipo, punto: p.clone().addScaledVector(new THREE.Vector3(...e), -sep), eje: e, llega: M.desde, gira: M.volteado ? -gira : gira, queda_s, ve: [el, ...ve] };
     },
   };

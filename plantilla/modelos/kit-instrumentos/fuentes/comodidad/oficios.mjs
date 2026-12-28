@@ -29,6 +29,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     di(con((c) => { c.gancho = { ...c.carroX, tipo: "desliza" }; c.gancho.distingue = {}; }) === "" && manoDe({ tipo: "desliza", sale: [0, -1, 0] }).postura.id === "jalar" && manoDe({ tipo: "desliza", sale: [0, 1, 0] }).postura.id === "senalar", "lo que se desliza: abajo se jala con dos dedos; lo demás se empuja con uno");
     const c = M.controles, lado = (/** @type {string} */ id, zurdo = false, x = 0) => manoDe(c[id], { zurdo, x }).lado;
     di(lado("macro") === "izq" && lado("micro") === "der" && lado("macro", true) === "der" && lado("micro", true) === "izq", "los tornillos, que están de los dos lados, cambian de mano para zurdos");
+    di([false, true].every((zurdo) => manoDe(c.micro, { zurdo, ocular: true }).lado === "izq" && manoDe(c.carroX, { zurdo, ocular: true, x: 0.07 }).lado === "der") && manoDe(c.micro, { ocular: true }).sale[0] === -1, "en el ocular, el tornillo chico con la izquierda y el carro con la derecha, también para zurdos");
     di(["interruptor", "intensidad", "laminilla", "diafragma"].every((k) => lado(k) === "der" && lado(k, true) === "der"), "lo que está a la derecha se toma con la derecha, también para zurdos");
     di(["carroX", "carroY"].every((k) => lado(k, false, 0.07) === "der" && lado(k, true, 0.07) === "der") && lado("carroX", false, -0.07) === "izq", "las perillas del carro, con la mano del lado donde están");
     di(lado("revolver") === "der" && lado("revolver", true) === "izq", "el revólver, al centro, con la mano de costumbre");
