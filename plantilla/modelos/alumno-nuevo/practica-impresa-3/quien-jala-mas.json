@@ -1,9 +1,9 @@
 {
   "molde": 1,
   "id": "quien-jala-mas",
-  "nombre": "Quien jala mas",
+  "nombre": "¿Quién jala más?",
   "tipo": "instrumento",
-  "impresion": "impecable",
+  "impresion": "detalle",
   "nota": "Práctica chica de prueba, hecha SOLO con datos, para saber qué le falta a la fábrica (G, 28 dic 2026). Las condiciones se escriben contra el estado, nunca contra un toque.",
   "variables": [
     {

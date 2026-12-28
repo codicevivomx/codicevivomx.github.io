@@ -96,6 +96,14 @@
       }
     }
   ],
+  "vista": {
+    "molde": true
+  },
+  "nombres": {
+    "probeta": "probeta",
+    "tus ojos": "ojo",
+    "ojo": "ojo"
+  },
   "encontrar": {
     "no_aplica": "Lo que se descubre es por qué cambia el número, no un lugar de la imagen."
   }

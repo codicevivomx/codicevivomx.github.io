@@ -1,0 +1,12 @@
+{"di":"miro la portada","espera":1.2}
+{"di":"Empezar","toque":[216,893],"espera":3.2}
+{"di":"jalo el gancho hacia abajo","traza":[[216,632],[216,680],[216,730]],"ms":900,"espera":2.6}
+{"di":"jalo otra vez, más largo","traza":[[216,664],[216,760],[216,860]],"ms":1100,"espera":3}
+{"di":"¿siguió la pregunta? espero","espera":1.2}
+{"di":"Lo mismo que tú","toque":[216,762],"espera":2.6}
+{"di":"jalo del gancho hacia el 4","traza":[[216,692],[216,800],[216,925]],"ms":1100,"espera":2.4}
+{"di":"toco el tubo, a ver si ahí se jala","toque":[216,320],"espera":1}
+{"di":"otro jalón","traza":[[216,745],[216,840],[216,930]],"ms":900,"espera":1.6}
+{"di":"otro más","traza":[[216,790],[216,860],[216,935]],"ms":800,"espera":3}
+{"di":"Seguir","toque":[216,893],"espera":2.4}
+{"di":"abro el cuaderno","toque":[396,36],"espera":2}

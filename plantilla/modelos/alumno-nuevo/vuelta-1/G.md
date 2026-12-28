@@ -73,14 +73,20 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 ## Las tres impresiones aprobadas
 | Impresión | Vueltas | Líneas propias | Errores que regresaron | Errores nuevos | Cómo va |
 |---|---|---|---|---|---|
-| **¿Quién jala más?** | 4: `952c98a0`, `e202e56b`, `e3580ca0` y `e8d426ed` | 0 | Ninguno visto sin Chrome | F1 a F15 y F17 | Imprimió completa. Falta jugar la última a 433 |
-| **La sal** | 3 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14 y F18 | Nació de su contrato. Me detuve: lo demás pide código |
-| **Leer el agua** | 2 intentos | 0 | — | F16 | Solo datos. El contrato los acepta y la fábrica no la puede imprimir |
+| **¿Quién jala más?** | 7; la última, con `10c4cbeb` | 0 | F5, el dedo adelanta al gancho | F1 a F15, F17 y F20 | **Jugada completa a 433** (`f4`). Queda F5 |
+| **La sal** | 5 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14, F18 y F19 | Nace de su contrato. Me detuve: lo demás pide código |
+| **Leer el agua** | 3 intentos | 0 | — | F16 | Solo datos. El contrato los acepta y la fábrica no la puede imprimir |
 
-- **F16 · D:** con `--modelo probeta-modelo` se cae sin explicar por qué. Falta poner un recipiente con agua a partir de datos; hoy son 172 líneas de esa probeta.
-- **F17 · D y E:** la regla 1 pide «vista» y «nombres», pero solo sabe leer las cámaras del microscopio.
+- **F16 · D, y decide Gato:** ya explica que esa probeta no se puede prestar (`e5925acc`). Falta poner un recipiente con agua a partir de datos; hoy son 172 líneas de esa probeta.
+- **F17, resuelto en `e5925acc`:** la regla 1 solo sabía leer las cámaras del microscopio. Comprobado sin Chrome.
+- **F14 y F19, resueltos en `10c4cbeb`:** lo que se desliza ya tiene mano, y lo que se lleva con un «todavía no» ya no rompe la pieza. Comprobado sin Chrome; la mano, también en pantalla.
 - **F18 · C:** no hay postura de mano para lo que se toma por arriba, como la cucharadita y el agitador.
-- **E corrigió** la lista de lugares, que rechazaba «debajo del» y «junto al» (`77ecd6a6`). Falta que D lo una.
+- **E corrigió** la lista de lugares, que rechazaba «debajo del» y «junto al». Ya está unido y lo comprobé.
+- **F5 · A o D, el que más pesa:** 98 px del dedo son unos 24 del gancho. Llegar a 4 newtons pide cinco jalones, porque el dedo se sale de la pantalla (`f5`). El molde reparte todo el recorrido en todo el alto de la pantalla, sin ver cuánto se mueve lo dibujado (`kit/pieza/maitl.js`, línea 41).
+- **F20 · mío, y D podría avisar:** no pasé el nombre y nació como «Quien jala mas», sin acentos. Así salía en el cuaderno. Ya lo reimprimí.
+- **Menores · F:** el rótulo dice «Estira / gancho» en vez de «Estira el resorte», y en «¡Así fue!» desaparece la lectura que se quiere comparar.
+
+**Qué salió solo en pantalla:** una pregunta y un botón al abrir; la acción con su lugar; la seña; la mano que enseña el gesto; se toma el gancho; tocar el tubo contesta «Jala del gancho»; la pregunta sale con el dedo levantado; el porqué, el final y el cuaderno.
 - **Lo que pide código en La sal:** dibujar la sal en el agua, ladear la cucharadita, revolver y las señales encima del dibujo.
 
 ## La fábrica: imprimí una práctica chica solo con datos
@@ -124,18 +130,18 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | S4 | La lectura llega con tres renglones: la flecha, cuánto vale la rayita y los dos dedos | 1 | **G**, frases de **E** | `s4` |
 | S5 | «Desliza» queda encima de la pesita que hay que deslizar | 7 | **E** y **F** | — |
 | S6 | Tocar el vaso antes que la cucharadita no contesta nada | 3 | **G**, con `parece` del contrato | — · dato escrito; se verá con la unión |
-| S7 | **La sal ya no se ve y sigue pidiendo «Un poco más».** Con 16 vueltas no la vi; pasó entre la 17 y la 24. **Mi primer diagnóstico estaba mal:** con 0.007 g todavía se dibujan 49 puntitos. Corregido: baja el límite y el dibujo termina justo ahí | 6 | **G** | `s5` |
+| S7 | **La sal ya no se ve y sigue pidiendo «Un poco más».** Con 16 vueltas no la vi; pasó entre la 17 y la 24. **Mi primer diagnóstico estaba mal:** con 0.007 g todavía se dibujan 49 puntitos. **Corregido y visto a 433:** con 10 vueltas queda un montoncito y lo dice; con 13 no queda ni un punto y dice «Ya no se ve» | 6 | **G** | `s5`, y ya corregido `s8` |
 | S8 | Mientras falta revolver, lo azul también es «Soltar» (como S2). Si lo tocas, el título sigue en «Ya casi no se ve» y no dice que hay que tomarlo otra vez | 1, 2 | **D**; la frase, **G** y **E** | `s5` |
 | S9 | La predicción se cierra al levantar el dedo: no deja corregirla | 2 | **D** (`marca.js`) | — |
 | S10 | Al corregir la lectura, la marca naranja se queda en el número equivocado hasta confirmar | 4 | **D** (`lectura.js`) | — |
-| S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — · corregido, falta verlo |
+| S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | `s9` · corregido y visto a 433 |
 | S12 | **Tomar el agitador en el aro y bajar a girar sin levantar el dedo casi no revuelve.** Comprobado con las mismas 5 vueltas: sin levantarlo queda casi toda la sal; levantándolo, casi nada. Causa: el giro se sigue midiendo alrededor de la mano y no del vaso | 4 | **G** | `s7` |
 | S13 | En el porqué, el botón para seguir está arriba; en todo lo demás, abajo | 1 | **D** y **F** | — |
 | S14 | Si giras al revés, los granos siguen girando hacia el mismo lado. Lo vi en el código, falta verlo en pantalla. Lo pedí junto con S12 | 4 | **A**, con el giro como dato | — |
 
 **Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas. También se entendió la sorpresa: la aguja sigue en cero, y luego «Creíste 4.9 g de menos» (`s6`).
 Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
-<!--resto-->Llegué hasta la explicación. La última pantalla, la de guardar, no la jugué con esta prueba.
+<!--resto-->Vuelta 2 (28 dic, 16:40): jugada completa a 433 con S7 y S11 corregidos, hasta guardarla en el cuaderno.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 

@@ -67,7 +67,7 @@
       "id": "fuerte",
       "tipo": "accion",
       "accion": "Jálalo hasta 4 newtons",
-      "donde": "El mismo gancho, abajo del tubo.",
+      "donde": "El mismo gancho, debajo del tubo.",
       "para": "Con más fuerza se ve mejor quién gana.",
       "senala": "jalon_N",
       "usa": [
