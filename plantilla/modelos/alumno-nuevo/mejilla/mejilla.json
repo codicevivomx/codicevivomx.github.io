@@ -1,0 +1,16 @@
+{
+  "nota": "La mejilla en el microscopio, solo con datos. Se encima al comodidad.json del microscopio: abre la segunda parte para la mejilla y cambia lo que se lee en esos pasos. Textos por aprobar (Gato). Sus cuatro puntos por encontrar ya estaban en el contrato.",
+  "segunda": { "muestras": ["mejilla"] },
+  "por_muestra": {
+    "llegas": { "mejilla": { "accion": "¿De qué está hecha tu mejilla?", "para": "Al raspar la mejilla por dentro salen pedacitos que no se ven a simple vista. Aquí vas a mirarlos." } },
+    "cierre": { "mejilla": { "para": "Cada puntito azul es una célula o un grupito. Falta ver qué tienen dentro." } },
+    "segunda": { "mejilla": { "accion": "¿Tu mejilla es como la cebolla?", "para": "Las dos están hechas de células. Acércate y busca en qué se distinguen." } },
+    "centra": { "mejilla": { "para": "Las células de la mejilla salen sueltas. Escoge una que no esté encimada con otra." } },
+    "nucleo": { "mejilla": { "donde": "Es el punto azul de adentro.", "para": "Guarda las instrucciones de la célula, igual que en la cebolla. Ahora mira la orilla: ¿es gruesa o delgada?" } },
+    "cierre_40": { "mejilla": { "accion": "Tiene núcleo, pero no pared", "para": "La pared le da forma a la célula de cebolla. La de la mejilla solo tiene membrana: por eso es plana e irregular." } }
+  },
+  "fuentes": [
+    { "dato": "Las células animales tienen membrana y núcleo, pero no pared celular", "fuente": "OpenStax, Biology 2e, 4.3 Eukaryotic Cells (os_celula, ya está en el contrato)" },
+    { "dato": "La célula de la mejilla sale suelta, plana y de forma irregular", "fuente": "La misma fuente «stern» que usa el punto «celula-dibujo-40» del contrato" }
+  ]
+}

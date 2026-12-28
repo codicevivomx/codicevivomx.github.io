@@ -75,6 +75,7 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 |---|---|---|---|---|---|
 | **¿Quién jala más?** | 7; la última, con `10c4cbeb` | 0 | F5, el dedo adelanta al gancho | F1 a F15, F17 y F20 | **Jugada completa a 433** (`f4`). Queda F5 |
 | **La sal** | 5 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14, F18 y F19 | Nace de su contrato. Me detuve: lo demás pide código |
+| **La mejilla en el microscopio** | 1, solo datos | 0 | Ninguno: no agrega faltas al contrato | La segunda parte (10× y 40×) no está conectada | Escrita con seis pasos. Falta jugarla |
 | **Leer el agua** | 3 intentos | 0 | — | F16 | Solo datos. El contrato los acepta y la fábrica no la puede imprimir |
 
 - **F16 · D, y decide Gato:** ya explica que esa probeta no se puede prestar (`e5925acc`). Falta poner un recipiente con agua a partir de datos; hoy son 172 líneas de esa probeta.
@@ -83,7 +84,10 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 - **F18 · C:** no hay postura de mano para lo que se toma por arriba, como la cucharadita y el agitador.
 - **E corrigió** la lista de lugares, que rechazaba «debajo del» y «junto al». Ya está unido y lo comprobé.
 - **F5 · A o D, el que más pesa:** 98 px del dedo son unos 24 del gancho. Llegar a 4 newtons pide cinco jalones, porque el dedo se sale de la pantalla (`f5`). El molde reparte todo el recorrido en todo el alto de la pantalla, sin ver cuánto se mueve lo dibujado (`kit/pieza/maitl.js`, línea 41).
-- **F20 · mío, y D podría avisar:** no pasé el nombre y nació como «Quien jala mas», sin acentos. Así salía en el cuaderno. Ya lo reimprimí.
+- **F20 · mío, y D ya lo toma:** no pasé el nombre y nació como «Quien jala mas», sin acentos. Así salía en el cuaderno. Ya lo reimprimí; la fábrica va a avisar.
+- **F21 · D, detiene La sal:** leer la pesita, dejar la marca, presentar la balanza y señalar a dónde se lleva algo solo funcionan con la interfaz de antes. La nueva no los conoce. Visto en código, no en pantalla.
+- **Segunda parte del microscopio · A:** ocho pasos del contrato todavía no están en la práctica. Por eso la mejilla solo se puede jugar en 4×.
+- **La tercera impresión volvió a ser la mejilla** (Gato, 28 dic). «Leer el agua» queda guardada en datos.
 - **Menores · F:** el rótulo dice «Estira / gancho» en vez de «Estira el resorte», y en «¡Así fue!» desaparece la lectura que se quiere comparar.
 
 **Qué salió solo en pantalla:** una pregunta y un botón al abrir; la acción con su lugar; la seña; la mano que enseña el gesto; se toma el gancho; tocar el tubo contesta «Jala del gancho»; la pregunta sale con el dedo levantado; el porqué, el final y el cuaderno.
