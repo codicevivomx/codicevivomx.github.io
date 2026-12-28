@@ -1,6 +1,29 @@
-# Relevo · chat B (27 dic 2026)
+# Relevo · chat B (28 dic 2026)
 
-Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viejo está en `docs/relevo/archivo/B.md`: no se lee al empezar.
+Modelo: Opus. Nada corriendo. Detenido a petición de Gato. Lo viejo está en `docs/relevo/archivo/B.md`: no se lee al empezar.
+
+## EMPIEZA AQUÍ · Laminilla «Cebolla morada», 28 dic (a medias; Gato pidió subir y detenerse)
+**Encargo de Gato:** la morada va como otra laminilla y la de lugol se queda. Dibujo a 4×, 10× y 40×, Realista y mapa de qué encontrar. Núcleo tan pálido como en la foto real. Mismo morado en el dibujo y en la célula abierta. Sin tocar `demo.js` ni conectar la entrada (espera el commit definitivo de D). Los textos los redacta E. Entrega: una imagen con los tres aumentos y la célula abierta, el peso y qué no se comprobó.
+
+**Hecho**
+- `arreglo/que-encontrar` adelantada a `integracion/comodidad` (`b6751464`) y subida. **Todavía no tiene código de la laminilla.** Copia: `C:\Users\Gato\AppData\Local\Temp\claude\s\860815287004\scratchpad\wt-cel` (`node_modules` es un enlace: no borrarlo recursivamente).
+- Prototipo de estudio en `docs/relevo/B-morada/` (no es del sitio): `morada.mjs` cambia el dibujo en memoria, `seco.mjs` lo prueba sin Chrome y `camino5.mjs` hace las capturas (Chrome, con turno). Es la versión anterior: **su núcleo sigue demasiado marcado.**
+- Núcleo real medido en 8 células de `entrar-celula/fotos/campo-1600.webp` (`nuc.mjs`, `mide.mjs`): frente a lo que lo rodea, ΔE de 1.2 a 5.5 y luz de −3.6 a +3.3. Se reconoce por su textura de granitos y un aro delgado e incompleto, no por ser más oscuro.
+
+**Falta**
+1. `celulas.js`: entrada `morada` en `MUESTRAS`, con las semillas de la cebolla (7 y 107) para que sea el mismo acomodo, y su id en `GRANO` y `FASE`. Color de la vacuola: `[238,238,243] · exp(−[0.0040, 0.0135, 0.0030] · 46 · k)`, la misma ley de `entrar-celula/datos.js`. Realista desde `pintarCebollaR`, sin el recorte café del núcleo ni las texturas teñidas a la vista.
+2. Núcleo nuevo: sin relleno gris ni contorno cerrado, solo granitos y un aro tenue. Medirlo con `mide.mjs` y buscar ΔE menor de 6.
+3. `laminillas/morada.js` (planos, señales y guía) y `encontrar.morada` en `comodidad.json` (tres puntos o más), más su id en `LAMS` y `esperado` de `captura-demo.mjs`. Sin ese mapa, `revisar:encontrar` falla.
+4. Pasar a E datos y fuentes (**no se le ha enviado nada**):
+   - Cebolla morada al microscopio, objetivos 10× y 40×, sin paso de tinte; pide rotular pared, citoplasma, vacuola y núcleo: https://www.eduqas.co.uk/media/04fjkbt5/tg05de-1.pdf
+   - Vacuola con antocianinas, a veces más del 90 % del volumen; el núcleo, cuerpo denso en el citoplasma: https://www.bio.fsu.edu/~outlaw/shared/Plant_Bio_CDs/B--Laboratory/Manual/05--Autotrophy_&_Osmotrophy.doc
+   - El color está en la vacuola: Collings 2019, doi 10.3390/plants8120596.
+   - Ninguna de las dos prácticas escribe «viva» ni «sin teñir»: se deduce del procedimiento.
+5. Foto de 10× (rosa): decidir el tope. Lo medido apunta a **dejarla**: el tope es igual a ambos lados y la mancha ya se asoma con el carro en el centro (0.3 % del campo), así que acortarlo no la quita. Recortarla pediría cambiar el mosaico o `demo.js`.
+6. Revisar lo que depende del id y no es mío: nombre y foto de la muestra en `interfaz.js`, comparaciones con `"cebolla"` en `ojos.js` y mancha del modelo 3D. Avisar a quien toque.
+7. Pruebas (lint, tipos, armar, armar:revisar, encontrar, reglas), Chrome con turno, comparar el color del dibujo con el de la célula abierta, peso, imagen y reporte.
+
+**Siguiente paso:** el punto 1, en `wt-cel`, empezando por el Dibujo y probándolo con `seco.mjs` antes de pedir turno.
 
 ## Dónde trabajo
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`, rama `unidades/entrar-celula`: solo lleva este relevo al día.
@@ -21,7 +44,7 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 - Mapa de la cebolla en `microscopio-demo/comodidad.json` (diez puntos), formato en `docs/estandar/muestras.md` y prueba `npm run revisar:encontrar`, que D llama desde `revisar:comodidad` (regresa una promesa).
 - Diagnóstico, mapa en imagen y propuesta sin construir: `amoxtli-reunion/comodidad/B*`
 - **Fotos recorridas (sí de Gato):** `2a021aa6`, con `tope` y `entrada` por foto; a 4× no hay foto. El tope en `demo.js` lo pone A; no aplicar mi parche. E ya unió los puntos (`22df714a`).
-- **Camino 4 (sí a la idea, sin construir):** espera a que Gato elija gris o morada (`B-gris-o-morada.webp`; recomiendo morada). Fuentes leídas y costo, en `B-cuatro-caminos.md`.
+- **Camino 4 (sí a la idea, sin conectar):** Gato eligió la morada (arriba). Fuentes leídas y costo, en `B-cuatro-caminos.md`.
 - **Siguen en espejo:** hoja, sangre y maguey.
 - `revisar:reglas` da 1 en esa rama por colores de `ojos.js`, que no es mío.
 

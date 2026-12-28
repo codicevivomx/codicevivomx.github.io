@@ -1,0 +1,3 @@
+import {abre,media,dE,hue} from "./mide.mjs";
+const e=abre("wt-cel/plantilla/interactivos/entrar-celula/fotos/campo-1600.webp",1600,1600),k=1600/900;
+for(const [n,x,y] of [["m1",441,533],["m2",512,688],["m3",455,770],["m4",451,200],["m5",424,463],["c1",569,395],["c2",620,470],["c3",720,455]]){const X=x*k,Y=y*k,d=media(e,X,Y,0,22),a=media(e,X,Y,42,56),o=media(e,X,Y,24,31);console.log(n,"núcleo",d.rgb.join(),"sd",d.sd.toFixed(1),"alrededor",a.rgb.join(),"sd",a.sd.toFixed(1),"ΔE",dE(d.lab,a.lab).toFixed(1),"dL",(d.lab[0]-a.lab[0]).toFixed(1),"aro dL",(o.lab[0]-a.lab[0]).toFixed(1),"tono",hue(a.rgb).toFixed(0))}

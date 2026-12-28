@@ -1,0 +1,25 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1640
+PlayResY: 1960
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: T,Segoe UI,50,&H00FFFFFF,&H0,&H0,&H0,-1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: B,Segoe UI,34,&H00FFFFFF,&H0,&H0,&H0,-1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: N,Segoe UI,29,&H00EAE2DC,&H0,&H0,&H0,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\bord9\3c&H20140E&}m 224 493 l 640 572 618 672 208 593
+Dialogue: 0,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\bord5\3c&HFF4A2B&}m 224 493 l 640 572 618 672 208 593
+Dialogue: 0,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\bord9\3c&H20140E&}m 224 1383 l 640 1462 618 1562 208 1483
+Dialogue: 0,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\bord5\3c&HFF4A2B&}m 224 1383 l 640 1462 618 1562 208 1483
+Dialogue: 1,0:00:00.00,0:00:10.00,T,,0,0,0,,{\an7\pos(40,24)}La célula que tocas y la que se abre
+Dialogue: 1,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(40,92)}La misma célula y la misma vista. El contorno azul se agregó para esta imagen.
+Dialogue: 1,0:00:00.00,0:00:10.00,B,,0,0,0,,{\an7\pos(40,146)}Gris · el dibujo de hoy, teñido con yodo
+Dialogue: 1,0:00:00.00,0:00:10.00,B,,0,0,0,,{\an7\pos(840,146)}Abierta, casi sin color
+Dialogue: 1,0:00:00.00,0:00:10.00,B,,0,0,0,,{\an7\pos(40,1036)}Morada · viva y sin teñir
+Dialogue: 1,0:00:00.00,0:00:10.00,B,,0,0,0,,{\an7\pos(840,1036)}Abierta, con su color en la vacuola
+Dialogue: 1,0:00:00.00,0:00:10.00,N,,0,0,0,,{\an7\pos(40,1880)}Muestra de estudio: no está en el sitio. Por dentro es un modelo.
