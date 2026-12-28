@@ -91,16 +91,23 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 |---|---|---|---|---|
 | S1 | **La cucharadita está justo dentro del aro y sigue diciendo «Llévala sobre el vaso».** Solo la acepta unos 27 px más arriba. El aro se dibuja en la boca del vaso y la cucharadita viaja más alto (`lleva.js`) | 1, 6 | **D**: el lugar dibujado y el que acepta son el mismo | `s1` |
 | S2 | **Con la sal en la cucharadita, lo azul es «Soltar».** Al tocarlo regresa llena al frasco y hay que empezar, sin decir por qué (`mano.js`) | 1, 2 | **D** y **F**: azul solo cuando soltar cumple el paso | `s2` |
-| S3 | Para leer 8 g hay que arrastrar la regla cuatro veces: un arrastre entero avanza 2 g, y la regla no trae números | 3 | **D** y **F** | `s4` |
+| S3 | Para leer 8 g hay que arrastrar la regla de dos a cuatro veces, y no trae números para saber cuánto falta | 3 | **D** y **F** | `s4` |
 | S4 | La lectura llega con tres renglones: la flecha, cuánto vale la rayita y los dos dedos | 1 | **G**, frases de **E** | `s4` |
 | S5 | «Desliza» queda encima de la pesita que hay que deslizar | 7 | **E** y **F** | — |
 | S6 | Tocar el vaso antes que la cucharadita no contesta nada | 3 | **G**, con `parece` del contrato | — |
+| S7 | **La sal ya no se ve y sigue pidiendo «Un poco más».** Con 16 vueltas no quedaba nada a la vista; pasó entre la 17 y la 24. Espera a que queden 0.0005 g y el grano más chico que se dibuja vale 0.007 g. Arreglo: «Ya no se ve» cuando queda menos de un grano dibujado | 6 | **G** | `s5` |
+| S8 | Mientras falta revolver, lo azul también es «Soltar» (como S2). Si lo tocas, el título sigue en «Ya casi no se ve» y no dice que hay que tomarlo otra vez | 1, 2 | **D**; la frase, **G** y **E** | `s5` |
+| S9 | La predicción se cierra al levantar el dedo: no deja corregirla | 2 | **D** (`marca.js`) | — |
+| S10 | Al corregir la lectura, la marca naranja se queda en el número equivocado hasta confirmar | 4 | **D** (`lectura.js`) | — |
+| S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — |
 
-**Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas.
+**Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas. También se entendió la sorpresa: la aguja sigue en cero, y luego «Creíste 4.9 g de menos» (`s6`).
 Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
-<!--resto-->Falta jugar de «revuelve» en adelante: está en la fila de Chrome.
+<!--resto-->Llegué hasta «¿Por qué la aguja no se movió?». Faltan las dos últimas pantallas: están en la fila de Chrome.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
+
+**Según D (15:22), en su carpeta y sin probar ni subir:** F1, F4, F11, F12, F13, S1 y S2. No lo he comprobado. A La sal no le llegan hasta que Gato apruebe unirla.
 
 ## Qué no comprobé
 El sonido, el movimiento, un celular de verdad, Safari, otros tamaños y cuánto tarda una persona. Solo jugué la muestra de cebolla con el objetivo de 4×; no abrí el cuaderno, Ajustes ni las otras muestras.
