@@ -30,7 +30,7 @@ const VA_MS = 260;
 const NOMBRE = /** @type {Record<string, string>} */ ({ laminilla: "la laminilla", gotero: "el gotero", papel: "el papel para lentes" });
 
 /** @param {Record<string, any>} op */
-export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar, conOjos = false, alza = 0, listoGota = () => true }) {
+export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar, conOjos = false, alza = 0, listoGota = () => true, puntaObjetivo = null }) {
   const lm = nodos.micro_laminilla, gotero = nodos.micro_aceite_gotero, tapa = nodos.micro_aceite_tapa;
   // la hoja suelta del librito, un poco levantada de una orilla
   const papel = new THREE.Group(); papel.name = "hoja_papel";
@@ -45,7 +45,8 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   escena.add(papel);
 
   // ---- dónde va cada cosa según su lugar: posición y giro en el mundo
-  const enPlatina = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z }; };          // al frente de la platina, fuera del orificio
+  const enPlatina = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z: z + afuera.mete }; };      // dónde se deja: en el hueco si se mira desde los ojos; si no, al frente de la platina
+  const laPuesta = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z: z + afuera.largo * E.lam }; };      // dónde está la que ya está en la platina
   const pos = new THREE.Vector3(), giro = new THREE.Quaternion(), ladeo = new THREE.Quaternion();
   const G = /** @type {Record<string, THREE.Object3D>} */ ({});                                     // las guías: lo que mueve Maitl
   const O = /** @type {Record<string, any>} */ ({
@@ -98,7 +99,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   function colocar(id, t) {
     const o = O[id], casa = id === "laminilla" && o.lugar === "platina";
     if (casa && !o.va) return;
-    if (casa) { const a = enPlatina(); pos.set(a.x, a.y - VIDRIO, a.z - afuera.largo * (1 - E.lam)); giro.identity(); } else o.meta();
+    if (casa) { const a = laPuesta(); pos.set(a.x, a.y - VIDRIO, a.z); giro.identity(); } else o.meta();
     if (o.va) {
       const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
       if (k >= 1) o.va = null; else { pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
@@ -120,7 +121,9 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     // la platina con lo que cuelga de ella (condensador, diafragma): por debajo no se pasa; al topar con la orilla, se libra por arriba
     { id: "platina", x: 0, y: 0.032, z: 0.001, forma: { tipo: "caja", ancho: 0.13, alto: 0.07, fondo: 0.142 }, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
   ];
-  const obstaculos = () => { solidos[4].forma.alto = altoPlatina() - 0.0002 - solidos[4].y; return solidos; };
+  const punta = { id: "objetivo", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.012, alto: 0.4 } };      // el objetivo que está sobre el hueco: la laminilla entra por debajo
+  if (conOjos && puntaObjetivo) solidos.push(punta);
+  const obstaculos = () => { solidos[4].forma.alto = altoPlatina() - 0.0002 - solidos[4].y; if (conOjos && puntaObjetivo && enMano() === "laminilla") punta.y = puntaObjetivo(); else punta.y = 1; return solidos; };
   const superficies = () => [
     { id: "platina", ...enPlatina(), radio: 0.035, centra: false, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
     { id: "caja", ...CAJA, radio: 0.04, centra: false, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
@@ -132,13 +135,13 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   let pide = /** @type {string | null} */ (null);
   function zonas() {
     const id = enMano() ?? pide; if (!id) return [];
-    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: 0.034, tol: 0.003, cerca: 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: 0.007 }]; }
+    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, senal: 0.03, tol: conOjos ? 0.009 : 0.003, cerca: 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: 0.007 }]; }
     const casa = id === "gotero" ? { id: "frasco", ...FRASCO, radio: 0.018, tol: 0.003, cerca: 0.007 } : { id: "librito", ...LIBRITO, radio: 0.034, tol: 0.003, cerca: 0.007 };
     if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002 }, casa];
     lm.getWorldPosition(w);
     return O.laminilla.lugar === "platina" && E.laminilla ? [{ id: "gota", x: w.x, y: gotaY(), z: w.z + GOTA_Z, radio: 0.012, tol: 0.006, cerca: 0.001 }, casa] : [casa];
   }
-  const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + 0.012);
+  const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + (conOjos ? 0.036 : 0.012));      // desde los ojos, más bajo parecía ir por debajo de la platina
 
   // ---- lo que pasa al dejarlo
   let gota = 0, goteo = false, frota = 0, tFrota = 0, limpio = false;
@@ -146,7 +149,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   function llego(id, donde, d) {
     const suyo = { laminilla: ["platina", "caja"], gotero: ["frasco"], papel: ["librito"] }[id].includes(donde);
     if (suyo) {
-      if (id === "laminilla" && donde === "platina") E.lam = 1;
+      if (id === "laminilla" && donde === "platina") E.lam = afuera.mete / afuera.largo;
       pasar(id, donde); M.encajar(id);
     } else pasar(id, "mesa");
     S.suena(id === "laminilla" ? "laminilla.toca" : id === "gotero" ? "gotero.asienta" : "papel.toma");
@@ -159,11 +162,11 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   const M = crearMano({
     camara, lienzo, controles, escena, contenedor, boton, camaraKit: camaraKit && { conMano: (/** @type {any} */ m) => camaraKit.conMano(m) }, cambio, tacto,
     objetos: Object.keys(O).map((id) => ({ id, nodo: G[id], base: O[id].base, desde: () => {
-      if (id === "laminilla" && O[id].lugar === "platina") return enPlatina();
+      if (id === "laminilla" && O[id].lugar === "platina") return laPuesta();
       if (id === "laminilla") return CAJA; if (id === "gotero") return FRASCO; return { x: LIBRITO.x + 0.008, y: LIBRITO.y, z: LIBRITO.z + 0.002 };
     } })),
     mesa: { y: MESA, acepta: (/** @type {any} */ o) => o.id !== "gotero" }, limites: { x: [-0.2, 0.2], z: [-0.13, 0.27], yMax: 0.36 },
-    alza, superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
+    alza, unaSenal: conOjos, superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
     alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
     alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
     alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },

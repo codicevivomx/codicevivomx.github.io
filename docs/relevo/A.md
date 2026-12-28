@@ -132,3 +132,22 @@
 - **Rayo (`rayo.js`):** nace en el foco, ancho y cálido, entra al condensador y se cierra en la muestra; arriba se abre hacia el objetivo. Sigue a la platina.
 - **Tiempo por cuadro:** `medir-cuarto.mjs` (con turno).
 - **`microscopio-demo/lupa.js` (cuadro 6):** «El objetivo, de cerca», con el modelo real y una segunda cámara. Salen la punta y el vidrio juntos; lo de atrás se corta con el `far` de esa cámara. Solo se redibuja si algo cambió o cada medio segundo. Se quita al llegar, porque ahí va «Mirar por el ocular».
+
+### Ojos y manos · sexta vuelta (28 dic, madrugada): la revisión de F y la reunión
+
+- **Unido:** F (`ef29e913`) y C (`5e19c8a5`). `revisar:manifiesto` quedó en verde: el frasco ya está en el modelo y los dos niveles pesan menos.
+- **Pintura suave:** prendida solo en el microscopio (`niveles.json`, `"suave": true`). `?pintura=antes` la apaga para comparar.
+- **Cable (`cable.js`):** se separa del modelo y se dibuja después de la mano. En deluxe, el rayo y el cable van después de la tinta (`trasManos` y `trasTinta`, `kit/tinta.js`).
+- **La laminilla se deja en el hueco** (`afuera.mete` en `demo.js`). Va 36 mm arriba de la platina y baja a 7 mm desde que llega a su orilla. La punta del objetivo es un sólido: entra por debajo. Al levantar el dedo cerca, la mano termina de llevarla al centro. «Justo en la luz» sale solo a menos de 6 mm del centro (`enElRayo`).
+- **Ojo:** desde los ojos, algo alto parece estar sobre su lugar cuando le faltan 7 cm. Por eso baja antes de llegar.
+- **Una sola señal (`unaSenal`, `kit/maitl.js`):** luz azul difuminada donde va lo que se lleva. Apagada en las demás piezas.
+- **La mano:** la zona `tornillos` aclara el grande y el chico juntos. Tres zonas es el tope de `kit/mano-zonas.js`.
+- **La pista** sale a los 8 s y vuelve a los 16, 32 y 64 s sin tocar nada. Al tocar, empieza de nuevo.
+- **Siete rayitas:** llegar no cuenta; la última se llena al verse nítida.
+- **Asomarse:** la lente se enciende (`#ojos-brillo`), las manos van a los tornillos, los botones se van y la cabeza no se mueve hasta que el campo cubrió la lente.
+- **La primera vista** se corre 0.9 y 0.3 mm si hay una burbuja a menos de 0.5 mm del centro (`correrDeLaBurbuja`).
+- **Arranque:** se espera al modelo del nivel pedido, 5 s a lo más.
+- **Al dejar de mirar:** «Está hecha de células» y «Ver otra muestra». Textos míos: los ve Gato.
+- **Pruebas:** `probar-ocho-cuadros.mjs` acepta 1366; `medir-laminilla.mjs` mide el viaje; `sonda-encuadre.mjs` compara encuadres.
+- **Falta de la revisión de F:** 7 (las dos manos en espera: no hay postura medida, C), 19 (el dedo del tornillo chico, postura de C), 20 a medias (el logro del kit no lleva explicación, F), 21 (la mano y el revólver en PC), 25 (imagen nueva de la portada, con Diseño), 29 y 30.
+- **`motores/ver-por-dentro`:** armada y sin probar. Hay que traerle esta vuelta antes de seguir.

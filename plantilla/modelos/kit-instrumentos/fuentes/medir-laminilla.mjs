@@ -1,0 +1,20 @@
+// El viaje de la laminilla, de la caja a la platina, con el dedo (28 dic). Con turno. Dice a qué altura va, si se mete en la platina o en el
+// objetivo y si, con «Justo en la luz», la muestra está dentro del rayo.   ANCHO=433 · FUENTE=1 (sin armar) · FOTOS=carpeta
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { arrancar } from "./probador.mjs";
+const ANCHO = +(process.env.ANCHO || 433), ALTO = { 360: 740, 433: 872, 1366: 768, 1920: 1080 }[ANCHO], PC = ANCHO >= 900;
+const A = await arrancar({ raiz: resolve(dirname(fileURLToPath(import.meta.url)), "../../../interactivos"), salida: process.env.FOTOS || ".", puerto: 8464, gpu: true });
+const J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null")), hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(60); } return false; };
+await A.abrir(`microscopio-demo/index.html?captura=1&ojos=1&calidad=${process.env.CALIDAD || "alta"}${process.env.FUENTE ? "&fuente" : ""}`, { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ojos?.()?.P.activa" });
+await hasta("__demo.ojos().D.lista", 15000); await A.w(500);
+await A.evalua("(() => { __demo.E.luz = true; __demo.cambio(); __demo.ojos().irAPaso(2); return 1; })()"); await A.w(1200);
+const mide = () => J(`(() => { const D = __demo, p = D.tres().partes, T = D.tres().THREE, l = p.micro_laminilla, v = l.position.clone(); l.getWorldPosition(v); const pl = p.micro_platina.position.y; let punta = 9; const o = D.ojos(), k = ["micro_objetivo_4x", "micro_objetivo_10x"].map((n) => { const q = p[n]; if (!q) return null; const b = q.getWorldPosition(v.clone()); return b.toArray().map((x) => +(x * 1000).toFixed(1)); });
+  return { x: +(v.x * 1000).toFixed(1), z: +(v.z * 1000).toFixed(1), sobre: +((v.y - pl) * 1000).toFixed(1), rx: +l.rotation.x.toFixed(2), pinza: +D.E.pinza.toFixed(2), cerca: o.O.enCerca(), viaja: o.O.viajando(), frase: o.U.nodo.querySelector(":scope > [role=status]").textContent, azul: document.querySelector(".om-decide").classList.contains("principal"), k, pl: +(pl * 1000).toFixed(1) }; })()`);
+const lam = () => J("(() => { const o = __demo.objetos().llevado(); return o && __demo.pantallaDe([o.x, o.y, o.z]); })()"), meta = () => J("(() => { const m = __demo.metaLaminilla?.() || [0, __demo.tres().partes.micro_platina.position.y, 0.062]; return __demo.pantallaDe(m); })()");
+const p = await J("__demo.pantallaDe([0.12, 0.022, 0.1692])"), c = [p.x, p.y]; console.log("antes", JSON.stringify(await mide())); await A.puntero("abajo", ...c); await A.w(60);
+for (let k = 0; k < 40; k++) { const a = await lam(), b = await meta(); if (a) { const dx = b.x - a.x, dy = b.y - a.y; if (k > 12 && Math.hypot(dx, dy) < 4) break; c[0] += Math.max(-9, Math.min(9, dx * 0.4)); c[1] += Math.max(-9, Math.min(9, dy * 0.4)); } else { c[0] -= 5; c[1] -= 5; } await A.puntero("mover", ...c); await A.w(45);
+  const m = await mide(); console.log(k, m.x, m.z, "sobre la platina", m.sobre, "giro", m.rx, "pinza", m.pinza, m.frase.slice(0, 34)); if (process.env.FOTOS && k % 5 === 2) await A.foto(`viaje-${ANCHO}-${String(k).padStart(2, "0")}.png`); }
+await A.puntero("arriba", ...c); for (let k = 0; k < 14; k++) { const m = await mide(); console.log("suelto el dedo", m.x, m.z, m.sobre, m.cerca, m.viaja, "|", m.frase.slice(0, 40), "|", m.azul ? "azul" : ""); if (process.env.FOTOS && k % 2 === 1) await A.foto(`cerca-${ANCHO}-${String(k).padStart(2, "0")}.png`); await A.w(90); }
+console.log(JSON.stringify(await mide())); await A.evalua("[...document.querySelectorAll('.om-decide')].at(-1).click()"); for (let k = 0; k < 14; k++) { const m = await mide(); console.log("Soltar", m.x, m.z, m.sobre, "pinza", m.pinza, "|", m.frase.slice(0, 40)); if (process.env.FOTOS && k % 2 === 1) await A.foto(`suelta-${ANCHO}-${String(k).padStart(2, "0")}.png`); await A.w(90); }
+console.log("consola", A.consola.filter((x) => /error|exception/i.test(String(x))).slice(0, 4).join("\n")); A.cerrar(); process.exit(0);

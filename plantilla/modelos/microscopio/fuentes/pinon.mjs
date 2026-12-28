@@ -8,6 +8,8 @@
 // ESQUEMA: es un piñón que funciona, no el plano del de un microscopio en particular. Lo parecido que hay con fuente: un Powell & Lealand de 1865, 12 dientes y 5.1 mm de diámetro (model-engineer.co.uk/?p=730627).
 import { fileURLToPath } from "node:url";
 import { cargar, THREE } from "../../manos/fuentes/mano-en-node.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { compactar } from "../../kit-instrumentos/fuentes/compactar-glb.mjs";
 import { ponerMalla } from "../../kit-instrumentos/fuentes/cambiar-malla.mjs";
 
 export const DIENTES = 12, VUELTA = 10, PASO = VUELTA / DIENTES, RP = VUELTA / (2 * Math.PI);      // mm
@@ -75,5 +77,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`cremallera: ${r.dientes} dientes, uno cada ${r.paso.toFixed(4)} mm · piñón: ${DIENTES} dientes, radio ${alto.toFixed(2)} mm por fuera, ${RP.toFixed(2)} de paso y ${M.alma.toFixed(2)} en el fondo · ${M.i.length / 3} triángulos`);
   console.log(`en una vuelta: se encima ${r.encima.toFixed(3)} mm a lo más y el diente más cercano queda a ${r.juego.toFixed(3)} mm a lo más`);
   const mal = abs(r.paso - PASO) > 0.002 || r.encima > 0.01 || r.juego > 0.06; console.log(mal ? "MAL" : "ok"); if (mal) process.exit(1);
-  const R = {}; if (process.argv.includes("--poner")) for (const de of ["interactivos/microscopio-demo", "modelos/microscopio"]) for (const n of ["alta", "ligera", "deluxe", "detalle"]) { const f = new URL(`../../../${de}/microscopio-${n}.glb`, import.meta.url), K = R[n] ||= await cremallera(n); console.log(await ponerMalla(f, "micro_cremallera", K)); console.log(await ponerMalla(f, "micro_pinon", { p: M.p, n: M.n, i: M.i })); }
+  const R = {}; if (process.argv.includes("--poner")) for (const de of ["interactivos/microscopio-demo", "modelos/microscopio"]) for (const n of ["alta", "ligera", "deluxe", "detalle"]) { const f = new URL(`../../../${de}/microscopio-${n}.glb`, import.meta.url), K = R[n] ||= await cremallera(n); console.log(await ponerMalla(f, "micro_cremallera", K)); console.log(await ponerMalla(f, "micro_pinon", { p: M.p, n: M.n, i: M.i })); if (n === "ligera" || n === "alta") writeFileSync(f, await compactar(readFileSync(f)));      /* sin esto se pasan de su tope */ }
 }

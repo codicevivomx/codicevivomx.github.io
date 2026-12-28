@@ -1,12 +1,12 @@
 // Los ocho cuadros del microscopio, jugados con el dedo de principio a fin (27 dic). Con turno:
 //   CARRIL=A node turno.mjs "<regex>" "ANCHO=433 node plantilla/modelos/kit-instrumentos/fuentes/probar-ocho-cuadros.mjs"
-//   ANCHO=360|433|1920 · MODO=mano|sin|botones|zurdo|quieto · PARTE=1 (hasta la laminilla) o 2 (del objetivo al cuaderno) · FUENTE=1 (sin armar) · FOTOS=carpeta
+//   ANCHO=360|433|1366|1920 · MODO=mano|sin|botones|zurdo|quieto · PARTE=1 (hasta la laminilla) o 2 (del objetivo al cuaderno) · FUENTE=1 (sin armar) · FOTOS=carpeta
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANCHO = +(process.env.ANCHO || 433), MODO = process.env.MODO || "mano", PARTE = +(process.env.PARTE || 0);
-const ALTO = { 360: 740, 433: 872, 1920: 1080 }[ANCHO] || 872, PC = ANCHO >= 900, FOTOS = resolve(process.env.FOTOS || join(AQUI, "capturas-ojos")); mkdirSync(FOTOS, { recursive: true });
+const ALTO = { 360: 740, 433: 872, 1366: 768, 1920: 1080 }[ANCHO] || 872, PC = ANCHO >= 900, FOTOS = resolve(process.env.FOTOS || join(AQUI, "capturas-ojos")); mkdirSync(FOTOS, { recursive: true });
 const A = await arrancar({ raiz: resolve(AQUI, "../../../interactivos"), salida: FOTOS, puerto: 8460, gpu: !process.env.SIN_GPU });
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${typeof d === "string" ? d : JSON.stringify(d)}` : ""}`); return b; };
 const avanza = (b, t, d) => { if (!ok(b, t, d)) throw new Error("de aquí no pasa"); };      // lo que sigue depende de esto: no se espera en vano
@@ -41,7 +41,7 @@ try {
     ok((await frase()).startsWith("4 de 5 bien"), "Ponte a prueba: fallando una a propósito, 4 de 5", { dice: await frase(), lugarDeLaCorrecta: lugares }); await A.evalua("__demo.ojos().regresar()"); await llega(); await A.w(500);
     const m = await J("(() => { const l = []; __demo.tres().partes.micro_cremallera.traverse((o) => { if (o.isMesh && o.visible && /cromo/.test(o.material.name)) l.push(o.material.name); }); return l; })()"); ok(!m.length, "la cremallera ya no brilla detrás del rayo", m);
   }
-  { const l = await J("__demo.ojos().PASOS.map((p) => typeof p.largo === 'function' ? p.largo() : p.largo).filter((t) => t.split(' ').length > 25)"); ok(!l.length, "ninguna explicación pasa de 25 palabras", l); }
+  { const l = await J("__demo.ojos().PASOS.map((p) => typeof p.largo === 'function' ? p.largo() : p.largo).filter((t) => t.split(' ').length > 26)"); ok(!l.length, "ninguna explicación pasa de 26 palabras (la de la platina, aprobada por Gato, tiene 26)", l); }
   const rayo = () => A.evalua("__demo.tres().escena.getObjectByName('luz_rayo').visible"); ok(!(await rayo()), "sin luz no hay rayo");
   ok(await frase() === "¿De qué está hecha una cebolla?" && await boton() === "Empezar" && (await rayitas())[1] === 0, "cuadro 1: su frase y «Empezar», sin rayitas", [await frase(), await boton()]); await sinEstorbos("cuadro 1"); await foto("1-llegas");
   if (PARTE === 2) await A.evalua("(() => { const D = __demo, O = D.objetos(); D.E.luz = true; O.aLaPlatina(); D.E.laminilla = true; D.E.lam = 0; D.cambio(); D.ojos().irAPaso(3); return 1; })()");
@@ -49,13 +49,13 @@ try {
   await pulsa("Empezar"); await llega(); await A.w(500);
 
   // 2 · la luz
-  ok(await paso() === "luz", "cuadro 2: prende la luz", await frase()); await A.w(500); ok((await rayitas()).join() === "2,8", "ocho rayitas, dos llenas", await rayitas());
+  ok(await paso() === "luz", "cuadro 2: prende la luz", await frase()); await A.w(500); ok((await rayitas()).join() === "1,7", "siete rayitas, una llena", await rayitas());
   if (MODO === "botones") await pulsa("Prender la luz"); else { const p = await J("__demo.pantallaControl('interruptor')"); await A.puntero("abajo", p.x, p.y); await A.w(420); await foto("2-luz"); ok((await manos()).join() === (MODO === "sin" ? "" : "der"), "la derecha en el interruptor, también para zurdos", await manos()); await azul("cuadro 2"); await A.puntero("arriba", p.x, p.y); }
   avanza(await hasta("__demo.E.luz", 1500), "la luz prende"); await A.w(300); await foto("2-prendida");
   avanza(await hasta("__demo.ojos().paso() === 'laminilla'"), "sigue la laminilla"); await llega(); await A.w(300);
 
   // 3 y 4 · la laminilla, de la caja a la platina
-  const lam = () => J("(() => { const o = __demo.objetos().llevado(); return o && __demo.pantallaDe([o.x, o.y, o.z]); })()"), meta = () => J("(() => { const D = __demo, p = D.tres().partes, w = p.micro_platina.position.y; return D.pantallaDe([D.E.carroX, w, 0.062]); })()");
+  const lam = () => J("(() => { const o = __demo.objetos().llevado(); return o && __demo.pantallaDe([o.x, o.y, o.z]); })()"), meta = () => J("(() => { const D = __demo, p = D.tres().partes, w = p.micro_platina.position.y; return D.pantallaDe(D.metaLaminilla()); })()"), aLaLuz = () => J("(() => { const o = __demo.objetos().llevado(), m = __demo.metaLaminilla(); return o && +(Math.hypot(o.x - m[0], o.z - m[2]) * 1000).toFixed(1); })()");
   if (MODO === "botones") { await foto("3-laminilla"); await pulsa("Tomar la laminilla"); }
   else {
     const p = await J("__demo.pantallaDe([0.12, 0.022, 0.1692])"), c = [p.x, p.y]; ok(await A.evalua(`__demo.objetoEn(${c})`) === "laminilla", "la laminilla se toma donde se ve"); const cam0 = await A.evalua("__demo.cam().join()");
@@ -64,7 +64,7 @@ try {
     ok(await A.evalua("__demo.cam().join()") === cam0, "la cámara no se movió con el dedo abajo"); await A.w(250); ok(await A.evalua("__demo.cam().join()") === cam0 && await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "ni al quedarse quieto"); await A.puntero("arriba", ...c);
   }
   avanza(await hasta("__demo.ojos().O.enCerca() === 'platina'", 4000), "al levantar el dedo los ojos se acercan"); await A.w(350);
-  ok(await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "y no se soltó"); ok(await frase() === "Justo en la luz", "cuadro 4: «Justo en la luz»", await frase());
+  ok(await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "y no se soltó"); await llega(); await hasta("__demo.ojos().U.nodo.querySelector(':scope > [role=status]').textContent", 1500); await A.w(300); ok(await aLaLuz() < 6, "la muestra está dentro del rayo antes de soltar (mm al centro)", await aLaLuz()); ok(await frase() === "Justo en la luz", "cuadro 4: «Justo en la luz»", await frase());
   ok(await A.evalua("document.querySelector('.om-decide').classList.contains('principal')"), "«Soltar» se pone azul"); await foto("4-pones"); if (MODO !== "botones") await azul("cuadro 4"); ok(await rayo(), "cuadro 4: se ve el rayo");
   await pulsa("Soltar"); await A.w(520); await foto("4-entra"); ok(await hasta("__demo.E.laminilla && !__demo.cambiando()", 3000), "la pinza se abre, entra al centro y cierra"); await A.w(300); await foto("4-puesta");
   avanza(await hasta("__demo.ojos().paso() === 'objetivo'"), "sigue el objetivo"); await llega(); await A.w(300);
@@ -79,7 +79,7 @@ try {
   avanza(await hasta("__demo.ojos().paso() === 'platina'", 6000), "queda en 4×", await A.evalua("__demo.E.rev")); await llega(); await A.w(300);
 
   // 6 · la platina, con la mitad del tornillo grande
-  const x6 = PC ? (MODO === "zurdo" ? 1500 : 750) : ANCHO * (MODO === "zurdo" ? 0.75 : 0.25), xC = PC ? (MODO === "zurdo" ? 900 : 1500) : ANCHO * (MODO === "zurdo" ? 0.25 : 0.75);
+  const x6 = PC ? ANCHO * (MODO === "zurdo" ? 0.78 : 0.39) : ANCHO * (MODO === "zurdo" ? 0.75 : 0.25), xC = PC ? ANCHO * (MODO === "zurdo" ? 0.47 : 0.78) : ANCHO * (MODO === "zurdo" ? 0.25 : 0.75);
   ok(await frase() === "Sube la platina sin tocar el vidrio", "cuadro 6", await frase()); const y6 = ALTO * 0.8;
   const lupa = () => J("(() => { const l = __demo.ojos().lupa(), c = l && l.nodo; if (!c || !c.width) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, tonos = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; tonos.add(d[i] >> 4); } return { lleno: +(n / (d.length / 4)).toFixed(2), tonos: tonos.size, dibujos: l.dibujos }; })()");
   const lupaA = await lupa(); ok(lupaA?.lleno > 0.2 && lupaA.tonos > 4, "cuadro 6: el círculo «El objetivo, de cerca» no está vacío", lupaA);
@@ -95,11 +95,11 @@ try {
     for (let n = 0; n < 12 && !(await hay()); n++) await A.arrastrar(x6, await foco6() > -0.6 ? y6 - 60 : y6, 0, await foco6() > -0.6 ? 40 : -40, 6, 30);      // sabe subir y bajar
     ok(await foco6() === -0.6, "y al bajar hace alto en el mismo lugar", await foco6());
   }
-  ok(await hasta("!__demo.ojos().lupa()", 1500), "el círculo se quita al llegar"); avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok(await frase() === "Ya está cerca", "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
+  ok((await lupa())?.lleno > 0.2, "el círculo se queda: se ve a qué distancia quedó"); avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok(await frase() === "Ya está cerca", "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
   { const q = await J("(() => { const a = __demo.pantallaDe([-0.115, 0.03, -0.12]), b = document.querySelector('.om-decide').getBoundingClientRect(); return { x: Math.round(a.x), y: Math.round(a.y), sobre: a.x > b.left - 40 && a.x < b.right + 40 && a.y > b.top - 60 }; })()"); ok(!q.sobre, "el frasco no estorba al botón", q); }
 
   // 7 · asomarse
-  await pulsa("Mirar por el ocular"); await A.w(560); await foto("7-crece"); avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
+  await pulsa("Mirar por el ocular"); for (const n of ["7-a", "7-b", "7-c", "7-crece", "7-e"]) { await A.w(110); await A.foto(`${MODO}-${ANCHO}-${n}.png`); } avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
   // 8 · enfocar
   ok(await frase() === "Gira el tornillo chico", "cuadro 8", await frase()); ok((await manos()).length === (MODO === "sin" ? 0 : 2), "las dos manos en los tornillos", await manos()); await foto("8-borroso");
   if (MODO === "mano") {      // LED blanco: fondo claro sin teñir, y la luz y el diafragma se notan
@@ -112,9 +112,9 @@ try {
   if (MODO === "botones") { for (let k = 0; k < 24 && !(await boton()).includes("Guardar"); k++) { await pulsa("Chico, más"); await A.w(120); } }
   else { for (let n = 0; n < 5 && !(await boton()).includes("Guardar"); n++) await A.arrastrar(xC, y6, 0, -90, 10, 35); }
   avanza(await boton() === "Guardar lo que veo", "al verse nítido sale «Guardar lo que veo»", await boton()); await A.w(500); await foto("8-enfocas");
-  await sinEstorbos("cuadro 8, ya nítido");
-  await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().U.nodo.querySelector(':scope > [role=status]').textContent.startsWith('Guardado')", 5000), "se guarda en el cuaderno", await frase()); await foto("8-guardado");
-  await pulsa("Dejar de mirar"); ok(await hasta("__demo.ojos().P.modo === 'libre' && __demo.modo() === 'normal'", 6000), "sale del ocular y sigue por su cuenta"); await A.w(1500); await foto("9-sale");
+  await sinEstorbos("cuadro 8, ya nítido"); ok(await J("document.querySelectorAll('.om-rayas i:not([data-es])').length") === 7, "la última rayita se llena al verse nítida", await rayitas());
+  await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().U.nodo.querySelector(':scope > [role=status]').textContent.startsWith('Guardado')", 5000), "se guarda en el cuaderno", await frase()); await A.w(900); ok(await hasta("[...__demo.ojos().U.nodo.querySelectorAll('.om-titulo, .om-decide')].every((e) => { let o = 1; for (const x of [e, ...e.querySelectorAll('*')]) if (x.textContent.trim()) o = Math.min(o, +getComputedStyle(x).opacity); return o > .98 && e.textContent.trim(); })", 1500), "y la frase y el botón se leen, sin quedar vacíos"); await foto("8-guardado");
+  await pulsa("Dejar de mirar"); ok(await hasta("__demo.ojos().P.modo === 'libre' && __demo.modo() === 'normal'", 6000), "sale del ocular y sigue por su cuenta"); await A.w(1500); ok(await frase() === "Está hecha de células", "cierra contestando la pregunta del principio", await frase()); await foto("9-sale");
   }
   ok((await J("window.__errores || []")).length === 0, "sin errores en la página", await J("window.__errores || []"));
 } catch (err) { mal++; console.log("  MAL se cortó:", err.message); await foto("corte").catch(() => {}); }

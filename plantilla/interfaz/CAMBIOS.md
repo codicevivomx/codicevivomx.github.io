@@ -10,6 +10,19 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
 
+## La interfaz única («Ojos y manos») · 28 dic 2026
+
+La versión no cambia. Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
+
+- «Modo clase» en Ajustes: letra de proyector desde 900 px, 1.25 a 1024, 1280 y 1366, y 1.65 desde 1600. En esta interfaz no quita la mano (Gato).
+- Las manos y «Más contraste» se guardan en `kit/ajustes.js`. Quien ya había elegido algo lo conserva. **«Más contraste» y «Contraste» de las demás piezas son ahora el mismo ajuste:** prenderlo en una lo prende en todas.
+- La línea del círculo «de cerca» es fina, sin punto, y no llega a tapar lo que señala. El círculo se corrió hacia la orilla.
+- En celular, la explicación del ocular sale debajo del campo.
+- El ancho de la frase cambia cuando ya está apagada, y el logro cabe en un renglón en PC.
+- Con teclado, «Mover con botones» se prende solo.
+- En pantallas chicas con letra de proyector, «Grande» y «Chico» se acercan a las manos para no salirse.
+- `revisar-lugar.js` ya no marca «orilla» abajo en una hoja que se recorre; antes solo perdonaba a Ajustes.
+
 ## Pruebas · 27 dic 2026
 
 La versión no cambia. Si la página trae la interfaz única (`kit/ojos-y-manos.js`), `revisar-lugar.js` falla también si algo entra en la zona de las manos o si la frase pasa de dos renglones en celular. Las demás páginas dan lo mismo que antes. Se prueba con `probar-ojos-y-manos.mjs`.

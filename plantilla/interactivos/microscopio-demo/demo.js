@@ -601,7 +601,8 @@ function actualizarModelo() {
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
   if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
-  if (RAYO?.poner(E.luz, E.intensidad, E.diafragma)) requestAnimationFrame(() => cambio());
+  if (RAYO?.poner(E.luz, E.intensidad, E.diafragma, !(CON_OJOS && (animandoRev() || E.arrastrandoRev)))) requestAnimationFrame(() => cambio());      // mientras gira el revólver no hay objetivo sobre el hueco: el rayo de arriba espera
+  if (CON_OJOS) for (const n of ["micro_aceite", "micro_aceite_gotero", "micro_aceite_tapa"]) if (partes[n]) partes[n].visible = E.modo !== "ocular";      // mirando por el ocular, el frasco se veía a través del guante
   TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
   brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
@@ -841,6 +842,12 @@ function centrarMuestra() {                // al centro del tejido (en la mejill
   E.carroX = x ? -x * 1e-6 : 0;            // sin «−0»
   E.carroY = y ? -y * 1e-6 : 0;
   cambio();
+}
+
+// la primera vista no empieza con una burbuja al centro: se confunde con una célula. Sigue ahí, a un lado (28 dic)
+function correrDeLaBurbuja() {
+  if (!(muestra(E.muestra).burbujas || []).some((b) => Math.hypot(b.wx + E.carroX * 1e6, b.wy + E.carroY * 1e6) < 500)) return;
+  E.carroX += 900e-6; E.carroY -= 300e-6; limitarCarro(); cambio();
 }
 
 // datos de cada laminilla (planos de enfoque, señales y guía): un módulo por laminilla, laminillas/<id>.js. Se importa
@@ -1087,6 +1094,7 @@ function laminillaPuesta() {          // la laminilla llegó al centro de la pla
 const CAMBIO = { id: null, t0: 0, fase: 0, habia: true, siguiente: null, asienta: false };
 const T_CAMBIO = [300, 700, 1150, 1450];   // ms: pinza abierta · laminilla afuera · la nueva puesta · pinza cerrada
 const T_ASIENTA = [260, 300, 900, 1150];   // la que se acaba de soltar al frente: se abre la pinza, se desliza al centro y cierra
+const T_BAJA = [180, 260, 420, 760];       // la que se suelta sobre el hueco: baja, y la pinza cierra
 const VOLVER = { ocular: false };
 function cambiarDesdeOcular(id) {
   if (CAMBIO.id) {                       // a media animación: si aún no entra la nueva, se cambia cuál entra; si no, sigue otra
@@ -1098,10 +1106,10 @@ function cambiarDesdeOcular(id) {
   cambio();
 }
 function animarCambio(t) {
-  const c = CAMBIO, k = t - c.t0, [a, b, d, e] = c.asienta ? T_ASIENTA : T_CAMBIO;
+  const c = CAMBIO, k = t - c.t0, [a, b, d, e] = c.asienta ? (CON_OJOS ? T_BAJA : T_ASIENTA) : T_CAMBIO;
   const tramo = (x0, x1) => { const x = Math.min(1, Math.max(0, (k - x0) / (x1 - x0))); return x * x * (3 - 2 * x); };
-  E.pinza = k < d ? tramo(0, a) : 1 - tramo(d, e);
-  E.lam = k < b ? (c.habia ? tramo(a, b) : 1) : 1 - tramo(b, d);
+  E.pinza = k < d ? Math.max(c.asienta ? E.pinza : 0, tramo(0, a)) : 1 - tramo(d, e);
+  E.lam = c.asienta && CON_OJOS ? 0 : k < b ? (c.habia ? tramo(a, b) : 1) : 1 - tramo(b, d);      // con los ojos se suelta ya sobre el hueco: ahí se queda y solo cierra la pinza
   if (c.fase === 0 && k >= a) { c.fase = 1; if (c.habia) { E.laminilla = false; S.suena("laminilla.toca"); } cambio(); }   // sale: el campo queda en blanco
   if (c.fase === 1 && k >= b) { c.fase = 2; E.muestra = c.id; muestra(c.id); marcarCajon(); ponerEstilo(ESTILO.v); }
   if (c.fase === 2 && k >= d) { c.fase = 3; laminillaPuesta(); cambio(); }                  // entra la nueva, centrada
@@ -2012,7 +2020,7 @@ async function abrirOcular(inmediato = false) {
   controles.enabled = false;
   $("ficha").hidden = true;
   if (enPractica()) {                                // desde los ojos: la cabeza baja y el círculo de luz crece desde la lente
-    E.modo = "viaje"; centrarMuestra();
+    E.modo = "viaje"; centrarMuestra(); correrDeLaBurbuja();
     $("ocular").hidden = false; cambio();
     await OJ?.asomarse(true);
     E.modo = "ocular"; cambio();
@@ -2182,8 +2190,10 @@ function estadoInicial() {
 
 // lo que se lleva con la mano: aquí solo se dice dónde está cada cosa y qué pasa al usarla (objetos.js hace lo demás)
 let verMesa = "";                                      // con algo en la mano, la vista se abre una vez para que se vea a dónde va
+const PUNTAS = /** @type {number[]} */ ([]);          // a qué altura queda la punta de cada objetivo cuando está en su lugar
 function conectarObjetos() {
-  const afuera = Object.assign(() => [E.carroX, partes.micro_laminilla.userData.p0.z - E.carroY + LAM_Z], { largo: LAM_Z });
+  // `mete`: a qué distancia del hueco se deja. Con los ojos, en el hueco: la muestra ya queda en el rayo antes de soltar (28 dic)
+  const afuera = Object.assign(() => [E.carroX, partes.micro_laminilla.userData.p0.z - E.carroY], { largo: LAM_Z, mete: CON_OJOS ? 0 : LAM_Z });
   actualizarModelo();
   OBJETOS = crearObjetos({ escena, camara, lienzo: renderer.domElement, controles, camaraKit: CAM, contenedor: $("escena"), boton: $("b-soltar"), tacto: TACTO, nodos: TLA.nodos, E, S, afuera,
     altoPlatina: () => partes.micro_platina.position.y + 0.0002, aviso, cambio,
@@ -2193,7 +2203,8 @@ function conectarObjetos() {
     alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
     alGuardar: (id, donde) => { verMesa = ""; window.__registro?.push({ deja: id, donde });
       if (CON_OJOS && id === "laminilla" && donde === "caja") laminillaAfuera(true);
-      if (enPractica() && id === "laminilla" && donde === "platina") { cambiarDesdeOcular(E.muestra); CAMBIO.asienta = true; } } });
+      if (enPractica() && id === "laminilla" && donde === "platina") { cambiarDesdeOcular(E.muestra); CAMBIO.asienta = true; if (CON_OJOS) CAMBIO.habia = false; } },
+    puntaObjetivo: () => { const k = objActual(); return (PUNTAS[k] ??= new THREE.Box3().setFromObject(partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][k]}`]).min.y); } });
 }
 
 // los ocho cuadros: aquí solo se presta lo de la página (ojos.js decide qué se ve, qué mano y cuándo sigue)
@@ -2206,7 +2217,7 @@ function conectarOjos() {
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
     controlEnGesto: () => gesto?.control ?? null, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
-    soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enLaPlatina, regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
+    soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
     diafragma: (/** @type {number} */ d) => { E.diafragma = Math.max(0, Math.min(1, E.diafragma + d)); ajustar(); cambio(); },
     porDentro: () => crearPorDentro({ escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
@@ -2234,7 +2245,9 @@ function muestraDesdeElMenu(id) {
   if (enCaja) laminillaAfuera(true); else setTimeout(() => { if (E.lamEn === "caja") { laminillaAfuera(true); cambio(); } }, 700);
   cambio();
 }
-const OJ_FRENTE = () => new THREE.Vector3(E.carroX, partes.micro_platina.position.y + 0.0002, partes.micro_laminilla.userData.p0.z - E.carroY + LAM_Z);
+const OJ_FRENTE = () => new THREE.Vector3(E.carroX, partes.micro_platina.position.y + 0.0002, partes.micro_laminilla.userData.p0.z - E.carroY);
+/** ¿la muestra está dentro del rayo? El hueco mide 9 mm de radio: a menos de 6 del centro, lo que se va a ver ya tiene luz */
+const enElRayo = () => { const o = OBJETOS?.llevado(), m = OJ_FRENTE(); return o?.id === "laminilla" && enLaPlatina() && Math.hypot(o.x - m.x, o.z - m.z) < 0.006; };
 
 function iniciar() {
   if (iniciado) return;
@@ -2275,14 +2288,16 @@ function iniciar() {
   irA("completa", true);
   conectarToques();
   if (CON_OBJETOS) { conectarObjetos(); $("v-mesa").hidden = false; }
-  if (CON_OJOS) conectarOjos();
+  if (CON_OJOS) { conectarOjos(); document.documentElement.classList.add("con-ojos", "ojos-espera"); }
   conectarCampoGrande();
   conectarFranjaOjo();
 
   const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
-  TLA.empezar().then(() => {
+  // con los ojos se espera al modelo fino (5 s a lo más): antes llegaba el ligero, con orillas en picos, y cambiaba de golpe ya en pantalla
+  const elFino = async () => { if (/** @type {any} */ (navigator).connection?.saveData) return; const t = performance.now(); while (performance.now() - t < 5000 && (TLA.nivel !== TLA.meta() || TLA.cambiando)) await new Promise((r) => setTimeout(r, 60)); };
+  TLA.empezar().then(() => (CON_OJOS ? elFino() : null)).then(() => {
     estadoInicial();
-    if (OJ) { OJ.entrar(); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
+    document.documentElement.classList.remove("ojos-espera"); if (OJ) { OJ.entrar(); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
@@ -2358,6 +2373,9 @@ function iniciar() {
     }
     if (OBJETOS) {
       if (OBJETOS.cuadro(dt / 1000, t)) sucio3d = true;
+      if (CON_OJOS && !CAMBIO.id) {      // la pinza se abre al acercar la laminilla; si se la llevan, cierra
+        if (OBJETOS.sobrePlatina()) { E.pinzaVuelve = false; if (E.pinza < 1) { E.pinza = Math.min(1, E.pinza + dt / 260); actualizarModelo(); sucio3d = true; } } else if (OBJETOS.M.sostiene() === "laminilla" && E.pinza > 0 && !E.pinzaVuelve) E.pinzaVuelve = true;
+      }
       cuidarMesa();
       // en cuanto se levanta el dedo: con el dedo puesto, mover la cámara movería lo que se lleva
       if (verMesa && !OBJETOS.M.gesto() && !viaje) { verMesa = ""; if (!enPractica() && OBJETOS.M.sostiene() && vistaNormal !== "mesa") irA("mesa"); }
@@ -2492,7 +2510,7 @@ if (captura) {
     abrirGuia,
     modo: () => E.modo,
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso, vectorMano,
-    cambiando: () => !!CAMBIO.id,
+    cambiando: () => !!CAMBIO.id, metaLaminilla: () => OJ_FRENTE().toArray(),
     cargarLaminilla, laminilla: (id = E.muestra) => LAM_DATOS[id] || null,
     senales: () => ({ on: SEN.on, n: SEN.n ?? 0, textos: [...$("senales").querySelectorAll(".senal")].map((e) => e.textContent),
       plano: $("senales").querySelector(".senales-plano")?.textContent || null }),

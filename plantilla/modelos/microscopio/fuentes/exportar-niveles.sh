@@ -17,5 +17,7 @@ for NIVEL in ligera alta deluxe; do
   # 14 bits en posiciones y 8 en normales (lo de siempre de gltfpack) en los tres. Con 12 y 6 en ligera y alta el cono de
   # los objetivos salía con astillas, «160/0.17» se leía «150/0.17», el vernier disparejo y las bandas del cromo chuecas
   npx --yes gltfpack@1.3.0 -i "$GLB" -o "$GLB" -cc -kn -km -ke
+  # ligera y alta, a su tope de peso sin mover la forma
+  [ "$NIVEL" = deluxe ] || node ../../kit-instrumentos/fuentes/compactar-glb.mjs "$(w "$GLB")"
 done
 node ../../kit-instrumentos/fuentes/revisar-niveles.mjs
