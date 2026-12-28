@@ -109,8 +109,8 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     const nueva = await NUEVA();
     if (nueva && D.tlamatini) {
       await hasta(`document.querySelector(".om-dicho")?.textContent === ${cad(D.tlamatini.misterio.titulo)}`, "abre con la pregunta"); await A.w(900); const m = await js(LECTURA(13)); ok(!m.length, "la pregunta se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
-      await tocar(".om-decide.principal", "Empezar"); await hasta("!!__pieza.motores.interfaz.paso", "empieza la práctica"); await A.w(900);
-      const x = await js("__pieza.comodidad.pasos.find((p) => p.id === __pieza.motores.interfaz.paso)"), t = await frase(); ok(t.includes(x.accion) && t.includes(x.donde), "el paso dice qué hacer y dónde", t);
+      await tocar(".om-decide.principal", "Empezar"); await hasta("!!__pieza.motores.interfaz.pasoId", "empieza la práctica"); await A.w(900);
+      const x = await js("__pieza.comodidad.pasos.find((p) => p.id === __pieza.motores.interfaz.pasoId)"), t = await frase(); ok(t.includes(x.accion) && t.includes(x.donde), "el paso dice qué hacer y dónde", t);
       if (D.cuerpo && x.senala) { await hasta("!!document.querySelector('.om-trazos > g[data-senal]:not([data-fuera])')", "se señala la parte", 3000); ok(true, "la parte se señala desde el principio"); await A.foto(`${id}-paso.png`); }
     } else if (D.tlamatini) {
       await hasta(`document.getElementById("misterio")?.open === true`, "sale el misterio al abrir"); const m = await js(LECTURA(13)); ok(!m.length, "el misterio se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);

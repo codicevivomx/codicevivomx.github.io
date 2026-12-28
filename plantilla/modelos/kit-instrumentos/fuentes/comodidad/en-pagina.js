@@ -58,8 +58,8 @@
     senal: () => [...document.querySelectorAll(".pz-marcas path, .pz-marcas circle, [data-senal]")].some(ve), rotulos: () => [], principal: () => null, tomar: () => null }; };
 
   // ---- las que nacen con la interfaz de «Ojos y manos» (kit/pieza/interfaz.js)
-  const nueva = (/** @type {any} */ P) => { const I = P.motores.interfaz, q = (/** @type {string} */ s) => [...document.querySelectorAll(s)].filter(ve), G = guiame(P, P.motores.Tlamatini, P.motores.Tlahcuilo), pasoDe = () => P.comodidad.pasos.find((/** @type {any} */ p) => p.id === I.paso); return { ...G,
-    paso: () => I.paso, usa: () => [pasoDe()?.usa || []].flat(), frase: () => q(".om-dicho, .om-texto:not(.om-aviso)").map((x) => x.textContent).filter(Boolean).join(". "), async irA(/** @type {string} */ id) { I.irA(id); return 1; }, async libre() { I.libre(); return 1; },
+  const nueva = (/** @type {any} */ P) => { const I = P.motores.interfaz, q = (/** @type {string} */ s) => [...document.querySelectorAll(s)].filter(ve), G = guiame(P, P.motores.Tlamatini, P.motores.Tlahcuilo), pasoDe = () => P.comodidad.pasos.find((/** @type {any} */ p) => p.id === I.pasoId); return { ...G,
+    paso: () => I.pasoId, usa: () => [pasoDe()?.usa || []].flat(), frase: () => q(".om-dicho, .om-texto:not(.om-aviso)").map((x) => x.textContent).filter(Boolean).join(". "), async irA(/** @type {string} */ id) { I.irA(id); return 1; }, async libre() { I.libre(); return 1; },
     senal: () => !!document.querySelector(".om-trazos > g:not([data-fuera])") || !!P.motores.oficio?.D?.visibles().length || !!q(".pz-gesto").length, rotulos: () => q(".om-rotulo:not([data-fuera]) > b").map((x) => x.textContent), principal: () => q(".om-decide.principal").find((b) => !b.closest("[data-fuera]")) || null }; };
 
   // ---- las piezas del molde: el motor ya lo sabe todo

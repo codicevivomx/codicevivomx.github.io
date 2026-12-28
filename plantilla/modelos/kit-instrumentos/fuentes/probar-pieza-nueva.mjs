@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { comodidadDeEjemplo, generar } from "./pieza-nueva.mjs";
+import { funcionesDe, revisarConectores, tapadosEn } from "./conectores.mjs";
 import { delMolde, revisarLectura, revisarPieza } from "./revisar-piezas.mjs";
 import { revisar } from "./revisar-manifiesto.mjs";
 import { leerTacto } from "../../../interactivos/kit/tacto.js";
@@ -103,6 +104,12 @@ try {
   const nuevos = Object.entries(D0.sonidos.eventos);
   ok(nuevos.length >= 2 && nuevos.every(([, v]) => !!ACCIONES[etiqueta(v).accion]), "los sonidos de la pieza van en sus datos, con etiquetas que existen", nuevos.map((m) => m.join(" = ")).join(" · "));
   ok(con((d) => { d.sonidos.eventos["perilla.gira"] = "queso · girar"; }).some((m) => /material desconocido/.test(m)), "se nota un sonido que no existe en el vocabulario");
+
+  // ningún conector tapa una función del molde (28 dic: «paso» como dato tumbaba la pieza al tocar «Empezar»)
+  const DEL_KIT = join(FUENTES, "..", "..", "..", "interactivos"), FN = funcionesDe(join(DEL_KIT, "kit", "pieza.js")), caso = (dentro) => tapadosEn(`const mide = () => 1; export const con = () => (P) => { return { nombre: "x", ${dentro} }; };`, FN);
+  ok(!revisarConectores(DEL_KIT).length, "ningún conector del kit tapa una función del molde", revisarConectores(DEL_KIT).join(" | "));
+  ok([caso("get paso() { return 3; }"), caso("paso: P.id"), caso('dibujar: "si"'), caso("abre")].every((r) => r.length === 1), "si uno la tapa con un dato, se nota");
+  ok(!caso("paso(ms) {}, dibujar: (t) => t, abre: mide, pausa: null, pasoId: 3").length, "y una función con su nombre pasa");
 
   // F6 y F7 · una pieza que no es la de muestra nace de su contrato, con el modelo de otra que ya existe
   const MOL = join(raiz, "modelo-de-otra"), CJ = () => { const c = comodidadDeEjemplo("modelo-de-otra"); c.controles = { jalon_N: { nombre: "Gancho", oficio: { hace: "Jala", mueve: "el gancho", para: "ver cuánto cede", cuando: "en los dos pasos" }, tope: "Hasta ahí llega.", tipo: "desliza", nodo: "modelo-de-otra_perilla", sale: [0, -1, 0], recorrido: { min: 0, max: 5, unidad: "N", cada: 0.1 }, suena: { mueve: "metal · estirar" } } }; c.pasos = c.pasos.map((p, i) => ({ ...p, id: ["jala", "fuerte"][i], senala: "jalon_N", usa: ["jalon_N"] })); return c; };

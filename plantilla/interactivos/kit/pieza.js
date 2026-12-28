@@ -24,6 +24,10 @@ import { conPalabras } from "./pieza/comodidad.js";
 
 const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "interfaz", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
 /** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
+/** lo que el molde le pide a un conector. Son funciones: ninguno puede usar estos nombres para un dato */
+export const FUNCIONES = ["conectar", "estado", "poner", "control", "tope", "muesca", "accion", "evaluar", "momento", "pausa", "reinicio", "abre", "urge", "paso", "dibujar", "revisar"];
+/** nombres del molde que un conector tapa con otra cosa; se mira sin leer el dato, que a esa hora puede no estar listo @param {any} c @returns {string[]} */
+export const tapados = (c) => FUNCIONES.filter((k) => { const d = Object.getOwnPropertyDescriptor(c, k); return !!d && typeof d.value !== "function" && !(d.value == null && !d.get); });
 const NADA = 5e-5;
 export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => {
   const K = Object.keys(b).filter((k) => k !== "__t"); if (K.length !== Object.keys(a).filter((k) => k !== "__t").length) return true;
@@ -38,7 +42,7 @@ export function crearPieza({ id, datos, comodidad = null, motores = [] }) {
   const L = leerDatos(datos), E = { ...L.inicial }, problemas = /** @type {string[]} */ ([]);
   const limites = Object.fromEntries((datos.variables || []).map((/** @type {any} */ v) => [v.id, v]));
   /** @type {any[]} */ let conectores = [];
-  const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
+  const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) if (typeof c[que] === "function") c[que](...a); };
   const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
   /** el estado la última vez que cambió algo @type {Record<string, any>} */ let visto = {};
   let conCiclo = false, abierta = false, pausada = false, vuelta = 0, antes = 0, pulso = 0, movio = 0;
@@ -121,7 +125,7 @@ export function crearPieza({ id, datos, comodidad = null, motores = [] }) {
 
   if ($("barra")) crearAjustes({ boton: $("barra") });
   // se guarda el mismo objeto: copiarlo congelaría sus «get» en su primer valor
-  for (const m of motores) { const c = m(P); if (c) { c.nombre ??= "propio"; conectores.push(c); } }
+  for (const m of motores) { const c = m(P); if (c) { c.nombre ??= "propio"; conectores.push(c); for (const k of tapados(c)) problemas.push(`el conector «${c.nombre}» usa «${k}» para un dato, y el molde lo llama como función`); } }
   conectores.sort((a, b) => ORDEN.indexOf(a.nombre) - ORDEN.indexOf(b.nombre));
   P.motores = Object.fromEntries(conectores.map((c) => [c.nombre, c]));
   for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)
