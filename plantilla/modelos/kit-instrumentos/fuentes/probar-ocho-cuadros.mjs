@@ -23,6 +23,20 @@ try {
   console.log(`— ${MODO} · ${ANCHO}×${ALTO}`);
   const E0 = await J("({ rev: __demo.E.rev, luz: __demo.E.luz, lam: __demo.E.lamEn, puesta: __demo.E.laminilla, fov: __demo.tres().camara.fov })");
   ok(E0.rev === 1 && !E0.luz && E0.lam === "caja" && !E0.puesta && E0.fov === 46, "llega con 10×, la luz apagada y la laminilla en su caja, a 46°", E0);
+  if (MODO === "mano") {      // Ponte a prueba: tres respuestas, la correcta cambia de lugar, y contestando bien salen 5 de 5
+    await A.evalua("__demo.abrirPrueba(true)"); const lugares = [];
+    for (let k = 0; k < 5; k++) {
+      const q = await J("[...document.querySelectorAll('.prueba-op')].map((b) => [b.dataset.k, b.scrollWidth <= b.clientWidth, b.getBoundingClientRect().height])");
+      lugares.push(q.findIndex((x) => x[0] === "0")); if (q.length !== 3 || q.some((x) => !x[1] || x[2] < 44)) ok(false, "pregunta con tres respuestas completas", q);
+      if (k === 1) await foto("0-pregunta");
+      await A.evalua("document.querySelector('.prueba-op[data-k=\"0\"]').click()"); if (k === 1) await foto("0-respuesta");
+      if (!(await A.evalua("document.querySelector('.prueba-explica').textContent.startsWith('¡Correcto! ')"))) ok(false, "la primera del archivo es la correcta", k);
+      await A.evalua("document.querySelector('.prueba-botones button').click()");
+    }
+    ok(await A.evalua("document.querySelector('.prueba-resultado').textContent") === "5 de 5 bien", "Ponte a prueba: 5 de 5 con tres respuestas", { lugarDeLaCorrecta: lugares }); await A.evalua("__demo.abrirPrueba(false)");
+    const m = await J("(() => { const l = []; __demo.tres().partes.micro_cremallera.traverse((o) => { if (o.isMesh && o.visible && /cromo/.test(o.material.name)) l.push(o.material.name); }); return l; })()"); ok(!m.length, "la cremallera ya no brilla detrás del rayo", m);
+  }
+  const rayo = () => A.evalua("__demo.tres().escena.getObjectByName('luz_rayo').visible"); ok(!(await rayo()), "sin luz no hay rayo");
   ok(await frase() === "Vamos a ver una cebolla" && await boton() === "Empezar", "cuadro 1: su frase y «Empezar»"); await foto("1-llegas");
   if (PARTE === 2) await A.evalua("(() => { const D = __demo, O = D.objetos(); D.E.luz = true; O.aLaPlatina(); D.E.laminilla = true; D.E.lam = 0; D.cambio(); D.ojos().irAPaso(3); return 1; })()");
   if (PARTE !== 2) {
@@ -45,7 +59,7 @@ try {
   }
   avanza(await hasta("__demo.ojos().O.enCerca() === 'platina'", 4000), "al levantar el dedo los ojos se acercan"); await A.w(350);
   ok(await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "y no se soltó"); ok(await frase() === "Justo en la luz", "cuadro 4: «Justo en la luz»", await frase());
-  ok(await A.evalua("!document.querySelector('#ojos-decide button').classList.contains('vidrio')"), "«Soltar» se pone azul"); await foto("4-pones");
+  ok(await A.evalua("!document.querySelector('#ojos-decide button').classList.contains('vidrio')"), "«Soltar» se pone azul"); await foto("4-pones"); ok(await rayo(), "cuadro 4: se ve el rayo");
   await pulsa("Soltar"); await A.w(520); await foto("4-entra"); ok(await hasta("__demo.E.laminilla && !__demo.cambiando()", 3000), "la pinza se abre, entra al centro y cierra"); await A.w(300); await foto("4-puesta");
   avanza(await hasta("__demo.ojos().paso() === 'objetivo'"), "sigue el objetivo"); await llega(); await A.w(300);
 

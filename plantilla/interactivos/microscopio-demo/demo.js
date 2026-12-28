@@ -34,6 +34,7 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
 import { luzLED, vibrar } from "../kit/sonido.js";
+import { crearRayo } from "./rayo.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -420,6 +421,7 @@ function parteDe(o) {
 // modelo (vidrio ámbar, etiqueta crema, tapa negra con su gotero de goma), junto a la base, del lado del interruptor.
 // Modelo real: frasco gotero de vidrio ámbar de 30 mL, como los de aceite de inmersión de laboratorio escolar.
 let gotaAceite = null;
+let RAYO = /** @type {ReturnType<typeof crearRayo> | null} */ (null);      // el foco, el orificio y el rayo encendidos (rayo.js)
 // El esqueleto (los nodos con nombre del manifiesto) existe desde el primer momento: de él cuelga todo lo que la página
 // usa para trabajar (zonas de toque, la gota, el brillo de la luz). Lo que se ve lo cuelga Tlahcuilo, nivel por nivel.
 function prepararEsqueleto() {
@@ -442,6 +444,7 @@ function prepararEsqueleto() {
   partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0014, 0);   // sobre el cubreobjetos (1.37 mm en el deluxe)
   for (const n of GUARDADOS) if (TLA.nodos[n]) TLA.nodos[n].visible = false;
   partes.micro_luz_led.add(brillo);
+  if (CON_OJOS) RAYO = crearRayo({ led: partes.micro_luz_led, platina: partes.micro_platina, muestra: (escena.updateMatrixWorld(true), partes.micro_laminilla.getWorldPosition(new THREE.Vector3())) });
   brillo.position.set(0, 0.006, 0);
   if (CON_OJOS) { escena.updateMatrixWorld(true); const q = partes.micro_luz_led.getWorldPosition(new THREE.Vector3()); q.y = 0.0328; brillo.position.copy(partes.micro_luz_led.worldToLocal(q)); }
 }
@@ -492,12 +495,15 @@ function crearPintor() {
       for (const o of V.mallas) {
         if (/^muestra_/.test(o.material.name || "")) { o.userData.cvMuestra = (o.material.name.match(/^muestra_([a-z]+)/) || [])[1]; V.datos.muestras.push(o); }
         if (o.morphTargetInfluences?.length && bajo(o, "micro_iris")) V.datos.iris = o;      // laminillas del iris (morph «cerrado»)
+        // la cremallera cromada asomaba detrás del rayo como un cuadrito blanco flotando: va del mismo negro mate que el carro de la platina
+        if (/^cromo/.test(o.material.name || "") && bajo(o, "micro_cremallera") && !bajo(o, "micro_pinon")) { const g = V.mallas.find((q) => bajo(q, "micro_platina") && q.material.name === "negro_mate"); if (g) o.material = g.material; }
         const c = nodoControl[parteDe(o)], tipo = o.material.userData.tipo;      // realce coral (guía), oculto hasta que se pida
         if (c && o.material.isShaderMaterial && (tipo === "toon" || tipo === "metal" || tipo === "coral")) { const r = contorno(o, 0.0018, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
       }
     },
     alCambiar(nivel, V) {
       listarTocables(V);
+      RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
       marcarNivel();
@@ -571,6 +577,7 @@ function actualizarModelo() {
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
   if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
+  if (RAYO?.poner(E.luz, E.intensidad, E.diafragma)) requestAnimationFrame(() => cambio());
   TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
   brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
@@ -1235,21 +1242,21 @@ $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
 $("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
 
 // ---------------------------------------------------------------- Ponte a prueba (§6): 5 preguntas + reto práctico (../kit/prueba.js)
-// [pregunta, opciones, índice de la correcta, explicación]
+// [pregunta, opciones, índice de la correcta, explicación] · la correcta va primero: el orden se revuelve cada vez (barajar)
 const PREGUNTAS = [
-  ["¿Con qué objetivo se empieza siempre a observar?", ["40×", "4×", "100×", "10×"], 1,
+  ["¿Con qué objetivo se empieza?", ["4×", "10×", "40×"], 0,
     "Con el 4× el campo es grande y es fácil encontrar la muestra; luego se sube de aumento."],
-  ["Con el objetivo de 40×, ¿qué tornillo usas para enfocar?", ["El macrométrico, rápido", "Los dos al mismo tiempo", "Solo el micrométrico", "Ninguno: ya queda enfocado"], 2,
+  ["Con 40×, ¿con qué tornillo enfocas?", ["El chico", "El grande", "Los dos"], 0,
     "Con 40× el objetivo queda a menos de 1 mm de la laminilla: el macro la rompería. Solo el micro, despacio."],
-  ["¿Para qué sirve el diafragma?", ["Para subir la platina", "Para regular la luz y el contraste", "Para cambiar el aumento", "Para mover la laminilla"], 1,
+  ["¿Qué cambia el diafragma?", ["La luz", "El aumento", "La muestra"], 0,
     "Abierto da más luz (imagen lavada); cerrado da más contraste y más profundidad de foco, pero menos luz."],
-  ["Si mueves la laminilla hacia la derecha, ¿hacia dónde se mueve la imagen en el ocular?", ["Hacia la izquierda", "Hacia la derecha", "Hacia arriba", "No se mueve"], 0,
+  ["Mueves la laminilla a la derecha. ¿A dónde va la imagen?", ["Izquierda", "Derecha", "No se mueve"], 0,
     "El microscopio invierte la imagen: todo se mueve al revés."],
-  ["¿Qué convierte el giro de los tornillos de enfoque en la subida de la platina?", ["El revólver", "El condensador", "La pinza", "La cremallera y el piñón"], 3,
+  ["¿Qué empuja la platina hacia arriba?", ["El piñón", "El revólver", "La pinza"], 0,
     "El piñón del eje de los tornillos empuja la cremallera de la platina, que sube por su guía."],
 ];
 const PRUEBA_K = crearPrueba({
-  preguntas: PREGUNTAS, sesion, abrirResumen, vibrar,
+  preguntas: PREGUNTAS, barajar: true, sesion, abrirResumen, vibrar,
   perfecto: "¡Perfecto! Ahora demuéstralo con el microscopio.",
   repaso: "Repasa con «Conocer las partes» o sigue con el reto práctico.",
   reto: {

@@ -86,3 +86,9 @@
 - `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila.
 - Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`.
 - Fotos: `captura-pintura.mjs <pieza> [carpeta]` (`RAIZ`, `NIVELES`, `ANCHOS`, `EXTRA`, `SOLO=1`). Quedan en `AppData/Local/Temp/carril-A/`.
+
+### Ojos y manos · los dos agregados de Gato (27 dic, 20:06)
+- **Cuadro 4, el cuadrito blanco:** era la cremallera cromada (`micro_cremallera`), que asoma detrás del rayo cuando la platina baja. Va del mismo negro mate que el carro (`alVestir`, en `demo.js`); el piñón sigue cromado.
+- **La luz se ve prendida:** `microscopio-demo/rayo.js` dibuja el foco, el orificio y el rayo, en los tres niveles y solo con los ojos. Es un dibujo: en aire limpio un rayo no se ve de lado. Falta decírselo al alumno.
+- **Ponte a prueba:** cinco preguntas de tres respuestas; la correcta va primero en `PREGUNTAS` y `barajar` revuelve el orden cada vez. Las explicaciones no cambiaron: todavía dicen «macro» y «micro», y las respuestas dicen «grande» y «chico».
+- **Interfaz de F:** no colocada, por indicación de Gato.
