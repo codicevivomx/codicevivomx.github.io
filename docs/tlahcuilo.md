@@ -516,6 +516,7 @@ La receta de Diseño, en `kit/pintura-suave.js`. Sale igual en ligera, alta y de
 - **Mesas de luces:** `observar` es la de Diseño, número por número. `pesar` (balanza) son las mismas tres lámparas recorridas 3.95 m: Diseño no dio la suya en fórmula corta y esta se comprobó contra sus imágenes.
 - **Dónde va la cuenta:** lo caro (distancia, cono y luz de cielo) por vértice; el ángulo con cada lámpara, por pixel. Todo por vértice dejaba las caras grandes 20 puntos más claras. Las luces van escritas en el programa (`THREE.ShaderChunk`), no como uniforms: así costaban 34 % más en tamaño de celular; ahora ligera y alta salen cerca de 10 % más rápidas que con la pintura de siempre (PC, 28 dic).
 - **Lo translúcido** (vidrio, agua) recibe la mitad de la sombra. Los líquidos de `kit/liquido.js` y la botella de la balanza siguen con su propia pintura.
+- **La mano en deluxe** se dibuja después de la tinta (`kit/tinta.js`), con su contorno azul: antes salía con raya negra y picos en los dedos. En la lupa todavía lleva la raya.
 - **Comprobar:** `medir-pintura.mjs` (color contra las imágenes de Diseño y tiempo por cuadro) y `fotos-pintura.mjs` (hoy y suave, lado a lado), en `modelos/kit-instrumentos/fuentes/`.
 - **No trae** los rincones oscurecidos de Diseño ni la mesa, el fondo o el rayo.
 

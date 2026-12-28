@@ -5,6 +5,7 @@
 // No usa normales ni una segunda pasada de geometría: todo sale de la profundidad, que en pantalla es recta sobre una
 // cara plana; donde deja de serlo hay un borde. Dueño: Tlahcuilo (kit/tlahcuilo.js); las piezas no la llaman.
 import * as THREE from "three";
+import { suave } from "./pintura-suave.js";
 
 const VS = /* glsl */ `
 varying vec2 vUvLienzo;
@@ -60,6 +61,9 @@ vec4 entintar() {
 }
 void main() {
   vUv = vUvLienzo;
+  #ifdef HONDO
+  gl_FragDepth = prof(vUv);      // la profundidad pasa al lienzo: la mano se dibuja después y lo que la tapa la sigue tapando
+  #endif
   if (uFina < 1.5) { gl_FragColor = entintar(); return; }
   vec4 s = vec4(0.0);
   for (int i = 0; i < 4; i++) { vUv = vUvLienzo + (vec2(mod(float(i), 2.0), floor(float(i) * 0.5)) - 0.5) * uPx; s += entintar(); }
@@ -91,7 +95,7 @@ export function crearTinta(renderer, op) {
   /** @type {any} */
   let rt = null;
   const material = new THREE.ShaderMaterial({
-    vertexShader: VS, fragmentShader: FS, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    vertexShader: VS, fragmentShader: FS, depthTest: false, depthWrite: false, blending: THREE.NoBlending, defines: suave() ? { HONDO: 1 } : {},
     uniforms: { tColor: { value: null }, tProf: { value: null }, uPx: { value: new THREE.Vector2() }, uTinta: op.tinta,
       uCerca: { value: 0.01 }, uLejos: { value: 100 }, uOrto: { value: 0 }, uAltoMundo: { value: 1 },
       uGrosor: { value: op.grosor ?? 0.0009 }, uTope: { value: op.tope ?? 0.0034 }, uMin: { value: 0.75 }, uPulso: { value: op.pulso === false ? 0 : typeof op.pulso === "number" ? op.pulso : 1 },
@@ -116,14 +120,19 @@ export function crearTinta(renderer, op) {
     /** Dibuja la escena con su tinta en el lienzo del renderer. Con «lado» (px): solo en el cuadro que ya puso quien llama, respetando su recorte. */
     dibujar(escena, camara, lado = 0) {
       renderer.getDrawingBufferSize(tam); if (lado) tam.set(lado, lado);
-      material.depthTest = !!lado;
+      // con la pintura suave la mano va después de la tinta, con su contorno azul: la tinta le ponía raya negra y picos en los dedos
+      const manos = !lado && suave() ? escena.children.filter((/** @type {any} */ o) => o.name === "mano_holograma" && o.visible) : [], pasa = manos.length > 0;
+      material.depthTest = !!lado || pasa; material.depthWrite = pasa; material.depthFunc = pasa ? THREE.AlwaysDepth : THREE.LessEqualDepth;
       const k = escala(tam.x, tam.y), t = textura(Math.max(1, tam.x * k), Math.max(1, tam.y * k), k > 1), u = material.uniforms, antes = renderer.getRenderTarget();
+      for (const m of manos) m.visible = false;
       renderer.setRenderTarget(t); renderer.clear(); renderer.render(escena, camara);
+      for (const m of manos) m.visible = true;
       u.tColor.value = t.texture; u.tProf.value = t.depthTexture; u.uPx.value.set(1 / t.width, 1 / t.height); u.uFina.value = k;
       u.uCerca.value = camara.near; u.uLejos.value = camara.far; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
       u.uAltoMundo.value = camara.isOrthographicCamera ? (camara.top - camara.bottom) / camara.zoom : 2 * Math.tan(camara.fov * Math.PI / 360) / camara.zoom;
       u.uInvProy.value.copy(camara.projectionMatrixInverse); u.uVistaMundo.value.copy(camara.matrixWorld);
       renderer.setRenderTarget(antes); renderer.render(lienzo, camPlana);
+      if (pasa) { const limpia = renderer.autoClear; renderer.autoClear = false; for (const m of manos) renderer.render(m, camara); renderer.autoClear = limpia; }
     },
     soltar() { rt?.dispose(); rt = null; material.dispose(); lienzo.geometry.dispose(); },
   };
