@@ -90,6 +90,7 @@ Todas las frases del ejemplo son borrador: la redacción es de E y la última pa
 | Dato | Lo escribe | Lo lee | Para qué | Regla |
 |---|---|---|---|---|
 | `controles.*.tipo`, `nodo`, `sale`, `punto`, `dos_lados` | la pieza | mano (C), Maitl (A) | mano, postura y qué parte manda bajo el dedo | 4, 5 |
+| `controles.*.dice` | la pieza; palabras de E | interfaz (F) | qué se dice la primera vez que se usa, en 11 palabras. Opcional: sin él se arma «lo que hace para …» con su oficio | 5 |
 | `controles.*.recorrido` | la pieza | la fábrica | de cuánto a cuánto se mueve: `{ "min": 0, "max": 5, "unidad": "N", "cada": 0.1, "inicial": 0 }`; `cada` son las muescas. Opcional en una pieza que ya existe | 3 |
 | `controles.*.suena` | la pieza | la fábrica | `{ "mueve": "metal · girar", "tope": "metal · golpe" }`. Opcional | 5 |
 | `controles.*.nombre`, `oficio.hace` | la pieza; palabras de E | interfaz (F) | el rótulo: qué hace, en 4 palabras | 5 |

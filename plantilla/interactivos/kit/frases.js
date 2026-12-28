@@ -47,16 +47,18 @@ export function revisaPaso(p) {
   else if (p.boton && pide && raiz(p.boton.dice) === raiz(t.accion)) mal.push(`el botón principal «${p.boton.dice}» hace la acción del paso`);
   return mal;
 }
+/** lo que se dice de un control la primera vez que se usa: su «dice» y, si no lo trae, lo que hace y para qué. La frase se escribe una sola vez @param {any} c @returns {string} */
+export const diceDe = (c) => c?.dice || (c?.oficio?.hace && c.oficio.para ? `${c.oficio.hace} para ${c.oficio.para.replace(/[.\s]+$/, "")}.` : "");
 /** lo que está mal en cómo se explica un control @param {any} c @returns {string[]} */
 export function revisaOficio(c) {
   const mal = /** @type {string[]} */ ([]);
-  if (!c.dice) mal.push("nadie explica para qué sirve la primera vez que se usa");
-  else if (palabras(c.dice) > LIMITES.palabras) mal.push(`su explicación lleva ${palabras(c.dice)} palabras, máximo ${LIMITES.palabras}`);
+  const dice = diceDe(c); if (!dice) mal.push("nadie explica para qué sirve la primera vez que se usa");
+  else if (palabras(dice) > LIMITES.palabras) mal.push(`su explicación lleva ${palabras(dice)} palabras, máximo ${LIMITES.palabras}`);
   if (!c.oficio?.hace) mal.push("su rótulo no dice qué hace"); else if (palabras(c.oficio.hace) > LIMITES.hace) mal.push(`su rótulo lleva ${palabras(c.oficio.hace)} palabras, máximo ${LIMITES.hace}`);
   return mal;
 }
 /** la explicación de cada control sale una vez, la primera que se usa @param {Record<string, any>} controles */
-export function crearOficios(controles) { const ya = new Set(); return { primera: (/** @type {string} */ id) => { if (ya.has(id) || !controles[id]?.dice) return null; ya.add(id); return controles[id].dice; }, olvida: () => ya.clear() }; }
+export function crearOficios(controles) { const ya = new Set(); return { primera: (/** @type {string} */ id) => { const d = diceDe(controles[id]); if (ya.has(id) || !d) return null; ya.add(id); return d; }, olvida: () => ya.clear() }; }
 
 /** cuándo se señala la parte y cuándo la mano enseña el gesto. No dibuja nada: eso es de la interfaz (F) y de la mano (Maitl) */
 export function crearRitmo(R = RITMO) {

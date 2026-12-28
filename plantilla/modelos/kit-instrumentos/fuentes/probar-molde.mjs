@@ -16,6 +16,7 @@ cpSync(join(INTER, "kit"), join(raiz, "kit"), { recursive: true });
 for (const d of ["vendor", "fuentes"]) cpSync(join(INTER, "microscopio-demo", d), join(raiz, "microscopio-demo", d), { recursive: true });      // three y la letra
 cpSync(join(INTER, "..", "interfaz"), join(base, "plantilla", "interfaz"), { recursive: true });
 cpSync(join(INTER, "..", "pagina", "fuentes"), join(base, "plantilla", "pagina", "fuentes"), { recursive: true });      // la letra de la interfaz 1.0
+cpSync(join(INTER, "manos"), join(raiz, "manos"), { recursive: true });      // las piezas nacen con mano
 cpSync(join(INTER, "sala-sonidos", "candidatos"), join(raiz, "sala-sonidos", "candidatos"), { recursive: true });      // las muestras de sonido
 writeFileSync(join(base, "package.json"), '{ "type": "module" }\n'); mkdirSync(salida, { recursive: true });
 process.env.CON_EJEMPLO = "1";
