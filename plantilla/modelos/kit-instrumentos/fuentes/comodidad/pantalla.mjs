@@ -1,15 +1,17 @@
 // La parte de «npm run revisar:comodidad» que abre la pieza y la usa como quien no sabe: toca todo lo que se ve, suelta a medio camino, arrastra
 // la imagen y espera sin hacer nada. Regresa renglones { regla, estado, dice }:
 //   mal   se midió y falla          bien   se midió y pasa          ver   se midió, y una persona tiene que decidir          sin   no se pudo medir, con su razón
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CON_TOPE } from "../../../../interactivos/kit/contrato.js";
 import { leerPNG } from "../blindaje.mjs";
+import { esTierra } from "../revisar-reglas.mjs";
+import { vigila } from "./choque.js";
 
-const AQUI = dirname(fileURLToPath(import.meta.url)), DENTRO = readFileSync(join(AQUI, "en-pagina.js"), "utf8"), LUGAR = readFileSync(join(AQUI, "../../../../interfaz/pruebas/revisar-lugar.js"), "utf8");
+const AQUI = dirname(fileURLToPath(import.meta.url)), DENTRO = `window.__choque = ${vigila}; window.__esTierra = ${esTierra};` + readFileSync(join(AQUI, "en-pagina.js"), "utf8"), LUGAR = readFileSync(join(AQUI, "../../../../interfaz/pruebas/revisar-lugar.js"), "utf8");
 /** límites. SENAL_MS y ESPERA_MS salen de COMODIDAD.md (reglas 1 y 6); BLANCO es provisional: lo sustituye el medidor visual del Motor */
-export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25, TOPE_MS: 2300 };
+export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25, TOPE_MS: 2300, CREMA: 0.05 /* 28 dic: las portadas limpias traen menos de 2 %; las crema, más de 7 % */ };
 /** una imagen en cuadritos de gris, para saber cuánto se parecen dos momentos @param {{ w: number, h: number, n: number, d: any }} p */
 const grises = (p) => { const X = 24, Y = Math.max(12, Math.round((24 * p.h) / p.w)), r = new Float64Array(X * Y), c = new Float64Array(X * Y); for (let y = 0; y < p.h; y += 2) for (let x = 0; x < p.w; x += 2) { const i = (y * p.w + x) * p.n, k = Math.floor((y * Y) / p.h) * X + Math.floor((x * X) / p.w); r[k] += (p.d[i] + p.d[i + 1] + p.d[i + 2]) / 3; c[k]++; } return r.map((v, k) => v / (c[k] || 1)); };
 const distinto = (/** @type {Float64Array} */ a, /** @type {Float64Array} */ b) => { if (a.length !== b.length) return 1; let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 14) n++; return n / a.length; };
@@ -23,7 +25,7 @@ const DIRECCION = /** @type {Record<string, string>} */ ({ "microscopio-demo": "
 /** @param {{ A: any, id: string, ancho: number, C: any, controles?: string[], foto?: boolean, salida?: string, partes?: string[] }} o @returns {Promise<{ regla: number, estado: string, dice: string }[]>} */
 export async function medir({ A, id, ancho, C, controles = [], foto = true, salida = "", partes = ["carga", "uso", "ayuda", "errores"] }) {
   const R = /** @type {{ regla: number, estado: string, dice: string }[]} */ ([]), di = (/** @type {number} */ regla, /** @type {string} */ estado, /** @type {string} */ dice) => { R.push({ regla, estado, dice }); };
-  const J = async (/** @type {string} */ x) => JSON.parse((await A.evalua(`JSON.stringify(${x})`)) ?? "null"), L = (/** @type {string} */ x) => J(`__comodo.L.${x}`), movil = ancho < 900, pagina = `interactivos/${id}/index.html`, alto = ALTO[ancho] || 872;
+  const J = async (/** @type {string} */ x) => JSON.parse((await A.evalua(`JSON.stringify(${x})`)) ?? "null"), JA = async (/** @type {string} */ x) => JSON.parse((await A.evalua(`(async () => JSON.stringify(await ${x}))()`)) ?? "null"), L = (/** @type {string} */ x) => J(`__comodo.L.${x}`), movil = ancho < 900, pagina = `interactivos/${id}/index.html`, alto = ALTO[ancho] || 872;
   const hasta = async (/** @type {string} */ x, /** @type {number} */ ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${x})`).catch(() => false)) return Date.now() - t; await A.w(60); } return -1; };
   const abre = async (/** @type {string} */ q, /** @type {string} */ listo) => A.abrir(pagina + (q ? `?${q}` : ""), { ancho, alto, movil, dpr: movil ? 2 : 1, listo });
   const guion = await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `window.__controles = ${JSON.stringify(controles)};${DENTRO}` });
@@ -39,6 +41,8 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     const V = /** @type {{ t: number, png: Buffer }[]} */ ([]), graba = async () => { A.escuchar((/** @type {any} */ m) => { if (m.method !== "Page.screencastFrame") return; V.push({ t: (m.params.metadata.timestamp || Date.now() / 1000) * 1000, png: Buffer.from(m.params.data, "base64") }); void A.cdp("Page.screencastFrameAck", { sessionId: m.params.sessionId }); }); await A.cdp("Page.startScreencast", { format: "png", maxWidth: 240, maxHeight: 420, everyNthFrame: 2 }); };
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 4 }); await abre("", "document.readyState !== 'loading'");
     const portada = await J("(() => { const b = document.querySelector('#empezar'); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; })()");
+    { const I = await JA(`__comodo.crema(${JSON.stringify(existsSync(join(AQUI, "../../../../interactivos", id, "portada.webp")) ? ["portada.webp"] : [])})`).catch(() => null), real = existsSync(join(AQUI, "../../../../interactivos", id, "portada.json")) && JSON.parse(readFileSync(join(AQUI, "../../../../interactivos", id, "portada.json"), "utf8")).objeto_real, m = (I || []).filter((/** @type {any} */ x) => x.crema > LIMITES.CREMA && !real);
+      if (I?.length) di(8, m.length ? "mal" : "bien", m.length ? `imagen con color crema: ${m.map((/** @type {any} */ x) => `${x.que} (${pc(x.crema)})`).join(", ")}` : "la imagen de portada no trae crema"); }
     if (!portada) { await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(400); }      // sin portada, se parte de la página en blanco
     await graba(); if (portada) { await A.evalua("(__mira.empieza(), 1)"); await A.toque(portada[0], portada[1], 0); } else { await abre("nada=1", "window.__mira && (__mira.desde || (__mira.empieza(), 1))"); }
     await A.w(8000); await A.cdp("Page.stopScreencast"); A.escuchar(null);
@@ -92,7 +96,10 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     { const t = [...new Set(tapan)]; di(7, t.length ? "mal" : "bien", t.length ? `tapado: ${t.slice(0, 4).join(" · ")}` : "nada tapa el control del paso ni se encima"); }
 
     // 9, 4 y 5 · lo que se mira de cerca: se arrastra la imagen, y los rótulos dicen para qué
-    const conImagen = (await L("pasos()")).at(-1); if (!generica) { await ir(conImagen); await A.w(900); const im = await L("imagen()"), rot = await L("rotulos()");
+    const suyos = await L("pasos()"), conImagen = suyos.at(-1); if (!generica) {
+      const fijos = /** @type {string[]} */ ([]); let explora = 0; for (const p of (C?.dedo?.imagen?.pasos || []).filter((/** @type {string} */ x) => suyos.includes(x) && x !== conImagen)) { await ir(p); await A.w(700); const im = await L("imagen()"); if (!im) continue; explora++; const a = await L("estado()"); await A.arrastrar(im.x, im.y, 46, 12, 8, 24); await A.w(150); const suyas = await L("mueveImagen"); if (!cambio(a, await L("estado()")).some((x) => suyas.includes(x))) fijos.push(p); }
+      if (explora) di(9, fijos.length ? "mal" : "bien", fijos.length ? `durante la práctica, arrastrar la imagen no la mueve (${fijos.join(", ")})` : `la imagen se recorre también durante la práctica (${explora} pasos)`);
+      await ir(conImagen); await A.w(900); const im = await L("imagen()"), rot = await L("rotulos()");
       if (im) { const a = await L("estado()"); await A.arrastrar(im.x, im.y, 46, 12, 8, 24); await A.w(150); const k = cambio(a, await L("estado()")), suyas = await L("mueveImagen"), otra = [...new Set(k.filter((x) => !suyas.includes(x)).map(deQuien).filter(Boolean))];
         di(9, k.some((x) => suyas.includes(x)) ? "bien" : "mal", k.some((x) => suyas.includes(x)) ? "arrastrar la imagen la recorre" : `en «${await L("frase()")}», arrastrar la imagen no la mueve`); if (otra.length) di(4, "mal", `arrastras la imagen y se mueve ${otra.map((x) => nom(/** @type {string} */ (x))).join(" y ")}`);
         const b = blanco(await captura()); di(8, b > LIMITES.BLANCO ? "mal" : "bien", `en la vista de cerca, ${pc(b)} de la pantalla en blanco puro (límite provisional: ${pc(LIMITES.BLANCO)})`); if (foto) await A.foto(`${id}-${ancho}-cerca.png`); }
@@ -122,19 +129,25 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
           // 2 · empieza, se detiene a la mitad y suelta: no se regresa ni se sigue moviendo solo, y se puede continuar
           await ir(p); { const a = await valor(c); await jala(c, 1, 34); const b = await valor(c); if (!igual(a, b)) { mitades++; await A.w(1300); const d = await valor(c), k = cambio(a, b)[0], hizo = b[k] - a[k], solo = d[k] - b[k]; if ((await L("paso()")) === p) { if (Math.abs(solo) > Math.abs(hizo) * 0.6) regresa.push(`${nom(c)} (${p})`); await jala(c, 1, 50); if (igual(d, await valor(c)) && (await L("paso()")) === p) noSigue.push(`${nom(c)} (${p})`); } } }
           // 3 · se pasa: jala hasta que ya no da más, y otra vez. Se lo dicen, y de regreso responde
-          if (!CON_TOPE.includes(tipo) && tipo !== "desliza") continue; await ir(p); const leido = new Set(await J("__comodo.leido()")); let quieto = 0, n = 0; for (; n < 18 && quieto < 2 && (await L("paso()")) === p; n++) { const a = await valor(c); if (!(await jala(c, 1, 130))) break; quieto = igual(a, await valor(c)) ? quieto + 1 : 0; }
+          if (!CON_TOPE.includes(tipo) && tipo !== "desliza") continue; for (const lado of [1, -1]) { await ir(p); const leido = new Set(await J("__comodo.leido()")); let quieto = 0, n = 0; for (; n < 18 && quieto < 2 && (await L("paso()")) === p; n++) { const a = await valor(c); if (!(await jala(c, lado, 130))) break; quieto = igual(a, await valor(c)) ? quieto + 1 : 0; }
           if ((await L("paso()")) !== p) continue; if (quieto < 2) { lejos.push(`${nom(c)} (${p})`); continue; }      // cumplió el paso antes de llegar, o no llegó en 18 jalones
           topes++; const nuevos = new Set(), t0 = Date.now(); while (Date.now() - t0 < LIMITES.TOPE_MS) { for (const x of await J("__comodo.leido()")) if (!leido.has(x)) nuevos.add(x); await A.w(150); }
           const x = C?.controles?.[c], dice = x?.tope_en?.[p] || x?.tope; if (!CON_TOPE.includes(tipo) && !dice) { /* deslizar no está obligado a decir su tope */ } else if (typeof dice === "string" ? ![...nuevos].join(" ").includes(dice) : !dice?.no_aplica) topeMudo.push(`${nom(c)} (${p})`);
-          const a = await valor(c); await jala(c, -1, 130); await jala(c, -1, 130); if (igual(a, await valor(c))) atora.push(`${nom(c)} (${p})`);
+          const a = await valor(c); await jala(c, -lado, 130); await jala(c, -lado, 130); if (igual(a, await valor(c))) atora.push(`${nom(c)} (${p})`); }
         }
-        const u = (/** @type {string[]} */ l) => l.join(", ");
+        const u = (/** @type {string[]} */ l) => [...new Set(l)].join(", ");
         if (otras) { di(3, otraMata.length ? "mal" : "bien", otraMata.length ? `te equivocas de parte y el paso ya no se puede hacer: ${u(otraMata)}` : `equivocarse de parte no impide seguir (${otras} pasos)`); if (pasoSolo.length) di(1, "mal", u(pasoSolo)); } else di(3, "sin", "no hubo otra parte que mover por error");
         if (mitades) { di(6, regresa.length ? "mal" : "bien", regresa.length ? `te detienes a la mitad y se mueve solo, sin decir por qué: ${u(regresa)}` : `detenerse a la mitad no pierde lo hecho (${mitades} pasos)`); if (noSigue.length) di(3, "mal", `te detienes a la mitad y ya no se puede continuar: ${u(noSigue)}`); } else di(6, "sin", "ningún paso se pudo dejar a la mitad");
         if (topes) { di(6, topeMudo.length ? "mal" : "bien", topeMudo.length ? `te pasas del tope y nada lo dice: ${u(topeMudo)}` : `al pasarse del tope lo dice (${topes} pasos)`); if (atora.length) di(3, "mal", `en el tope se atora: de regreso no responde ${u(atora)}`); }
         if (lejos.length) di(6, "ver", `en 18 jalones no se llegó al tope: ${u(lejos)}`);
       }
     }
+
+    // ---- 7 · lo que se lleva no pasa por debajo de su lugar ni atraviesa nada, aunque el dedo vaya rápido y en línea recta (choque.js)
+    if (partes.includes("errores") && !generica0()) for (const [c, x] of Object.entries(C.controles || {})) { if (/** @type {any} */ (x).tipo !== "se_lleva") continue; const suyos = C.pasos.filter((/** @type {any} */ p) => (p.usa || []).includes(c)), aDonde = suyos.at(-1)?.mira?.[0], q = suyos.length > 1 && aDonde ? await L("tomar()") : null; if (!q || q.que !== c) continue;
+      await ir(q.paso); const t = await L("tomar()"), a = await JA(`__comodo.vigila(${JSON.stringify(/** @type {any} */ (x).nodo)}, ${JSON.stringify(aDonde)})`); if (!a) { di(7, "sin", `no se pudo seguir ${nom(c)} hasta ${aDonde}`); continue; }
+      await A.puntero("abajo", t.x, t.y); await A.w(80); for (let k = 1; k <= 14; k++) { await A.puntero("mover", t.x + (a.x - t.x) * k / 14, t.y + (a.y - t.y) * k / 14); await A.w(30); } await A.w(900); const tenia = await L("lleva()"); if (foto) await A.foto(`${id}-${ancho}-lleva-${c}.png`); const v = await J("__comodo.vigilado()"); await A.puntero("arriba", a.x, a.y);
+      const mm = (/** @type {number} */ m) => `${Math.round(m * 1000)} mm`, cruza = Object.entries(v?.cruza || {}); if (!tenia || !v || v.cuadros < 8) di(7, "sin", `no se pudo llevar ${nom(c)} (${v?.cuadros || 0} cuadros)`); else di(7, v.bajo || cruza.length ? "mal" : "bien", v.bajo || cruza.length ? `al llevar ${nom(c)}${v.bajo ? `, pasa ${mm(v.bajo)} por debajo de ${aDonde}` : ""}${cruza.length ? `, atraviesa ${cruza.map(([n, m]) => `${n} (${mm(/** @type {number} */ (m))})`).join(" y ")}` : ""}` : `${nom(c)} llega a su lugar sin atravesar nada`); }
 
     // ---- lo que pasa sin tocar, y cuando algo se queda en la mano
     if (partes.includes("ayuda") && acciones[0] !== "libre") {
@@ -149,6 +162,15 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
         if (!tenia) di(6, "sin", `no se pudo tomar ${nom(q.que)} para probarlo`); else { const nuevos = new Set(), t0 = Date.now(); while (Date.now() - t0 < LIMITES.ESPERA_MS + 300) { for (const x of await J("__comodo.leido()")) if (!ya.has(x) && !/^soltar$/i.test(x)) nuevos.add(x); await A.w(120); } const sigue = await L("lleva()"), n = [...nuevos], avisa = n.some((x) => (C?.dedo?.en_la_mano?.[q.que] ? x.includes(C.dedo.en_la_mano[q.que]) : /mano|suelta|llév/i.test(x)));
           if (!sigue) di(6, "mal", `al levantar el dedo, ${nom(q.que)} se suelta sola`); else di(6, avisa ? "bien" : "mal", avisa ? `se queda en la mano y lo dice: «${n[0]}»` : `levantas el dedo y ${nom(q.que)} se queda en la mano; en ${LIMITES.ESPERA_MS / 1000} s nada lo dice${n.length ? ` (solo sale ${n.map((x) => `«${x}»`).join(", ")})` : ""}`); if (foto) await A.foto(`${id}-${ancho}-en-la-mano.png`); } }
     }
+  });
+  // 2 · con «Mover con botones» prendido en Ajustes, el botón principal sigue sin hacer el paso (va al final: vuelve a abrir la pieza)
+  if (partes.includes("ayuda")) await cuelga("con «Mover con botones»", [2], async () => {
+    if (!(await A.evalua("!!window.__comodo?.L && __comodo.L.acciones()[0] !== 'libre'"))) return; const antes = await J("['codice-ajustes', 'codice-manos'].map((k) => localStorage.getItem(k))");
+    await A.evalua("(() => { const pon = (k, m) => { let v = {}; try { v = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { v = {}; } localStorage.setItem(k, JSON.stringify({ ...v, ...m })); }; pon('codice-ajustes', { v: 1, botones: true }); pon('codice-manos', { botones: true }); return 1; })()");
+    await abre(`${DIRECCION[id] ? DIRECCION[id] + "&" : ""}botones=1`, id === "microscopio-demo" ? "!!window.__demo?.ojos?.()?.P.activa" : "window.__pieza?.abierta === true"); await A.w(600); const V = await L("valores"), hace = /** @type {string[]} */ ([]); let vio = 0;
+    for (const p of await L("acciones()")) { await A.evalua(`__comodo.L.irA(${JSON.stringify(p)})`); await hasta("__comodo.L.quieta()", 5000); await A.w(500); const b = await J("(() => { const b = __comodo.L.principal(); return b ? { dice: b.textContent.trim(), apagado: b.disabled } : null; })()"); vio++; if (!b || b.apagado) continue; const a = await L("estado()"); await A.evalua("(__comodo.L.principal().click(), 1)"); await A.w(700); const d = await L("estado()"); if (Object.keys(d).some((k) => a[k] !== d[k] && !(typeof d[k] === "number" && Math.abs(d[k] - (a[k] ?? 0)) < 1e-7) && Object.values(V).flat().includes(k))) hace.push(`«${b.dice}» (${p})`); }
+    di(2, hace.length ? "mal" : "bien", hace.length ? `con «Mover con botones», el botón principal hace el paso: ${hace.join(", ")}` : `con «Mover con botones», el botón principal no hace ningún paso (${vio})`);
+    await A.evalua(`(${JSON.stringify(antes)}.forEach((v, i) => { const k = ['codice-ajustes', 'codice-manos'][i]; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }), 1)`);
   });
   { const vistos = JSON.parse((await A.evalua("JSON.stringify((window.__avisosError || []).map((x) => typeof x === 'string' ? x : x?.message || JSON.stringify(x)))").catch(() => null)) || "[]");      // los que la página atrapa y enseña en su aviso
     const e = [...new Set(vistos.map((/** @type {string} */ x) => x.split("\n")[0].slice(0, 130)).concat(A.consola.filter((/** @type {string} */ x) => x.startsWith("ERROR")).map((/** @type {string} */ x) => x.split("\n")[0].slice(6, 130))))]; if (e.length) di(3, "mal", `al usarla, la página da un error: ${e.slice(0, 3).join(" · ")}`); A.consola.length = 0; }

@@ -23,7 +23,7 @@ const PROPIOS = ["aprobadas.mjs", "pantalla.mjs"];      // lo demás de comodida
 /** todo lo que se sabe de una pieza sin abrirla @param {string} id @param {{ inter?: string, repo?: string }} [o] */
 export async function datosDe(id, { inter = INTER, repo = REPO } = {}) {
   const dir = join(inter, id), C = json(join(dir, "comodidad.json")), r = revisarContrato(C).map((x) => ({ ...x, estado: "sin" }));      // lo que falta declarar no es «mal»: es que no se sabe
-  if (C) for (const f of readdirSync(join(AQUI, "comodidad")).filter((x) => x.endsWith(".mjs") && !PROPIOS.includes(x))) { const m = await import(pathToFileURL(join(AQUI, "comodidad", f)).href); if (m.revisar) for (const x of await m.revisar({ id, dir, C })) r.push({ regla: x.regla, dice: x.dice, estado: x.sinDato ? "sin" : "mal" }); }
+  if (C) for (const f of readdirSync(join(AQUI, "comodidad")).filter((x) => x.endsWith(".mjs") && !PROPIOS.includes(x))) { const m = await import(pathToFileURL(join(AQUI, "comodidad", f)).href); if (m.revisar) for (const x of await m.revisar({ id, dir, C })) r.push({ regla: x.regla, dice: x.dice, estado: x.sinDato ? "sin" : x.ver ? "ver" : "mal" }); }
   // la misma falla dicha dos veces cuenta una, y manda la peor
   const G = new Map(); for (const x of r) { const k = `${x.regla}|${x.dice}`; if (!G.has(k) || x.estado === "mal") G.set(k, x); } r.splice(0, r.length, ...G.values());
   const A = revisarAprobadas(repo), suyas = A.mal.filter((x) => x.pieza === id || x.pieza === "kit"), avisos = A.avisos.filter((x) => x.pieza === id);
