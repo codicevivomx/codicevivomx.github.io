@@ -15,7 +15,7 @@ import * as THREE from "three";
 import TABLA from "./datos/oficios.json" with { type: "json" };
 
 export { TABLA };
-const LADO_M = 0.04, HACIA = { de_lado: [1, 0, 0], abajo: [0, -1, 0], arriba: [0, 1, 0] };      // a partir de aquí, algo ya está de un lado · cómo estaba el control donde se midió
+const LADO_M = 0.04 /* a partir de aquí, algo ya está de un lado */, HACIA = { de_lado: [1, 0, 0], abajo: [0, -1, 0], arriba: [0, 1, 0] };      // cómo estaba el control donde se midió
 const largo = (/** @type {any} */ v) => Math.hypot(...v), uni = (/** @type {number[]} */ v) => { const l = largo(v) || 1; return v.map((x) => x / l); };
 const caraDe = (/** @type {number[]} */ s) => (s[1] > 0.7 ? "arriba" : s[1] < -0.7 ? "abajo" : "de_lado");
 const tiene = (/** @type {any} */ t) => typeof t === "string" && t.trim().length > 0;
@@ -26,7 +26,7 @@ export function manoDe(C, { x = 0, radio = null, zurdo = false } = {}) {
   const T = /** @type {any} */ (TABLA.tipos)[C.tipo]; if (!T) throw new Error(`el tipo «${C.tipo}» no existe: ${Object.keys(TABLA.tipos).join(", ")}`);
   const sale0 = uni(C.sale), otra = (/** @type {string} */ m) => (m === "izq" ? "der" : "izq"), costumbre = zurdo ? otra(T.costumbre) : T.costumbre;
   // de qué lado está: por hacia dónde sale, y si no sale a un lado, por dónde queda
-  const de = Math.abs(sale0[0]) > 0.7 ? sale0[0] : Math.abs(x) > LADO_M ? x : 0, lado = C.dos_lados || !de ? costumbre : de > 0 ? "der" : "izq";
+  const de = Math.abs(sale0[0]) > 0.5 ? sale0[0] : Math.abs(x) > LADO_M ? x : 0, lado = C.dos_lados || !de ? costumbre : de > 0 ? "der" : "izq";
   const volteado = !!C.dos_lados && Math.sign(sale0[0]) === (lado === "der" ? -1 : 1), sale = volteado ? [-sale0[0], sale0[1], sale0[2]] : sale0, s = lado === "der" ? 1 : -1, cara = caraDe(sale);
   const lejos = (/** @type {any} */ p) => (radio && p.radio_mm ? Math.abs(radio * 1000 - p.radio_mm) : 0), sirven = T.posturas.filter((/** @type {any} */ p) => (!p.mano || p.mano === lado) && (p.eje === "punta" || p.eje === cara)).sort((/** @type {any} */ a, /** @type {any} */ b) => lejos(a) - lejos(b));
   const postura = sirven[0] || T.posturas.find((/** @type {any} */ p) => !p.mano || p.mano === lado) || T.posturas[0], eje = postura.llega ? uni([postura.llega[0] * s, postura.llega[1], postura.llega[2]]) : sale;

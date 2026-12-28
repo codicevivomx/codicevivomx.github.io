@@ -25,9 +25,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ["un tornillo que sale hacia arriba, sin postura medida", (c) => { c.micro.sale = [0, 1, 0]; }, /no hay postura medida/] ])) di(busca.test(con(f)), `atrapa: ${que}`);
     const c = M.controles, lado = (/** @type {string} */ id, zurdo = false, x = 0) => manoDe(c[id], { zurdo, x }).lado;
     di(lado("macro") === "izq" && lado("micro") === "der" && lado("macro", true) === "der" && lado("micro", true) === "izq", "los tornillos, que están de los dos lados, cambian de mano para zurdos");
-    di(["interruptor", "intensidad", "laminilla"].every((k) => lado(k) === "der" && lado(k, true) === "der"), "lo que está a la derecha se toma con la derecha, también para zurdos");
+    di(["interruptor", "intensidad", "laminilla", "diafragma"].every((k) => lado(k) === "der" && lado(k, true) === "der"), "lo que está a la derecha se toma con la derecha, también para zurdos");
     di(["carroX", "carroY"].every((k) => lado(k, false, 0.07) === "der" && lado(k, true, 0.07) === "der") && lado("carroX", false, -0.07) === "izq", "las perillas del carro, con la mano del lado donde están");
-    di(lado("diafragma") === "der" && lado("diafragma", true) === "izq", "el diafragma, al centro, con la mano de costumbre");
+    di(lado("revolver") === "der" && lado("revolver", true) === "izq", "el revólver, al centro, con la mano de costumbre");
   }
   process.exitCode = mal ? 1 : 0;
 }

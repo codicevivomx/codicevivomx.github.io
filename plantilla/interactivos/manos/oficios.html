@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El oficio de cada mano</title>
 <!-- Página del taller: cada control del microscopio, tomado por la mano que elige el kit sola (kit/oficio-mano.js) a partir de controles-microscopio.json.
+     ?cerca enseña el agarre: ahí la mano no se aclara.
      ?c=intensidad (o dos a la vez: ?c=micro,carroY) · ?zurdo · ?cerca · ?calidad=alta|ligera · ?gira=0.3 (quieta y girada) · ?quieta · ?foto (sin letreros)
      ?muestra: «una mano enfoca y la otra mueve la laminilla». Es solo una muestra: el juego no la usa, decide Gato. -->
 <script type="importmap">
@@ -34,7 +35,7 @@ const ids = muestra ? ["micro", q.get("muestra") === "carroX" ? "carroX" : "carr
 const controles = structuredClone(D.controles); if (muestra) controles.micro = { ...controles.micro, sale: [-1, 0, 0], dos_lados: false };
 // los ojos de la práctica (microscopio-demo/ojos.js) y, con ?cerca, desde donde se ven los dedos
 const OJOS = { luz: [[0.36, 0.37, 0.54], [0.03, 0.165, 0]], platina: [[-0.42, 0.20, 0.36], [0.018, 0.186, 0.016]], enfocas: [[0, 0.481, 0.346], [0, 0.08, -0.03]], objetivo: [[-0.15, 0.31, 0.52], [0.012, 0.172, 0]], laminilla: [[0.15, 0.42, 0.60], [0.072, 0.15, 0.05]], frente: [[0.10, 0.30, 0.62], [0.01, 0.13, 0]] };
-const VE = { interruptor: ["luz", [0.20, 0.13, 0.13]], intensidad: ["luz", [0.20, 0.10, 0.17]], laminilla: ["laminilla", [0.10, 0.16, 0.22]], revolver: ["objetivo", [-0.05, 0.08, 0.26]], macro: ["platina", [-0.22, 0.08, 0.16]], micro: ["enfocas", [0.22, 0.10, 0.18]], diafragma: ["frente", [0.10, 0.06, 0.24]], carroX: ["frente", [0.16, 0.03, 0.24]], carroY: ["frente", [0.16, 0.05, 0.24]] };
+const VE = { interruptor: ["luz", [0.16, 0.10, 0.32]], intensidad: ["luz", [0.05, 0.13, 0.34]], laminilla: ["laminilla", [-0.12, 0.16, 0.26]], revolver: ["objetivo", [0.10, 0.20, 0.24]], macro: ["platina", [-0.26, 0.20, 0.12]], micro: ["enfocas", [0.16, 0.05, 0.36]], diafragma: ["frente", [0.06, 0.02, 0.36]], carroX: ["frente", [0.10, 0.02, 0.34]], carroY: ["frente", [0.10, 0.06, 0.34]] };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.prepend(renderer.domElement);
 const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(46, 1, 0.01, 10), cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -61,7 +62,7 @@ function cuadro(t) {
   const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; T += dt;
   quien.forEach(({ id, L }, k) => {
     const v = !GIRA.has(L.C.tipo) ? 0 : q.has("gira") ? +q.get("gira") : q.has("quieta") || q.has("foto") ? 0 : Math.sin(T * 1.4 + k * 1.8) * 0.3;
-    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); H.poner(id, OF.de(id, { gira: L.M.volteado ? -v : v }));
+    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); const p = OF.de(id, { gira: L.M.volteado ? -v : v }); H.poner(id, cerca ? { ...p, ve: [] } : p);
   });
   H.paso(n < 20 ? 0.05 : dt); uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara); if (++n === 60) document.title = "lista"; requestAnimationFrame(cuadro);
 }

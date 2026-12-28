@@ -1,7 +1,7 @@
 // La mano que el kit elige sola, puesta en cada control que declara una pieza: node medir-oficios.mjs [controles.json …]      (sin Chrome)
 // Sin argumentos: el microscopio y una pieza recién hecha con el molde. Cuánto se mete en el control, en lo demás y en la mesa; sale con 1 si pasa de TOPE
 // o si las yemas quedan a más de LEJOS. Con las dos manos (derechos y zurdos), la malla alta y la ligera, y la mano girada 20° con el control.
-// El archivo: { "modelo": "interactivos/…/x-{nivel}.glb" | "molde", "escondidos": [nodos], "levanta_m": lo que se lleva, a qué altura se mide, "mueve": [{ "nodo", "va": [x, y, z], "dice" }], "controles": { … } }
+// El archivo: { "modelo": "interactivos/…/x-{nivel}.glb" | "molde", "escondidos": [nodos], "levanta_m": lo que se lleva, a qué altura se mide, "mueve": [{ "nodo", "va": [x, y, z] o "gira_y": rad, "dice", "solo": control }], "controles": { … } }
 import { readFileSync } from "node:fs";
 import { cargar, dentro, distancia, gira, mano, triangulos, THREE, DEDOS } from "./mano-en-node.mjs";
 import { ESCALA } from "./controles.mjs";
@@ -23,9 +23,9 @@ for (const D of casos) for (const nivel of ["alta", "ligera"]) {
       const S = H.posar(DATOS.posturas[L.M.postura.id].giros), sg = L.M.lado === "izq" ? 1 : -1, p0 = MANO_PERSONAJE.puntos[L.M.postura.id], piel = /** @type {number[][]} */ ([]); for (let k = 0; k < S.length; k += 3) piel.push([S[k], S[k + 1], S[k + 2]]); const nPiel = piel.length; for (const l of H.medios) { const q = [0, 0, 0]; for (const k of l) for (let e = 0; e < 3; e++) q[e] += S[k * 3 + e] / l.length; piel.push(q); }
       const palma = H.palma ||= (() => { const R = H.posar({}).slice(); return Array.from({ length: R.length / 3 }, (_, k) => R[k * 3 + 1] > -0.022); })(), S2 = piel, r = { control: 0, otro: 0, que: "", mesa: 0, toca: /** @type {Record<string, number>} */ ({}) };
       // cada parte que se mueve sola (la platina) se prueba también en su otro extremo
-      const lleva = C.tipo === "se_lleva" && D.levanta_m, lista = lleva && D.mueve ? D.mueve : [null, ...(D.mueve || [])], suNodo = N(C.nodo), y0 = suNodo.position.y;      // lo que se lleva se mide en el aire: apoyado ya no lo toma nadie
+      const lleva = C.tipo === "se_lleva" && D.levanta_m, suyos = (D.mueve || []).filter((/** @type {any} */ x) => !x.solo || x.solo === id), lista = lleva && suyos.length ? suyos : [null, ...suyos], suNodo = N(C.nodo), y0 = suNodo.position.y;      // lo que se lleva se mide en el aire: apoyado ya no lo toma nadie
       for (const M of lista) {
-        if (lleva) suNodo.position.y = y0 + lleva; const nm = M && N(M.nodo), p1 = nm?.position.clone(); if (nm) { nm.position.add(new THREE.Vector3(...M.va)); } m.updateMatrixWorld(true);
+        if (lleva) suNodo.position.y = y0 + lleva; const nm = M && N(M.nodo), p1 = nm?.position.clone(), r1 = nm?.rotation.y; if (nm) { nm.position.add(new THREE.Vector3(...(M.va || [0, 0, 0]))); nm.rotation.y += M.gira_y || 0; } m.updateMatrixWorld(true);
         const cosas = mallas.filter((o) => !de(o, fuera)).map((o) => ({ suyo: de(o, new Set([C.nodo])), que: parte(o), T: triangulos([o]) })).map((c) => ({ ...c, caja: [0, 1, 2].map((e) => { let a = 9, b = -9; for (let t = e; t < c.T.length; t += 3) { a = Math.min(a, c.T[t]); b = Math.max(b, c.T[t]); } return [a, b]; }) }));
         const suyo = Float64Array.from(cosas.filter((c) => c.suyo).flatMap((c) => [...c.T]));
         for (const g of GIRAN.has(C.tipo) && !M ? [-20, 0, 20] : [0]) {
@@ -34,7 +34,7 @@ for (const D of casos) for (const nivel of ["alta", "ligera"]) {
           for (const c of cosas) for (const w of W) { if (c.caja.some(([a, b], e) => w[e] < a || w[e] > b) || !dentro(c.T, w)) continue; const h = distancia(c.T, w) * 1000; if (c.suyo) r.control = Math.max(r.control, h); else if (h > r.otro) { r.otro = h; r.que = c.que + (M ? `, ${M.dice}` : g ? `, girada ${g}°` : ""); } }
           if (!g && M === lista[0]) for (const f of DEDOS) { let x = 0.012; for (const k of H.deDedo(f)) x = dentro(suyo, W[k]) ? 0 : Math.min(x, distancia(suyo, W[k], x)); if (x < 0.006) r.toca[f] = +(x * 1000).toFixed(1); }
         }
-        suNodo.position.y = y0; if (nm) nm.position.copy(p1); m.updateMatrixWorld(true);
+        suNodo.position.y = y0; if (nm) { nm.position.copy(p1); nm.rotation.y = r1; } m.updateMatrixWorld(true);
       }
       const falta = (["senalar"].includes(L.M.postura.id) ? ["indice"] : ["indice", "pulgar"]).filter((f) => !(r.toca[f] <= LEJOS)), bien = r.control <= TOPE && r.otro <= TOPE && r.mesa <= TOPE && !falta.length; if (!bien) mal++;
       console.log(`${bien ? "ok   " : "FALLA"} ${id.padEnd(11)} ${L.M.lado} ${nivel.padEnd(6)} ${L.M.postura.id.padEnd(16)} control ${r.control.toFixed(2)} · lo demás ${r.otro.toFixed(2)}${r.que ? ` (${r.que})` : ""} · mesa ${r.mesa.toFixed(2)} mm · tocan ${Object.entries(r.toca).map(([k, v]) => `${k} ${v}`).join(", ") || "ninguno"}${falta.length ? ` · NO llega: ${falta.join(", ")}` : ""}`);
