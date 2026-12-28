@@ -14,7 +14,7 @@
 | `arreglo/medir-noche` | `15365000` | `.wt-guardando` | Probeta: al guardar, los textos y tiempos del molde. Jugada completa a 360 y 1920 |
 | `arreglo/reunion-e` | `aed0e947` | `.wt-guardando` | Probeta: la portada y la pestaña dicen «Amoxtli». Desde ronda-4, sin unir y SIN VER EN CHROME |
 
-**Comodidad (28 dic, vigente):** reglas 1 y 2, en Tlamatini. Rama `arreglo/comodidad-e`, commit `ee2b08ae`, carpeta `.wt-comodidad`, desde `arreglo/comodidad-d` (`cbd70278`). Formato y ritmo en `kit/frases.js`; prueba, `npm run revisar:frases`. Los textos esperan el sí de Gato (`docs/propuestas/comodidad-microscopio.md`); después los pone A. Al conectarlo, sube Tlamatini a 1.4.0 con su fila y rearma.
+**Comodidad (28 dic, vigente):** reglas 1 y 2, en Tlamatini. Rama `arreglo/comodidad-e`, commit `ffe1419a`, carpeta `.wt-comodidad`; ya trae `motores/ver-por-dentro`. Formato y ritmo en `kit/frases.js`; prueba, `npm run revisar:frases`. Los 27 textos están aprobados y viven en `microscopio-demo/comodidad.json`; lo nuevo espera a Gato (`docs/propuestas/comodidad-cambios.md`). Los conecta A. Al conectarlo, sube Tlamatini a 1.4.0 con su fila y rearma.
 
 **Textos del microscopio (28 dic):** revisados con fuentes en `docs/revision-textos-microscopio.md`, rama `arreglo/reunion-e`, commit `135168fc`. Nada se cambia hasta que Gato diga qué números aprueba; lo aplica A.
 
