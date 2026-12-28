@@ -1,18 +1,27 @@
 # Relevo F: muestra, interfaz, laboratorio y personajes
 
-28 dic 2026, madrugada. La historia completa está en `archivo/F.md` (no se lee al empezar).
+28 dic 2026, tarde. La historia completa está en `archivo/F.md` (no se lee al empezar).
 
 ## Dónde se trabaja
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `32426a03` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `17c567f0` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-revision` | ninguna (commit `5c7525e5` de A) | — | Solo para mirar el microscopio de A. No se cambia nada ahí |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
 
 Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**; es idéntica a la de `prototipos/f-laboratorio-oscuro` (`be29217c`).
+
+## Encargo vigente: «Cómoda a la primera» (28 dic, tarde)
+
+Reglas 2, 5 y 7 de `amoxtli-reunion/comodidad/COMODIDAD.md`. Mi hoja: `comodidad/F.md`. Los nombres de los datos son los de `CONTRATO.md` (D). Todo va en `interfaz/ojos-y-manos`: `50f0e14b` y `17c567f0`.
+
+- **Hecho:** señal del paso (`senala`, `donde`, `enPantalla`), rótulo con oficio, «Controles alternativos», `U.decide(…, { alterno: true })`, `U.aviso` y `plantilla/interfaz/pruebas/revisar-tapado.js` (`revisaTapado`, `vigilaTapado`).
+- **Falta:** correr `probar-ojos-y-manos.mjs` completa a 433, 360, 1366 y 1920, y medir el microscopio de verdad. Para eso hay una copia fuera del repo con mi kit y con los datos que A tendría que pasar; el guion juega con el dedo y mide cada cuadro. Con esas medidas se justifican los límites de `revisar-tapado.js` (hoy 2, 2 y 15 %, provisionales).
+- **Espera a otros:** Diseño dibuja la señal, el rótulo y el aviso; sin su dibujo aprobado no se cambia el aspecto. A une y rearma: las páginas cargan `armado/`. `posiciones` y `meta` del contrato van cuando haya dibujo.
+- **No construir sin el sí de Gato:** los deslizadores de Luz y Diafragma dentro del ocular, ni qué hacen ahí las dos manos.
 
 ## Encargo del 28 dic: kit corregido, cuaderno y reunión
 
