@@ -2,8 +2,8 @@
 
 **Qué se revisó:** `motores/ojos-y-manos`, commit `5c7525e5`, abierto en una carpeta aparte. F solo mira y apunta; no se cambió nada de A.
 **Contra qué:** las imágenes aprobadas de Diseño, el muestrario de F y las reglas de `docs/interfaz.md`.
-**Capturas:** carpeta `amoxtli-reunion`, `ojos-y-manos/revision-microscopio/`. El número de la primera columna es el del archivo.
-**Avance:** vistas una por una 169 fotos: 360, 433, 1366 y 1920 completos, y 433 en zurdo. Faltan 433 con botones, con «Más contraste» y con letra grande, y las pruebas de teclado.
+**Capturas:** carpeta `amoxtli-reunion`, `ojos-y-manos/revision-microscopio/`. El número de la primera columna es el del archivo; la tabla va de lo más grave a lo menor.
+**Avance:** vistas una por una 203 fotos: 360, 433, 1366 y 1920 completos, y 433 en zurdo y con letra grande. También el foco del teclado a 433. Faltan 433 con botones y con «Más contraste», y las hojas.
 
 **Grave** = enseña algo equivocado o no se puede leer. **Media** = se nota y estorba. **Menor** = detalle.
 
@@ -21,15 +21,18 @@
 | 10 | 8 · Enfocas | 1366, 1920 | El campo tapa el objetivo y media laminilla. En Diseño a 1920 se ven completos los dos. | Media | Bajar el microscopio en la cámara del ocular, no achicar el campo. | A |
 | 11 | 6 · Subes la platina | 360 | El botón de Ajustes toca y tapa la orilla del ocular. | Media | Bajar o correr un poco la cámara a 360. | A |
 | 12 | 8 · Enfocas | 360 | La explicación tapa cerca de 40 % del campo, justo cuando dice «Cada cuadro alargado es una célula». | Media | En el ocular, ponerla debajo del campo. | F (kit) |
-| 13 | 3 · Error | 360 | «Toma la laminilla por una orilla» da 4.4 a 1. Se pide 4.5. | Media | Usar el tono oscuro de la explicación. | F (kit) |
+| 13 | 3 · Error | 360, y 433 con letra grande | «Toma la laminilla por una orilla» da 4.4 a 1 a 360 y 4.0 a 1 con letra grande. Se pide 4.5. | Media | Usar el tono oscuro de la explicación. | F (kit) |
 | 14 | 6 · Subes la platina | Todos | El círculo «El objetivo, de cerca» se quita justo cuando dice «Ya está cerca». No se alcanza a ver a qué distancia quedó. | Media | Dejarlo hasta tocar «Mirar por el ocular». | A |
 | 15 | 1 · Llegas | 433 | El microscopio llega con orillas en picos y, ya en pantalla, cambia de golpe por el fino. | Media | Esperar al modelo fino antes de quitar la pantalla de carga, o cambiarlo difuminado. | A |
 | 16 | 3 · La llevas | Todos | A medio camino la laminilla va por debajo de la platina, sobre la lámpara. Para quedar arriba tiene que atravesarla. | Media | Que suba al tomarla y viaje siempre por encima de la platina. | A |
+| 25 | Portada, antes del 1 | 433 | Sale otro microscopio, de color crema, y no el blanco que se usa. Dice «demo». Luego vienen dos «Empezar» seguidos: el de la portada y el del cuadro 1. | Media | Imagen nueva con el microscopio blanco y un solo «Empezar». | A, con Diseño |
+| 26 | 2 a 8 · Con teclado | 433 | El foco se nota en todos los botones, pero con teclado no se puede prender, mover ni girar nada mientras «Mover con botones» esté apagado, y nadie lo avisa. | Media | Prender «Mover con botones» solo, al usar la tecla Tab. | F (kit) y A |
 | 17 | 4 · La pones | 360 | Las rayitas que faltan quedan encima del tubo blanco y casi no se ven. | Menor | Se arregla con 7 rayitas o más angostas. | A |
 | 18 | 8 · Enfocas | Todos | El frasco se ve a través del guante. En zurdo, además, un pedazo sale sin tapar entre los dedos. | Menor | Apartar el frasco en la vista del ocular. | A |
 | 19 | 8 · Enfocas | Todos | Dice «Gira el tornillo chico», pero ese tornillo no se ve y el índice queda suelto junto a las perillas del carro. | Menor | Que el dedo toque algo visible, como en Diseño. | A (postura: C) |
 | 20 | 8 · Lo logras y guardas | Todos | El logro se apaga y vuelve igual, ya sin palomita. «Guardado en tu cuaderno» sale sin palomita y con flecha. Los logros van con palomita y sin flecha. | Menor | Un solo cambio, y «Guardado» como logro. | A |
 | 21 | 5 · Giras | 1366, 1920 | La mano queda detrás de la cabeza y no toca el revólver. En zurdo sí lo toca. Mientras gira, el rayo sigue prendido sin objetivo encima. | Menor | Acercar la mano al disco y apagar el rayo mientras gira. | A |
-| 22 | 6 · Subes la platina | 433 en zurdo, 1366, 1920 | El rótulo del círculo pisa la esquina de la platina; en zurdo tapa media palabra «Amoxtli». | Menor | Correr el círculo un poco hacia afuera. | F (kit) |
+| 22 | 6 · Subes la platina | 433 en zurdo y con letra grande, 1366, 1920 | El rótulo del círculo pisa la esquina de la platina; en zurdo y con letra grande tapa media palabra «Amoxtli». | Menor | Correr el círculo un poco hacia afuera. | F (kit) |
 | 23 | 7 · Acercas el ojo | 1366, 1920 | Los tres botones siguen claros cuando ya todo está oscuro y cambian después. | Menor | Cambiar botones y fondo al mismo tiempo. | F (kit) y A |
 | 24 | 8 · Lo logras | 1366, 1920 | «¡Ya se ven las células!» sale en dos renglones aunque cabe en uno. | Menor | Quitar el salto en pantalla ancha. | F (kit) |
+| 27 | Ajustes | 433 | Al bajar la lista, la ✕ pisa «Deluxe». Con teclado, «Menos movimiento» queda medio borrado aunque tenga el foco. | Menor | Más aire arriba y abajo al bajar con el foco. | F (kit) |
