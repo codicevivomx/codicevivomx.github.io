@@ -26,7 +26,8 @@ const CASOS = [
 ].filter((c) => !solo || solo.includes(c.caso));
 const mal = /** @type {string[]} */ ([]);
 for (const { caso, ...o } of CASOS) {
-  const id = `molde-${caso}`; console.log(`\n== ${caso}`); generar({ id, raiz, comodidad: comodidadDeEjemplo(id, caso !== "actividad" && caso !== "sin-ollin"), ...o });
+  const id = `molde-${caso}`; console.log(`\n== ${caso}`); const C = comodidadDeEjemplo(id, caso !== "actividad" && caso !== "sin-ollin"); if (caso === "actividad") for (const p of C.pasos) p.mira = ["lado"];      // no lleva modelo: se mira el control de la página
+  generar({ id, raiz, comodidad: C, ...o });
   if (process.env.LECTURA !== "solo" && await probarPieza({ id, raiz, salida: join(salida, caso) })) mal.push(caso);
 }
 if (process.env.LECTURA) {      // revisar-lectura busca la pieza y su declaración junto a sí misma: va una copia a la carpeta temporal
