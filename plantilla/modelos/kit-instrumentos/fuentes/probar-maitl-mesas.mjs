@@ -10,7 +10,7 @@ const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), ".
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 const P = "__mesas";
-const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8032 });
+const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8032, gpu: process.env.GPU === "1" });
 const ev = (e) => A.evalua(e);
 async function hasta(expr, tope = 8000) { const t0 = Date.now(); while (Date.now() - t0 < tope) { if (await ev(expr).catch(() => false)) return true; await A.w(60); } return false; }
 // quieto: ningún gesto abierto y nada cambia entre dos cuadros separados 200 ms (posiciones, mano y cámara)

@@ -21,7 +21,7 @@ export const CUADROS = {
 };
 const PISTA_MS = 8000, ERROR_MS = 4000, LOGRO_MS = 1500, MANO_TRAS_MS = 200, ALZA_PX = 72;
 // el tornillo grande deja la platina aquí (metros del foco): cerca, pero todavía borroso, para que el chico tenga algo que hacer
-export const CERCA_DEL_FOCO = -0.0006; const VALE = 0.00078, MICRO_LLEGA = -0.0003, NITIDO = 0.25;
+export const CERCA_DEL_FOCO = -0.0006; const VALE = 0.00066, MICRO_LLEGA = -0.0003, NITIDO = 0.25;
 // Ajustes de F que todavía no existen: si la clave no está, se queda como de fábrica. ?zurdo=1 y ?botones=1 sirven mientras tanto y en las pruebas
 const Q = new URLSearchParams(location.search), siAjuste = (/** @type {string} */ clave) => { if (Q.has(clave)) return Q.get(clave) !== "0"; try { return leer(clave) === true; } catch { return false; } };
 export const zurdo = () => siAjuste("zurdo"), conBotones = () => siAjuste("botones");
@@ -34,7 +34,9 @@ const ERRORES = /** @type {[RegExp, string][]} */ ([
 const CSS = `
 #ojos { position: fixed; inset: 0; z-index: 12; pointer-events: none; color: #0f1520; font-family: Inter, system-ui, sans-serif; }
 #ojos[hidden], #ojos [hidden] { display: none !important; }
-#ojos-paso { position: absolute; left: 72px; right: 72px; top: calc(env(safe-area-inset-top) + 16px); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 700 20px/1.25 Inter, system-ui, sans-serif; text-align: left; text-wrap: balance; pointer-events: auto; cursor: pointer; text-shadow: 0 0 3px #f4f8ff, 0 0 10px #f4f8ff, 0 0 18px #f4f8ff; }
+#ojos-paso { position: absolute; left: 76px; right: 72px; top: calc(env(safe-area-inset-top) + 16px); margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 700 20px/1.25 Inter, system-ui, sans-serif; text-align: left; text-wrap: balance; width: fit-content; max-width: calc(100% - 144px); pointer-events: auto; cursor: pointer; text-shadow: 0 0 3px #f4f8ff, 0 0 10px #f4f8ff, 0 0 18px #f4f8ff; }
+#ojos-paso::before { content: ""; position: absolute; inset: -7px -8px; z-index: -1; border-radius: 14px; background: rgb(244 248 255 / .86); }
+html.con-ojos.en-ocular #ojos-paso::before { background: rgb(12 20 38 / .72); }
 #ojos-paso[data-que="error"] { color: #9c1c1c; } #ojos-paso[data-que="logro"] { color: #0c5c3a; }
 #ojos-paso:focus-visible, #ojos button:focus-visible { outline: 3px solid #1f4fd8; outline-offset: 3px; border-radius: 8px; }
 #ojos-salir { position: absolute; left: 12px; top: calc(env(safe-area-inset-top) + 12px); width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: #f4f8ff; box-shadow: inset 0 0 0 1.5px #b9c8e2, 0 4px 14px rgb(20 40 90 / .18); color: #0f1520; display: grid; place-items: center; pointer-events: auto; cursor: pointer; }
@@ -62,7 +64,7 @@ html.con-ojos.en-ocular #ojos-paso[data-que="logro"] { color: #9ff0c6; } html.co
 html.con-ojos .sonido-btn { z-index: 13 !important; top: calc(env(safe-area-inset-top) + 12px) !important; right: 12px !important; left: auto !important; bottom: auto !important; }
 @media (min-width: 900px) and (orientation: landscape) {
   #ojos-salir { left: 24px; top: 24px; } #ojos-paso { left: 24px; right: auto; top: 92px; width: 300px; font-size: 28px; } #ojos-decide { left: 24px; right: auto; bottom: 32px; width: 300px; flex-direction: column; } #ojos-decide button { flex: none; min-height: 60px; font-size: 20px; }
-  .ojos-rotulo { bottom: 40px; font-size: 20px; } .ojos-rotulo[data-lado="izq"] { left: 372px; } .ojos-rotulo[data-lado="der"] { right: 48px; }
+  .ojos-rotulo { bottom: 40px; font-size: 20px; } .ojos-rotulo[data-lado="izq"] { left: auto; right: calc((100vw - 348px) / 2 + 36vh); } .ojos-rotulo[data-lado="der"] { right: auto; left: calc(348px + (100vw - 348px) / 2 + 36vh); }
 }
 @media (prefers-reduced-motion: reduce) { #ojos-decide button, #ojos-aro { transition: none; } }
 `;
@@ -168,18 +170,19 @@ export function crearPractica(X) {
   const nodo = (/** @type {any} */ n, /** @type {number[]} */ p) => n.localToWorld(new THREE.Vector3(...p));
   const vidrio = () => { const p = laminillaEn(); return { id: "vidrio", x: p.x, y: p.y + 0.001, z: p.z, radio: 0.016, plano: true }; };
   const hueco = () => { const p = laminillaEn(); return { id: "hueco", x: 0, y: p.y + 0.012, z: 0, radio: 0.014 }; };
+  const CANTO = -0.8;      // rad: la muñeca de canto. Así se ven el índice y el pulgar; de frente, el dorso los escondía y tapaba lo que se lleva (probado lado a lado, 27 dic)
   const DE = /** @type {Record<string, () => any>} */ ({
     macro: () => ({ oficio: "grande", postura: "girar", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.03, -0.004, 0.012]), cara: [zurdo() ? 1 : -1, 0, 0], eje: [1, 0, 0], gira: tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
     micro: () => ({ oficio: "chico", postura: "girar", punto: X.punto("micro_tornillo_micro", [(zurdo() ? -1 : 1) * 0.047, 0, 0]), cara: [zurdo() ? -1 : 1, 0, 0], eje: [1, 0, 0], gira: tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
-    revolver: () => { const a = tuerce("revolver"), r = 0.031, z = zurdo() ? -1 : 1, b = 0.9 - a; const o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", postura: "girar", punto: partes.micro_revolver.parent.localToWorld(new THREE.Vector3(z * Math.sin(b) * r, 0.003, Math.cos(b) * r).applyQuaternion(partes.revolver0).add(partes.micro_revolver.position)), queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
-    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", postura: "punta", punto: p.add(w.set(0.006, 0.002, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
+    revolver: () => { const a = tuerce("revolver"), r = 0.045, z = zurdo() ? -1 : 1, b = Math.PI / 2 - a * z; const o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", postura: "girar", punto: partes.micro_revolver.parent.localToWorld(new THREE.Vector3(z * Math.sin(b) * r, 0.003, Math.cos(b) * r).applyQuaternion(partes.revolver0).add(partes.micro_revolver.position)), desde: [z, -0.4, 0.4], ladea: CANTO, queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
+    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", postura: "punta", ladea: CANTO, punto: p.add(w.set(0.006, 0.002, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     intensidad: () => ({ oficio: "luz", postura: "girar", punto: partes.micro_perilla_luz.getWorldPosition(new THREE.Vector3()).add(w.set(0.012, 0, 0)), cara: [1, 0, 0], eje: [1, 0, 0], gira: tuerce("intensidad"), queda_s: 0.4 }),
     diafragma: () => { const p = nodo(partes.micro_diafragma_palanca, [0.02, 0, 0.032]); return { oficio: "diafragma", postura: "recorrer", punto: p, queda_s: 0.2, ve: [{ id: "palanca", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
-    pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
+    pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", ladea: CANTO, punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     carroX: () => perilla("micro_carro_perilla_x"), carroY: () => perilla("micro_carro_perilla_y"),
-    laminilla: () => ({ oficio: "lleva", postura: "pellizcar", punto: nodo(partes.micro_laminilla, [(zurdo() ? -1 : 1) * 0.031, 0.0007, 0.002]), queda_s: 0.15, ve: [vidrio()] }),
+    laminilla: () => ({ oficio: "lleva", postura: "pellizcar", ladea: CANTO, punto: nodo(partes.micro_laminilla, [(zurdo() ? -1 : 1) * 0.031, 0.0007, 0.002]), queda_s: 0.15, ve: [vidrio()] }),
     gotero: () => { const n = partes.micro_aceite_gotero, p = nodo(n, [0, 0.012, 0]), a = nodo(n, [0, -0.05, 0]), e = v.set(0, 1, 0).applyQuaternion(n.getWorldQuaternion(q)).toArray(); return { oficio: "lleva", postura: "cerillo", punto: p, palo: e, queda_s: 0.15, ve: [{ id: "punta", x: a.x, y: a.y, z: a.z, radio: 0.01 }, vidrio()] }; },
-    papel: () => ({ oficio: "lleva", postura: "pellizcar", punto: nodo(escena.getObjectByName("hoja_papel"), [0.018, 0.003, 0.016]), queda_s: 0.15, ve: [{ id: "lente", x: 0, y: 0.3258, z: 0.1022, radio: 0.012 }] }),
+    papel: () => ({ oficio: "lleva", postura: "pellizcar", ladea: CANTO, punto: nodo(escena.getObjectByName("hoja_papel"), [0.018, 0.003, 0.016]), queda_s: 0.15, ve: [{ id: "lente", x: 0, y: 0.3258, z: 0.1022, radio: 0.012 }] }),
   });
   function perilla(/** @type {string} */ n) { return { oficio: "carro", postura: "girar", punto: partes[n].getWorldPosition(new THREE.Vector3()).add(w.set(0, -0.006, 0)), cara: [0, -1, 0], eje: [0, 1, 0], gira: 0, queda_s: 0.25 }; }
   DE.huella = DE.laminilla; DE.aceite = DE.gotero;
@@ -199,7 +202,7 @@ export function crearPractica(X) {
     if (!que && p?.pista && P.demo) que = ensayo(t);
     if (!visible) { D.esconder(); marcar(P.activa && E.modo !== "viaje" ? X.controlEnGesto() || X.lleva() || (P.demo ? que : null) : null); return D.paso(dt); }
     aro.removeAttribute("data-ver"); D.cargar();
-    for (const c of [que, otra]) if (c && DE[c]) { const d = DE[c](); if (P.demo && c === que && !X.controlEnGesto() && !X.lleva()) Object.assign(d, demoDe(c, t, d)); d.ve = d.ve.map((/** @type {any} */ x) => ({ ...x, fuera: true })); D.poner(d.oficio, d); }      // solo se aclara lo que estorba, nunca la mano entera
+    for (const c of [que, otra]) if (c && DE[c]) { const d = Object.assign(DE[c](), R.prueba?.[c]); if (P.demo && c === que && !X.controlEnGesto() && !X.lleva()) Object.assign(d, demoDe(c, t, d)); d.ve = d.ve.map((/** @type {any} */ x) => ({ ...x, fuera: true })); D.poner(d.oficio, d); }      // solo se aclara lo que estorba, nunca la mano entera
     return D.paso(dt);
   }
   // la pista: a los 8 s la mano hace el gesto una vez, sin mover nada
@@ -224,7 +227,8 @@ export function crearPractica(X) {
     return manos(t, dt / 1000);
   }
   addEventListener("resize", () => { if (P.activa) medir(); });
-  return { O, D, P, PASOS, entrar, salir, cuadro, aviso, asomarse, columna, irAPaso, lente, medir: () => ({ ...CI }), ALZA_PX, mitades: () => P.activa && !!pasoDe().mitades, paso: () => pasoDe().id,
+  /** @type {any} */ const R = { prueba: null, O, D, P, PASOS, entrar, salir, cuadro, aviso, asomarse, columna, irAPaso, lente, medir: () => ({ ...CI }), ALZA_PX, mitades: () => P.activa && !!pasoDe().mitades, paso: () => pasoDe().id,
     /** qué tornillo mueve un dedo en ese punto: su mitad de la pantalla */
     tornilloEn: (/** @type {number} */ x) => { const c = columna(), izq = x < c + (innerWidth - c) / 2; return izq !== zurdo() ? "macro" : "micro"; } };
+  return R;
 }

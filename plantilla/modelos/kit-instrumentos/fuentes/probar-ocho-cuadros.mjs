@@ -70,7 +70,8 @@ try {
   avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); await A.w(500); await foto("6-lista");
 
   // 7 · asomarse
-  await pulsa("Mirar por el ocular"); await A.w(260); await foto("7-asomas"); await A.w(330); await foto("7-crece"); avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
+  if (process.env.FOTO7) { await A.evalua("__demo.ojos().O.ir('asomas', { dur: 0 })"); await A.evalua("(() => { const o = document.getElementById('ojos-orilla'), l = __demo.ojos().lente(); o.style.setProperty('--ox', l.x + 'px'); o.style.setProperty('--oy', l.y + 'px'); o.style.opacity = '.85'; document.getElementById('ojos-paso').style.visibility = document.getElementById('ojos-decide').style.visibility = 'hidden'; })()"); await A.w(300); await foto("7-asomas"); await A.evalua("document.getElementById('ojos-paso').style.visibility = document.getElementById('ojos-decide').style.visibility = ''"); }      // detenido a la mitad, solo para la foto
+  await pulsa("Mirar por el ocular"); await A.w(330); await foto("7-crece"); avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
   // 8 · enfocar
   ok(await frase() === "Gira el tornillo chico", "cuadro 8", await frase()); ok((await manos()).length === (MODO === "sin" ? 0 : 2), "las dos manos en los tornillos", await manos()); await foto("8-borroso");
   ok(await boton() === (MODO === "botones" ? "Bajar|Subir" : ""), "todavía no se puede guardar", await boton());

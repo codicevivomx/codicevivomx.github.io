@@ -4,6 +4,14 @@
 - Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
 - **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
   enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
+## Ojos y manos (27 dic) · rama `motores/ojos-y-manos`, carpeta `biblioteca-a-ojos`
+- Encargo de Gato: mirar desde los ojos del personaje y usar sus manos; empieza por el microscopio. Reglas: `amoxtli-reunion/ojos-y-manos/LEEME.md`.
+- Hecho: los ocho cuadros se juegan de principio a fin con mano, sin mano, con botones, zurdo y menos movimiento, a 360, 433 y 1920. **Sin aprobar por Gato.**
+- En `?captura=` los ocho cuadros salen solo con `&ojos=1`; así las suites de antes siguen revisando la interfaz de antes. `?ojos=0` los apaga.
+- Falta de F: `zurdo` y `botones` en Ajustes, y el diseño de la salida (hoy, una flecha provisional). Falta de C: un solo índice para el interruptor.
+- Al llegar ya no salen la bienvenida ni la tarjeta del misterio: decide Gato.
+- `probar-maitl-intencion.mjs` ya no se corta en el mechero. Quedan 4 MAL: el dedo no mueve la llave ni el alambre (valor 0). Sin saber si es regla de la pieza o falla: lo ve quien lleve el mechero.
+- `probar-maitl-mesas.mjs` (agarres a 360): pasó completa dos veces; las 4 fallas de antes no se repitieron y no se sabe la causa.
 ## Encargo vigente (26 dic)
 - Orden de Gato: 1) blanco frío al día con ronda-4; 2) Yollotl, etapa 1 (tope 17 ene); 3) sonidos calculados (4 al 10 ene).
 - Las pruebas de Chrome que no midan velocidad se le piden al coordinador.

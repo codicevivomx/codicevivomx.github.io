@@ -148,7 +148,7 @@ const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
   pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null };
 // con los ocho cuadros llega con el 10×, la luz apagada y la laminilla en su caja (el reto empieza como siempre: 4× y puesta)
-const LLEGA = CON_OJOS ? { rev: 1, revVis: 1, laminilla: false, lam: 1 } : {};
+const LLEGA = CON_OJOS ? { rev: 1, revVis: 1, laminilla: false, lam: 1, intensidad: 0.6 } : {};
 // pinza: 0 cerrada … 1 abierta (en su tope); lam: 0 en la platina … 1 afuera
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 // La mano → el mundo, en un solo lugar: la página guarda metros desde el foco; Ollin, micrómetros desde abajo.
@@ -404,7 +404,9 @@ function viajar(pose, dur, alTerminar) {
 // ---------------------------------------------------------------- modelo
 const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
-const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+// de frente, el resplandor se cortaba en línea recta contra la base: mirando desde los ojos va acostado sobre ella
+const COMO_BRILLA = { map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+const brillo = CON_OJOS ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(COMO_BRILLA)) : new THREE.Sprite(new THREE.SpriteMaterial(COMO_BRILLA));
 brillo.scale.set(0.07, 0.07, 1);
 
 const ALIAS = { micro_pinon: "micro_cremallera",     // el piñón comparte ficha con la cremallera
@@ -441,6 +443,7 @@ function prepararEsqueleto() {
   for (const n of GUARDADOS) if (TLA.nodos[n]) TLA.nodos[n].visible = false;
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
+  if (CON_OJOS) { escena.updateMatrixWorld(true); const q = partes.micro_luz_led.getWorldPosition(new THREE.Vector3()); q.y = 0.0328; brillo.position.copy(partes.micro_luz_led.worldToLocal(q)); }
 }
 const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const bajo = (o, nombre) => { for (; o; o = o.parent) if (o.name === nombre) return true; return false; };
@@ -930,7 +933,8 @@ function estadoOptico() {
   // 100× sin aceite: borroso y oscuro, no enfoca. Con la gota enfoca como los demás. La gota bajo un objetivo «seco»
   // de 40× (que casi toca la laminilla) lo mancha: borroso mientras siga ahí.
   const seco = o.aceite && !E.aceite, manchado = E.aceite && E.laminilla && o.aum === 40;
-  const blur = Math.min(d / o.tol * dof, 30) + (seco ? 5 : manchado ? 6 : 0);
+  // en la práctica el desenfoque del 4× se dibuja más fuerte: se tiene que notar para que el tornillo chico sirva de algo
+  const blur = Math.min(d / (enPractica() ? o.tol * 0.4 : o.tol) * dof, 30) + (seco ? 5 : manchado ? 6 : 0);
   return { o, desalineado, foco, d, b: seco ? b * 0.6 : b, c, blur, dof, seco, manchado };
 }
 

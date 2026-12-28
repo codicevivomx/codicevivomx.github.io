@@ -37,11 +37,13 @@ const evalua = (e) => A.evalua(e.replaceAll("__demo.", `${P.api}.`)), j = async 
 const maitl = () => j("__demo.maitl()");
 // suelto y en reposo: se espera a que el control deje de moverse, no un tiempo fijo (en GitHub la página da pocos cuadros por segundo)
 const reposo = async (id) => { let a = NaN; for (let i = 0; i < 60; i++) { const e = (await maitl()).estados[id]; if (!e.rapidez && Math.abs(e.cede) < 1e-6 && e.valor === a) break; a = e.valor; await A.w(120); } };
-const quieto = async () => { for (let i = 0; i < 80 && (await A.evalua("__demo.viajando()")); i++) await A.w(50); await A.w(250); };
+const quieto = async () => { for (let i = 0; i < 80 && (await evalua("__demo.viajando()")); i++) await A.w(50); await A.w(250); };
 try {
   await A.abrir(P.url, { ancho: 360, alto: 640, movil: true, listo: P.listo });
   if (P.antes) await evalua(P.antes);
   await A.w(800);
+  // la tarjeta del misterio tapa la mesa (27 dic: por eso la llave del mechero «no llegaba a su tope»): se sigue por su cuenta, como un alumno
+  await A.evalua("[...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === 'Por mi cuenta')?.click(); 0"); await A.w(300);
   if (process.env.FRENO) await A.cdp("Emulation.setCPUThrottlingRate", { rate: +process.env.FRENO });      // como una máquina lenta
   const declarados = (await maitl()).declarados;
   ok(Object.keys(declarados).length === T.controles.length, `la página leyó los ${T.controles.length} controles de tacto.json`);
@@ -51,7 +53,7 @@ try {
     const p = await j(`__demo.pantallaControl(${JSON.stringify(id)})`); if (!p) return "sin zona de toque";
     // el centro de la zona puede quedar tapado por la perilla de enfrente (macro y micro, y las dos del carro, son
     // coaxiales): se busca alrededor el punto más cercano donde el dedo sí toma este control
-    const q = await j(`(() => { for (let r = 0; r <= 48; r += 6) for (let k = 0; k < (r ? 12 : 1); k++) { const x = ${p.x} + r * Math.cos(k * Math.PI / 6), y = ${p.y} + r * Math.sin(k * Math.PI / 6); if (__demo.controlEn(x, y) === ${JSON.stringify(id)}) return { x, y }; } return { en: __demo.controlEn(${p.x}, ${p.y}) }; })()`);
+    const q = await j(`(() => { for (let r = 0; r <= 48; r += 6) for (let k = 0; k < (r ? 12 : 1); k++) { const x = ${p.x} + r * Math.cos(k * Math.PI / 6), y = ${p.y} + r * Math.sin(k * Math.PI / 6); if (__demo.controlEn(x, y) === ${JSON.stringify(id)} && document.elementFromPoint(x, y)?.tagName === "CANVAS") return { x, y }; } const e = document.elementFromPoint(${p.x}, ${p.y}); return { en: e && e.tagName !== "CANVAS" ? "" + (e.id || e.textContent.trim().slice(0, 30)) : __demo.controlEn(${p.x}, ${p.y}) }; })()`);
     if (q.en !== undefined) return `bajo el dedo está «${q.en}» y a 48 px a la redonda no se alcanza`;
     p.x = q.x; p.y = q.y;
     if (p.x < 8 || p.x > 352 || p.y < 8 || p.y > 632) return `queda fuera de la pantalla (${Math.round(p.x)}, ${Math.round(p.y)})`;
@@ -72,8 +74,8 @@ try {
     const topes = c.topes ?? "duros";
     if (topes !== "sin") {
       for (const [lado, nombre] of [[1, "máximo"], [-1, "mínimo"]]) {
-        let falla = "", llego = false, n = 0;
-        for (; n < 40 && !llego && !falla; n++) { falla = await jalar(c.id, lado); llego = (await maitl()).estados[c.id].tope === lado; }
+        let falla = "", llego = false, n = 0, quietas = 0, ahi = NaN;
+        for (; n < 40 && !llego && !falla; n++) { falla = await jalar(c.id, lado); const e = (await maitl()).estados[c.id]; llego = e.tope === lado; quietas = e.valor === ahi ? quietas + 1 : 0; ahi = e.valor; if (!llego && !falla && quietas >= 3) falla = `el dedo no lo mueve (se queda en ${e.valor})`; }
         ok(llego, `llega a su tope ${nombre} solo con el dedo${llego ? ` (${n} arrastres)` : falla ? ": " + falla : `: no llegó en ${n} arrastres`}`);
         if (!llego) continue;
         const antes = (await maitl()).avisos.filter((a) => a[0] === "tope" && a[1] === c.id && a[2] === lado).length;

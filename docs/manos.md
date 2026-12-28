@@ -71,3 +71,26 @@ const seguir = seguirMaitl(MANO, M, camara, { desvios });      // M: crearMano d
 ```
 
 La mano aparece al tomar algo, con la postura que dice el agarre, y se va al soltarlo.
+
+## Mirar desde los ojos, con las dos manos (27 dic 2026)
+
+Primera pieza que lo usa: el microscopio (`microscopio-demo/ojos.js`, ocho cuadros). Lo que sirve a cualquier pieza está en el kit.
+
+```js
+const O = crearOjos({ camara, controles, lienzo, cuadros, dePie: "llegas", ocupado, reducido, cerca });   // kit/camara.js
+O.ir("luz");                     // la cabeza va en 0.5 s. Con el dedo abajo en un objeto, espera
+O.paso(t); O.dibujado();         // cada cuadro, antes y después de dibujar
+O.llevar(t, { id, x, z } || null, dedoAbajo);    O.enCerca();      // "platina": ya se ve de cerca y «Soltar» va en azul
+
+const D = crearDosManos({ escena, lienzo, camara: () => camara, cargador, crearManos, zurdo });           // kit/pieza/mano-personaje.js
+D.cargar();
+D.poner("grande", { postura: "girar", punto, cara: [-1, 0, 0], eje: [1, 0, 0], gira, ve: [{ id, x, y, z, radio, fuera: true }] });
+D.paso(dt);
+```
+
+- `cerca: { laminilla: [{ id: "platina", punto, direccion, distancia }] }` es todo lo que declara la pieza para «de cerca».
+- El oficio «grande» va con la izquierda y lo demás con la derecha; «Soy zurdo» las cambia.
+- `ladea: -0.8` pone la muñeca de canto: se ven el índice y el pulgar. De frente, el dorso tapa lo que se lleva.
+- `ve` con `fuera: true` aclara solo esa zona. Sin él, si todo lo declarado queda tapado, se aclara la mano completa.
+- Prueba en node: `probar-ojos.mjs`. En Chrome, con el dedo y de principio a fin: `probar-ocho-cuadros.mjs`.
+- **Depende de F:** las claves `zurdo` y `botones` en Ajustes. Mientras, `?zurdo=1` y `?botones=1`. **Depende de C:** la postura de un solo índice para el interruptor.

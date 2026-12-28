@@ -75,6 +75,7 @@ export const LARGO_M = 0.176;
 const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
 // Valores de Diseño, por confirmar en movimiento: el azul se pinta en tres tonos (sombra, medio y luz), sin rayas de escáner
 const AZUL_DE = /** @type {Record<string, string>} */ ({ mano: "#3f9df5", unas: "#a9d6ff", puno: "#2f86df", manga_ropa: "#3c97ee", manga_bata: "#7cbcfa", boton: "#cfe6ff" });
+const LUZ = new THREE.Vector3(-0.78, 0.5, 0.12).normalize();      // en la pantalla: de la izquierda y un poco de arriba
 const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, CONTORNO = "#0a3f88";
 
 /** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean }} o */
@@ -86,6 +87,7 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     // personaje.js vuelve a poner el color de piel en todas cada vez que viste una malla: el azul se pone otra vez en todas
     const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); pintadas.push([n, mat]); for (const [k, x] of pintadas) if (AZUL_DE[k]) x.uniforms.uBase.value.set(AZUL_DE[k]); return mat; };
     const MANO = crearManos({ escena, renderer: { domElement: lienzo }, cargador, calidad, modelo: "personaje", lado, escala, particulas: 1, vestir }), U = P.YO.uniformes;
+    U.uSol = { value: LUZ };      // su propia luz, de lado: con la de la mesa, que cae de arriba, el dorso salía de un solo tono y no se distinguían los dedos
     for (const [k, x] of Object.entries(PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
     return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };
   };
