@@ -92,3 +92,12 @@
 - **La luz se ve prendida:** `microscopio-demo/rayo.js` dibuja el foco, el orificio y el rayo, en los tres niveles y solo con los ojos. Es un dibujo: en aire limpio un rayo no se ve de lado. Falta decírselo al alumno.
 - **Ponte a prueba:** cinco preguntas de tres respuestas; la correcta va primero en `PREGUNTAS` y `barajar` revuelve el orden cada vez. Las explicaciones no cambiaron: todavía dicen «macro» y «micro», y las respuestas dicen «grande» y «chico».
 - **Interfaz de F:** no colocada, por indicación de Gato.
+
+### Ojos y manos · segunda vuelta (27 dic, noche)
+- **Platina que se iba al tope:** el «imán» cerca del foco brincaba 1.2 mm al entrar y al salir, y un arrastre largo lo atravesaba. Ahora el tornillo grande hace alto una vez por gesto donde sigue el chico (`altoCerca`, en `demo.js`), subiendo o bajando. La prueba hace un arrastre de media pantalla, se pasa a propósito y baja.
+- **Mano en ligera:** las zonas estaban apagadas en ligera y se aclaraba la mano entera. Ya van en los tres niveles.
+- **La derecha fija:** `lado: "der"` en `crearDosManos.poner`; la laminilla y el interruptor no cambian con «Soy zurdo».
+- **Posturas de C:** no unidas; esperan su aviso.
+- **Causa del salto que vio Coordinación:** era de la prueba. Tomaba la foto con el dedo abajo; con la página lenta, Chrome entregaba ese movimiento con las coordenadas entre 2 (el dpr emulado): 293 px de golpe. Ahora espera dos cuadros antes de cada foto. Cualquier suite que tome fotos con el dedo abajo y dpr 2 puede sufrirlo.
+- **Costo de las zonas en ligera:** sin tarjeta, 57 y 53 ms por cuadro antes, 62 y 53 ahora; no se distingue del ruido.
+- **Pendiente, encargo de Gato:** cuando C avise, unir `piezas/posturas-mano` y usar sus posturas con `giroEn`. Cuando F avise que terminó su segunda parte, unir `interfaz/ojos-y-manos` y colocar sus piezas en el microscopio; si choca `probeta/armado/probeta.js`, se vuelve a armar, no se arregla a mano.

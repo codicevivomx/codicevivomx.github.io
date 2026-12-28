@@ -238,7 +238,8 @@ const vibraControl = limitarVibracion(vibrar);         // catálogo de Maitl: to
 const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[c.id]), {
   alCambiar(c, v) {
     if (poniendoAlDia) return;                           // la página ya tiene ese valor: solo se lo está diciendo al control
-    if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()] * (enPractica() ? 2 : 1), y = enPractica() ? CERCA_DEL_FOCO : 0; moverPlatina(z && Math.abs(v + E.micro - y) < z ? y - E.micro : v); }   // en la práctica el grande lo deja cerca: el chico termina
+    if (c === "macro" && enPractica()) { E.macroCrudo = altoCerca(v); moverPlatina(E.macroCrudo); }      // el grande lo deja cerca: el chico termina
+    else if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()]; moverPlatina(z && Math.abs(v + E.micro) < z ? -E.micro : v); }
     else if (c === "micro") moverMicro(v);
     else if (c === "revolver") { E.rev = v; E.revVis = v; E.revVel = 0; }
     else if (c === "carroX" || c === "carroY") { E[c] = v; limitarCarro(); }
@@ -260,7 +261,16 @@ function alDia(c) {
   const v = VALOR_DE[c](); if (v !== CT.valor(c)) CT.poner(c, v, { motivo: "reinicio" });
   poniendoAlDia = false;
 }
-const tomarControl = (c) => { if (VALOR_DE[c]) { alDia(c); CT.tomar(c); } };
+// En los ocho cuadros el tornillo grande hace alto justo donde sigue el chico, una vez por gesto y venga de arriba o de abajo:
+// aunque el dedo siga de largo, la platina no llega al tope. Para pasarse hay que soltar y volver a girar.
+let altoHacia = 0;                                     // hacia dónde iba cuando hizo alto; 0: no ha hecho
+function altoCerca(v) {
+  const y = CERCA_DEL_FOCO - E.micro, de = E.platina; if (OBJ[objActual()].toca) return v;
+  if (altoHacia) { if ((v - y) * altoHacia >= 0) return y; altoHacia = 0; return v; }      // de regreso sí se mueve
+  if (Math.abs(de - y) > 1e-7 && (de - y) * (v - y) <= 0) { altoHacia = Math.sign(v - de); vibraControl(VIBRA.muesca); return y; }
+  return v;
+}
+const tomarControl = (c) => { if (VALOR_DE[c]) { if (c === "macro") altoHacia = 0; alDia(c); CT.tomar(c); } };
 const soltarControl = (c) => { if (VALOR_DE[c]) CT.soltar(c); };
 
 function arrastrarControl(c, dx, dy) {   // dx, dy: px desde el último movimiento

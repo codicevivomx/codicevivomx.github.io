@@ -70,6 +70,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 //                    D.paso(dt) → true si hay que dibujar
 //   Los oficios («grande», «chico» y lo demás) no saben de izquierda o derecha: la izquierda hace lo «grande» y la derecha todo lo demás; «Soy zurdo» las cambia.
 //   punto: lo que tocan las yemas (mundo) · eje + cara: una perilla (la palma mira a su cara; `gira`, en rad, la tuerce con ella) · palo: algo delgado (el cerillo)
+//   lado: "izq" o "der" si eso siempre va con esa mano, también para zurdos
 //   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
 export const LARGO_M = 0.176;
 const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
@@ -109,7 +110,7 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
   return {
     H, deOficio, cargar: () => (cargando ||= Promise.all(todas.map((h) => h.MANO.cargar()))), get lista() { return todas.every((h) => h.MANO.lista); },
     /** @param {string} oficio @param {any} d */
-    poner(oficio, d) { const h = deOficio(oficio); h.pide = { ...d, oficio }; h.resta = d.queda_s ?? 0.3; },
+    poner(oficio, d) { const h = d.lado ? H[/** @type {"izq" | "der"} */ (d.lado)] : deOficio(oficio); h.pide = { ...d, oficio }; h.resta = d.queda_s ?? 0.3; },
     quitarTodas() { for (const h of todas) { h.pide = null; h.resta = 0; } },
     /** ya sin espera ni camino (al cambiar de pantalla) */
     esconder() { for (const h of todas) { h.pide = h.D = null; h.k = 0; h.resta = 0; h.MANO.raiz.visible = false; if (h.MANO.visible) h.MANO.soltar(); } },

@@ -21,7 +21,8 @@ export const CUADROS = {
 };
 const PISTA_MS = 8000, ERROR_MS = 4000, LOGRO_MS = 1500, MANO_TRAS_MS = 200, ALZA_PX = 72;
 // el tornillo grande deja la platina aquí (metros del foco): cerca, pero todavía borroso, para que el chico tenga algo que hacer
-export const CERCA_DEL_FOCO = -0.0006; const VALE = 0.00066, MICRO_LLEGA = -0.0003, NITIDO = 0.25;
+export const CERCA_DEL_FOCO = -0.0006; // queda lista solo en ese alto: más abajo, el chico no alcanza a enfocar; más arriba, ya no tendría qué hacer
+const ABAJO = -0.00005, ARRIBA = 0.0003, MICRO_LLEGA = -0.0003, NITIDO = 0.25;
 // Ajustes de F que todavía no existen: si la clave no está, se queda como de fábrica. ?zurdo=1 y ?botones=1 sirven mientras tanto y en las pruebas
 const Q = new URLSearchParams(location.search), siAjuste = (/** @type {string} */ clave) => { if (Q.has(clave)) return Q.get(clave) !== "0"; try { return leer(clave) === true; } catch { return false; } };
 export const zurdo = () => siAjuste("zurdo"), conBotones = () => siAjuste("botones");
@@ -88,7 +89,7 @@ export function crearPractica(X) {
       gotero: [{ id: "gota", punto: () => laminillaEn().add(w.set(0, 0.02, 0)), direccion: [0.2, 0.5, 1], distancia: 0.21, hecho: () => E.aceite }],
       papel: [{ id: "ocular", punto: () => partes.micro_ocular.getWorldPosition(new THREE.Vector3()).add(w.set(0, 0.02, 0)), lugar: () => [0, 0.3258, 0.1022], direccion: [0.75, 0.35, 0.8], distancia: 0.24, hecho: () => !E.mancha && !E.polvo }],
     } });
-  const D = crearDosManos({ escena, lienzo, camara: () => camara, cargador: X.cargador, crearManos, calidad: X.calidad(), zonas: X.calidad() !== "ligera", zurdo, reducido: movimientoReducido });
+  const D = crearDosManos({ escena, lienzo, camara: () => camara, cargador: X.cargador, crearManos, calidad: X.calidad(), zurdo, reducido: movimientoReducido });
 
   // ---- los pasos. «largo»: la explicación, de 25 palabras o menos, solo al tocar la frase
   const sube = (/** @type {string} */ c, /** @type {number} */ px) => () => { X.arrastrar(c, 0, -px); };
@@ -99,12 +100,12 @@ export function crearPractica(X) {
     { id: "laminilla", cuadro: "laminilla", texto: () => (O.enCerca() === "platina" || X.asentando() || E.laminilla ? "Justo en la luz" : "Lleva la laminilla a la platina"), largo: "La laminilla es el vidrio donde va la muestra. Tiene que quedar sobre el hueco por donde pasa la luz.", hecho: () => E.laminilla && !X.asentando(), espera: LOGRO_MS - 100,
       decide: () => (X.lleva() ? [["Soltar", () => X.soltar(), O.enCerca() === "platina" ? "" : "vidrio"]] : []), botones: () => (X.lleva() || E.laminilla || X.asentando() ? [] : [["Tomar la laminilla", () => X.llevarSola()]]), pista: "laminilla" },
     { id: "objetivo", cuadro: "objetivo", texto: "Gira hasta el objetivo de 4×", largo: "Se empieza con el de menor aumento: enseña más muestra a la vez y así es fácil encontrarla.", hecho: () => X.objetivo() === 0 && !X.girando(), espera: 600, botones: () => [["Girar", () => X.siguienteObjetivo()]], pista: "revolver" },
-    { id: "platina", cuadro: "platina", mitades: true, texto: () => (foco() > VALE ? "Baja un poco la platina" : "Sube la platina sin tocar el vidrio"), largo: "Se mira de lado para ver cuánto falta. Si el objetivo toca la laminilla, el vidrio se puede romper.",
+    { id: "platina", cuadro: "platina", mitades: true, texto: () => (foco() - CERCA_DEL_FOCO > ARRIBA ? "Baja un poco la platina" : "Sube la platina sin tocar el vidrio"), largo: "Se mira de lado para ver cuánto falta. Si el objetivo toca la laminilla, el vidrio se puede romper.",
       decide: () => (listaPlatina() ? [["Mirar por el ocular", () => { X.abrirOcular(); }]] : []), botones: () => (listaPlatina() ? [] : [["Bajar", sube("macro", -20)], ["Subir", sube("macro", 20)]]), pista: "macro" },
     { id: "enfocar", cuadro: "enfocas", mitades: true, texto: () => (P.guardada ? "Guardado en tu cuaderno" : nitida() ? "¡Ya se ven las células!" : "Gira el tornillo chico"), que: () => (P.guardada || nitida() ? "logro" : ""), largo: () => (nitida() ? "Cada cuadro alargado es una célula. Su pared la hace firme y por eso se acomodan como ladrillos." : "El tornillo chico mueve la platina muy poquito. Gira despacio hasta que las orillas se vean bien marcadas."),
       decide: () => (P.guardada ? [["Dejar de mirar", () => { X.cerrarOcular().then(() => salir()); }]] : nitida() ? [["Guardar lo que veo", guardar]] : []), botones: () => (nitida() ? [] : [["Bajar", sube("micro", -18)], ["Subir", sube("micro", 18)]]), pista: "micro" },
   ]);
-  const foco = () => E.platina + E.micro, listaPlatina = () => X.objetivo() === 0 && Math.abs(foco()) <= VALE && !X.dedoEnObjeto();
+  const foco = () => E.platina + E.micro, listaPlatina = () => X.objetivo() === 0 && foco() - CERCA_DEL_FOCO >= ABAJO && foco() - CERCA_DEL_FOCO <= ARRIBA && !X.dedoEnObjeto();
   let yaNitida = false; const nitida = () => yaNitida;
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {
@@ -175,12 +176,13 @@ export function crearPractica(X) {
     macro: () => ({ oficio: "grande", postura: "girar", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.03, -0.004, 0.012]), cara: [zurdo() ? 1 : -1, 0, 0], eje: [1, 0, 0], gira: tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
     micro: () => ({ oficio: "chico", postura: "girar", punto: X.punto("micro_tornillo_micro", [(zurdo() ? -1 : 1) * 0.047, 0, 0]), cara: [zurdo() ? -1 : 1, 0, 0], eje: [1, 0, 0], gira: tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
     revolver: () => { const a = tuerce("revolver"), r = 0.045, z = zurdo() ? -1 : 1, b = Math.PI / 2 - a * z; const o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", postura: "girar", punto: partes.micro_revolver.parent.localToWorld(new THREE.Vector3(z * Math.sin(b) * r, 0.003, Math.cos(b) * r).applyQuaternion(partes.revolver0).add(partes.micro_revolver.position)), desde: [z, -0.4, 0.4], ladea: CANTO, queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
-    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", postura: "punta", ladea: CANTO, punto: p.add(w.set(0.006, 0.002, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
+    interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", lado: "der", postura: "punta", ladea: CANTO, punto: p.add(w.set(0.006, 0.002, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     intensidad: () => ({ oficio: "luz", postura: "girar", punto: partes.micro_perilla_luz.getWorldPosition(new THREE.Vector3()).add(w.set(0.012, 0, 0)), cara: [1, 0, 0], eje: [1, 0, 0], gira: tuerce("intensidad"), queda_s: 0.4 }),
     diafragma: () => { const p = nodo(partes.micro_diafragma_palanca, [0.02, 0, 0.032]); return { oficio: "diafragma", postura: "recorrer", punto: p, queda_s: 0.2, ve: [{ id: "palanca", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", ladea: CANTO, punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     carroX: () => perilla("micro_carro_perilla_x"), carroY: () => perilla("micro_carro_perilla_y"),
-    laminilla: () => ({ oficio: "lleva", postura: "pellizcar", ladea: CANTO, punto: nodo(partes.micro_laminilla, [(zurdo() ? -1 : 1) * 0.031, 0.0007, 0.002]), queda_s: 0.15, ve: [vidrio()] }),
+    // la laminilla y el interruptor, siempre con la derecha, también para zurdos (Gato, 27 dic)
+    laminilla: () => ({ oficio: "lleva", lado: "der", postura: "pellizcar", ladea: CANTO, punto: nodo(partes.micro_laminilla, [0.031, 0.0007, 0.002]), queda_s: 0.15, ve: [vidrio()] }),
     gotero: () => { const n = partes.micro_aceite_gotero, p = nodo(n, [0, 0.012, 0]), a = nodo(n, [0, -0.05, 0]), e = v.set(0, 1, 0).applyQuaternion(n.getWorldQuaternion(q)).toArray(); return { oficio: "lleva", postura: "cerillo", punto: p, palo: e, queda_s: 0.15, ve: [{ id: "punta", x: a.x, y: a.y, z: a.z, radio: 0.01 }, vidrio()] }; },
     papel: () => ({ oficio: "lleva", postura: "pellizcar", ladea: CANTO, punto: nodo(escena.getObjectByName("hoja_papel"), [0.018, 0.003, 0.016]), queda_s: 0.15, ve: [{ id: "lente", x: 0, y: 0.3258, z: 0.1022, radio: 0.012 }] }),
   });
