@@ -34,7 +34,7 @@ ok(estadoDe([{ regla: 3, estado: "bien" }, { regla: 3, estado: "sin" }], 3) === 
 
 // ---- en pantalla: una pieza de juguete. Buena, pasa las nueve; con una falla puesta, falla justo esa
 const C = { contrato: 1, controles: {
-  luz: { nombre: "Perilla", tipo: "perilla", nodo: "luz", tope: "Hasta ahí llega.", oficio: { hace: "Da más luz", mueve: "la luz", para: "ver claro", cuando: "al empezar" } }, vidrio: { nombre: "Vidrio", tipo: "se_lleva", nodo: "vidrio", oficio: { hace: "Trae la muestra", mueve: "la muestra", para: "verla", cuando: "después" } } },
+  luz: { nombre: "Perilla", tipo: "perilla", nodo: "luz", sale: [0, 0, 1], tope: "Hasta ahí llega.", oficio: { hace: "Da más luz", mueve: "la luz", para: "ver claro", cuando: "al empezar" } }, vidrio: { nombre: "Vidrio", tipo: "se_lleva", nodo: "vidrio", sale: [0, 1, 0], oficio: { hace: "Trae la muestra", mueve: "la muestra", para: "verla", cuando: "después" } } },
   dedo: { imagen: { mueve: ["vidrio"] }, en_la_mano: { vidrio: "Sigue en tu mano." } },
   pasos: [{ id: "luz", tipo: "accion", accion: "Sube la luz", donde: "La perilla de abajo.", para: "Para ver.", senala: "luz", usa: ["luz"], mira: ["luz"], boton: null }, { id: "vidrio", tipo: "accion", accion: "Trae el vidrio", donde: "Está a la derecha.", para: "Para ver.", senala: "vidrio", usa: ["vidrio"], mira: ["vidrio"], boton: null }, { id: "mira", tipo: "logro", accion: "Explora" }],
   encontrar: { a: { puntos: [1, 2, 3].map((k) => ({ id: `p${k}`, nombre: "Punto", pregunta: "¿Qué es?" })) } } };

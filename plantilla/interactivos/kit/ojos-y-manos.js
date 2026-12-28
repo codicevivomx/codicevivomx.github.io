@@ -323,10 +323,10 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   }
 
   /** Ponte a prueba, al contestar: tu respuesta y, si no era, también la buena; las dos arriba de Seguir. Sin «buena», acertó.
-   * @param {{ tuya: string, buena?: string, bien?: string, porque: string }} r @param {() => void} alSeguir */
-  function resultado({ tuya, buena, bien = "¡Bien!", porque }, alSeguir) {
-    if (buena) cabe(porque);
-    paso({ frase: buena ? "Todavía no" : bien, texto: porque, n: base.n, de: base.de });
+   * @param {{ tuya: string, buena?: string, bien?: string, aun?: string, porque: string }} r @param {() => void} alSeguir */
+  function resultado({ tuya, buena, bien = "¡Bien!", aun = "", porque }, alSeguir) {
+    if (buena && !aun) cabe(porque);                                             // «aun»: lo que se dice si no era. Una predicción no se reprueba: «Pasó otra cosa»
+    paso({ frase: buena ? aun || "Todavía no" : bien, texto: porque, n: base.n, de: base.de });
     const ficha = (/** @type {string} */ t, /** @type {boolean} */ si, /** @type {string} */ que) => `<p class="om-ficha" data-es="${si ? "si" : "no"}">${ic(si ? "bien" : "cerrar")}<span><span class="om-oculto">${que}: </span>${letra(t)}</span></p>`;
     decideCon("Seguir", alSeguir, {}, ficha(tuya, !buena, "Tu respuesta") + (buena ? ficha(buena, true, "La buena") : ""));
   }

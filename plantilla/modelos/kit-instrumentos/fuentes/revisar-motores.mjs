@@ -22,7 +22,7 @@ const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes
 const LAMINAS = ["prensa-hidraulica"];
 const PAGINA = /** @type {Record<string, string>} */ ({ "sub-celula-vegetal": "c" });
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
-const EVENTOS = lee(join(KIT, "sonidos", "eventos.js"));
+const EVENTOS = lee(join(KIT, "sonidos", "eventos.js")), datosSonido = (/** @type {string} */ id) => { try { return lee(join(KIT, "..", id, `${id}.json`)); } catch { return ""; } };      // las piezas de la fábrica traen los suyos en sus datos
 /** @type {string[]} */ const avisos = [];
 /** @type {Record<string, { fecha?: string, dijo?: string }>} */ let APROBADAS = {};
 try { APROBADAS = JSON.parse(lee(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "docs", "aprobadas-por-gato.json"))).piezas || {}; } catch { avisos.push("- docs/aprobadas-por-gato.json no se pudo leer: todas salen en «no»"); }
@@ -62,7 +62,7 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
     Ollin: [usaKit(/^ollin\//), /crearMundo\(/.test(P.codigo)],
     Tlahcuilo: [usaKit(/^tlahcuilo\.js$/) || usaKit(/^agua-recipiente\.js$/, /crearAguaRecipiente/), existsSync(join(dir, "niveles.json"))],
     Tlamatini: [usaKit(/^guiame\.js$/, /crearTlamatini/), /["']?tlamatini["']?\s*:/.test(P.datos + P.codigo)],
-    Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
+    Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && (EVENTOS.includes(`"${sonido}/`) || /"eventos"\s*:\s*\{\s*"/.test(datosSonido(sonido)))],
     Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],
   };
   let na = {}; try { na = JSON.parse(lee(join(pieza, "motores.json")) || "{}").no_aplica || {}; } catch { avisos.push(`- \`${relative(RAIZ, pieza)}\`: motores.json no se pudo leer`); }

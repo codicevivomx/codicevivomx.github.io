@@ -21,7 +21,7 @@ export const LECTURA = (/** @type {number} */ letra) => `(() => {
   const c2d = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const rgba = (c) => { c2d.clearRect(0, 0, 1, 1); c2d.fillStyle = c; c2d.fillRect(0, 0, 1, 1); return [...c2d.getImageData(0, 0, 1, 1).data]; };
   const luz = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-  const fondo = (e) => { const capas = []; for (; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); capas.push(c); if (c[3] === 255) break; } let b = [255, 255, 255]; for (const c of capas.reverse()) b = b.map((x, i) => x + (c[i] - x) * c[3] / 255); return b; };
+  const fondo = (e) => { const capas = []; for (; e; e = e.parentElement) { const azul = e.matches(".om-decide.principal") && e.firstElementChild, c = rgba(getComputedStyle(azul || e).backgroundColor); capas.push(c); if (c[3] === 255) break; } let b = [255, 255, 255]; for (const c of capas.reverse()) b = b.map((x, i) => x + (c[i] - x) * c[3] / 255); return b; };
   const capa = document.querySelector("dialog[open]") || document.body;
   const w = document.createTreeWalker(capa, NodeFilter.SHOW_TEXT), vistos = new Set();
   while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || vistos.has(e) || !ve(e) || e.closest("script, style, select, .solo-lector, [hidden]")) continue; vistos.add(e);
@@ -55,7 +55,10 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     if (!p.libre) throw new Error(`tapado o fuera de la pantalla: ${texto || sel}`);
     await A.toque(p.x, p.y, 120);
   }
+  const hace = async (/** @type {string} */ id) => { if (await NUEVA()) await js(`(__pieza.hacer(${cad(id)}), 0)`); else await tocar(`[data-accion="${id}"]`); };
   const E = () => js("__pieza.estado()"), sonaron = () => js("window.__caquiztli ? __caquiztli.registro().length : 0"), paginas = () => js("__pieza.motores.Amatl ? __pieza.motores.Amatl.C.paginas().then((ps) => ps.map((p) => p.tipo)) : []");
+  // las piezas que nacen con la interfaz de «Ojos y manos» (kit/pieza/interfaz.js): lo mismo, con sus botones
+  const NUEVA = () => js("!!window.__pieza?.motores.interfaz"), frase = () => js(`[...document.querySelectorAll(".om-dicho, .om-texto:not(.om-aviso)")].map((x) => x.textContent).join(". ")`);
   const D = await (await import("node:fs/promises")).readFile(join(raiz, id, `${id}.json`), "utf8").then(JSON.parse);
 
   try {
@@ -69,12 +72,12 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     if (D.cuerpo) {
       await abrir(PANTALLAS[1]); const valores = /** @type {Record<string, number>} */ ({}), que = g?.control || D.cuerpo.mueve[0].con, M = D.cuerpo.mueve || [], nodo = (M.find((/** @type {any} */ m) => m.con === que) || M.find((/** @type {any} */ m) => m.nodo === g?.nodo) || M[0])?.nodo;      // si el modelo sigue a la física y no al dedo, el nodo que se toma
       for (const nivel of niveles) {
-        await tocar(`#nivel-sel button[data-nivel="${nivel}"]`);
+        if (await NUEVA()) await js(`(__pieza.motores.Tlahcuilo.TLA.elegir(${cad(nivel)}), 0)`); else await tocar(`#nivel-sel button[data-nivel="${nivel}"]`);
         await hasta(`__pieza.motores.Tlahcuilo.TLA.nivel === ${cad(nivel)} && !__pieza.motores.Tlahcuilo.TLA.cambiando`, `entra ${nivel}`, 60000);
         await js("__pieza.reiniciar()"); await A.w(200);
         const pose = () => js(`(() => { const n = __pieza.motores.Tlahcuilo.TLA.nodos[${cad(nodo)}]; return [...n.position.toArray(), n.rotation.x, n.rotation.y, n.rotation.z].join(); })()`), v0 = (await E())[que], p0 = await pose(), s0 = await sonaron();
         if (g) { const o = await js(`(() => { const p = ${g.nodo ? `__pieza.motores.Tlahcuilo.vista.enPantalla(${cad(g.nodo)})` : "null"}, r = document.getElementById("lienzo").getBoundingClientRect(); return p || { x: r.x + r.width / 4, y: r.y + r.height / 2 }; })()`), d = 90 * (g.sentido || 1); await A.arrastrar(o.x, o.y, g.eje === "y" ? 0 : d, g.eje === "y" ? -d : 0); }
-        else await tocar(`[data-accion="${D.acciones.find((/** @type {any} */ a) => a.cambia === que && a.suma > 0).id}"]`);
+        else await hace(`${D.acciones.find((/** @type {any} */ a) => a.cambia === que && a.suma > 0).id}`);
         await hasta(`__pieza.estado()[${cad(que)}] !== ${v0}`, `${nivel}: la mano cambia «${que}»`); await A.w(300); for (let t = 0; t < 2500 && (await pose()) === p0; t += 100) await A.w(100);      // un resorte tarda en llegar
         const v1 = (await E())[que]; valores[nivel] = v1;
         ok(v1 !== v0 && (await pose()) !== p0, `${nivel}: la mano cambia el valor y el modelo lo sigue`, `${v0} → ${v1}`);
@@ -103,25 +106,35 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     }
     // ---- 4 · la práctica, siguiendo «recorrido»
     await limpiar(); await abrir(PANTALLAS[0], false);
-    if (D.tlamatini) {
+    const nueva = await NUEVA();
+    if (nueva && D.tlamatini) {
+      await hasta(`document.querySelector(".om-dicho")?.textContent === ${cad(D.tlamatini.misterio.titulo)}`, "abre con la pregunta"); await A.w(900); const m = await js(LECTURA(13)); ok(!m.length, "la pregunta se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
+      await tocar(".om-decide.principal", "Empezar"); await hasta("!!__pieza.motores.interfaz.paso", "empieza la práctica"); await A.w(900);
+      const x = await js("__pieza.comodidad.pasos.find((p) => p.id === __pieza.motores.interfaz.paso)"), t = await frase(); ok(t.includes(x.accion) && t.includes(x.donde), "el paso dice qué hacer y dónde", t);
+      if (D.cuerpo && x.senala) { await hasta("!!document.querySelector('.om-trazos > g[data-senal]:not([data-fuera])')", "se señala la parte", 3000); ok(true, "la parte se señala desde el principio"); await A.foto(`${id}-paso.png`); }
+    } else if (D.tlamatini) {
       await hasta(`document.getElementById("misterio")?.open === true`, "sale el misterio al abrir"); const m = await js(LECTURA(13)); ok(!m.length, "el misterio se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-misterio.png`);
       await tocar("#misterio button", "Investigar"); await hasta(`!document.getElementById("pasos").hidden`, "abre Guíame");
       // la primera acción se lee completa: qué hacer y dónde (G, 28 dic: solo salía el lugar)
       const q = JSON.parse(await js(`JSON.stringify((() => { const P = __pieza, C = P.comodidad, t = document.getElementById("paso-texto").textContent, x = C?.pasos.find((p) => p.id === P.motores.Tlamatini.pasoId?.()); return x ? { t, accion: x.accion, donde: x.donde || "" } : null; })())`)); if (q) ok(q.t.includes(q.accion.replace(/[.\s]+$/, "")) && q.t.includes(q.donde), "el paso dice qué hacer y dónde", q.t);
     }
     for (const x of D.recorrido) {
-      if (x.toca) await tocar(`[data-accion="${x.toca}"]`);
+      if (x.toca) await hace(x.toca);
+      if (x.predice && nueva) { await tocar(".om-respuestas button", x.predice); await A.w(700); continue; }
       if (x.predice) { await hasta(`[...document.querySelectorAll("#paso-acciones button")].some((b) => b.textContent.trim() === ${cad(x.predice)})`, `sale la predicción con «${x.predice}»`); const m = await js(LECTURA(13)); ok(!m.length, "la predicción se lee en 360", m.slice(0, 4).join(" | ")); await A.foto(`${id}-prediccion.png`); await tocar("#paso-acciones button", x.predice); }
       if (x.lleva) for (const [k, v] of Object.entries(x.lleva)) await js(`__pieza.poner(${cad(k)}, ${cad(v)})`);
     }
-    if (D.tlamatini) {
+    if (nueva && D.tlamatini) {
+      for (const p of D.tlamatini.predicciones || []) { await hasta(`__pieza.motores.interfaz.modo === "compara" && /^(¡Así fue!|Pasó otra cosa)/.test(document.querySelector(".om-dicho").textContent)`, `Tlamatini compara «${p.id}» con lo que pasó`); await A.w(700); const m = await js(LECTURA(13)); ok(!m.length, "la comparación se lee en 360", m.slice(0, 4).join(" | ") || await frase()); await A.foto(`${id}-comparacion.png`); await tocar(".om-decide.principal", "Seguir"); }
+      await hasta(`__pieza.motores.interfaz.modo === "fin"`, "la práctica termina"); await A.w(700); ok(true, "la práctica se completa con «recorrido»", await frase()); await A.foto(`${id}-fin.png`);
+    } else if (D.tlamatini) {
       await hasta(`/Predijiste/.test(document.getElementById("paso-texto").textContent)`, "Tlamatini compara lo predicho con lo que pasó"); ok(true, "la comparación sale", await js(`document.getElementById("paso-texto").textContent`)); await A.foto(`${id}-comparacion.png`);
       if (await js(`[...document.querySelectorAll("#paso-acciones button")].some((b) => b.textContent.trim() === "Guardar en mi cuaderno")`)) await tocar("#paso-acciones button", "Guardar en mi cuaderno");
       await tocar("#paso-acciones button", "Seguir"); await hasta(`document.getElementById("paso-num").textContent === "¡Listo!"`, "Guíame termina"); ok(true, "la práctica se completa con «recorrido»");
     }
     if (D.coleccion) {
       await hasta(`__pieza.motores.Amatl.C.paginas().then((ps) => ps.some((p) => p.tipo === "hallazgo"))`, "el descubrimiento se guarda"); const antes = (await paginas()).length;
-      const nota = (D.acciones || []).find((/** @type {any} */ a) => a.anota); if (nota) { await tocar(`[data-accion="${nota.id}"]`); await hasta(`__pieza.motores.Amatl.C.paginas().then((ps) => ps.length === ${antes + 1})`, "anotar guarda una página"); }
+      const nota = (D.acciones || []).find((/** @type {any} */ a) => a.anota); if (nota) { if (nueva) await tocar(".om-decide.principal", "Guardar en mi cuaderno"); else await tocar(`[data-accion="${nota.id}"]`); await hasta(`__pieza.motores.Amatl.C.paginas().then((ps) => ps.length === ${antes + 1})`, "anotar guarda una página"); }
       const total = (await paginas()).length; await abrir(PANTALLAS[0]); ok((await paginas()).length === total, "tras recargar, el cuaderno sigue ahí", `${total} páginas`);
     }
     ok(await js("(window.__avisosError || []).length === 0") && !errores().length, "sin avisos ni errores en todo el recorrido", errores().join(" | ").slice(0, 300));

@@ -22,7 +22,7 @@ import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 import { conPalabras } from "./pieza/comodidad.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "interfaz", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
 /** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
 const NADA = 5e-5;
 export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => {
@@ -78,7 +78,7 @@ export function crearPieza({ id, datos, comodidad = null, motores = [] }) {
     get enPausa() { return pausada; },
     /** el reloj de las señales que laten: 30 cuadros por segundo, y se queda quieto si nadie toca ni cambia nada (docs/estandar-instrumentos.md, «Límites para celular») */
     get pulso() { return Math.floor(pulso / 33) * 33; },
-    decir(/** @type {string} */ t) { const a = $("aviso"); if (a) a.textContent = t; },
+    decir(/** @type {string} */ t) { if (P.motores.interfaz) { P.motores.interfaz.aviso(t); return; } const a = $("aviso"); if (a) a.textContent = t; },
     /** algo pudo cambiar: se relee el estado y se avisa a quien lo mira, solo si de verdad cambió o si alguien cuenta el tiempo */
     cambio(forzar = false) {
       if (!abierta || pausada) return;

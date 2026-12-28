@@ -86,9 +86,10 @@ function ciclo(ahora) {
 export function callar(on) { callado = !!on; }
 
 /**
- * @param {{ pieza: string, paso?: () => string | null }} o  paso: el título del paso de Guíame vigente (o null)
+ * @param {{ pieza: string, paso?: () => string | null, eventos?: Record<string, string> }} o  eventos: los suyos, { "perilla.gira": "metal · girar" } · paso: el título del paso de Guíame vigente (o null)
  */
-export function crearSonido({ pieza, paso }) {
+export function crearSonido({ pieza, paso, eventos }) {
+  if (eventos) { for (const [k, v] of Object.entries(eventos)) EVENTOS[`${pieza}/${k}`] = v; recalcular(); }      // los que trae la pieza en sus datos: así crear una no toca kit/sonidos/eventos.js
   if (paso) { mezcla.ponerPaso(paso); if (!vigiaPaso) vigiaPaso = setInterval(() => mezcla.marcarPaso(), 100); }
   const propios = Object.keys(EVENTOS).filter((e) => e.startsWith(pieza + "/"));
   if (!propios.length) console.warn(`Caquiztli: la pieza «${pieza}» no tiene eventos en kit/sonidos/eventos.js`);

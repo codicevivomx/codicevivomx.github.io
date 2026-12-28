@@ -9,6 +9,7 @@
   "variables": [{ "id": "perilla_N", "inicial": 0, "min": 0, "max": 4 }],
   "cuerpo": {
     "camara": { "desde": [0.26, 0.3, 0.42], "mira": [0, 0.02, 0], "angulo": 30 },
+    "sombra": true,
     "mueve": [{ "nodo": "__ID___perilla", "con": "perilla_N", "gira": "y", "grados": -270 }]
   },
   "gestos": [{ "control": "perilla_N", "eje": "x" }],
@@ -23,7 +24,7 @@
     { "id": "mas", "cambia": "perilla_N", "suma": 0.5 },
     { "id": "anotar", "anota": { "titulo": "Lo que marca el resorte", "datos": [["Marca", "{lectura_N:2} N"]] } }
   ],
-  "sonidos": { "mueve": { "perilla_N": "perilla.gira" }, "tope": { "perilla_N": "perilla.tope" } },
+  "sonidos": { "eventos": { "perilla.gira": "metal · girar", "perilla.tope": "metal · golpe" }, "mueve": { "perilla_N": "perilla.gira" }, "tope": { "perilla_N": "perilla.tope" } },
   "guia": [
     { "id": "tensar", "titulo": "Tensa", "texto": "Gira la perilla y espera a que el resorte se quede quieto.", "se_cumple": "lectura_N > 0 y quieto" },
     { "id": "tope", "titulo": "Al tope", "texto": "Ahora llévala hasta el tope y espera otra vez.", "se_cumple": "perilla_N == 4 y quieto" }

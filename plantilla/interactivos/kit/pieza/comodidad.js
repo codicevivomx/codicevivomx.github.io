@@ -10,6 +10,7 @@ export const REGLAS = /** @type {Record<number, string>} */ ({ 1: "Se sabe qué 
 /** «pantalla»: un control que no es un objeto de la mano, como una tarjeta o un botón que la práctica pide tocar */
 export const TIPOS_CONTROL = ["tornillo_grande", "tornillo_chico", "perilla", "palanca", "boton", "corona", "se_lleva", "desliza", "pantalla"];
 const CON_TOPE = ["tornillo_grande", "tornillo_chico", "perilla", "palanca"], PARECIDOS = [["tornillo_grande", "tornillo_chico"]], HACE = ["empieza", "confirma", "sigue"], TIPOS_PASO = ["pregunta", "accion", "logro"];
+const CON_MANO = ["tornillo_grande", "tornillo_chico", "perilla", "palanca", "boton", "corona", "se_lleva"], esPunto = (/** @type {any} */ v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && v.some(Boolean);
 const PALABRAS = 11, HACE_PALABRAS = 4, PUNTOS = 3, RAZON = 20;
 
 const lista = (/** @type {any} */ x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
@@ -35,6 +36,8 @@ export function revisarContrato(C) {
     for (const [k, que] of [["hace", "qué hace, en 4 palabras"], ["mueve", "qué mueve"], ["para", "para qué sirve"], ["cuando", "cuándo se usa"]]) if (falta(o[k])) di(5, `${donde}.oficio: falta «${k}» (${que})`);
     if (!falta(o.hace) && palabras(o.hace) > HACE_PALABRAS) di(5, `${donde}.oficio.hace: «${o.hace}» no cabe en su rótulo; ${HACE_PALABRAS} palabras o menos`);
     if (CON_TOPE.includes(c.tipo) && falta(c.tope) && !noAplica(c.tope)) di(6, `${donde}: falta «tope», qué se dice cuando ya no gira más y hacia dónde seguir`);
+    if (!falta(c.nodo) && CON_MANO.includes(c.tipo) && !esPunto(c.sale)) di(5, `${donde}: falta «sale», hacia dónde sale el control: [x, y, z]; con eso la mano sabe por dónde tomarlo`);
+    if (c.recorrido && !(c.recorrido.max > c.recorrido.min)) di(3, `${donde}.recorrido: «max» debe ser mayor que «min»`);
     if (c.tipo === "corona" && (lista(c.posiciones).length < 2 || lista(c.posiciones).some((/** @type {any} */ x) => falta(x.es) || falta(x.se_reconoce)))) di(5, `${donde}: falta «posiciones»: cuál es cada una y cómo se reconoce`);
     if (c.tipo === "se_lleva" && falta(D.en_la_mano?.[id])) di(6, `dedo.en_la_mano.${id}: falta qué se dice cuando se queda en la mano`);
   }
@@ -118,7 +121,7 @@ export function conPalabras(datos, C) {
 /** la hoja para llenar: cada «Escribe…» cuenta como que falta */
 export const hojaEnBlanco = () => ({
   contrato: 1,
-  controles: { control_1: { nombre: "Escribe cómo le dice un alumno", tipo: "perilla", nodo: "Escribe la parte del modelo", tope: "Escribe qué se dice cuando ya no gira más", oficio: { hace: "Escribe qué hace, en 4 palabras", mueve: "Escribe qué mueve", para: "Escribe para qué sirve", cuando: "Escribe cuándo se usa" } } },
+  controles: { control_1: { nombre: "Escribe cómo le dice un alumno", tipo: "perilla", nodo: "Escribe la parte del modelo", sale: [0, 0, 0], recorrido: { min: 0, max: 1, unidad: "" }, suena: { mueve: "metal · girar", tope: "metal · golpe" }, tope: "Escribe qué se dice cuando ya no gira más", oficio: { hace: "Escribe qué hace, en 4 palabras", mueve: "Escribe qué mueve", para: "Escribe para qué sirve", cuando: "Escribe cuándo se usa" } } },
   dedo: { vacio: {}, imagen: { no_aplica: "Escribe por qué no se explora arrastrando, o cambia esto por «mueve»" }, todavia_no: [], en_la_mano: {} },
   pasos: [{ id: "paso_1", tipo: "accion", accion: "Escribe la acción", donde: "Escribe dónde está", para: "Escribe para qué se hace", senala: "control_1", usa: ["control_1"], mira: [], boton: null }],
   encontrar: { muestra_1: { puntos: [1, 2, 3].map((n) => ({ id: `punto_${n}`, nombre: "Escribe qué es", pregunta: "Escribe la pregunta" })), no_esta: [] } },

@@ -10,6 +10,7 @@
   "derivadas": [{ "id": "area", "formula": "lado * lado" }],
   "cuerpo": {
     "camara": { "desde": [0.26, 0.3, 0.42], "mira": [0, 0.02, 0], "angulo": 30 },
+    "sombra": true,
     "mueve": [{ "nodo": "__ID___perilla", "con": "lado", "gira": "y", "grados": -270 }]
   },
   "gestos": [{ "control": "lado", "eje": "x" }],
@@ -19,7 +20,7 @@
     { "id": "mas", "cambia": "lado", "suma": 0.5 },
     { "id": "anotar", "anota": { "titulo": "Lo que cabe en el cuadrado", "datos": [["Lado", "{lado:1}"], ["Cuadritos", "{area:1}"]] } }
   ],
-  "sonidos": { "mueve": { "lado": "perilla.gira" }, "tope": { "lado": "perilla.tope" }, "accion": { "anotar": "perilla.tope" } },
+  "sonidos": { "eventos": { "perilla.gira": "metal · girar", "perilla.tope": "metal · golpe" }, "mueve": { "lado": "perilla.gira" }, "tope": { "lado": "perilla.tope" }, "accion": { "anotar": "perilla.tope" } },
   "guia": [
     { "id": "crece", "titulo": "Crece", "texto": "Haz más grande el cuadrado.", "se_cumple": "lado > 1" },
     { "id": "doble", "titulo": "Al doble", "texto": "Ahora lleva el lado hasta 4 y mira cuántos cuadritos caben.", "se_cumple": "lado == 4" }
