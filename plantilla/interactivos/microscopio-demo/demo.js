@@ -35,6 +35,7 @@ const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok 
 modeloPrevio.catch(() => {});
 import { luzLED, vibrar, volumenActual } from "../kit/sonido.js";
 import { crearRayo } from "./rayo.js";
+import { crearMesa } from "./mesa.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -431,6 +432,7 @@ function parteDe(o) {
 // modelo (vidrio ámbar, etiqueta crema, tapa negra con su gotero de goma), junto a la base, del lado del interruptor.
 // Modelo real: frasco gotero de vidrio ámbar de 30 mL, como los de aceite de inmersión de laboratorio escolar.
 let gotaAceite = null;
+let CUARTO = /** @type {ReturnType<typeof crearMesa> | null} */ (null);      // la mesa lila y el cuarto borroso (mesa.js). «?cuarto=0» lo apaga, para medir
 let RAYO = /** @type {ReturnType<typeof crearRayo> | null} */ (null);      // el foco, el orificio y el rayo encendidos (rayo.js)
 // El esqueleto (los nodos con nombre del manifiesto) existe desde el primer momento: de él cuelga todo lo que la página
 // usa para trabajar (zonas de toque, la gota, el brillo de la luz). Lo que se ve lo cuelga Tlahcuilo, nivel por nivel.
@@ -454,7 +456,8 @@ function prepararEsqueleto() {
   partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0014, 0);   // sobre el cubreobjetos (1.37 mm en el deluxe)
   for (const n of GUARDADOS) if (TLA.nodos[n]) TLA.nodos[n].visible = false;
   partes.micro_luz_led.add(brillo);
-  if (CON_OJOS) RAYO = crearRayo({ led: partes.micro_luz_led, platina: partes.micro_platina, muestra: (escena.updateMatrixWorld(true), partes.micro_laminilla.getWorldPosition(new THREE.Vector3())) });
+  if (CON_OJOS) RAYO = crearRayo({ led: partes.micro_luz_led, platina: partes.micro_platina, muestra: (escena.updateMatrixWorld(true), partes.micro_laminilla.getWorldPosition(new THREE.Vector3())), condensador: () => TLA.vestidos[TLA.nivel]?.mallas.filter((/** @type {any} */ o) => parteDe(o) === "micro_condensador") || [] });
+  if (CON_OJOS && new URLSearchParams(location.search).get("cuarto") !== "0") CUARTO = crearMesa({ lienzo: $("lienzo"), camara, cambio: () => cambio(), nitido: () => (CAL.nivel === "ligera" ? 0.6 : TLA.nivel === "deluxe" ? Math.min(1.5, devicePixelRatio || 1) : 1) });
   brillo.position.set(0, 0.006, 0);
   if (CON_OJOS) { escena.updateMatrixWorld(true); const q = partes.micro_luz_led.getWorldPosition(new THREE.Vector3()); q.y = 0.0328; brillo.position.copy(partes.micro_luz_led.worldToLocal(q)); }
 }
@@ -514,6 +517,10 @@ function crearPintor() {
     alCambiar(nivel, V) {
       listarTocables(V);
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
+      if (CUARTO) {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
+        const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
+        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...pisa((o) => parteDe(o) === "micro_aceite")]);
+      }
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
       marcarNivel();
@@ -2363,7 +2370,7 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
-      TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
+      if (CUARTO?.cuadro()) sucio3d = true; TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
       CAL.cuadro(t);
       vista3d(t);
     }
@@ -2442,7 +2449,7 @@ if (captura) {
     // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
     sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
     campoDebe: (i = 1) => !!OCULARES[i].vigia?.debe(),
-    muestras: () => MUESTRAS, preguntas: () => PREGUNTAS, volumen: volumenActual,
+    cuarto: () => CUARTO, muestras: () => MUESTRAS, preguntas: () => PREGUNTAS, volumen: volumenActual,
     E, cambio, ojos: () => OJ,
     ollin: () => ({ ...aOllin() }), obj: () => OBJ.map((o) => ({ ...o })), pasos: () => PASOS.map((p) => p.id || p.titulo), cuaderno: CUAD, fotoAlCuaderno, moverPlatina, moverMicro,
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,

@@ -122,3 +122,12 @@
 - **Pendiente de decidir:** en «Por mi cuenta», mirando por el ocular no se cambia de objetivo, luz ni diafragma; con «Mover con botones» faltan ahí los del revólver y las perillas.
 - **Fotos de Muestras:** se leen de `kit/ejemplos/ojos-y-manos/muestras/`. Si F mueve esa carpeta, cambia `FOTOS` en `interfaz.js`.
 - **Pruebas (con turno):** `probar-ocho-cuadros.mjs` y `probar-interfaz-microscopio.mjs` (`ANCHO`, `QUE=partes|resto`, `FUENTE=1` sin armar).
+
+### Ojos y manos · quinta vuelta (28 dic, noche): mesa, cuarto, rayo y tornillo de zurdos
+
+- **Unido:** C (`dd4c19df`, `girar_grande_der`) y F (`1291ba78`).
+- **`microscopio-demo/mesa.js`:** la mesa lila, la sombra al pie y el cuarto borroso, en un lienzo propio debajo del velo de F y del instrumento. No toca `npr.js` ni la tinta. `?cuarto=0` lo apaga.
+- **`cuarto.webp`** (unos 12 KB) lo hace `modelos/microscopio/fuentes/cuarto.mjs` en 1 s, sin Blender ni Chrome. `cuarto.mjs vista …` saca una vista con los ojos de Diseño, para comparar.
+- **Ojo:** `claude/cuarto-para-el-motor.md` y `claude/pintura-suave.md` no están en la PC. Medidas y colores salen de las imágenes de Diseño y sus cámaras. Si alguien trae los documentos, se corrigen las cajas de `cuarto.mjs` y los tonos de `mesa.js`.
+- **Rayo (`rayo.js`):** nace en el foco, ancho y cálido, entra al condensador y se cierra en la muestra; arriba se abre hacia el objetivo. Sigue a la platina.
+- **Tiempo por cuadro:** `medir-cuarto.mjs` (con turno).

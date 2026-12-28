@@ -46,6 +46,7 @@ const CSS = `
 /* la mesa a pantalla completa, con la interfaz única encima: la de antes se guarda */
 html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, .maitl-flecha, .maitl-altura, #flecha-n, #flecha, #aviso, #pasos, .zona-conocer, .etiqueta, .etiqueta-linea, #ocular, .sonido-btn) { display: none !important; }
 html.con-ojos #escena[hidden] { display: block !important; } html.con-ojos .escena::after { display: none; }
+#mesa { display: none; } html.con-ojos #mesa { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 html.con-ojos #lienzo { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
 /* el campo de la pieza, adentro del de F: ahí manda su tamaño */
 .om-campo > .campo { position: relative !important; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; border: 0; border-radius: 50%; box-shadow: none; pointer-events: none; }
