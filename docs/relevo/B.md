@@ -17,6 +17,12 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 | Estereoscopio «Luces», mesa de célula y paramecio | `4ba0b51b`, `397944b5`, `b24ca909` | – | Ya en ronda-4 |
 | Ocular que sube · letra en proyector | `conectar/celula-sube-ocular` · `44c8a539`; `conectar/letra-proyector` · `cb9b4e48` | `wt-sub`, `wt-let` | No están en ronda-4: preguntar a D |
 
+## Qué hay que encontrar, 28 dic · rama `arreglo/que-encontrar` · `673d4534` (desde `arreglo/comodidad-d` `cbd70278`, subida, sin unir)
+- Mapa de la cebolla en `microscopio-demo/comodidad.json` (diez puntos), formato en `docs/estandar/muestras.md` y prueba `npm run revisar:encontrar`, que D llama desde `revisar:comodidad` (regresa una promesa).
+- Diagnóstico, mapa en imagen y propuesta sin construir: `amoxtli-reunion/comodidad/B*`
+- **Espera a Gato:** qué camino para unir microscopio y «Entrar a la célula» (recomiendo el 1) y las preguntas de los puntos.
+- **Para A:** las fotos de 10× y 40× se repiten en espejo y la costura se nota al mover. **Falta:** mapa de las otras ocho muestras; el contraste del dibujo no lo mide la prueba.
+
 ## Turno de noche, 27 dic · rama `arreglo/vivo-noche` (desde ronda-4 `0bfa04f5`, subida, sin unir)
 
 **Vacunas, segunda noche (28 dic):** `11a6327f` en `arreglo/vivo-noche`, sin unir. Patio completo al mover la barra y «Saber más» con fuentes. Vista en Chrome a 360, 433, 1024, 1366, 1920 y acostado; 120 de 120 pruebas. Antes y después: `amoxtli-reunion/vacunas-patio-28dic/`. **Preguntas que Gato ve el 29 dic:** unir la rama; que las frases digan qué mover (Pesar: «Recorre la pesa de 100 g»; microscopio: «Gira hasta el de raya roja, 4×»).
