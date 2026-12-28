@@ -19,6 +19,7 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
     if (!x.matches(".om-renglon, .om-creditos") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !seRecorre(x.closest(".om-hoja"))))) mal.push(["orilla", nombre(x)]);
     if (!vidrio(x)) mal.push(["sin vidrio", nombre(x)]);
     for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `«${nombre(x)}» tapa ${p.que}`]);
+    for (const q of raiz.querySelectorAll(".om-cerca")) { const c = ve(q); if (c && cruza(r, c)) mal.push(["tapa", `el círculo «de cerca» y «${nombre(x)}» se enciman`]); }
   }
   for (let i = 0; i < B.length; i++) for (let k = i + 1; k < B.length; k++) if (!B[i].x.contains(B[k].x) && !B[k].x.contains(B[i].x) && !(B[i].x.parentElement === B[k].x.parentElement && B[i].x.parentElement.matches(".grupo, [role=group], .vistas, .nivel-sel")) && cruza(B[i].r, B[k].r, 8 * e - 0.6)) mal.push(["juntos", `${nombre(B[i].x)} y ${nombre(B[k].x)}`]);
   for (const x of raiz.querySelectorAll(textos)) { const r = ve(x); if (r) for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `el texto «${nombre(x)}» tapa ${p.que}`]); }

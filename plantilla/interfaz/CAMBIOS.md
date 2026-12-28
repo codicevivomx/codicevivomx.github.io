@@ -22,6 +22,11 @@ La versión no cambia. Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, vi
 - Con teclado, «Mover con botones» se prende solo.
 - A 1920, Ajustes vuelve a caber completo con la fila de «Modo clase», y el logro del ocular ya no entra a la zona de las manos.
 - A 1920, el letrero del círculo «de cerca» ya no tapa la punta de la platina.
+- `U.paso({ …, bien: true })`: un logro que se queda, con palomita y explicación. Antes la pieza tenía que decir la misma frase dos veces: como logro y luego como paso (lo encontró A).
+- Con «menos movimiento» prendido en el aparato, Menú, Ajustes y el cuaderno entraban y salían de golpe en las piezas: `kit/demo.css` les cortaba el difuminado. Ya no; las demás piezas quedan igual.
+- Los botones de «Mi cuaderno» conservan su orilla completa también en el ocular.
+- Con «Más contraste», los botones de color dentro de una hoja llevan la orilla oscura, como los demás. La blanca no se veía y el botón quedaba más chico.
+- En PC y proyector el círculo «de cerca» ya no sube cuando hay un botón abajo: a 1920 tapaba la orilla de Ajustes. En celular sí sube, y ahora se desliza con su línea en vez de saltar; con «Menos movimiento» se apaga, cambia de lugar y vuelve. `revisar-lugar.js` ahora avisa si el círculo se encima con un botón.
 - Con una hoja abierta también se esconden «Grande» y «Chico»; antes se asomaban cortados.
 - En pantallas chicas con letra de proyector, «Grande» y «Chico» se acercan a las manos para no salirse.
 - `revisar-lugar.js` ya no marca «orilla» abajo en una hoja que se recorre; antes solo perdonaba a Ajustes.

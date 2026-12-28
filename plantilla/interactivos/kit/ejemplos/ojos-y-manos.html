@@ -108,8 +108,9 @@ function entra() {
 }
 function enfoca(cuanto) {
   foco = Math.max(-1, Math.min(1, foco + cuanto)); $("vista").style.filter = `blur(${(Math.abs(foco) * 13).toFixed(2)}px)`; $("vista").style.scale = "1.06";
-  if (!fino && Math.abs(foco) < .2) { fino = true; U.paso({ frase: "Gira el tornillo chico", largo: "El chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula.", n, de: DE }); }
-  if (fino) { if (Math.abs(foco) < .04) { U.logro("¡Ya se ven las células!"); U.decide("Guardar lo que veo", () => irA(6)); } else U.decide(null); }
+  if (!fino && Math.abs(foco) < .2) { fino = true; }
+  if (fino) { const ya = Math.abs(foco) < .04; U.decide(ya ? "Guardar lo que veo" : null, () => irA(6));
+    U.paso(ya ? { frase: "¡Ya se ven las células!", largo: "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.", n, de: DE, bien: true } : { frase: "Gira el tornillo chico", largo: "El chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula.", n, de: DE }); }
 }
 let y = null;      // arrastrar, o las flechas
 lienzo.addEventListener("pointerdown", (e) => { if (!alMoverse) return; y = e.clientY; lienzo.setPointerCapture(e.pointerId); });

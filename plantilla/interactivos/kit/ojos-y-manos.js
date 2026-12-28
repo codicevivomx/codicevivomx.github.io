@@ -16,6 +16,7 @@
 //   });
 //   U.paso({ frase: "Lleva la laminilla a la platina", largo: "La muestra va…", n: 2, de: 8 });   // largo: solo al tocar la frase. Las rayitas son tantas como pasos; sin n, no salen
 //   U.paso({ frase: "Revólver", texto: "Cambia el objetivo que queda sobre la muestra." });        // texto: siempre a la vista, en lugar de las rayitas
+//   U.paso({ frase: "¡Ya se ven las células!", largo: "Cada…", n: 7, de: 8, bien: true });           // bien: un logro que se queda, con su palomita y su explicación. No se repite con U.logro
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
@@ -84,7 +85,7 @@ function difumina(/** @type {HTMLElement} */ e, /** @type {() => void} */ pon, v
 }
 const cambia = (/** @type {HTMLElement} */ e, /** @type {string} */ texto) => { if (espera.has(e) || e.textContent !== texto) difumina(e, () => { e.textContent = texto; }, !e.textContent); };
 
-/** @typedef {{ frase: string, texto?: string, largo?: string, n?: number, de?: number }} Paso */
+/** @typedef {{ frase: string, texto?: string, largo?: string, n?: number, de?: number, bien?: boolean }} Paso */
 /** @typedef {{ x: number, y: number }} Punto */
 /** @typedef {{ nombre: string, pasos: string[], n?: number, seguir: () => void, otraVez: () => void, porMiCuenta?: () => void }} Practica */
 /** @typedef {{ lista: Array<{ clave: string, nombre: string, foto: string }>, puesta: string, elegir: (clave: string) => void, foto?: string, modo?: string, ponModo?: (modo: string) => void,
@@ -249,11 +250,11 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     const que = avisos.error ? "error" : avisos.logro ? "logro" : "paso", p = (que === "paso" ? null : avisos[/** @type {"error"} */ (que)]) || base;
     clearTimeout(reloj); visto = que;
     if (que !== "paso") reloj = window.setTimeout(() => { avisos[/** @type {"error"} */ (que)] = null; dice(); }, que === "logro" ? LOGRO_MS : ERROR_MS);
-    const { frase: f, texto: t = "", largo: l = "", n = 0, de = 0 } = p, clave = JSON.stringify([que, f, t, l, n, de]); if (clave === escrito) return; escrito = clave;
+    const { frase: f, texto: t = "", largo: l = "", n = 0, de = 0 } = p, cara = p.bien ? "logro" : que, clave = JSON.stringify([cara, f, t, l, n, de]); if (clave === escrito) return; escrito = clave;
     cierraFrase(); voz.textContent = [f, t].filter(Boolean).join(". ");
     frase.toggleAttribute("data-vacia", !f); if (!f) { velo.setAttribute("data-fuera", ""); return; }
     difumina(toca, () => {
-      frase.dataset.que = que; ponFrase(f, !!l); texto.textContent = t; largo.firstElementChild.textContent = l; toca.disabled = !l;
+      frase.dataset.que = cara; ponFrase(f, !!l); texto.textContent = t; largo.firstElementChild.textContent = l; toca.disabled = !l;
       const van = t ? 0 : de; cuenta.textContent = de ? `. Paso ${n} de ${de}` : "";   // las rayitas no llevan número a la vista; a quien no ve, sí se le dice
       rayas.replaceChildren(...Array.from({ length: van }, (_, k) => { const i = document.createElement("i"); if (k >= n) i.dataset.es = "falta"; return i; }));
       velos();
@@ -361,6 +362,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     };
     const mueve = (/** @type {Punto} */ p, /** @type {Punto | undefined} */ donde) => { punto = p; coloca(donde); pon(); };
     mueve(punto, undefined); senales.add(pon); const mide = new ResizeObserver(() => { coloca(); pon(); }); mide.observe(nodo); mide.observe(U);
+    const sigue = () => { pon(); if (nodo.getAnimations().length) requestAnimationFrame(sigue); }; nodo.addEventListener("transitionrun", (/** @type {TransitionEvent} */ e) => { if (e.propertyName === "translate") sigue(); });      // el círculo sube cuando hay un botón abajo, y su línea va con él
     nace(g); nace(nodo); return { nodo, mueve, quitar() { senales.delete(pon); mide.disconnect(); seVa(g, nodo); } };
   }
   /** @param {string} dice @param {Punto} punto de dónde sale la línea @param {Punto} donde el centro del rótulo; si no cabe, se recorre hasta el margen */
