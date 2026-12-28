@@ -16,6 +16,15 @@
 
 **Comodidad (28 dic, vigente):** reglas 1 y 2, en Tlamatini. Rama `arreglo/comodidad-e`, commit `22df714a`, carpeta `.wt-comodidad`; ya trae `motores/ver-por-dentro`. Formato y ritmo en `kit/frases.js`; prueba, `npm run revisar:frases`. Los 27 textos están aprobados y viven en `microscopio-demo/comodidad.json`; las respuestas también (`docs/propuestas/comodidad-respuestas.md`). Las respuestas 7 a 10 ya están revisadas contra las fotos nuevas de B. **Pausa (Gato):** `comodidad.json` no se toca hasta que D cierre la segunda unión, salvo error grave (se le avisa a D). Cuando A conecte: leer todas las frases en pantalla, a 360 y 433. Los conecta A. Al conectarlo, sube Tlamatini a 1.4.0 con su fila y rearma.
 
+### Dónde me detuve (28 dic, 17:30)
+
+Todo está subido; no quedó nada a medias en la PC.
+
+- **Hecho:** frases, topes en una sola versión, aviso corto a 360 y respuestas 7 a 10 con las fotos nuevas de B (`22df714a`). Gato aprobó la pregunta 9 con «ovalado» y los avisos `foto_10x` y `foto_40x`. Pasan mi prueba, `revisar:encontrar`, `lint`, `armar:revisar` y las revisiones de D y C. `tipos` pasó en `102b307a`; no se repitió después de unir lo de B.
+- **Falta:** ver las frases en pantalla (ninguna de las nuevas se ha visto); que D avise que cerró la segunda unión (`integracion/comodidad`, `b6751464`, ya trae `22df714a`) y que A conecte `leeTope`, `no_alcanza`, `accion_hacia` y los dos avisos; Tlamatini 1.4.0. Seis muestras siguen sin mapa.
+- **Siguiente paso:** esperar el commit de A con las frases conectadas. Con él, leer todas en pantalla a 360 y 433. Hasta entonces, `comodidad.json` no se toca, salvo error grave.
+- **Notas para D y A:** `amoxtli-reunion/comodidad/E.md`, «Quinta entrega».
+
 **Textos del microscopio (28 dic):** revisados con fuentes en `docs/revision-textos-microscopio.md`, rama `arreglo/reunion-e`, commit `135168fc`. Nada se cambia hasta que Gato diga qué números aprueba; lo aplica A.
 
 **Reunión del 28 dic:** mi archivo es `amoxtli-reunion/reunion-28dic/E.md`. Desde ahora, 433 px va en todas mis pruebas.
