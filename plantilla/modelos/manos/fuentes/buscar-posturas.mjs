@@ -25,6 +25,8 @@ const META = /** @type {Record<string, any>} */ ({
   girar_carro_y: { mesa: true, x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], toca: ["indice", "pulgar"], alto: true, abre: [90, 180], llega: [0.9, -0.05, 0.4], de: [[0.95, 0, 0.3], [0.85, -0.2, 0.5], [0.9, 0.2, 0.4], [0.7, -0.1, 0.7]], vueltas_eje: [-0.35, 0, 0.35] },
   girar_arriba: { mesa: true, x0: GIRAR, toca: ["indice", "pulgar"], alto: true, abre: [110, 180], de: [[0.5, 0.7, 0.5], [0.4, 0.5, 0.75], [0.7, 0.6, 0.3], [0.3, 0.8, 0.5]], vueltas_eje: [-0.35, 0, 0.35] },
 });
+// de pellizco: el pulgar de frente y el índice atrás o a los lados; la mano llega de la derecha y de abajo, y no tapa el tubo ni su escala
+META.jalar = { x0: [40, 28, 10, 62, 60, 34, 66, 66, 0.35, 40, 10, 12, 14, 20], toca: ["indice", "pulgar"], alto: true, abre: [140, 180], de: [[0.95, 0, 0.3], [0.85, -0.3, 0.5], [0.8, -0.1, 0.6], [0.7, -0.4, 0.6]], vueltas_eje: [0] };
 META.girar_carro_x = META.girar_carro_y; META.girar_grande_der = META.girar_grande;
 
 /** @param {(x: number[]) => number} f @param {number[]} x0 @param {number[]} s0 */

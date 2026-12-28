@@ -16,6 +16,8 @@ export const CONTROLES = /** @type {Record<string, any>} */ ({
   girar_perilla: { nombre: "Perilla de la luz", control: ["micro_perilla_luz"], resto: ["micro_interruptor", ...CUERPO], lado: "der", uno: true, centro: [0.0705, 0.016, 0.045], eje: [1, 0, 0], ojos: [[0.36, 0.37, 0.54], [0.03, 0.165, 0]] },
   girar_carro_y: { nombre: "Perilla de arriba del carro (adelante y atrás)", control: ["micro_carro_perilla_y"], ...CARRO, resto: ["micro_platina", ...FIJO], salvo_resto: ["micro_carro_perilla_y"], centro: [0.0705, 0.094, -0.022] },
   girar_carro_x: { nombre: "Perilla de abajo del carro (a los lados)", control: ["micro_carro_perilla_x"], ...CARRO, resto: ["micro_platina", ...FIJO], salvo_resto: ["micro_carro_perilla_x"], centro: [0.0705, 0.083, -0.022] },
+  // el gancho del dinamómetro: alambre de 2.4 mm doblado en un ojo de 14. Al jalarlo baja 10 cm con la mano
+  jalar: { nombre: "Gancho que se jala hacia abajo", modelo: "interactivos/dinamometro/dinamometro.glb", control: ["dinamometro_indicador"], resto: ["dinamometro_tubo"], salvo_resto: ["dinamometro_indicador"], lado: "der", centro: [0, 0.1074, 0], eje: [0, -1, 0], ojos: [[0.12, 0.2, 0.6], [0, 0.13, 0]] },
   // la perilla con la que nace toda pieza nueva (pieza-nueva.mjs): acostada sobre su base, mira hacia arriba. molde: su modelo no es el microscopio
   girar_arriba: { nombre: "Perilla sobre una mesa", molde: true, control: ["m_perilla"], resto: ["m_base"], lado: "der", centro: [0, 0.031, 0], eje: [0, 1, 0], ojos: [[0.26, 0.30, 0.42], [0, 0.02, 0]] },
 });
@@ -30,7 +32,7 @@ export const alSoltar = (/** @type {(n: string) => any} */ N, espejo = false) =>
 const micros = /** @type {any} */ ({});
 /** Los triángulos del control y de lo que lo rodea, en «canónico»: como si la mano fuera siempre izquierda (la malla) y su control estuviera en −x. Una derecha es el mundo en espejo */
 export async function escena(/** @type {string} */ id, nivel = "alta", mano = CONTROLES[id].lado) {
-  const C = CONTROLES[id], m = (micros[C.molde ? "molde" : nivel] ||= await cargar(C.molde ? hacerGlb("m", 48) : `interactivos/microscopio-demo/microscopio-${nivel}.glb`)), N = (/** @type {string} */ n) => m.getObjectByName(n);
+  const C = CONTROLES[id], m = (micros[C.modelo || (C.molde ? "molde" : nivel)] ||= await cargar(C.modelo || (C.molde ? hacerGlb("m", 48) : `interactivos/microscopio-demo/microscopio-${nivel}.glb`))), N = (/** @type {string} */ n) => m.getObjectByName(n);
 
   const resto = C.resto.length ? [triangulos(C.resto.map(N), mano === "der", C.salvo_resto)] : []; if (C.viaja) resto.push(sinPlatina(triangulos(C.resto.filter((/** @type {string} */ n) => n !== "micro_platina").map(N), mano === "der"))); else if (C.resto.includes("micro_platina")) resto.push(platinaAbajo(triangulos([N("micro_platina")], mano === "der")));
   if (id === "laminilla") resto.push(...alSoltar(N, mano === "der").map(([, T]) => /** @type {any} */ (T)));
