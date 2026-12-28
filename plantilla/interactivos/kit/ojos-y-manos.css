@@ -218,6 +218,7 @@
 
 /* con «Más contraste» la orilla se marca, igual que .sobre en luz.css, y lo que era transparente se llena */
 .ax[data-luz="prendida"] .om { --om-explica: var(--v-tinta); --om-flecha: var(--v-tinta); } @media (prefers-contrast: more) { .ax .om { --om-explica: var(--v-tinta); --om-flecha: var(--v-tinta); } }
+.ax[data-luz="prendida"] .om-rotulo small { font-weight: 700; }      /* blanco sobre oscuro no llega a 4.5 a 1 en un salón con luz: se lee por grueso */
 .ax[data-luz="prendida"] .om .om-v { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--v-tinta); } .ax[data-luz="prendida"] .om-decide.principal > i { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--acento-tinta); }
 /* en una hoja blanca la orilla blanca del botón de color no se ve: ahí lleva la oscura, como los demás */
 .ax[data-luz="prendida"] .om-hoja :is(.principal, [data-armado]) > i { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--v-tinta); } .ax[data-luz="prendida"] .om-hoja :is(.principal, [data-armado]) > i::before { content: none; }
