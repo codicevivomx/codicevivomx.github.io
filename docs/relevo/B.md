@@ -19,7 +19,7 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 
 ## Turno de noche, 27 dic · rama `arreglo/vivo-noche` (desde ronda-4 `0bfa04f5`, subida, sin unir)
 
-**Reunión del 28 dic:** mi archivo es `amoxtli-reunion/reunion-28dic/B.md`. Aviso del brote de Vacunas con la frase completa: `3525af40`, en commit aparte (prueba `SOLO=brote` en la fila de Chrome). Siguen sin tocar, esperando a Gato: patio de Vacunas en PC y proyector, y los «verificar» de «Saber más».
+**Reunión del 28 dic:** mi archivo es `amoxtli-reunion/reunion-28dic/B.md`. Aviso del brote de Vacunas con la frase completa: `3525af40`, en commit aparte (visto en Chrome a 390, 14 de 14). Siguen sin tocar, esperando a Gato: patio de Vacunas en PC y proyector, y los «verificar» de «Saber más».
 - **Las dos ramas de abajo ya están en ronda-4** (D, `0bfa04f5`).
 - **Números propios:** célula y paramecio leen los de Ollin (`ac16c489`); valores y simulación idénticos. Las copias 6 y 7 siguen ahí.
 - **«Entrar a la célula»:** 5 de 5 motores; Tlahcuilo no aplica, con su razón. El «1 de 6» era de una versión anterior.
