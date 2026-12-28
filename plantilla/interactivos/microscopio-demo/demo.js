@@ -37,6 +37,7 @@ import { luzLED, vibrar, volumenActual } from "../kit/sonido.js";
 import { crearRayo } from "./rayo.js";
 import { crearMesa } from "./mesa.js";
 import { crearLupa } from "./lupa.js";
+import { separaCable } from "./cable.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -517,6 +518,7 @@ function crearPintor() {
     },
     alCambiar(nivel, V) {
       listarTocables(V);
+      if (CON_OJOS && !V.datos.cable) { const l = /** @type {any[]} */ ([]); for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (o.isMesh && !deMesa(o) && !bajo(o, "micro_aceite")) l.push(o); }); V.datos.cable = separaCable(l); }
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
       if (CUARTO) {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
         const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
