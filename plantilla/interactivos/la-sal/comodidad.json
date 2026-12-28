@@ -1,0 +1,318 @@
+{
+  "contrato": 1,
+  "nota": "BORRADOR (G, 28 dic). Todavía no se conecta: las frases cambian lo que se lee y están por aprobar.",
+  "controles": {
+    "cucharadita": {
+      "nombre": "Cucharadita",
+      "tipo": "se_lleva",
+      "nodo": "cucharadita",
+      "oficio": {
+        "hace": "Lleva la sal",
+        "mueve": "la sal, del frasco al vaso",
+        "para": "echarla sin tirar nada",
+        "cuando": "dos veces, al empezar"
+      },
+      "sale": [
+        0.31,
+        0.87,
+        0.39
+      ]
+    },
+    "agitador": {
+      "nombre": "Agitador",
+      "tipo": "se_lleva",
+      "nodo": "agitador",
+      "oficio": {
+        "hace": "Revuelve el agua",
+        "mueve": "el agua con la sal",
+        "para": "que la sal se separe",
+        "cuando": "después de equilibrar"
+      },
+      "sale": [
+        0,
+        1,
+        0
+      ]
+    },
+    "jinete_10": {
+      "nombre": "Pesita fina",
+      "tipo": "desliza",
+      "nodo": "balanza_jinete_10g",
+      "sale": [
+        1,
+        0,
+        0
+      ],
+      "oficio": {
+        "hace": "Equilibra la balanza",
+        "mueve": "la aguja",
+        "para": "saber cuántos gramos hay",
+        "cuando": "ya que echaste la sal"
+      },
+      "tope": "Hasta aquí llega: 10 gramos. Regrésala un poco.",
+      "distingue": {
+        "jinete_100": "La fina va de 0.1 en 0.1; la mediana, de 10 en 10.",
+        "jinete_500": "La fina va de 0.1 en 0.1; la grande, de 100 en 100."
+      }
+    },
+    "leo_g": {
+      "nombre": "Cinta de números",
+      "tipo": "pantalla",
+      "elemento": ".pr-cinta",
+      "oficio": {
+        "hace": "Anota tu lectura",
+        "mueve": "el número que lees",
+        "para": "guardar los gramos",
+        "cuando": "con la balanza quieta"
+      }
+    },
+    "jinete_500": {
+      "nombre": "Pesita grande",
+      "tipo": "desliza",
+      "nodo": "balanza_jinete_500g",
+      "sale": [
+        1,
+        0,
+        0
+      ],
+      "oficio": {
+        "hace": "Cuenta los cientos",
+        "mueve": "la aguja, mucho",
+        "para": "pesar cosas pesadas",
+        "cuando": "aquí ya viene puesta: es el vaso con agua"
+      }
+    },
+    "jinete_100": {
+      "nombre": "Pesita mediana",
+      "tipo": "desliza",
+      "nodo": "balanza_jinete_100g",
+      "sale": [
+        1,
+        0,
+        0
+      ],
+      "oficio": {
+        "hace": "Cuenta las decenas",
+        "mueve": "la aguja, menos que la grande",
+        "para": "acercarse a la masa",
+        "cuando": "aquí ya viene puesta: es el vaso con agua"
+      },
+      "distingue": {
+        "jinete_500": "La mediana va de 10 en 10; la grande, de 100 en 100."
+      }
+    }
+  },
+  "dedo": {
+    "vacio": {},
+    "imagen": {
+      "no_aplica": "La balanza y el vaso caben completos: no hay nada más grande que la pantalla que recorrer."
+    },
+    "todavia_no": [
+      {
+        "control": "jinete_10",
+        "pasos": [
+          "echa",
+          "otra",
+          "echa_2",
+          "revuelve",
+          "mira"
+        ],
+        "dice": "Todavía no: primero termina con la sal."
+      },
+      {
+        "control": "agitador",
+        "pasos": [
+          "echa",
+          "otra",
+          "echa_2",
+          "equilibra",
+          "lee_sal",
+          "mira"
+        ],
+        "dice": "Todavía no: primero equilibra la balanza."
+      },
+      {
+        "control": "cucharadita",
+        "pasos": [
+          "equilibra",
+          "lee_sal",
+          "revuelve",
+          "mira"
+        ],
+        "dice": "Ya no hace falta más sal."
+      },
+      {
+        "control": "jinete_500",
+        "pasos": [
+          "echa",
+          "otra",
+          "echa_2",
+          "equilibra",
+          "lee_sal",
+          "revuelve",
+          "mira"
+        ],
+        "dice": "Déjala ahí: ya equilibra el vaso con agua."
+      },
+      {
+        "control": "jinete_100",
+        "pasos": [
+          "echa",
+          "otra",
+          "echa_2",
+          "equilibra",
+          "lee_sal",
+          "revuelve",
+          "mira"
+        ],
+        "dice": "Déjala ahí: ya equilibra el vaso con agua."
+      }
+    ],
+    "en_la_mano": {
+      "cucharadita": "Sigue en tu mano. Llévala sobre el vaso.",
+      "agitador": "Sigue en tu mano. Muévelo en círculos."
+    },
+    "parece": [
+      {
+        "nodo": "vaso",
+        "control": "cucharadita",
+        "dice": "El vaso se queda quieto. Toma lo que está señalado."
+      }
+    ]
+  },
+  "pasos": [
+    {
+      "id": "pregunta",
+      "tipo": "pregunta",
+      "accion": "¿La balanza deja de notarla?",
+      "boton": {
+        "dice": "Averiguarlo",
+        "hace": "empieza"
+      }
+    },
+    {
+      "id": "echa",
+      "tipo": "accion",
+      "accion": "Echa una cucharadita de sal",
+      "donde": "El frasco, abajo del vaso.",
+      "para": "La balanza nota lo que entra al vaso.",
+      "senala": "cucharadita",
+      "usa": [
+        "cucharadita"
+      ],
+      "mira": [
+        "vaso"
+      ],
+      "boton": null
+    },
+    {
+      "id": "otra",
+      "tipo": "accion",
+      "accion": "Regresa la cucharadita al frasco",
+      "donde": "Está abajo del vaso.",
+      "para": "Con más sal, la aguja sube más.",
+      "senala": "cucharadita",
+      "usa": [
+        "cucharadita"
+      ],
+      "mira": [
+        "vaso"
+      ],
+      "boton": null
+    },
+    {
+      "id": "echa_2",
+      "tipo": "accion",
+      "accion": "Échala también",
+      "donde": "Arriba del vaso, ladéala.",
+      "para": "Son dos cucharaditas en total.",
+      "senala": "cucharadita",
+      "usa": [
+        "cucharadita"
+      ],
+      "mira": [
+        "vaso"
+      ],
+      "boton": null
+    },
+    {
+      "id": "equilibra",
+      "tipo": "accion",
+      "accion": "Pon la aguja en cero",
+      "donde": "Desliza la pesita de abajo.",
+      "para": "En cero, la pesita marca los gramos de sal.",
+      "senala": "jinete_10",
+      "usa": [
+        "jinete_10"
+      ],
+      "mira": [
+        "balanza_fiel"
+      ],
+      "boton": null,
+      "meta": {
+        "que": "la aguja",
+        "hacia": "el cero"
+      }
+    },
+    {
+      "id": "lee_sal",
+      "tipo": "accion",
+      "accion": "¿Cuántos gramos de sal echaste?",
+      "donde": "La flecha, abajo de la pesita.",
+      "para": "Así sabrás si cambia al revolver.",
+      "senala": "leo_g",
+      "usa": [
+        "leo_g"
+      ],
+      "mira": [
+        "balanza_jinete_10g"
+      ],
+      "boton": {
+        "dice": "Eso marca",
+        "hace": "confirma"
+      }
+    },
+    {
+      "id": "revuelve",
+      "tipo": "accion",
+      "accion": "Revuelve hasta que no la veas",
+      "donde": "El agitador, arriba. En círculos.",
+      "para": "El agua separa la sal en partes muy pequeñas.",
+      "senala": "agitador",
+      "usa": [
+        "agitador"
+      ],
+      "mira": [
+        "vaso"
+      ],
+      "boton": null
+    },
+    {
+      "id": "mira",
+      "tipo": "pregunta",
+      "accion": "Mira la aguja",
+      "boton": {
+        "dice": "Ya la vi",
+        "hace": "sigue"
+      }
+    },
+    {
+      "id": "explica",
+      "tipo": "pregunta",
+      "accion": "¿Por qué no se movió?",
+      "boton": null
+    },
+    {
+      "id": "fin",
+      "tipo": "logro",
+      "accion": "¿Cómo la sacas del agua?",
+      "boton": {
+        "dice": "Guardar en mi cuaderno",
+        "hace": "confirma"
+      }
+    }
+  ],
+  "encontrar": {
+    "no_aplica": "Lo que se descubre es que la aguja no se mueve: una relación, no un lugar de la imagen."
+  }
+}
