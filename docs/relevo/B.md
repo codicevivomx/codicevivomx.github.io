@@ -23,6 +23,13 @@ Modelo: Opus. Nada corriendo. **Espera las decisiones de Gato (abajo).** Lo viej
 - **Espera a Gato:** qué camino para unir microscopio y «Entrar a la célula» (recomiendo el 1) y las preguntas de los puntos.
 - **Para A:** las fotos de 10× y 40× se repiten en espejo y la costura se nota al mover. **Falta:** mapa de las otras ocho muestras; el contraste del dibujo no lo mide la prueba.
 
+## La célula, desde el dibujo (28 dic)
+- `arreglo/que-encontrar` · `84b99922`: mapa de mejilla y hoja, sin unir. D ya trae `673d4534` en `integracion/comodidad`, pero no este.
+- Camino 4 y espejo, estudiados y **sin construir**: `amoxtli-reunion/comodidad/B-cuatro-caminos.md`, con `B-camino-4.webp`.
+- **Espera a Gato:** qué camino (recomiendo el 4, casi sin color) y el espejo (recomiendo recorrer las fotos de la cebolla).
+- **Antes de construir el 4:** la laminilla dice lugol; el yodo fija la célula y la plasmólisis pide una viva. Falta fuente directa y la frase.
+- `revisar:reglas` da 1 en esa rama por colores de `ojos.js`, que no es mío.
+
 ## Turno de noche, 27 dic · rama `arreglo/vivo-noche` (desde ronda-4 `0bfa04f5`, subida, sin unir)
 
 **Vacunas, segunda noche (28 dic):** `11a6327f` en `arreglo/vivo-noche`, sin unir. Patio completo al mover la barra y «Saber más» con fuentes. Vista en Chrome a 360, 433, 1024, 1366, 1920 y acostado; 120 de 120 pruebas. Antes y después: `amoxtli-reunion/vacunas-patio-28dic/`. **Preguntas que Gato ve el 29 dic:** unir la rama; que las frases digan qué mover (Pesar: «Recorre la pesa de 100 g»; microscopio: «Gira hasta el de raya roja, 4×»).
