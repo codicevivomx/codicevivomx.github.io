@@ -1,0 +1,12 @@
+[
+  { "nota": "Lo que se desliza, para medir la mano (medir-oficios.mjs): el gancho del dinamómetro de «¿Quién jala más?», arriba y jalado hasta 5 N (10 cm). Cuelga: ahí no hay mesa.",
+    "modelo": "interactivos/dinamometro/dinamometro.glb", "escondidos": ["dinamometro_cilindro"], "cuelga": true,
+    "mueve": [{ "nodo": "dinamometro_indicador", "va": [0, -0.1, 0], "dice": "jalado hasta el tope" }],
+    "controles": { "gancho": { "nombre": "Gancho", "tipo": "desliza", "nodo": "dinamometro_indicador", "sale": [0, -1, 0], "punto": [0, -0.1546, 0], "oficio": { "hace": "Estira el resorte", "mueve": "el resorte", "para": "sentir cuánto jala", "cuando": "en los dos pasos" } } } },
+  { "nota": "Las pesitas de la balanza, como las declara el borrador de La sal.",
+    "modelo": "interactivos/balanza/balanza-{nivel}.glb",
+    "controles": {
+      "jinete_10": { "nombre": "Pesita fina", "tipo": "desliza", "nodo": "balanza_jinete_10g", "sale": [0, 1, 0], "oficio": { "hace": "Equilibra la balanza", "mueve": "la aguja", "para": "saber cuántos gramos hay", "cuando": "con la sal puesta" }, "distingue": { "jinete_100": "La fina va de 0.1 en 0.1.", "jinete_500": "La fina va de 0.1 en 0.1." } },
+      "jinete_100": { "nombre": "Pesita mediana", "tipo": "desliza", "nodo": "balanza_jinete_100g", "sale": [0, 1, 0], "oficio": { "hace": "Cuenta las decenas", "mueve": "la aguja", "para": "pesar", "cuando": "al pesar" }, "distingue": { "jinete_500": "La mediana va de 10 en 10." } },
+      "jinete_500": { "nombre": "Pesita grande", "tipo": "desliza", "nodo": "balanza_jinete_500g", "sale": [0, 1, 0], "oficio": { "hace": "Cuenta los cientos", "mueve": "la aguja, mucho", "para": "pesar cosas pesadas", "cuando": "al pesar" } } } }
+]

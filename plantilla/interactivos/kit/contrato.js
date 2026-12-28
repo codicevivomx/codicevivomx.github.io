@@ -5,8 +5,8 @@
 
 /** «pantalla»: un control que no es un objeto de la mano, como una tarjeta o un botón que la práctica pide tocar */
 export const TIPOS_CONTROL = ["tornillo_grande", "tornillo_chico", "perilla", "palanca", "boton", "corona", "se_lleva", "desliza", "pantalla"];
-/** no llevan mano: «pantalla» no es un objeto, y «desliza» todavía no tiene postura medida (se avisa) */
-export const SIN_MANO = ["pantalla", "desliza"], CON_MANO = TIPOS_CONTROL.filter((t) => !SIN_MANO.includes(t));
+/** no llevan mano: «pantalla» es una tarjeta o un botón, no un objeto */
+export const SIN_MANO = ["pantalla"], CON_MANO = TIPOS_CONTROL.filter((t) => !SIN_MANO.includes(t));
 export const CON_TOPE = ["tornillo_grande", "tornillo_chico", "perilla", "palanca"], PARECIDOS = [["tornillo_grande", "tornillo_chico"]];
 export const HACE = ["empieza", "confirma", "sigue"], TIPOS_PASO = ["pregunta", "accion", "logro"];
 /** qué hace el dedo donde no hay nada. El control de cada mitad va en «mitades» o lo decide la pieza; aquí no se nombra un control */

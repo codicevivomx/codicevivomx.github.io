@@ -1,7 +1,7 @@
 // La mano que el kit elige sola, puesta en cada control que declara una pieza: node medir-oficios.mjs [controles.json …]      (sin Chrome)
-// Sin argumentos: el microscopio y una pieza recién hecha con el molde. Cuánto se mete en el control, en lo demás y en la mesa; sale con 1 si pasa de TOPE
+// Sin argumentos: el microscopio una pieza recién hecha con el molde y lo que se desliza (controles-deslizan.json). Cuánto se mete en el control, en lo demás y en la mesa; sale con 1 si pasa de TOPE
 // o si las yemas quedan a más de LEJOS. Con las dos manos (derechos y zurdos), la malla alta y la ligera, y la mano girada 20° con el control.
-// El archivo: { "modelo": "interactivos/…/x-{nivel}.glb" | "molde", "escondidos": [nodos], "levanta_m": lo que se lleva, a qué altura se mide, "mueve": [{ "nodo", "va": [x, y, z] o "gira_y": rad, "dice", "solo": control }], "controles": { … } }
+// El archivo: { "modelo": "interactivos/…/x-{nivel}.glb" | "molde", "escondidos": [nodos], "cuelga": true si no hay mesa abajo, "levanta_m": lo que se lleva, a qué altura se mide, "mueve": [{ "nodo", "va": [x, y, z] o "gira_y": rad, "dice", "solo": control }], "controles": { … } }
 import { readFileSync } from "node:fs";
 import { cargar, dentro, distancia, gira, mano, triangulos, THREE, DEDOS } from "./mano-en-node.mjs";
 import { ESCALA } from "./controles.mjs";
@@ -9,8 +9,8 @@ import { hacerGlb } from "../../kit-instrumentos/fuentes/pieza-nueva.mjs";
 const { giroEn, MANO_PERSONAJE } = await import("../../../interactivos/manos/personaje.js"), { crearOficios } = await import("../../../interactivos/kit/oficio-mano.js"), { default: DATOS } = await import("../../../interactivos/manos/posturas.json", { with: { type: "json" } });
 const TOPE = 0.8, LEJOS = 2.5, GIRAN = new Set(["tornillo_grande", "tornillo_chico", "perilla"]);
 const MOLDE = { modelo: "molde", controles: { perilla_N: { nombre: "Perilla", tipo: "perilla", nodo: "m_perilla", sale: [0, 1, 0], oficio: { hace: "Jala", mueve: "el resorte", para: "ver cuánto jala", cuando: "al empezar" } } } };
-const casos = process.argv.slice(2).filter((a) => a.endsWith(".json")).map((f) => JSON.parse(readFileSync(f, "utf8"))), SOLO = process.env.SOLO?.split(",");
-if (!casos.length) { const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8")), D = lee("interactivos/manos/controles-microscopio.json"); casos.push({ ...D, controles: lee(D.controles_de).controles }, MOLDE); }
+const casos = process.argv.slice(2).filter((a) => a.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(f, "utf8"))), SOLO = process.env.SOLO?.split(",");
+if (!casos.length) { const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8")), D = lee("interactivos/manos/controles-microscopio.json"); casos.push({ ...D, controles: lee(D.controles_de).controles }, MOLDE, ...lee("modelos/manos/fuentes/controles-deslizan.json")); }
 const manos = Object.fromEntries(await Promise.all(["alta", "ligera"].map(async (n) => [n, await mano(n, { densa: true })]))); let mal = 0; const falla = (/** @type {string} */ t) => { console.log(`FALLA ${t}`); mal++; };
 for (const D of casos) for (const nivel of ["alta", "ligera"]) {
   const m = await cargar(D.modelo === "molde" ? hacerGlb("m", nivel === "alta" ? 48 : 8) : D.modelo.replace("{nivel}", nivel)), N = (/** @type {string} */ n) => m.getObjectByName(n), H = manos[nivel], fuera = new Set(D.escondidos || []), visto = new Set();
@@ -30,7 +30,7 @@ for (const D of casos) for (const nivel of ["alta", "ligera"]) {
         const suyo = Float64Array.from(cosas.filter((c) => c.suyo).flatMap((c) => [...c.T]));
         for (const g of GIRAN.has(C.tipo) && !M ? [-20, 0, 20] : [0]) {
           const d = OF.de(id, { gira: g / 57.3 }), q = giroEn(d.postura, { eje: d.eje, lado: d.lado, vuelta: d.gira, ...(d.llega ? { desde: d.llega } : {}) }).toArray(), c0 = d.punto.toArray(), W = S2.map((p) => { const w = gira(q, [(p[0] - p0[0]) * sg * ESCALA, (p[1] - p0[1]) * ESCALA, (p[2] - p0[2]) * ESCALA]); return [w[0] + c0[0], w[1] + c0[1], w[2] + c0[2]]; });
-          for (let k = 0; k < nPiel; k++) if (palma[k]) r.mesa = Math.max(r.mesa, -W[k][1] * 1000);
+          for (let k = 0; k < nPiel; k++) if (palma[k] && !D.cuelga) r.mesa = Math.max(r.mesa, -W[k][1] * 1000);
           for (const c of cosas) for (const w of W) { if (c.caja.some(([a, b], e) => w[e] < a || w[e] > b) || !dentro(c.T, w)) continue; const h = distancia(c.T, w) * 1000; if (c.suyo) r.control = Math.max(r.control, h); else if (h > r.otro) { r.otro = h; r.que = c.que + (M ? `, ${M.dice}` : g ? `, girada ${g}°` : ""); } }
           if (!g && M === lista[0]) for (const f of DEDOS) { let x = 0.012; for (const k of H.deDedo(f)) x = dentro(suyo, W[k]) ? 0 : Math.min(x, distancia(suyo, W[k], x)); if (x < 0.006) r.toca[f] = +(x * 1000).toFixed(1); }
         }

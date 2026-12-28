@@ -16,7 +16,7 @@ import { CON_MANO, SIN_MANO } from "./contrato.js";
 import TABLA from "./datos/oficios.json" with { type: "json" };
 
 export { TABLA };
-/** controles del contrato que no llevan mano. «pantalla» es una tarjeta o un botón de la práctica; «desliza» todavía no tiene postura medida, y se avisa */
+/** los controles que no llevan mano: una tarjeta o un botón de la práctica (la lista está en contrato.js) */
 /** @param {any} C */ export const llevaMano = (C) => !SIN_MANO.includes(C?.tipo);
 const LADO_M = 0.04 /* a partir de aquí, algo ya está de un lado */, HACIA = { de_lado: [1, 0, 0], abajo: [0, -1, 0], arriba: [0, 1, 0] };      // cómo estaba el control donde se midió
 const largo = (/** @type {any} */ v) => Math.hypot(...v), uni = (/** @type {number[]} */ v) => { const l = largo(v) || 1; return v.map((x) => x / l); };
@@ -44,7 +44,7 @@ export function revisarControles(controles) {
   const mal = /** @type {string[]} */ ([]), L = Object.entries(controles || {}), FAMILIA = /** @type {Record<string, string>} */ ({ tornillo_grande: "tornillo", tornillo_chico: "tornillo" });
   if (!L.length) mal.push("no declara ningún control");
   for (const [id, C] of L) {
-    if (C.tipo === "pantalla") continue; if (C.tipo === "desliza") { mal.push(`«${id}» se desliza y todavía no hay una postura medida para eso: se queda sin mano`); continue; }
+    if (SIN_MANO.includes(C.tipo)) continue;
     if (!CON_MANO.includes(C.tipo) || !(C.tipo in TABLA.tipos)) { mal.push(`«${id}»: su tipo es «${C.tipo}»; usa uno de ${CON_MANO.join(", ")}`); continue; }
     if (!tiene(C.nombre)) mal.push(`«${id}» no tiene nombre`); if (!tiene(C.nodo)) mal.push(`«${id}» no dice qué parte del modelo es (nodo)`);
     if (!Array.isArray(C.sale) || C.sale.length !== 3 || !C.sale.every(Number.isFinite) || !largo(C.sale)) mal.push(`«${id}» no dice hacia dónde sale`); else { const { aviso } = manoDe(C); if (aviso) mal.push(`«${id}»: ${aviso}`); }
