@@ -12,7 +12,7 @@
 //       modo: "dibujo", ponModo: (modo) => {}, nombres: false, ponNombres: (si) => {}, creditos: () => {} }),                 // modo: dibujo, realista o foto. Lo que no trae su función no sale
 //     cuaderno: () => {},                      // Mi cuaderno. Sin él, el botón no sale
 //     calidad: T,                              // el Tlahcuilo de la pieza (elegir, eleccion). Sin él, solo se guarda la elección
-//     alCambiar: (clave, valor) => {},         // Ajustes, al momento: calidad, verManos, zurdo, botones, volumen, letraGrande, menosMovimiento, luzSalon (es «Más contraste»)
+//     alCambiar: (clave, valor) => {},         // Ajustes, al momento: calidad, verManos, zurdo, botones, volumen, letraGrande, modoClase, menosMovimiento, altoContraste. Con el teclado, «botones» avisa solo
 //   });
 //   U.paso({ frase: "Lleva la laminilla a la platina", largo: "La muestra va…", n: 2, de: 8 });   // largo: solo al tocar la frase. Las rayitas son tantas como pasos; sin n, no salen
 //   U.paso({ frase: "Revólver", texto: "Cambia el objetivo que queda sobre la muestra." });        // texto: siempre a la vista, en lugar de las rayitas
@@ -62,14 +62,10 @@ const DIBUJO = {
 };
 const ic = (/** @type {string} */ n) => `<svg class="om-ic" viewBox="0 0 24 24" aria-hidden="true">${DIBUJO[n]}</svg>`;
 
-// Lo de las manos. shortcut: vive aparte de kit/ajustes.js porque agregarlo allá obliga a rearmar todas las piezas; pasarlo cuando la primera
-// pieza use esta hoja.
-const CLAVE = "codice-manos";
-/** @type {Record<string, boolean>} */
-const MANOS = { verManos: true, zurdo: false, botones: false };
-try { const g = JSON.parse(localStorage.getItem(CLAVE) || "{}"); for (const k of [...Object.keys(MANOS), "luzSalon"]) if (typeof g[k] === "boolean") MANOS[k] = g[k]; } catch { /* sin almacén: lo de fábrica */ }
-/** lo que el alumno eligió: { verManos, zurdo, botones, luzSalon }. luzSalon es «Más contraste»; no viene mientras no lo toque */
-export const manos = () => ({ ...MANOS });
+// Quien llega con Tab no puede arrastrar: los botones salen solos, sin guardarse. null: nadie lo ha usado; false: los apagó en Ajustes
+/** @type {boolean | null} */ let conTeclado = null;
+/** lo que el alumno eligió en Ajustes: { verManos, zurdo, botones } */
+export const manos = () => ({ verManos: ajustes.leer("verManos"), zurdo: ajustes.leer("zurdo"), botones: ajustes.leer("botones") || conTeclado === true });
 
 const LOGRO_MS = 1600, ERROR_MS = 5000;
 
@@ -98,7 +94,7 @@ const cambia = (/** @type {HTMLElement} */ e, /** @type {string} */ texto) => { 
  *   cuaderno?: () => void, calidad?: any, alCambiar?: (clave: string, valor: any) => void }} op
  */
 export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, practica, muestras, cuaderno, calidad = null, alCambiar = () => {} }) {
-  ajustes.reflejarEnPagina();
+  ajustes.reflejarEnPagina(); ajustes.conservarMano();
   const id = `om${++serie}`, boton = (/** @type {string} */ clase, /** @type {string} */ dice, /** @type {string} */ icono, mas = "") => `<button type="button" class="om-v ${clase}" aria-label="${dice}"${mas}>${ic(icono)}</button>`;
   const U = crea(`<div class="om" data-om>
     <div class="om-noche" data-fuera></div><div class="om-campo" data-fuera></div><svg class="om-trazos" aria-hidden="true"></svg>
@@ -204,35 +200,34 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     else ajustes.poner("calidad", v);
     alCambiar("calidad", v);
   });
-  const ponManos = (/** @type {string} */ k, /** @type {boolean} */ v) => { MANOS[k] = v; try { localStorage.setItem(CLAVE, JSON.stringify(MANOS)); } catch { /* queda en memoria */ } refleja(); };
-  gManos.addEventListener("change", (/** @type {any} */ e) => { if (e.target.type !== "radio") return; ponManos("verManos", e.target.value === "si"); alCambiar("verManos", MANOS.verManos); });
+  gManos.addEventListener("change", (/** @type {any} */ e) => { if (e.target.type !== "radio") return; const si = e.target.value === "si"; ajustes.poner("verManos", si); alCambiar("verManos", si); });
   /** @param {HTMLElement} donde @param {string} clave @param {string} dice @param {() => boolean} lee @param {(v: boolean) => void} pon @param {string} [nota] */
   const interruptor = (donde, clave, dice, lee, pon, nota) => {
     const i = crea(inter(dice, nota)), c = i.querySelector("input");
-    c.addEventListener("change", () => { pon(c.checked); alCambiar(clave, c.checked); });
+    c.addEventListener("change", () => { pon(c.checked); alCambiar(clave, c.checked); i.scrollIntoView({ block: "nearest" }); });      // si la letra crece, lo que se tocó no se va de la vista
     leer.push(() => { c.checked = lee(); }); donde.append(i);
   };
-  /** @type {Array<() => void>} */ const leer = [() => { for (const r of gCalidad.querySelectorAll("input")) r.checked = r.value === eleccion(); for (const r of gManos.querySelectorAll("[type=radio]")) r.checked = (r.value === "si") === MANOS.verManos; }];
-  const deManos = (/** @type {string} */ k) => /** @type {const} */ ([() => MANOS[k], (/** @type {boolean} */ v) => ponManos(k, v)]);
-  function refleja() {
-    U.dataset.botones = MANOS.botones ? "si" : "no"; U.dataset.zurdo = MANOS.zurdo ? "si" : "no";
-    if (MANOS.luzSalon) raiz.dataset.luz = "prendida"; else if (MANOS.luzSalon === false) delete raiz.dataset.luz;      // sin elegir, se queda lo que puso la página
-    for (const f of senales) f();
-  }
+  /** @type {Array<() => void>} */ const leer = [() => { for (const r of gCalidad.querySelectorAll("input")) r.checked = r.value === eleccion(); for (const r of gManos.querySelectorAll("[type=radio]")) r.checked = (r.value === "si") === ajustes.leer("verManos"); }];
+  const deAjustes = (/** @type {string} */ k) => /** @type {const} */ ([() => ajustes.leer(k), (/** @type {boolean} */ v) => { ajustes.poner(k, v); }]);
   /** @type {Set<() => void>} */ const senales = new Set();
-  refleja();
-  interruptor(gManos, "zurdo", "Soy zurdo", ...deManos("zurdo"));
-  interruptor(gManos, "botones", "Mover con botones", ...deManos("botones"));
+  function refleja() { const m = manos(); U.dataset.botones = m.botones ? "si" : "no"; U.dataset.zurdo = m.zurdo ? "si" : "no"; for (const f of senales) f(); }
+  const contraste = (/** @type {boolean} */ si) => { if (si) raiz.dataset.luz = "prendida"; else delete raiz.dataset.luz; };
+  refleja(); if (ajustes.leer("altoContraste")) contraste(true);                    // sin elegirlo, se queda lo que puso la página
+  ajustes.alCambiar((c) => { if (c.clave === "altoContraste") contraste(c.valor); refleja(); });
+  addEventListener("keydown", (e) => { if (e.key !== "Tab" || conTeclado !== null || ajustes.leer("botones")) return; conTeclado = true; refleja(); for (const f of leer) f(); alCambiar("botones", true); }, true);
+  interruptor(gManos, "zurdo", "Soy zurdo", ...deAjustes("zurdo"));
+  interruptor(gManos, "botones", "Mover con botones", () => manos().botones, (x) => { conTeclado = x && null; ajustes.poner("botones", x); refleja(); });
   const volumen = crea(`<div class="om-volumen"><label for="${id}-volumen">Volumen</label><input id="${id}-volumen" type="range" min="0" max="100" step="5"><label class="om-inter"><span class="om-oculto">Sonido</span><input type="checkbox" role="switch"><i></i></label></div>`), [v, suena] = volumen.querySelectorAll("input");
   let conSonido = 60;                                                              // a cuánto regresa al prenderlo
   const pintaVolumen = () => { v.style.setProperty("--v", String(v.value / 100)); suena.checked = +v.value > 0; if (+v.value) conSonido = +v.value; v.setAttribute("aria-valuetext", +v.value ? `${v.value} %` : "Sin sonido"); };
   const ponVolumen = () => { pintaVolumen(); ajustes.poner("volumen", v.value / 100); alCambiar("volumen", v.value / 100); };
   v.addEventListener("input", ponVolumen); suena.addEventListener("change", () => { v.value = String(suena.checked ? conSonido : 0); ponVolumen(); });
   leer.push(() => { v.value = String(Math.round(ajustes.leer("volumen") * 100)); pintaVolumen(); }); gSonido.append(volumen);
-  interruptor(gVer, "letraGrande", "Letra grande", () => ajustes.leer("letraGrande"), (x) => { ajustes.poner("letraGrande", x); });
+  interruptor(gVer, "letraGrande", "Letra grande", ...deAjustes("letraGrande"));
+  interruptor(gVer, "modoClase", "Modo clase", ...deAjustes("modoClase"), "Letra para el proyector"); gVer.lastElementChild.classList.add("om-ancha");
   interruptor(gVer, "menosMovimiento", "Menos movimiento", ajustes.movimientoReducido, (x) => { ajustes.poner("reducirMovimiento", x ? "si" : "no"); });
   // la luz del salón de verdad, no la de la escena: apagado de fábrica aunque la escena sea clara
-  interruptor(gVer, "luzSalon", "Más contraste", () => MANOS.luzSalon ?? raiz.dataset.luz === "prendida", deManos("luzSalon")[1], "Para proyector con la luz prendida");
+  interruptor(gVer, "altoContraste", "Más contraste", () => raiz.dataset.luz === "prendida", (x) => { ajustes.poner("altoContraste", x); contraste(x); }, "Para proyector con la luz prendida");
   const abreAjustes = hoja("ajustes", "Ajustes", A);
   $(".om-ajustes").onclick = () => { for (const f of leer) f(); abreAjustes(); };
 
@@ -344,7 +339,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     }
     fuera(noche, !nodo); fuera(campo, !nodo);
     if (!espera.has(toca)) difumina(toca, () => {});                               // la frase pasa de tinta a blanco cuando no se ve
-    clearTimeout(anochece); anochece = window.setTimeout(() => { if (nodo) U.dataset.tema = "oscuro"; else delete U.dataset.tema; }, 165);
+    clearTimeout(anochece); anochece = window.setTimeout(() => { if (nodo) U.dataset.tema = "oscuro"; else delete U.dataset.tema; largo.toggleAttribute("data-manos", !!nodo);      /* en celular va debajo del campo; el dedo la atraviesa */ }, 165);
   }
 
   // ------------------------------------------------------------ señalar una parte: contorno, rótulo con su línea y círculo «de cerca». Todo en px de la pantalla
@@ -355,13 +350,14 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     const mueve = (/** @type {string} */ s) => { for (const p of orillas) p.setAttribute("d", s); hueco.setAttribute("d", `M-9999-9999H9999V9999H-9999Z${s}`); };      // el recorte deja las orillas solo por fuera: la parte no se tapa
     mueve(d); nace(g); return { mueve, quitar: () => seVa(g) };
   }
-  /** La línea va del punto a la orilla de lo que lo nombra. @param {any} nodo @param {any} hasta @param {string} html @param {Punto} punto @param {(p?: Punto) => void} [coloca] */
+  /** La línea va del punto a la orilla de lo que lo nombra; la de un círculo se queda corta, para no tapar lo que señala. @param {any} nodo @param {any} hasta @param {string} html @param {Punto} punto @param {(p?: Punto) => void} [coloca] */
   function senal(nodo, hasta, html, punto, coloca = () => {}) {
     const g = traza(html); trazos.after(nodo);
     const pon = () => {
       const r = hasta.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = punto.x - x, dy = punto.y - y;
       const k = Math.min(1, hasta === nodo ? Math.min(r.width / 2 / Math.abs(dx), r.height / 2 / Math.abs(dy)) : r.width / 2 / Math.hypot(dx, dy));
-      for (const e of g.children) { if (e.localName === "path") e.setAttribute("d", `M${punto.x} ${punto.y}L${x + dx * k} ${y + dy * k}`); else { e.setAttribute("cx", punto.x); e.setAttribute("cy", punto.y); } }
+      const corta = hasta === nodo ? 0 : 14 / Math.max(14, Math.hypot(dx, dy));
+      for (const e of g.children) e.setAttribute("d", `M${punto.x - dx * corta} ${punto.y - dy * corta}L${x + dx * k} ${y + dy * k}`);
     };
     const mueve = (/** @type {Punto} */ p, /** @type {Punto | undefined} */ donde) => { punto = p; coloca(donde); pon(); };
     mueve(punto, undefined); senales.add(pon); const mide = new ResizeObserver(() => { coloca(); pon(); }); mide.observe(nodo); mide.observe(U);
@@ -378,7 +374,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @param {string} dice @param {Node} nodo lo que se ve de cerca @param {Punto} punto qué parte es */
   function cerca(dice, nodo, punto) {
     const f = crea(`<figure class="om-cerca" data-manos="cerca" data-fuera><div></div><figcaption class="om-senal">${letra(dice)}</figcaption></figure>`); f.firstElementChild.append(nodo);
-    return senal(f, f.firstElementChild, `<path class="om-orilla-linea"/><path class="om-linea-fuerte"/><circle class="om-punto" r="6"/>`, punto);
+    return senal(f, f.firstElementChild, `<path class="om-orilla-linea"/><path class="om-linea"/>`, punto);
   }
 
   // ------------------------------------------------------------ rótulos de los tornillos

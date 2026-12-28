@@ -15,7 +15,7 @@
 // Cada pieza reacciona a lo suyo (alCambiar): el sonido al volumen y a los vetos, la mano a su estilo, la calidad al
 // nivel… Un cambio en otra pestaña del mismo aparato también avisa (evento storage).
 // Claves viejas que se siguen escribiendo mientras sus piezas migran: «codice-volumen» (kit/sonido.js) y
-// «cv-manos-estilo» (manos/manos.js); la primera vez se leen de ahí.
+// «cv-manos-estilo» (manos/manos.js); la primera vez se leen de ahí. Igual «codice-manos» (28 dic): ahí guardaba «Ojos y manos» lo suyo.
 
 const CLAVE = "codice-ajustes";
 /** @typedef {{ omision: any, valida: (v: any) => boolean, texto: string, grupo: string, avanzado?: boolean }} Regla */
@@ -25,6 +25,10 @@ const booleano = (/** @type {any} */ v) => typeof v === "boolean";
 /** @type {Record<string, Regla>} */
 export const ESQUEMA = {
   mano: { grupo: "mano", omision: "personaje", valida: lista("personaje", "holograma"), texto: "personaje | holograma · la mano que se ve en las piezas del molde (27 dic)" },
+  // 28 dic: lo de «Ojos y manos» (kit/ojos-y-manos.js). Las piezas sin esa interfaz no los leen
+  verManos: { grupo: "mano", omision: true, valida: booleano, texto: "true | false · «Con mano / Sin mano»" },
+  zurdo: { grupo: "mano", omision: false, valida: booleano, texto: "true | false · «Soy zurdo»" },
+  botones: { grupo: "mano", omision: false, valida: booleano, texto: "true | false · «Mover con botones»" },
   estiloMano: { grupo: "mano", omision: "holograma", valida: lista("suave", "cristal", "holograma"), texto: "suave | cristal | holograma" },
   // 19 dic (Gato): la vibración viene encendida y se apaga aquí. La respeta vibrar() de kit/sonido.js
   vibracion: { grupo: "sonido", omision: true, valida: booleano, texto: "true | false · vibración corta del cel al tocar, encajar y topar" },
@@ -48,6 +52,8 @@ export const ESQUEMA = {
 };
 /** @type {Record<string, string>} */
 const VIEJAS = { volumen: "codice-volumen", estiloMano: "cv-manos-estilo" };
+// Una pieza armada antes del 28 dic guarda «codice-ajustes» sin estas tres y las borraría: por eso también se escriben aquí y, si faltan allá, se leen de aquí.
+const DE_MANOS = "codice-manos", MANOS = ["verManos", "zurdo", "botones"];
 
 const ls = () => { try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; } };
 const copia = (/** @type {any} */ v) => (Array.isArray(v) ? v.slice() : v);
@@ -60,26 +66,33 @@ function cargar() {
   let guardado = {};
   const s = ls();
   try { guardado = JSON.parse(s?.getItem(CLAVE) || "{}") || {}; } catch { guardado = {}; }
+  /** @type {Record<string, any>} */
+  let deManos = {};
+  try { deManos = JSON.parse(s?.getItem(DE_MANOS) || "{}") || {}; } catch { deManos = {}; }
   for (const [k, r] of Object.entries(ESQUEMA)) {
     let v = guardado[k];
     if (k === "modoClase" && v === undefined && guardado.proyector !== undefined) v = guardado.proyector;   // la clave vieja
     if ((v === undefined || !r.valida(v)) && VIEJAS[k] && s) {   // primera vez (o dañado): lo que hay en las claves viejas
       try { const x = s.getItem(VIEJAS[k]); if (x !== null) v = k === "volumen" ? parseFloat(x) : x; } catch { /* nada */ }
     }
+    if (v === undefined && MANOS.includes(k)) v = deManos[k];
+    if (k === "altoContraste" && deManos.luzSalon === true) v = true;      // «Más contraste» del microscopio y «Contraste» de las demás son el mismo
     out[k] = v !== undefined && r.valida(v) ? copia(v) : copia(r.omision);
   }
+  if (deManos.luzSalon !== undefined) guardar(out);      // se pasa una sola vez: si no, volvería a prenderse después de apagarlo
   return out;
 }
 let valores = cargar();
 const oyentes = new Set();
 
-function guardar() {
+function guardar(v = valores) {
   const s = ls();
   if (!s) return;
   try {
-    s.setItem(CLAVE, JSON.stringify({ v: 1, ...valores }));
-    s.setItem(VIEJAS.volumen, String(valores.volumen));
-    s.setItem(VIEJAS.estiloMano, valores.estiloMano);
+    s.setItem(CLAVE, JSON.stringify({ v: 1, ...v }));
+    s.setItem(VIEJAS.volumen, String(v.volumen));
+    s.setItem(VIEJAS.estiloMano, v.estiloMano);
+    s.setItem(DE_MANOS, JSON.stringify(Object.fromEntries(MANOS.map((k) => [k, v[k]]))));
   } catch { /* lleno o bloqueado: queda en memoria */ }
 }
 /** @param {Array<{ clave: string, valor: any, antes: any }>} cambios @param {string} de */
@@ -131,8 +144,11 @@ export function alCambiar(fn, clave) {
   return () => oyentes.delete(o);
 }
 
-/** false en modo clase («Preparar para proyector»): las piezas con mano (manos/manos.js) la esconden. */
-export const manoVisible = () => !valores.modoClase;
+let manoSeQueda = false;
+/** Donde la mano es parte de la explicación, el modo clase no la quita (Gato, 28 dic: el microscopio). Lo pide kit/ojos-y-manos.js. */
+export const conservarMano = () => { manoSeQueda = true; };
+/** false en modo clase («Preparar para proyector»): las piezas con mano (manos/manos.js) la esconden, salvo donde se conserva. */
+export const manoVisible = () => manoSeQueda || !valores.modoClase;
 
 /** true si hay que quitar animaciones: «si», o «auto» y el sistema lo pide. */
 export function movimientoReducido() {

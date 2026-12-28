@@ -62,12 +62,28 @@ revisa(A.ESQUEMA.calidad.avanzado === true && Object.values(A.ESQUEMA).every((r)
   const fuente = readFileSync(new URL("../../../interactivos/kit/ajustes.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
   revisa(!/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\s*\()/.test(fuente), "ajustes.js no usa red: nada sale del aparato");
 }
+{   // 28 dic: lo de las manos y el contraste, en un solo lugar
+  const lee = (/** @type {string} */ k) => JSON.parse(mem.get(k) || "null");
+  mem.set("codice-ajustes", JSON.stringify({ v: 1, volumen: 0.4, altoContraste: false })); mem.set("codice-manos", JSON.stringify({ verManos: false, zurdo: true, botones: true, luzSalon: true }));
+  A._recargar();
+  revisa(A.leer("verManos") === false && A.leer("zurdo") && A.leer("botones") && A.leer("altoContraste") && A.leer("volumen") === 0.4, "lo elegido en «codice-manos» pasa sin perderse");
+  revisa(lee("codice-ajustes").zurdo === true && lee("codice-ajustes").altoContraste === true && !("luzSalon" in lee("codice-manos")), "y queda guardado en «codice-ajustes»");
+  const g = lee("codice-ajustes"); for (const k of ["verManos", "zurdo", "botones"]) delete g[k]; mem.set("codice-ajustes", JSON.stringify({ ...g, altoContraste: false }));   // así guarda una pieza sin rearmar
+  A._recargar();
+  revisa(A.leer("verManos") === false && A.leer("zurdo") && A.leer("botones"), "una pieza sin rearmar no borra lo de las manos");
+  revisa(A.leer("altoContraste") === false, "apagar el contraste en otra pieza se respeta: no se vuelve a prender");
+  A.poner("zurdo", false); A._recargar();
+  revisa(A.leer("zurdo") === false && lee("codice-manos").zurdo === false, "lo último que se elige manda en los dos lugares");
+  mem.set("codice-manos", "{basura"); mem.delete("codice-ajustes"); A._recargar();
+  revisa(A.leer("verManos") === true && A.leer("zurdo") === false && A.leer("altoContraste") === false, "«codice-manos» roto: lo de fábrica");
+}
 revisa(A.leer("colores") === "normal" && A.poner("colores", "rojo-verde") && A.poner("colores", "morado") === false && A.leer("colores") === "rojo-verde", "colores: normal | rojo-verde | azul-amarillo (pedido de B)");
 A.restablecer();
 revisa(JSON.stringify(A.todos()) === JSON.stringify(Object.fromEntries(Object.entries(A.ESQUEMA).map(([k, r]) => [k, r.omision]))), "restablecer todo");
 quitar();
 const n = oidos.length; A.poner("modoClase", true);
 revisa(oidos.length === n, "quitar el oyente");
+revisa(A.manoVisible() === false && (A.conservarMano(), A.manoVisible()) === true, "donde la mano explica, el modo clase no la quita");
 console.warn = avisoOrig;
 if (fallas.length) { console.error("FALLA:\n  " + fallas.join("\n  ")); process.exit(1); }
 console.log(`ajustes: TODO BIEN (${ok} revisiones)`);

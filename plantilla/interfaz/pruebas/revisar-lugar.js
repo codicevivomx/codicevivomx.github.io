@@ -5,6 +5,7 @@
 // frase del paso pasa de dos renglones en celular («renglones»). La zona sale del tamaño de la pantalla; solo entra lo que lleva data-manos.
 // Cada paso declara lo que hay que mirar:  "mira_bien": ["escala", "nivel"]  y la pieza dice en qué cajas de la pantalla está eso.
 window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true, textos = "#dice h1, #dice p, .p-texto h1, .p-texto p, #pasos, .ficha" } = {}) => {
+  const seRecorre = (h) => !!h && (h.dataset.cual === "ajustes" || h.scrollHeight > h.clientHeight + 1);
   const W = innerWidth, H = innerHeight, mal = [], ve = (x) => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); if (r.width < 2 || r.height < 2 || s.visibility === "hidden" || s.display === "none" || r.right < 1 || r.bottom < 1 || r.left > W - 1 || r.top > H - 1) return null; for (let q = x; q instanceof Element; q = q.parentElement) if (+getComputedStyle(q).opacity < 0.1) return null; return r; };
   const cruza = (a, b, m = 0) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m, nombre = (x) => (x.getAttribute("aria-label") || x.textContent || x.id || x.tagName).trim().replace(/\s+/g, " ").slice(0, 34);
   const arriba = (x, r) => { const q = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); return !q || q === x || x.contains(q) || q.contains(x); };
@@ -14,8 +15,8 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
   for (const { x, r } of B) {
     // los créditos de Muestras son un renglón de letra al pie: 44 px de verdad, el mínimo de la casa, y no 48 por la escala
     if (Math.min(r.width, r.height) < (x.matches(".om-creditos") ? 44 : 48 * e) - 0.5) mal.push(["chico", `${nombre(x)}: ${Math.round(r.width)}×${Math.round(r.height)}`]);
-    // los renglones del menú van de orilla a orilla de su hoja, y lo de Ajustes se recorre: ahí solo cuentan los lados
-    if (!x.matches(".om-renglon, .om-creditos") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !x.closest('.om-hoja[data-cual="ajustes"]')))) mal.push(["orilla", nombre(x)]);
+    // los renglones del menú van de orilla a orilla de su hoja, y lo que se recorre (Ajustes, o una hoja que no cabe) sigue abajo: ahí solo cuentan los lados
+    if (!x.matches(".om-renglon, .om-creditos") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !seRecorre(x.closest(".om-hoja"))))) mal.push(["orilla", nombre(x)]);
     if (!vidrio(x)) mal.push(["sin vidrio", nombre(x)]);
     for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `«${nombre(x)}» tapa ${p.que}`]);
   }
