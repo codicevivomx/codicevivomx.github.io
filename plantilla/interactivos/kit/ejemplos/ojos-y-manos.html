@@ -41,7 +41,7 @@ html[data-movimiento-reducido="si"] :is(#fondo, #fondo::after, #lienzo) { transi
 <script type="module">
 // Ejemplo de la interfaz única (kit/ojos-y-manos.js). No es una práctica: es para copiar y probar. La escena son fotos; las manos, la cámara y
 // los instrumentos de verdad los pone cada pieza. «?pantalla=conocer» abre directo en esa pantalla: mesa, luz, toma, soltar, llego, objetivo, platina, mirar, enfocar, recorrer, ocular,
-// sol, conocer, dentro, prueba, equivocada, respuesta, larga, llegada, tope, grande, topado, encontrar. Prácticas y Muestras se abren desde el menú.
+// sol, conocer, dentro, prueba, equivocada, respuesta, larga, llegada, tope, grande, topado, encontrar, cierre. Prácticas y Muestras se abren desde el menú.
 import { ojosYManos, manos } from "../ojos-y-manos.js";
 const $ = (id) => document.getElementById(id), app = $("app"), lienzo = $("lienzo"), F = "ojos-y-manos/";
 for (const v of ["mesa", "lleva", "puesta", "revolver", "lado", "ocular"]) lienzo.insertAdjacentHTML("beforeend", `<picture><source media="(min-width: 900px)" srcset="${F}${v}-pc.webp"><img class="${v}" src="${F}${v}-cel.webp" alt=""></picture>`);
@@ -183,7 +183,7 @@ function pregunta(k) {
 }
 const contesta = (i) => () => { pregunta(0); document.querySelectorAll(".om-respuestas button")[i].click(); };
 const enCero = () => { entra(); enfoca(-foco); };
-const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); enfoca(1); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); U.pregunta(ENCONTRAR); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
+const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); enfoca(1); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); U.pregunta(ENCONTRAR); }, cierre: () => { mesa(); n = 0; U.paso({ frase: "Tu foto quedó guardada", donde: "En tu cuaderno, arriba a la derecha.", largo: "Ya sabes de qué está hecha la cebolla: de células." }); U.decide("Acercarme más", () => irA(7), { otro: { dice: "Ver otra muestra", hace: falta("Ver otra muestra") } }); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
 (ABRE[new URLSearchParams(location.search).get("pantalla")] || mesa)();
 </script>
 </body>

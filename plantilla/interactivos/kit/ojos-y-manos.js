@@ -28,6 +28,7 @@
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
+//   U.decide("Acercarme más", alTocar, { otro: { dice: "Ver otra muestra", hace: verOtra } })      // un segundo camino, de vidrio, junto al principal; si no cabe, arriba de él. Solo donde hay dos caminos de verdad, como al terminar
 //   U.decide("Prender la luz", alTocar, { alterno: true })     // un botón que hace el paso: de vidrio, y solo sale con «Mover con botones». El azul empieza, confirma o sigue; nunca hace el paso
 //   U.conocer({ anterior, mas, siguiente }) · U.conocer(null)
 //   U.respuestas(["El grande", "El chico", "Los dos"], (k) => {}) · U.respuestas(null)
@@ -131,7 +132,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     <div class="om-frase" data-vacia><button type="button" aria-expanded="false" aria-controls="${id}-largo"><span class="om-titulo">${ic("bien")}<span class="om-dicho" data-om-frase></span></span><span class="om-oculto"></span>
       <span class="om-rayas" aria-hidden="true"></span><span class="om-texto"></span><span class="om-texto om-aviso"></span></button><div id="${id}-largo" class="om-largo" data-fuera><p></p></div></div>
     <div class="om-lado">${cuaderno ? boton("om-redondo om-cuaderno", "Mi cuaderno", "cuaderno") : ""}${boton("om-redondo om-ajustes", "Ajustes", "ajustes", ' aria-haspopup="dialog"')}${boton("om-redondo om-reloj", "Reloj", "reloj", " data-fuera")}</div>
-    <div class="om-abajo"><div data-de="decide" data-fuera><div class="om-fichas" data-manos="respuestas"></div><button type="button" class="om-v om-decide"><i></i><span></span></button></div>
+    <div class="om-abajo"><div data-de="decide" data-fuera><div class="om-fichas" data-manos="respuestas"></div><button type="button" class="om-v om-decide"><i></i><span></span></button><button type="button" class="om-v om-otro" hidden></button></div>
       <div data-de="conocer" class="om-conocer" role="group" aria-label="Las partes" data-fuera>${boton("", "Parte anterior", "antes")}<button type="button" class="om-v">Más</button>${boton("", "Parte siguiente", "despues")}</div>
       <div data-de="respuestas" class="om-respuestas" role="group" aria-label="Respuestas" data-manos="respuestas" data-fuera></div>
       <div data-de="luz" data-manos="luz" data-fuera><div id="${id}-luz" class="om-v om-luz" role="group" aria-label="Luz y contraste"></div></div></div>
@@ -143,7 +144,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   if (lienzo) { lienzo.before(velo); if (getComputedStyle(lienzo).position === "static") lienzo.style.position = "relative"; } else raiz.prepend(velo);
   const $ = (/** @type {string} */ s) => U.querySelector(s);
   const esquina = $(".om-esquina"), frase = $(".om-frase"), toca = $(".om-frase > button"), dicho = $(".om-dicho"), cuenta = toca.querySelector(".om-oculto"), rayas = $(".om-rayas"), texto = $(".om-texto"), otros = $(".om-aviso"),
-    largo = $(".om-largo"), decide = $(".om-decide"), voz = U.lastElementChild, noche = $(".om-noche"), campo = $(".om-campo"), trazos = $(".om-trazos"), fichas = $(".om-fichas");
+    largo = $(".om-largo"), decide = $(".om-decide"), otro = $(".om-otro"), voz = U.lastElementChild, noche = $(".om-noche"), campo = $(".om-campo"), trazos = $(".om-trazos"), fichas = $(".om-fichas");
   const fuera = (/** @type {Element} */ e, /** @type {boolean} */ si) => e.toggleAttribute("data-fuera", si);
   const nace = (/** @type {Element} */ e) => { e.getBoundingClientRect(); fuera(e, false); };      // entra difuminado
   const seVa = (/** @type {Element[]} */ ...L) => { for (const e of L) fuera(e, true); setTimeout(() => { for (const e of L) e.remove(); }, 500); };
@@ -343,15 +344,17 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   senales.add(() => alterno?.());
   const ponLista = (/** @type {boolean} */ s) => { esLista = s; decide.classList.toggle("principal", s); };      // .principal: el único azul
   decide.onclick = () => alDecidir?.(esLista);
+  /** @type {(() => void) | undefined} */ let alOtro; otro.onclick = () => alOtro?.();
   /** Sin texto se va. «Soltar» en el camino: { lista: false }, de vidrio; al llegar, U.lista(true) lo pone azul. Siempre se puede tocar.
    * alterno: hace el paso por el alumno. Va de vidrio y solo existe con «Mover con botones»: sale y se va solo al prenderlo o apagarlo.
-   * @param {string | null} pide @param {(lista: boolean) => void} [fn] @param {{ lista?: boolean, alterno?: boolean }} [o] */
-  function decideCon(pide, fn, { lista: s = true, alterno: a = false } = {}, arriba = "") {
+   * @param {string | null} pide @param {(lista: boolean) => void} [fn] @param {{ lista?: boolean, alterno?: boolean, otro?: { dice: string, hace: () => void } }} [o] */
+  function decideCon(pide, fn, { lista: s = true, alterno: a = false, otro: o } = {}, arriba = "") {
     const dice = a && U.dataset.botones !== "si" ? null : pide; alterno = a ? () => decideCon(pide, fn, { alterno: true }) : null; if (a) s = false;
     alDecidir = dice && fn ? fn : null; if (!dice) { quitaAbajo("decide"); return; }             // al irse conserva su palabra y su color mientras se difumina
     const e = decide.lastElementChild, seVe = +getComputedStyle(ABAJO.decide).opacity > 0, pon = () => { fichas.innerHTML = arriba; };      // lo que todavía se ve cambia difuminando
     if (seVe) cambia(e, dice); else e.textContent = dice;
     if (seVe && (arriba || fichas.firstChild)) difumina(fichas, pon); else pon();
+    alOtro = o?.hace; const ponOtro = () => { otro.hidden = !o; if (o) otro.textContent = o.dice; }; if (seVe && !(otro.hidden && !o)) difumina(otro, ponOtro); else ponOtro();
     ponLista(s); ponAbajo("decide");
   }
 
