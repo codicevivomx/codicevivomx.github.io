@@ -17,14 +17,36 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 ## A medias
 Nada a medio unir.
 
-## Encargo vigente (Gato, 28 dic, 17:05) · rama `integracion/comodidad`
-1. Segunda unión: A (`61a64c70`), E (`22df714a`), F (`e79c7ccb`) y C (`e4089698`). **Unidas.** En `comodidad.json` valen las frases de E y el `dedo.arrastre_px` de A.
-2. Ese commit es el definitivo para A. Va sin `[skip ci]` y solo después de jugar el microscopio a 360 y 433.
-3. Rojos de GitHub: `docs/rojos-de-github.md`, con causa, dueño y si ya fallaban. No se tapan.
-4. La crema de la portada (R7) es de Diseño y los sonidos de otro objeto (R8) son de A. Sus pruebas se quedan en rojo.
-5. **Después del commit definitivo, y no antes:** F21 de G, las herramientas que le faltan a la interfaz nueva para La sal (lectura, marca, presenta, lleva y balanza). Tope, 17 de enero. F16, poner agua a partir de datos, solo está anotado.
-- R1 a R9: qué prueba cuida cada uno y qué no ve, en `docs/comodidad.md`.
-- Pinza, gotero y papel: las medidas de C están en `manos/controles-microscopio.json` («medidas_nuevas»). A las pasa a `comodidad.json` al conectarlas.
+## Encargo vigente (Gato, 28 dic, 17:05 y 17:27) · rama `integracion/comodidad`
+**En pausa desde las 17:31, por orden de Gato. Todavía NO hay commit definitivo para A.** Todo lo de esta sección va con `[skip ci]`.
+
+**Hecho**
+- Segunda unión: A (`61a64c70`), E (`22df714a`), F (`e79c7ccb`) y C (`e4089698`). En `comodidad.json` valen las frases de E y el `dedo.arrastre_px` de A. Armados rehechos. Sin Chrome pasan las doce revisiones (corridas en la unión; después solo cambiaron pruebas y documentos).
+- R1 a R9 tienen su prueba: `docs/comodidad.md`. **Casi nada de eso se ha visto en Chrome.**
+- F22 de G: «no aplica» con su razón, letreros que salen con el dedo puesto, y cada control se prueba hacia los dos lados. Sin ver en Chrome.
+- `molde-pruebas.mjs` ya busca la predicción donde se ve. Sin repetir en Chrome.
+- El gancho del dinamómetro va con el dedo: a 433, 99 px de cada 100 (antes 20); a 360, 86; a 1920, 101. Visto en Chrome.
+- Rojos de GitHub, con causa, dueño y si ya fallaban: `docs/rojos-de-github.md`. Esa corrida (52400929791) aún no terminaba cuando se escribió.
+- Respaldo de Motor (pesar-10): rama `prototipos/motor-balanza`, `2839dcee`. Son los 142 archivos del ZIP; en su LEEME se quitó el nombre de una persona. El ZIP original sigue en la PC.
+- `docs/aprobadas-por-gato.json`: dos explicaciones del microscopio pasaron a la versión corta de E. Gato todavía no contesta si prefiere las de antes.
+
+**A medias: microscopio unido, jugado con la prueba de A (`probar-ocho-cuadros.mjs`)**
+- A 433 se cortó al llegar a «Guardar lo que veo», con 4 MAL. Tres son iguales: la prueba cuenta el segundo botón de F (`.om-otro`), que está escondido y sin texto. El cuarto es el corte que eso provoca. Los cuadros de después **no se jugaron**.
+- A 360 no se jugó: se detuvo en la fila.
+
+**Falta, en este orden**
+1. En `probar-ocho-cuadros.mjs`, línea 18, que `BOT` no cuente botones escondidos: `button:not([hidden])`. Es prueba de A: avisarle.
+2. Regla 8 de Motor, **sin empezar a escribir**: copiar `visual/visual.js`, `regla8.mjs` y `reloj.js` a `fuentes/visual/` y llamarla desde `comodidad/pantalla.mjs` con `camara: false`. Se usa solo «quemado»: mancha blanca plana, máximo 0.5 %. Sustituye al 20 % de `LIMITES.BLANCO`, también al abrir. Con una falla de juguete de mancha chica y los tres ejemplos `quemado-*.png`. Debe fallar con el microscopio quemado.
+3. Perillas y tornillos: probarlas girando alrededor de su centro, hacia los dos lados, antes de decir que no responden (en «uso», en «por su cuenta» y en `jala`). Hoy da por fija la de Pesar, y sí gira. **Sin empezar.**
+4. Jugar el microscopio completo a 360 y 433 y mirar las fotos.
+5. Correr en Chrome las pruebas de R1 a R9: juguete, unión y `cbd70278`. También la práctica impresa, minijuego, Ollin, `probar-molde` (actividad) y `probar-cuadro-vacio`.
+6. Commit definitivo para A, sin `[skip ci]`. Ver su corrida, poner el commit en `CONTRATO.md` y avisar a A, E y G.
+7. Después, y no antes: F21 de G, las herramientas que le faltan a la interfaz nueva para La sal (lectura, marca, presenta, lleva y balanza). Tope, 17 de enero. F16, poner agua a partir de datos, solo está anotado.
+
+**Siguiente paso:** el punto 1; con eso se repite la partida a 433.
+
+**No tocar:** la crema de la portada (R7) es de Diseño y los sonidos de otro objeto (R8) son de A; sus pruebas se quedan en rojo. A siguió en su rama (`2a4264a7` a las 17:29): no se espera, ella trae el commit definitivo.
+**Al conectar, A:** pasa a `comodidad.json` las medidas de C para pinza, gotero y papel (`manos/controles-microscopio.json`, «medidas_nuevas») y cambia `tope_en`, `tope_con` y `enfocar_lejos_40` por `leeTope` de E.
 
 ## Encargo anterior: «Cómoda a la primera» (Gato, 28 dic) · rama `arreglo/comodidad-d`, desde `cbd70278`
 - Fuente: `amoxtli-reunion/comodidad/COMODIDAD.md`. Lo mío: `D.md` (por qué se nos pasaron las siete fallas) y `CONTRATO.md` (borrador 4; falta el «de acuerdo» de F).
