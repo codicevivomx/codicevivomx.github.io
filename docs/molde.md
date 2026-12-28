@@ -76,6 +76,20 @@ pantalla va (`TL().detalle("aguja", () => ({ x, y, r }))`) y dibuja el borde y l
 Si falla o tarda más de 10 s, el título y el texto lo dicen, y el botón queda en «Volver a guardar». La pieza no hace nada: ya viene en `practica.js`. Una prueba espera el
 texto «Guardado»; no lo busca al instante de tocar. Se prueba con `probar-guardar-molde.mjs`.
 
+**Seguir donde se quedó.** Con `conSeguir()` en el `.js`, junto a `conPractica()`. Al recargar, la pieza abre con el instrumento como lo dejó y pregunta: «Seguir» o
+«Empezar de nuevo», del mismo tamaño y color, porque quien llega puede ser otro alumno. Es opcional: sin él, la pieza empieza siempre de cero.
+Hoy lo llevan `dinamometro-molde` y el ejemplo `kit/ejemplos/balanza-molde.html`. **No está en el microscopio ni en la sal.**
+
+- Guarda en el aparato, sin nombre: el paso, lo ya hecho, predicciones, lecturas, `variables` y la mesa de Ollin. Pesa unos 2 KB en el dinamómetro.
+- Escribe al cambiar de paso, cuando lo que se movió ya paró y al dejar la página. Con algo en la mano vale lo último que quedó puesto.
+- No pregunta en el primer paso, ni con la hoja ya guardada en el cuaderno.
+- Lo borran «Terminar clase», «Empezar de nuevo» y «Otra vez». Con «Terminar clase», la pieza abierta también regresa al principio: si no, volvería a guardar lo de antes.
+- Si cambian los datos de la pieza o la versión de Ollin, lo guardado ya no sirve y empieza de cero, sin avisar.
+- Una variable que solo vale mientras se toca (un jalón, algo en la mano) lleva `"al_recargar": "inicial"`.
+- Si `propio.js` tiene memoria propia, la entrega con `guarda()` y la recibe con `recuerda(x)`: sin sonar, sin avisar momentos y sin animar.
+- La mano (`conMano`) recuerda sobre qué quedó cada cosa. Lo encajado en otra cosa (`encajar`) todavía no.
+- `?seguir=0`: ni guarda ni pregunta, para pruebas y capturas. Se prueba con `probar-practica.mjs` (sin Chrome) y `probar-seguir-molde.mjs` (con turno).
+
 **Lo que puede pasar.** `desvios` son pasos que solo salen si algo pasó; no alargan el camino de los demás. Un paso manda a uno con `"desvia"`
 (mientras se hace) o `"al_salir"`: `[{ "si": "abs(cero_mm) > 1", "ve_a": "quita_aluminio" }]`. El desvío termina con `"ve_a"`: otro desvío, un paso que se
 repite, o `"regresa"`.

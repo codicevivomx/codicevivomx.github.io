@@ -11,7 +11,7 @@ const TL = "__pieza.motores.Tlahcuilo";
 for (const nivel of NIV) for (const ancho of ANCHOS) {
   const movil = ancho < 800, op = { ancho, alto: movil ? (ancho === 360 ? 740 : 905) : 768, movil, dpr: movil ? 2 : 1 };
   try {
-    await A.abrir(`interactivos/dinamometro-molde/index.html?calidad=${nivel}&conoce=0`, { ...op, listo: "!!(window.__pieza && __pieza.abierta)" });
+    await A.abrir(`interactivos/dinamometro-molde/index.html?calidad=${nivel}&seguir=0&conoce=0`, { ...op, listo: "!!(window.__pieza && __pieza.abierta)" });
     await A.evalua(`(__pieza.motores.propio.pon("laton", "platillo"), __pieza.motores.Tlamatini.irA("equilibra"), __pieza.motores.Tlamatini.v.f = null, 1)`);
     await hasta(`!${TL}.viajando && ${TL}.TLA.nivel === "${nivel}" && !${TL}.TLA.cambiando`, `molde en ${nivel}`);
     await A.evalua(`(__pieza.poner("jinete_500", 200), __pieza.poner("jinete_100", 0), __pieza.poner("jinete_10", 6.6), 1)`); await A.w(3500); await A.foto(`molde-${ancho}-${nivel}.png`);

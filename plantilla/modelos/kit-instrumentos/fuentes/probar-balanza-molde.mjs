@@ -28,13 +28,13 @@ async function asentado(/** @type {string} */ como) {
 
 try {
   if (process.argv[4] === "lento") for (const [ancho, alto, movil, nivel] of TAM) try {
-    console.log(`== ${ancho} · ${nivel} · 6 cuadros por segundo`); await A.abrir(`interactivos/kit/ejemplos/balanza-molde.html?calidad=${nivel}`, { ancho, alto, movil, listo: "window.__pieza?.abierta === true && !!__pieza.motores.mano.M" });
+    console.log(`== ${ancho} · ${nivel} · 6 cuadros por segundo`); await A.abrir(`interactivos/kit/ejemplos/balanza-molde.html?calidad=${nivel}&seguir=0`, { ancho, alto, movil, listo: "window.__pieza?.abierta === true && !!__pieza.motores.mano.M" });
     await hasta((q) => !q.viaja); let e = await toma("aluminio"); await mueve("aluminio", 0.1, 0.11); await A.evalua("(() => { const r = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => window.setTimeout(() => r(f), 150); return 1; })()"); await A.w(600); await vigila();
     const t0 = Date.now(); await suelta("aluminio"); e = await hasta((q) => q.paso === "fina", 20000); const s = (Date.now() - t0) / 1000; ok(e.paso === "fina" && s < 8, `avanza (${s.toFixed(1)} s)`); await asentado("con cuadros lentos"); await A.foto(`${ancho}-lento.png`);
   } catch (err) { ok(false, `${ancho} lento se cortó: ${err}`); }
   else for (const [ancho, alto, movil, nivel] of TAM) try {
     console.log(`== ${ancho} · ${nivel}`); A.consola.length = 0; const foto = (/** @type {string} */ n) => A.foto(`${ancho}-${n}.png`);
-    await A.abrir(`interactivos/kit/ejemplos/balanza-molde.html?calidad=${nivel}`, { ancho, alto, movil, listo: "window.__pieza?.abierta === true && !!__pieza.motores.mano.M" });
+    await A.abrir(`interactivos/kit/ejemplos/balanza-molde.html?calidad=${nivel}&seguir=0`, { ancho, alto, movil, listo: "window.__pieza?.abierta === true && !!__pieza.motores.mano.M" });
     ok(!(await J("__pieza.revisar()")).length, `los datos se entienden ${(await J("__pieza.revisar()")).join(" · ")}`);
     let e = await hasta((q) => !q.viaja); ok(e.lleva > 0 && e.soltar && !e.soltar.ve, "se señala qué tomar y a dónde va; «Soltar» todavía no se ve"); await foto("1-lleva");
     const z0 = e.z; if (ancho < 900) ok(z0.y + z0.h <= e.soltar.y, `el dibujo deja libre el lugar de «Soltar» (llega a ${(z0.y + z0.h).toFixed(0)}, el botón empieza en ${e.soltar.y.toFixed(0)})`);

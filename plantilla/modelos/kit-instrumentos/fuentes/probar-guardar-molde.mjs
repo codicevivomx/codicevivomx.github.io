@@ -18,7 +18,7 @@ const fin = async () => { await A.evalua(`(${M}.Tlamatini.irA("fin"), 1)`); awai
 try {
   for (const [ancho, alto, movil] of TAM) try {
     console.log(`== ${ancho}`); A.consola.length = 0; const foto = (/** @type {string} */ n) => A.foto(`${ancho}-${n}.png`);
-    await A.abrir("interactivos/dinamometro-molde/index.html?calidad=ligera", { ancho, alto, movil, listo: "window.__pieza?.abierta === true" }); await fin();
+    await A.abrir("interactivos/dinamometro-molde/index.html?calidad=ligera&seguir=0", { ancho, alto, movil, listo: "window.__pieza?.abierta === true" }); await fin();
     // el cuaderno de verdad, con el disco detrás de una puerta que la prueba abre
     await A.evalua(`(() => { const P = IDBObjectStore.prototype, put = P.put, C = ${M}.Amatl.C, g = C.guardar; window.__modo = ""; window.__llego = false;
       P.put = function (...a) { if (window.__modo === "lleno") throw new DOMException("lleno", "QuotaExceededError"); return put.apply(this, a); };
