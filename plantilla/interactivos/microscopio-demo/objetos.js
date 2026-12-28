@@ -85,7 +85,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   function pasar(id, lugar) {
     const o = O[id]; if (o.lugar === lugar) return;
     o.nodo.getWorldPosition(w); o.nodo.getWorldQuaternion(q);
-    o.va = { p: w.clone(), q: q.clone(), t: performance.now() };
+    o.va = { p: w.clone(), q: q.clone(), t: performance.now(), ms: VA_MS }; if (conOjos) { o.meta(); o.va.ms = Math.min(620, VA_MS + 1100 * w.distanceTo(pos)); }      // de lejos tarda más: no se dispara
     o.lugar = lugar; if (id === "laminilla") E.lamEn = lugar;
     cambio();
   }
@@ -100,7 +100,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     if (casa && !o.va) return;
     if (casa) { const a = enPlatina(); pos.set(a.x, a.y - VIDRIO, a.z - afuera.largo * (1 - E.lam)); giro.identity(); } else o.meta();
     if (o.va) {
-      const k = Math.min(1, (t - o.va.t) / VA_MS), s = k * k * (3 - 2 * k);
+      const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
       if (k >= 1) o.va = null; else { pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
     }
     enMundo(o.nodo, pos, giro);
@@ -170,8 +170,9 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
   });
   for (const id of Object.keys(O)) M.encajar(id);          // cada cosa empieza en su casa
-  // 27 dic, mirando desde los ojos: solo suelta el botón. Dos toques o apoyar la cosa en algo no la sueltan (como en el molde)
-  if (conOjos) { const N = M.nucleo, deja = N.soltar; let abierta = false; N.soltar = () => (abierta ? deja() : false); boton.addEventListener("click", () => { abierta = true; setTimeout(() => { abierta = false; }, 0); }, { capture: true }); }
+  // 27 dic, mirando desde los ojos: solo suelta el botón de la interfaz (soltar, abajo). Dos toques o apoyar la cosa en algo no la sueltan (como en el molde)
+  if (conOjos) M.nucleo.soltar = () => false;
+  const CASA = /** @type {Record<string, string>} */ ({ laminilla: "caja", gotero: "frasco", papel: "librito" });
 
   const antes = new THREE.Vector3();
   return {
@@ -179,6 +180,14 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     /** ¿La caja y el librito no hacen falta? La laminilla en la platina y el papel en su librito. */
     enOrden: () => O.laminilla.lugar === "platina" && O.papel.lugar === "librito" && !O.papel.va,
     mostrarPapel: (/** @type {boolean} */ si) => { papel.visible = si; }, tocables: () => papel.children.filter((n) => n.userData.cvObjeto),
+    /** Suelta lo que se lleva: en su lugar de uso o, si no está ahí, regresa a donde vive. */
+    soltar(/** @type {boolean} */ ahi) { const id = enMano(); if (id) llego(id, ahi && id === "laminilla" ? "platina" : CASA[id]); },
+    /** Una cosa a su casa, esté donde esté. */
+    regresar(/** @type {string} */ id) { llego(id, CASA[id]); },
+    /** Lo que va de regreso a su casa, o null. */
+    regresa: () => Object.keys(CASA).find((id) => O[id].va && O[id].lugar === CASA[id]) ?? null,
+    /** ¿Está encima de la platina? */
+    sobrePlatina: () => enMano() === "laminilla" && M.nucleo.mano?.zona === "platina",
     esGotero: (/** @type {any} */ n) => { for (; n; n = n.parent) if (n === gotero || n === tapa) return true; return false; },
     /** dónde está lo que se lleva (la guía de Maitl), o null */
     llevado() { const id = enMano(); if (!id) return null; const p = G[id].position; return { id, x: p.x, y: p.y, z: p.z }; },

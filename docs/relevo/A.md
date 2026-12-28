@@ -111,3 +111,14 @@
 - **Unión con C** (`piezas/posturas-mano`, `e23fd98f`): `mide: true` en `D.poner` usa `giroEn`; punto es el centro del control. La muñeca gira hasta 20°, lo medido; después resbalan los dedos. Zurdos: el tornillo grande sigue con «girar» hasta que exista `girar_grande_der`.
 - **Para mirar los giros:** `ver-giros.mjs` (con turno): la mano en el tornillo y el piñón contra la cremallera.
 - **Falta:** la segunda parte de F; `girar_grande_der` de C; las 11 fallas viejas de `prueba-ocular-cel` a 360 y 390.
+
+### Ojos y manos · cuarta vuelta (28 dic): la interfaz de F en el microscopio
+
+- **Archivos:** los botones, hojas y letras son de `kit/ojos-y-manos.js` (F). `microscopio-demo/interfaz.js` le da los datos (partes, muestras, prueba, créditos); `ojos.js` lleva los pasos y las manos; `objetos.js` solo suelta. La interfaz provisional ya no existe.
+- **Soltar:** solo con el botón. En la luz queda; en otro lado, la laminilla regresa a su caja y el gotero a su frasco. No cuenta como error.
+- **Conocer las partes:** se ve el microscopio entero. Si la parte se vería de menos de 52 px, los ojos se acercan y un velo pasa delante del instrumento para que la ficha se lea (`data-junto`). El cable no cuenta para el encuadre, salvo en «Base».
+- **Ponte a prueba:** las cinco preguntas acordadas, con frase corta y porqué de 10 palabras o menos (`CORTO`). El reloj no se puso: F no define qué pasa cuando se acaba. El reto con reloj y el Guíame de 13 pasos siguen solo en `?ojos=0`.
+- **Ver por dentro:** sin renglón en el menú, como pidió Coordinación.
+- **Pendiente de decidir:** en «Por mi cuenta», mirando por el ocular no se cambia de objetivo, luz ni diafragma; con «Mover con botones» faltan ahí los del revólver y las perillas.
+- **Fotos de Muestras:** se leen de `kit/ejemplos/ojos-y-manos/muestras/`. Si F mueve esa carpeta, cambia `FOTOS` en `interfaz.js`.
+- **Pruebas (con turno):** `probar-ocho-cuadros.mjs` y `probar-interfaz-microscopio.mjs` (`ANCHO`, `QUE=partes|resto`, `FUENTE=1` sin armar).

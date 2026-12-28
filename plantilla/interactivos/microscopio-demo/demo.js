@@ -33,7 +33,7 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 // arranque ligero: el paquete ligera empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
 const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
-import { luzLED, vibrar } from "../kit/sonido.js";
+import { luzLED, vibrar, volumenActual } from "../kit/sonido.js";
 import { crearRayo } from "./rayo.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
@@ -238,7 +238,7 @@ const vibraControl = limitarVibracion(vibrar);         // catálogo de Maitl: to
 const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[c.id]), {
   alCambiar(c, v) {
     if (poniendoAlDia) return;                           // la página ya tiene ese valor: solo se lo está diciendo al control
-    if (c === "macro" && enPractica()) { E.macroCrudo = altoCerca(v); moverPlatina(E.macroCrudo); }      // el grande lo deja cerca: el chico termina
+    if (c === "macro" && OJ?.conPasos()) { E.macroCrudo = altoCerca(v); moverPlatina(E.macroCrudo); }      // el grande lo deja cerca: el chico termina
     else if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()]; moverPlatina(z && Math.abs(v + E.micro) < z ? -E.micro : v); }
     else if (c === "micro") moverMicro(v);
     else if (c === "revolver") { E.rev = v; E.revVis = v; E.revVel = 0; }
@@ -951,7 +951,7 @@ function estadoOptico() {
   // de 40× (que casi toca la laminilla) lo mancha: borroso mientras siga ahí.
   const seco = o.aceite && !E.aceite, manchado = E.aceite && E.laminilla && o.aum === 40;
   // en la práctica el desenfoque del 4× se dibuja más fuerte: se tiene que notar para que el tornillo chico sirva de algo
-  const blur = Math.min(d / (enPractica() ? o.tol * 0.4 : o.tol) * dof, 30) + (seco ? 5 : manchado ? 6 : 0);
+  const blur = Math.min(d / (OJ?.conPasos() ? o.tol * 0.4 : o.tol) * dof, 30) + (seco ? 5 : manchado ? 6 : 0);
   return { o, desalineado, foco, d, b: seco ? b * 0.6 : b, c, blur, dof, seco, manchado };
 }
 
@@ -1367,7 +1367,7 @@ ESTILO.boton.addEventListener("keydown", (e) => {
 // «Ojo en el ocular»: doble toque en el campo (o Esc / «Salir» para volver). El campo ocupa casi toda la pantalla y abajo
 // queda una franja delgada: macro, micro y luz se mueven arrastrando de lado; tocar «Luz» la prende o apaga.
 function ponerOjo(v) {
-  if (v && E.modo !== "ocular") return;
+  if (v && (E.modo !== "ocular" || enPractica())) return;
   if (!!E.ojo === v) return;
   E.ojo = v;
   $("ocular").classList.toggle("ojo", v);
@@ -1826,7 +1826,7 @@ function conectarToques() {
     if (gesto?.control) { soltarPorDosDedos(el); return; }
     if (gesto || DEDOS.otros(ev)) return;
     let control = mitades ? OJ?.tornilloEn(ev.clientX) : E.conocer && E.modo === "normal" ? null : controlEn(ev);
-    if (enPractica() && (control === "huella" || control === "laminilla" || control === "pinza")) control = null;   // «Conocer»: arrastrar solo gira la cámara
+    if (OJ?.conPasos() && (control === "huella" || control === "laminilla" || control === "pinza")) control = null;   // «Conocer»: arrastrar solo gira la cámara
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
       antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType };
     if (control === "macro") E.macroCrudo = E.platina;
@@ -1872,6 +1872,7 @@ function conectarToques() {
     if (ev.timeStamp - g.ts > 700 && !(enPractica() && g.control === "interruptor")) return;      // en la práctica el interruptor responde aunque se oprima largo
     if (E.conocer && E.modo === "normal") {            // «Conocer»: tocar una parte muestra su ficha
       const parte = parteEn(ev);
+      if (enPractica()) { OJ?.toca(parte); return; }
       if (REC.activo) { if (parte) irParte(ORDEN.indexOf(parte)); }
       else if (parte) ficha(parte);
       else { $("ficha").hidden = true; quitarSeleccion(); }
@@ -2191,10 +2192,28 @@ function conectarOjos() {
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
     controlEnGesto: () => gesto?.control ?? null, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
-    soltar: () => $("b-soltar").click(), llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
+    soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enLaPlatina, regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
-    poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(),
-    alSalir: () => { Object.assign(controles, { maxPolarAngle: 1.5, minDistance: 0.12 }); CAM?.limites(); irA("completa"); } });
+    poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(), reinicia: estadoInicial,
+    // lo que abren el menú y Ajustes (interfaz.js)
+    FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
+    calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
+    muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
+    ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? (esFoto() ? "" : "Con este objetivo no hay foto: se ve Realista.") : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
+    conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
+    salir: () => { if (history.length > 1 && document.referrer.startsWith(location.origin + "/")) history.back(); else location.href = "../../pagina/index.html"; } });
+}
+const enLaPlatina = () => OBJETOS?.M.sostiene() === "laminilla" && (OBJETOS.sobrePlatina() || OJ?.O.enCerca() === "platina");
+// otra laminilla desde Muestras: la que está afuera regresa a su caja y, ya guardada, de ahí sale la nueva
+function muestraDesdeElMenu(id) {
+  if (id === (E.pendiente || E.muestra)) return;
+  cargarLaminilla(id, false);
+  const enCaja = E.lamEn === "caja" && !OBJETOS.regresa();
+  if (OBJETOS.M.sostiene()) OBJETOS.soltar(false);
+  if (E.lamEn !== "caja") { CAMBIO.id = null; CAMBIO.asienta = false; E.laminilla = false; E.lam = 1; E.pinza = 1; E.pinzaVuelve = true; OBJETOS.regresar("laminilla"); }
+  E.pendiente = id;
+  if (enCaja) laminillaAfuera(true); else setTimeout(() => { if (E.lamEn === "caja") { laminillaAfuera(true); cambio(); } }, 700);
+  cambio();
 }
 const OJ_FRENTE = () => new THREE.Vector3(E.carroX, partes.micro_platina.position.y + 0.0002, partes.micro_laminilla.userData.p0.z - E.carroY + LAM_Z);
 
@@ -2423,7 +2442,7 @@ if (captura) {
     // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
     sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
     campoDebe: (i = 1) => !!OCULARES[i].vigia?.debe(),
-    muestras: () => MUESTRAS,
+    muestras: () => MUESTRAS, preguntas: () => PREGUNTAS, volumen: volumenActual,
     E, cambio, ojos: () => OJ,
     ollin: () => ({ ...aOllin() }), obj: () => OBJ.map((o) => ({ ...o })), pasos: () => PASOS.map((p) => p.id || p.titulo), cuaderno: CUAD, fotoAlCuaderno, moverPlatina, moverMicro,
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
