@@ -26,6 +26,15 @@ function deProyector(css) {
   for (const m of css.matchAll(/@media[^{]*min-width:\s*1[5-9]\d\dpx[^{]*\{/g)) { let k = m.index + m[0].length, n = 1; const de = k; while (k < css.length && n) { if (css[k] === "{") n++; else if (css[k] === "}") n--; k++; } r += css.slice(de, k - 1) + "\n"; }
   return r;
 }
+/** letra escrita en px fijos (menos de 24) que ninguna regla de proyector vuelve a decir: se queda chica aunque lo demás crezca. Solo lo propio de la pieza; lo del kit lo mide revisar-lectura.mjs
+ * @param {string} css @returns {Map<string, number>} selector → px */
+export function letraFija(css) {
+  const reglas = (/** @type {string} */ t) => [...t.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, s, d]) => { const m = [...d.matchAll(/(?:^|[;\s])font(?:-size)?:\s*([^;]*)/g)].at(-1); return m ? s.split(/,(?![^(]*\))/).map((x) => /** @type {[string, string]} */ ([x.trim().replace(/\s+/g, " "), m[1]])) : []; });
+  const lejos = deProyector(css); let cerca = css; for (const l of lejos.split("\n").filter((x) => x.trim())) cerca = cerca.replace(l, "");
+  const otra = new Set(reglas(lejos).map(([s]) => s)), r = /** @type {Map<string, number>} */ (new Map());
+  for (const [s, v] of reglas(cerca)) { const px = /^(?:[\w-]+\s+)*([\d.]+)px/.exec(v.trim()); if (px && +px[1] < 24 && !otra.has(s)) r.set(s, +px[1]); else r.delete(s); }
+  return r;
+}
 /** ancho × alto × fondo de un modelo, en sus unidades (en un .glb son metros): la caja de todas sus mallas ya puestas en su lugar @param {string} ruta */
 export function cajaDe(ruta) {
   const b = readFileSync(ruta), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString("utf8")), menor = [Infinity, Infinity, Infinity], mayor = [-Infinity, -Infinity, -Infinity];
@@ -78,6 +87,8 @@ function revisa(p) {
   const lejos = [...css].map(([f, t]) => [f, deProyector(t)]).filter(([, t]) => t), chicas = [...new Set(lejos.flatMap(([, t]) => [...t.matchAll(/(?:font-size|--t-[\w-]+):\s*([\d.]+)px/g)].map((m) => +m[1])).filter((n) => n < 24))].sort((a, b) => a - b);
   const crece = lejos.some(([, t]) => /--e:\s*1\.[3-9]/.test(t)) || lejos.some(([f]) => /kit[\\/]demo\.css$/.test(f)), declarada = existsSync(join(REPO, "contenido", "lectura", `${p.id}.json`));
   c.letra = !crece ? "falta" : chicas.length ? `crece; quedan de ${chicas.join(" y ")} px` : "crece"; if (!crece) falta.push("letra para proyector"); else if (chicas.length) falta.push(`subir a 24 px la letra de ${chicas.join(" y ")} px en proyector`);
+  const propias = [...css].filter(([f]) => !relative(p.dir, f).startsWith("..")).map(([, t]) => t).join("\n") + [...html.matchAll(/<style\b[^>]*>([^]*?)<\/style>/g)].map((m) => m[1]).join("\n"), fija = letraFija(propias), px = [...fija.values()];
+  if (fija.size) { c.letra += ` · ${fija.size} ${fija.size === 1 ? "regla propia" : "reglas propias"} con letra fija de ${Math.min(...px)}${Math.min(...px) === Math.max(...px) ? "" : ` a ${Math.max(...px)}`} px`; falta.push(`letra fija sin regla de proyector: ${[...fija].sort((a, b) => a[1] - b[1]).slice(0, 3).map(([s, n]) => `\`${s}\` ${n} px`).join(", ")}${fija.size > 3 ? ` y ${fija.size - 3} más` : ""}`); }
   c.letra += declarada ? " · con lista para medirla" : " · sin lista para medirla"; if (!declarada) falta.push("decir qué debe leerse (contenido/lectura)");
 
   // el modelo que abre: el de «alta»; si no hay niveles, los .glb que nombra el código
@@ -113,12 +124,13 @@ ${R.map((r) => `- \`${r.id}\`: ${r.falta.length ? r.falta.join(" · ") : "nada d
 - **Mano:** si se dibuja una mano. No dice si es la azul de personaje.
 - **«Soltar»:** «de vidrio y azul» es el del molde (\`kit/pieza/mano.js\`); «el de Maitl» y «propio» son anteriores. «No lleva nada con Maitl»: no usa esa mano; si la pieza carga objetos por su cuenta, esta tabla no lo ve.
 - **Regresar:** una liga que sale de la pieza. Los botones que regresan un paso no cuentan.
-- **Letra en proyector:** «crece» quiere decir que hay regla desde 1600 px. Si de verdad se lee lo mide \`npm run revisar:lectura\` en Chrome, y para eso la pieza necesita su lista en \`contenido/lectura/\`.
+- **Letra en proyector:** «crece» quiere decir que hay regla desde 1600 px. Si de verdad se lee lo mide \`npm run revisar:lectura\` en Chrome, y para eso la pieza necesita su lista en \`contenido/lectura/\`. «Letra fija»: reglas de la pieza con letra de menos de 24 px que el proyector no agranda; puede haber alguna que en proyector no se muestre.
 - **Metros:** la caja del modelo que abre en calidad alta, con todo lo que trae ese archivo. Si mide menos de 2 cm o más de 2 m, dice «revisar».
 - **No están aquí:** ${fuera.map((x) => `\`${x}\``).join(", ")}. Son láminas anteriores y páginas de prueba de los motores.
 `;
 // autoprueba: lo que se sabe del código debe salir así; si no, el que está roto es este comando
 const de = (/** @type {string} */ id) => R.find((r) => r.id === id)?.c || {}, mal = [["mechero", "porque", "botón"], ["balanza", "mano", "se ve"], ["dinamometro-molde", "interfaz", "nueva"], ["probeta-modelo", "regresar", "sí"], ["vacunas", "soltar", "no aplica"], ["ph", "metros", "0.15 × 0.11 × 0.08"]].filter(([id, k, v]) => de(id)[k] !== v);
+const F = letraFija(".a, .b { font-size: 13px } .c { font: 600 12px/1 x } .d { font-size: 30px } .e { font-size: var(--t) } @media (min-width: 1600px) { .a { font-size: 24px } }"); if ([...F].join(" ") !== ".b,13 .c,12") mal.push(["letraFija", [...F].join(" "), ".b,13 .c,12"]);
 if (mal.length) { console.error("panel-piezas: no reconoce lo que se sabe: " + mal.map(([id, k, v]) => `${id} · ${k}: «${de(id)[k]}», y es «${v}»`).join(" | ")); process.exit(1); }
 if (process.argv.includes("--revisar")) { const igual = lee(SALIDA).replace(/\r\n/g, "\n") === texto; console.log(igual ? "docs/panel-piezas.md: al día" : "docs/panel-piezas.md ya no es lo que dice el código: corre npm run panel:piezas"); process.exit(igual ? 0 : 1); }
 writeFileSync(SALIDA, texto); console.log(texto);
