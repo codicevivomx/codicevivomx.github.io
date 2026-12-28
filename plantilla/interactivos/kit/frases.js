@@ -7,6 +7,8 @@
 //   const R = crearRitmo();  en cada cuadro: const { senala, ensena, k } = R.paso(t, { clave, gesto, llego, dedo, hecho, ocupado });
 //   const O = crearOficios(controles);  O.primera("macro") → «Tornillo grande (macrométrico): acerca rápido…», una sola vez; después, null
 
+import META from "./datos/meta.json" with { type: "json" };
+
 /** Primero de secundaria lee de 135 a 144 palabras por minuto (SEP, Plan 2011): en 5 s, unas 11. Las letras: lo que cabe en dos renglones a 360 px */
 export const LIMITES = { palabras: 11, accion: 6, para: 25, hace: 4, letras_accion: 34, letras_donde: 50 };
 /** ms. mano: lo que tarda en leerse la acción (6 palabras). La atención se va cerca de los 10 s: antes de eso la mano ya enseñó una vez y va por la segunda */
@@ -57,6 +59,12 @@ export function revisaOficio(c) {
 }
 /** la explicación de cada control sale una vez, la primera que se usa @param {Record<string, any>} controles */
 export function crearOficios(controles) { const ya = new Set(); return { primera: (/** @type {string} */ id) => { if (ya.has(id) || !controles[id]?.dice) return null; ya.add(id); return controles[id].dice; }, olvida: () => ya.clear() }; }
+
+/** cuánto falta en un paso con «meta»: «Faltan 3 mm», «Te pasaste 2 mm» o «En su lugar» (datos/meta.json) @param {number} mm lo que falta; negativo, si se pasó @param {boolean} [lista] la pieza ya lo da por bueno */
+export function leeMeta(mm, lista = false) {
+  if (lista) return META.lista; const a = Math.abs(mm), n = a >= 0.95 ? Math.round(a) : Math.max(0.1, Math.round(a * 10) / 10);      // nunca «0 mm» si todavía no llega
+  return mm < 0 ? META.pasa.replace("{n}", String(n)) : n === 1 ? META.falta_uno : META.falta.replace("{n}", String(n));
+}
 
 /** cuándo se señala la parte y cuándo la mano enseña el gesto. No dibuja nada: eso es de la interfaz (F) y de la mano (Maitl) */
 export function crearRitmo(R = RITMO) {

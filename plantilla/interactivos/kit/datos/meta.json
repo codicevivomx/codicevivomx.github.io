@@ -1,0 +1,7 @@
+{
+  "nota": "Lo que se lee cuando un paso tiene «meta»: cuánto falta para que lo que se mueve llegue a su lugar. Igual en todas las piezas. Lo arma leeMeta (kit/frases.js). Aprobado por Gato el 28 dic.",
+  "falta": "Faltan {n} mm",
+  "falta_uno": "Falta 1 mm",
+  "pasa": "Te pasaste {n} mm",
+  "lista": "En su lugar"
+}
