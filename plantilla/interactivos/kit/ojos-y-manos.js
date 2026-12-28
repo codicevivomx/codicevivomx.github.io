@@ -424,7 +424,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @type {Partial<Record<"luz" | "contraste", { lee: () => number, pon: (v: number) => void }>> | null} */ let luces = null;
   /** @param {typeof luces} que de 0 a 1. El renglón que no trae la suya no sale */
   function ponSol(que) {
-    luces = que; luz.replaceChildren(...Object.entries(LUCES).filter(([k]) => que?.[/** @type {"luz"} */ (k)]).flatMap(([k, [dice, dibujo]]) => [...crea(`<div>${ic(dibujo)}<label for="${id}-${k}">${dice}</label><input id="${id}-${k}" type="range" min="0" max="100" data-de="${k}"></div>`).children]));
+    luces = que; luz.replaceChildren(...Object.entries(LUCES).filter(([k]) => que?.[/** @type {"luz"} */ (k)]).flatMap(([k, [dice, dibujo]]) => [...crea(`<div>${ic(dibujo)}<label for="${id}-riel-${k}">${dice}</label><input id="${id}-riel-${k}" type="range" min="0" max="100" data-de="${k}"></div>`).children]));
     for (const i of luz.querySelectorAll("input")) i.oninput = () => { pintaLuz(i); que?.[/** @type {"luz"} */ (i.dataset.de)]?.pon(i.value / 100); }; veSol();
   }
   const pintaLuz = (/** @type {any} */ i) => { i.style.setProperty("--v", String(i.value / 100)); i.setAttribute("aria-valuetext", `${i.value} %`); };
@@ -481,6 +481,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @type {Posiciones | null} */ let corona = null; /** @type {any[]} */ let numeros = [];      // los números de sus posiciones, más abajo
   /** @type {Record<Hacia, [number, number]>} */ const HACIA = { derecha: [1, 0], izquierda: [-1, 0], arriba: [0, -1], abajo: [0, 1] };
   /** @type {Record<Hacia, Hacia>} */ const AL_REVES = { derecha: "izquierda", izquierda: "derecha", arriba: "abajo", abajo: "arriba" };
+  const LADOS = /** @type {Hacia[]} */ (["derecha", "izquierda", "arriba", "abajo"]);
   const ayuda = crea(`<div class="om-v om-redondo om-ayuda" data-tema="oscuro" data-manos="ayuda" data-fuera aria-hidden="true">${ic("mano")}<svg class="om-va" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg></div>`), regla = traza("<path/>").firstElementChild; trazos.after(ayuda);
   const cajaDe = (/** @type {any} */ r) => {
     if (!r) return null; if (r instanceof Element) return r.getBoundingClientRect(); if (typeof r === "string") { regla.setAttribute("d", r); const b = regla.getBBox(); return { left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height }; }
@@ -492,10 +493,12 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const loQueSeMira = (/** @type {Paso} */ p) => [...(p.mira || []).map((x) => cajaDe(enPantalla?.(x))), campo.hasAttribute("data-fuera") ? null : cajaDe(campo), ...numeros.map((q) => q.c)].filter(Boolean);
   /** Va al lado de su parte, nunca encima: donde lo pide el paso y, si ahí no cabe, donde haya lugar sin pisar la interfaz ni lo que hay que mirar. Si no cabe en ninguno, queda solo el contorno. @param {any} c @param {Paso} p @param {boolean} letrero */
   function lugarDeAyuda(c, p, letrero) {
-    const a = ayuda.offsetWidth, e = a / 48, { lado, hacia } = p.ayuda || {}, ocupa = deLaInterfaz(", .om-numero"), mira = loQueSeMira(p), sube = letrero && innerWidth >= 900 ? 16 * e : 0;      // en PC el letrero queda casi en la orilla de abajo: ella sube para que quepa su flecha
-    for (const l of new Set([lado, puesta?.lado, .../** @type {Hacia[]} */ (["derecha", "izquierda", "arriba", "abajo"])])) for (const cerca of letrero ? [12, 7] : [0]) {
+    const a = ayuda.offsetWidth, e = a / 48, { lado, hacia } = p.ayuda || {}, corre = [0, -6, -12], ocupa = deLaInterfaz(", .om-numero"), mira = loQueSeMira(p), sube = letrero && innerWidth >= 900 ? 16 * e : 0;      // en PC el letrero queda casi en la orilla de abajo: ella sube para que quepa su flecha
+    // de lado, antes que encima del aparato: si choca por poco, sube hasta 12
+    const lugares = /** @type {Array<[Hacia | undefined, number, number]>} */ (letrero ? [lado, puesta?.lado, ...LADOS].flatMap((l) => [[l, 12, 0], [l, 7, 0]]) : [...[lado, puesta?.lado].flatMap((l) => corre.map((s) => [l, 0, s])), ...corre.flatMap((s) => LADOS.slice(0, 2).map((l) => [l, 0, s])), ...LADOS.slice(2).map((l) => [l, 0, 0])]);
+    for (const [l, cerca, s] of lugares) {
       if (!l) continue; const [i, j] = HACIA[l], va = hacia || AL_REVES[l], entre = va === AL_REVES[l], lejos = (cerca || 7 + (entre ? 24 : 19)) * e + a / 2;      // 7: lo que mide el contorno. Con la flecha en medio, un poco más. Junto a un letrero, pegada
-      const x = (c.left + c.right) / 2 + i * ((c.right - c.left) / 2 + lejos), y = (c.top + c.bottom) / 2 + j * ((c.bottom - c.top) / 2 + lejos) - sube, [fi, fj] = HACIA[va].map((q) => q * 21 * e), r = { left: x - a / 2 + Math.min(0, fi), right: x + a / 2 + Math.max(0, fi), top: y - a / 2 + Math.min(0, fj), bottom: y + a / 2 + Math.max(0, fj) };
+      const x = (c.left + c.right) / 2 + i * ((c.right - c.left) / 2 + lejos), y = (c.top + c.bottom) / 2 + j * ((c.bottom - c.top) / 2 + lejos) - sube + Math.abs(i) * s * e, [fi, fj] = HACIA[va].map((q) => q * 21 * e), r = { left: x - a / 2 + Math.min(0, fi), right: x + a / 2 + Math.max(0, fi), top: y - a / 2 + Math.min(0, fj), bottom: y + a / 2 + Math.max(0, fj) };
       if (r.left >= 8 && r.top >= 8 && r.right <= innerWidth - 8 && r.bottom <= innerHeight - 12 && !ocupa.some((q) => cruza(r, q)) && (l === lado || !mira.some((q) => cruza(r, q)))) return { lado: l, va, x: x - a / 2, y: y - a / 2 };
     }
     return null;
@@ -533,7 +536,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const lugarDe = (/** @type {string} */ que) => enPantalla?.(que) || (!campo.hasAttribute("data-fuera") && letreros.get(que)) || null;
   function sigueSenal() {
     // a dónde va lo que se lleva sigue marcado mientras se arrastra
-    const t = performance.now(), p = delPaso(), cual = p.senala || "", en = cual && (t >= desde || enMano) && !conMasMenos(cual) ? lugarDe(cual) : null, d = siluetaDe(en); colocaNumeros(p, t); ponAyuda(p, en, t); for (const [de, r] of letreros) acercaLetrero(de, r);
+    // en cuanto queda en su lugar ya no hay qué señalar: solo la palomita
+    const t = performance.now(), p = delPaso(), listo = !!corona && corona.control === p.senala && numeros.some((q) => q.es === corona?.puesta && q.pide.test(p.frase)), cual = (!listo && p.senala) || "", en = cual && (t >= desde || enMano) && !conMasMenos(cual) ? lugarDe(cual) : null, d = siluetaDe(en); colocaNumeros(p, t); ponAyuda(p, en, t); for (const [de, r] of letreros) acercaLetrero(de, r);
+    texto.toggleAttribute("data-listo", listo && !nota);
     if (marca && (!d || cual !== deQuien)) { marca.quitar(); marca = null; } deQuien = cual;
     if (d && !marca) { marca = contorno(d); marca.nodo.dataset.senal = cual; marca.nodo.toggleAttribute("data-letrero", en instanceof Element); } else if (d && d !== marcada) marca.mueve(d); marcada = d;
     if (cual || letreros.size || numeros.length) requestAnimationFrame(sigueSenal); else sigue = false;
