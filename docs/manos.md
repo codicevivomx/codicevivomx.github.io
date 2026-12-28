@@ -52,6 +52,7 @@ Se midieron contra el microscopio real. Los ángulos están en `manos/posturas.j
 | Postura | Para qué | `punto` | `eje` (hacia afuera) | Giro medido |
 |---|---|---|---|---|
 | `girar_grande` | tornillo grande, 45 mm; con la izquierda | centro del tornillo, a 26.5 mm del centro del microscopio | hacia afuera del brazo | ±20° |
+| `girar_grande_der` | el mismo tornillo, con la derecha (zurdos): la platina no es igual de los dos lados y cada mano lleva la suya | igual, del otro lado | hacia afuera del brazo | ±20° |
 | `girar_chico` | tornillo chico, 26 mm | su centro, a 34.2 mm | hacia afuera del brazo | ±20° |
 | `girar_orilla` | orilla del revólver, 71 mm | centro del disco | su eje, hacia arriba | la mano quieta y el disco girando |
 | `senalar` | interruptor y Conocer: un solo índice | lo que toca la punta | de la pieza hacia el dedo | |
