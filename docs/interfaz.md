@@ -159,20 +159,24 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 
 ## La interfaz única: «Ojos y manos» (Gato, 27 dic 2026)
 
-Arriba se lee, en medio trabajan las manos, abajo se decide. Las piezas ya están hechas en `kit/ojos-y-manos.js` y `.css`; el dueño de cada práctica las coloca. Se copian de `kit/ejemplos/ojos-y-manos.html`, donde también se prueban. La página enlaza `luz.css` **después** de `ojos-y-manos.css`; al revés se pierden la orilla de escena clara y «Luz del salón». Todavía no están en ninguna práctica.
+Arriba se lee, en medio trabajan las manos, abajo se decide. Las piezas están hechas en `kit/ojos-y-manos.js` y `.css`, con las medidas de las imágenes que aprobó Gato; el dueño de cada práctica las coloca. Se copian de `kit/ejemplos/ojos-y-manos.html`, donde también se prueban: `?pantalla=conocer` abre directo en esa pantalla. La página enlaza `luz.css` **después** de `ojos-y-manos.css`; al revés se pierden la orilla de escena clara y «Luz del salón». Todavía no están en ninguna práctica.
 
 | Pantalla | Se lee | Trabajan las manos | Se decide |
 |---|---|---|---|
 | Celular | Hasta 96 px | Del 40 % del alto a los últimos 84 px | Últimos 84 px |
-| PC y proyector (desde 900 px) | Columna izquierda, hasta el 40 % del ancho | Mitad de abajo de la escena | Al pie de la columna |
+| PC y proyector (desde 900 px) | Columna izquierda, a media altura | Mitad de abajo de la escena | Al pie de la columna |
 
-- **Esquina:** Menú en la mesa, Regresar adentro de algo (`U.adentro`).
-- **Frase:** 8 palabras y dos renglones a 360. Con letra grande caben menos letras: unas 30. Al tocarla sale la explicación, de 25 palabras.
-- **Botón de abajo:** solo si hay algo que decidir (`U.decide`). «Soltar» es de vidrio en el camino y azul al llegar (`U.lista`); siempre se puede tocar.
-- **Menú:** un renglón sale solo si la pieza da su función.
-- **Ajustes:** «Tus manos» y «Luz del salón» se guardan aparte, en `codice-manos`. `manos()` dice qué eligió el alumno; esconder la mano o cambiarla de lado le toca a la pieza.
-- **Rótulos:** «Grande» y «Chico» (`U.rotulo`). Con «Mover con botones» traen − y +.
-- **En la zona de las manos** solo entra lo que lleva `data-manos`: los rótulos y el círculo «de cerca». `revisaLugar` falla con todo lo demás, y con una frase de tres renglones.
+- **Arriba:** círculos de vidrio de 48, solo ícono. A la izquierda, Menú en la mesa y Regresar adentro de algo (`U.adentro`). A la derecha, Mi cuaderno, Ajustes y, en Ponte a prueba, el reloj (`U.reloj`).
+- **Frase, sin tarjeta:** 8 palabras y dos renglones a 360. Al tocarla sale la explicación (`largo`, 25 palabras). `texto` va siempre a la vista, en lugar de las rayitas.
+- **El velo de la frase va detrás del instrumento:** la pieza dice cuál es su lienzo, que se dibuja sobre transparente. Aclara el fondo y no toca el instrumento, así que **la cámara no debe poner nada oscuro detrás de la letra**.
+- **Error y logro** (`U.error`, `U.logro`) toman el lugar de la frase: nunca hay dos mensajes a la vez y manda el error. «Todavía no» lo pone el kit; la pieza da solo qué revisar, en 10 palabras o menos. El logro dura 1.6 s y el error, 5.
+- **Abajo, una sola cosa a la vez:** decidir (`U.decide`), Conocer (`U.conocer`) o las respuestas (`U.respuestas`). «Soltar» es de vidrio en el camino y azul al llegar (`U.lista`). Tres respuestas van en un renglón si caben enteras; si no, apiladas. Nunca se cortan ni se achican.
+- **Menú:** un renglón sale solo si la pieza da su función. Prácticas dice el mismo paso que las rayitas; Muestras, lo que regresa `muestra()`.
+- **Ajustes** no lleva velo, para ver el instrumento al cambiar la calidad. Mientras está abierto, `U.nodo.dataset.hoja` vale `"ajustes"` (o `"menu"`): con eso la cámara corre el instrumento a lo que queda libre. «Tus manos» y «Luz del salón» se guardan aparte, en `codice-manos`; `manos()` dice qué eligió el alumno, y esconder la mano le toca a la pieza.
+- **Ocular** (`U.ocular`): el campo, sus tamaños y la noche. Crece desde el brillo del ocular si la pieza dice dónde está en la pantalla.
+- **Rótulos** (`U.rotulo`): «Grande» a la izquierda y «Chico» a la derecha; «Soy zurdo» los cambia. Con «Mover con botones» traen − y +.
+- **En la zona de las manos** solo entra lo que lleva `data-manos`: los rótulos, las respuestas y el círculo «de cerca». `revisaLugar` falla con todo lo demás, y con una frase de tres renglones.
+- **Falta que Diseño dibuje:** las listas de Prácticas y Muestras, y Ver por dentro.
 
 ## Nada de cortes duros (Gato, 24 dic 2026, para todo Amoxtli)
 

@@ -14,6 +14,10 @@ Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs
 
 La versión no cambia. Si la página trae la interfaz única (`kit/ojos-y-manos.js`), `revisar-lugar.js` falla también si algo entra en la zona de las manos o si la frase pasa de dos renglones en celular. Las demás páginas dan lo mismo que antes. Se prueba con `probar-ojos-y-manos.mjs`.
 
+En esa interfaz la hoja del menú y la de Ajustes son de vidrio y la frase va sin tarjeta: `revisar-lugar.js` ya las reconoce.
+
+En proyector (desde 1600 px) la hoja vieja de Ajustes (`kit/ajustes-pantalla.css`) pasa de 11–16 px a 18–24.
+
 ## 1.3.1 · 26 dic 2026
 
 Tres arreglos, todos en `luz.css`. Nada se renombra y no hay que tocar nada en las piezas.

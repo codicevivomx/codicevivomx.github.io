@@ -2,7 +2,7 @@
 .ficha::before { content: "Parte de la probeta"; }
 
 /* lectura de cerca: el tramo de la escala junto al agua (no es un campo redondo) */
-.t-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f4f1e8; }
+.t-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f5f7fc; }
 .t-campo canvas { touch-action: none; cursor: ns-resize; }
 .t-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
 .t-lectura .o-fila { flex-wrap: wrap; width: min(100%, 470px); }

@@ -9,10 +9,12 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
   const cruza = (a, b, m = 0) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m, nombre = (x) => (x.getAttribute("aria-label") || x.textContent || x.id || x.tagName).trim().replace(/\s+/g, " ").slice(0, 34);
   const arriba = (x, r) => { const q = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); return !q || q === x || x.contains(q) || q.contains(x); };
   const B = [...raiz.querySelectorAll("button, a[href], summary, [role=button], input[type=range]")].filter((x) => !x.matches(".agarre, .pz-zona") && !x.disabled).map((x) => ({ x, r: ve(x) })).filter((b) => b.r && arriba(b.x, b.r));
-  const vidrio = (x) => x.matches(".sobre, .principal, .om-hoja input") || !!x.closest(".sobre, .superficie, .om-v") || getComputedStyle(x).backdropFilter !== "none";
+  // en la interfaz única, la hoja entera es de vidrio y la frase del paso va sin tarjeta
+  const vidrio = (x) => x.matches(".sobre, .principal") || !!x.closest(".sobre, .superficie, .om-v, .om-hoja, .om-frase") || getComputedStyle(x).backdropFilter !== "none";
   for (const { x, r } of B) {
     if (Math.min(r.width, r.height) < 48 * e - 0.5) mal.push(["chico", `${nombre(x)}: ${Math.round(r.width)}×${Math.round(r.height)}`]);
-    if (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || H - r.bottom < 12 * e - 0.5) mal.push(["orilla", nombre(x)]);
+    // los renglones del menú van de orilla a orilla de su hoja, y lo de Ajustes se recorre: ahí solo cuentan los lados
+    if (!x.matches(".om-renglon") && (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || (H - r.bottom < 12 * e - 0.5 && !x.closest('.om-hoja[data-cual="ajustes"]')))) mal.push(["orilla", nombre(x)]);
     if (!vidrio(x)) mal.push(["sin vidrio", nombre(x)]);
     for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `«${nombre(x)}» tapa ${p.que}`]);
   }
