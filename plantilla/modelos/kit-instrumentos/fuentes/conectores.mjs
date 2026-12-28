@@ -4,13 +4,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 
-const { parse } = createRequire(createRequire(import.meta.url).resolve("eslint"))("espree");      // el lector de código que ya trae eslint
+/** el lector de código que ya trae eslint. Se pide hasta que hace falta: en GitHub, el trabajo que reparte las suites lee este archivo sin instalar nada @type {any} */
+let espree = null;
 
 /** los nombres que el molde llama: se leen de su código, para no tener dos listas @param {string} pieza kit/pieza.js */
 export const funcionesDe = (pieza) => { const m = /export const FUNCIONES = (\[[^\]]+\])/.exec(readFileSync(pieza, "utf8")); if (!m) throw new Error(`no encontré FUNCIONES en ${pieza}`); return /** @type {string[]} */ (JSON.parse(m[1])); };
 
 /** el código como árbol @param {string} codigo */
-export const leerCodigo = (codigo) => parse(codigo, { ecmaVersion: "latest", sourceType: "module" });
+export const leerCodigo = (codigo) => (espree ??= createRequire(createRequire(import.meta.url).resolve("eslint"))("espree")).parse(codigo, { ecmaVersion: "latest", sourceType: "module" });
 /** pasa por cada parte del árbol, con las que la contienen @param {any} n @param {any[]} de @param {(n: any, de: any[]) => void} f */
 export function recorre(n, de, f) {
   if (!n || typeof n !== "object") return; if (Array.isArray(n)) { for (const x of n) recorre(x, de, f); return; }
