@@ -32,7 +32,7 @@ capa.innerHTML = ayudante("ojo", { nombre: "Sube los ojos al nivel del agua", ha
   <i class="velo" style="inset:0 0 auto;height:200px"></i>                              <!-- detrás del texto; --hacia:to top si va abajo -->
 ```
 
-Los colores de cada tema están en [interfaz.md](interfaz.md), «Claro y oscuro». No uses `--sombra` ni `--luz`: ya significan otra cosa. Un botón con resultado lleva `data-estado` **y** su ícono: `P.boton("No se guardó", { icono: "error", clase: "sobre", "data-estado": "error" })`. En Ajustes, «Luz del salón prendida» pone `data-luz="prendida"` en ese mismo elemento.
+Los colores de cada tema están en [interfaz.md](interfaz.md), «Claro y oscuro». No uses `--sombra` ni `--luz`: ya significan otra cosa. Un botón con resultado lleva `data-estado` **y** su ícono: `P.boton("No se guardó", { icono: "error", clase: "sobre", "data-estado": "error" })`. En Ajustes, «Más contraste» («Para proyector con la luz prendida») pone `data-luz="prendida"` en ese mismo elemento.
 
 **De los ayudantes:** créalo una vez y muévelo con `translate`: si lo rehaces en cada cuadro, el dedo lo suelta. El punto de `left` y `top` es su esquina de arriba a la izquierda. La línea del ojo va en tu SVG. Si es un control, ponle tú `role="slider"` y su valor.
 

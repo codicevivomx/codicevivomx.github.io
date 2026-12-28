@@ -12,7 +12,7 @@
 //       modo: "dibujo", ponModo: (modo) => {}, nombres: false, ponNombres: (si) => {}, creditos: () => {} }),                 // modo: dibujo, realista o foto. Lo que no trae su función no sale
 //     cuaderno: () => {},                      // Mi cuaderno. Sin él, el botón no sale
 //     calidad: T,                              // el Tlahcuilo de la pieza (elegir, eleccion). Sin él, solo se guarda la elección
-//     alCambiar: (clave, valor) => {},         // Ajustes, al momento: calidad, verManos, zurdo, botones, volumen, letraGrande, menosMovimiento, luzSalon
+//     alCambiar: (clave, valor) => {},         // Ajustes, al momento: calidad, verManos, zurdo, botones, volumen, letraGrande, menosMovimiento, luzSalon (es «Más contraste»)
 //   });
 //   U.paso({ frase: "Lleva la laminilla a la platina", largo: "La muestra va…", n: 2, de: 8 });   // largo: solo al tocar la frase. Las rayitas son tantas como pasos; sin n, no salen
 //   U.paso({ frase: "Revólver", texto: "Cambia el objetivo que queda sobre la muestra." });        // texto: siempre a la vista, en lugar de las rayitas
@@ -68,7 +68,7 @@ const CLAVE = "codice-manos";
 /** @type {Record<string, boolean>} */
 const MANOS = { verManos: true, zurdo: false, botones: false };
 try { const g = JSON.parse(localStorage.getItem(CLAVE) || "{}"); for (const k of [...Object.keys(MANOS), "luzSalon"]) if (typeof g[k] === "boolean") MANOS[k] = g[k]; } catch { /* sin almacén: lo de fábrica */ }
-/** lo que el alumno eligió: { verManos, zurdo, botones, luzSalon }. luzSalon no viene mientras no la toque */
+/** lo que el alumno eligió: { verManos, zurdo, botones, luzSalon }. luzSalon es «Más contraste»; no viene mientras no lo toque */
 export const manos = () => ({ ...MANOS });
 
 const LOGRO_MS = 1600, ERROR_MS = 5000;
@@ -193,7 +193,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const NIVELES = { auto: "Automática", ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" };
   /** @param {string} n @param {Record<string, string>} op */
   const segmentos = (n, op) => `<div class="om-segmentos">${Object.entries(op).map(([k, t]) => `<label><input type="radio" name="${id}-${n}" value="${k}">${t}</label>`).join("")}</div>`;
-  const inter = (/** @type {string} */ dice) => `<label class="om-inter"><span>${dice}</span><input type="checkbox" role="switch"><i></i></label>`;
+  const inter = (/** @type {string} */ dice, nota = "") => `<label class="om-inter"><span>${dice}${nota && ` <small>${nota}</small>`}</span><input type="checkbox" role="switch"><i></i></label>`;
   const A = crea(`<div class="om-grupos"><fieldset><legend>Calidad</legend>${segmentos("calidad", NIVELES)}<p class="om-nivel" role="status"></p></fieldset>
     <fieldset><legend>Tus manos</legend>${segmentos("mano", { si: "Con mano", no: "Sin mano" })}</fieldset><fieldset><legend>Sonido</legend></fieldset><fieldset><legend>Para ver mejor</legend></fieldset></div>`);
   const [gCalidad, gManos, gSonido, gVer] = A.children, nivel = A.querySelector(".om-nivel");
@@ -206,9 +206,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   });
   const ponManos = (/** @type {string} */ k, /** @type {boolean} */ v) => { MANOS[k] = v; try { localStorage.setItem(CLAVE, JSON.stringify(MANOS)); } catch { /* queda en memoria */ } refleja(); };
   gManos.addEventListener("change", (/** @type {any} */ e) => { if (e.target.type !== "radio") return; ponManos("verManos", e.target.value === "si"); alCambiar("verManos", MANOS.verManos); });
-  /** @param {HTMLElement} donde @param {string} clave @param {string} dice @param {() => boolean} lee @param {(v: boolean) => void} pon */
-  const interruptor = (donde, clave, dice, lee, pon) => {
-    const i = crea(inter(dice)), c = i.querySelector("input");
+  /** @param {HTMLElement} donde @param {string} clave @param {string} dice @param {() => boolean} lee @param {(v: boolean) => void} pon @param {string} [nota] */
+  const interruptor = (donde, clave, dice, lee, pon, nota) => {
+    const i = crea(inter(dice, nota)), c = i.querySelector("input");
     c.addEventListener("change", () => { pon(c.checked); alCambiar(clave, c.checked); });
     leer.push(() => { c.checked = lee(); }); donde.append(i);
   };
@@ -219,8 +219,6 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     if (MANOS.luzSalon) raiz.dataset.luz = "prendida"; else if (MANOS.luzSalon === false) delete raiz.dataset.luz;      // sin elegir, se queda lo que puso la página
     for (const f of senales) f();
   }
-  // prendida mientras el salón se vea claro: lo dice la página con data-luz o, si no, el tema de la escena
-  const salon = () => MANOS.luzSalon ?? (raiz.dataset.luz ? raiz.dataset.luz === "prendida" : raiz.dataset.tema !== "oscuro");
   /** @type {Set<() => void>} */ const senales = new Set();
   refleja();
   interruptor(gManos, "zurdo", "Soy zurdo", ...deManos("zurdo"));
@@ -233,7 +231,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   leer.push(() => { v.value = String(Math.round(ajustes.leer("volumen") * 100)); pintaVolumen(); }); gSonido.append(volumen);
   interruptor(gVer, "letraGrande", "Letra grande", () => ajustes.leer("letraGrande"), (x) => { ajustes.poner("letraGrande", x); });
   interruptor(gVer, "menosMovimiento", "Menos movimiento", ajustes.movimientoReducido, (x) => { ajustes.poner("reducirMovimiento", x ? "si" : "no"); });
-  interruptor(gVer, "luzSalon", "Luz del salón prendida", salon, deManos("luzSalon")[1]);
+  // la luz del salón de verdad, no la de la escena: apagado de fábrica aunque la escena sea clara
+  interruptor(gVer, "luzSalon", "Más contraste", () => MANOS.luzSalon ?? raiz.dataset.luz === "prendida", deManos("luzSalon")[1], "Para proyector con la luz prendida");
   const abreAjustes = hoja("ajustes", "Ajustes", A);
   $(".om-ajustes").onclick = () => { for (const f of leer) f(); abreAjustes(); };
 

@@ -1,12 +1,12 @@
 /* Kit · la interfaz única de «Ojos y manos» (kit/ojos-y-manos.js). Las medidas salen de las imágenes que aprobó Gato (27 dic): celular a 360 y 433, y 1920 = lo mismo por 1.65.
-   Los colores salen de plantilla/interfaz/; aquí solo se escriben la tinta marina, la noche del ocular y su rótulo, el ámbar que señala una parte y los dos colores de una respuesta. La página enlaza interfaz/luz.css DESPUÉS de esta hoja; al revés,
-   «Luz del salón» no llena el vidrio. Zonas: se lee arriba (celular) o en la columna izquierda (desde 900 px), las manos trabajan en medio y se decide abajo. Lo revisa interfaz/pruebas/revisar-lugar.js. */
+   Los colores salen de plantilla/interfaz/; aquí solo se escriben la tinta marina, los grises de la explicación y su flecha, la noche del ocular y su rótulo, el ámbar que señala una parte y los dos colores de una respuesta. La página enlaza interfaz/luz.css DESPUÉS de esta hoja; al revés,
+   «Más contraste» no llena el vidrio. Zonas: se lee arriba (celular) o en la columna izquierda (desde 900 px), las manos trabajan en medio y se decide abajo. Lo revisa interfaz/pruebas/revisar-lugar.js. */
 @import url("interfaz.css");
 
 .om, .om-velo { --om-va: .32s; --om-difumina: .5s; }
-.om { --om-marina: #15203b; --om-rotulo: var(--v-cuerpo); --om-lado: 12px; --om-alto: 12px; --om-izq: calc(env(safe-area-inset-left) + var(--om-lado)); --om-der: calc(env(safe-area-inset-right) + var(--om-lado)); --om-sup: calc(env(safe-area-inset-top) + var(--om-alto)); --om-inf: env(safe-area-inset-bottom);
+.om { --om-marina: #15203b; --om-explica: #26324a; --om-flecha: #54617a; --om-rotulo: var(--v-cuerpo); --om-lado: 12px; --om-alto: 12px; --om-izq: calc(env(safe-area-inset-left) + var(--om-lado)); --om-der: calc(env(safe-area-inset-right) + var(--om-lado)); --om-sup: calc(env(safe-area-inset-top) + var(--om-alto)); --om-inf: env(safe-area-inset-bottom);
   position: absolute; inset: 0; z-index: 7; pointer-events: none; font: var(--peso) calc(17px * var(--e))/1.29 Inter, system-ui, sans-serif; color: var(--v-tinta); }
-.ax[data-tema="oscuro"] .om, .om[data-tema="oscuro"] { --om-marina: #fff; --om-rotulo: #191f30; }
+.ax[data-tema="oscuro"] .om, .om[data-tema="oscuro"] { --om-marina: #fff; --om-explica: var(--v-tinta-2); --om-flecha: var(--tinta-2); --om-rotulo: #191f30; }
 @media (max-width: 899.9px) { .om { --toque: 48px; } }      /* «Letra grande» agranda la letra, no los círculos de arriba: a 360 le quitarían el lugar a la frase */
 .om *, .om *::before, .om *::after { box-sizing: border-box; }
 .om :is(button, label, input) { pointer-events: auto; }
@@ -47,10 +47,10 @@
 .om-rayas { display: flex; gap: calc(4px * var(--e)); width: calc(120px * var(--e)); margin-top: calc(8px * var(--e)); } .om-rayas:empty { display: none; }
 .om-rayas i { flex: 1; height: calc(4px * var(--e)); border-radius: 9px; background: var(--om-marina); } .om-rayas i[data-es="falta"] { background: color-mix(in srgb, var(--v-tinta) 27%, #0000); }
 /* la flecha va con la última palabra y se difumina de abajo a arriba. La explicación, sin orilla ni sombra, sale 14 px a la izquierda para que su letra quede alineada con la frase */
-.om-pega { white-space: nowrap; } .om-pega .om-ic { width: calc(20px * var(--e)); height: calc(20px * var(--e)); margin: calc(-4px * var(--e)) calc(-3.5px * var(--e)) calc(-4px * var(--e)) calc(5.5px * var(--e)); vertical-align: calc(1px * var(--e)); stroke-width: 2.9; color: var(--tinta-2); }
+.om-pega { white-space: nowrap; } .om-pega .om-ic { width: calc(19.2px * var(--e)); height: calc(19.2px * var(--e)); margin: calc(-4px * var(--e)) calc(-3.5px * var(--e)) calc(-4px * var(--e)) calc(5.5px * var(--e)); vertical-align: calc(1px * var(--e)); stroke-width: 2.9; color: var(--om-flecha); }
 .om-pega path { opacity: 0; transition: opacity .15s; } [aria-expanded="false"] > .om-titulo .om-pega path:first-child, [aria-expanded="true"] > .om-titulo .om-pega path:last-child { opacity: 1; transition: opacity .25s .12s; }
-.om-largo { --x: calc(14px * var(--e)); position: absolute; top: calc(100% + 10px * var(--e)); left: calc(-1 * var(--x)); right: 0; padding: calc(12px * var(--e)) var(--x); border-radius: calc(16px * var(--e)); background: var(--v-denso); -webkit-backdrop-filter: blur(var(--v-desenfoque)); backdrop-filter: blur(var(--v-desenfoque));
-  font-weight: 500; line-height: 1.4; color: var(--v-tinta-2); text-wrap: pretty; transition: opacity var(--om-va), visibility var(--om-va); } .om-largo p { margin: 0; }
+.om-largo { --x: calc(14px * var(--e)); position: absolute; top: calc(100% + 10px * var(--e)); left: calc(-1 * var(--x)); right: 0; padding: calc(12px * var(--e)) var(--x); border-radius: calc(16px * var(--e)); background: var(--v-denso); --borroso: blur(calc(var(--v-desenfoque) * 16 / 7)); -webkit-backdrop-filter: var(--borroso); backdrop-filter: var(--borroso);
+  font-weight: 500; line-height: 1.4; color: var(--om-explica); text-wrap: pretty; transition: opacity .2s, visibility .2s, translate .2s var(--suave); } .om-largo[data-fuera] { translate: 0 calc(-10px * var(--e)); } .om-largo p { margin: 0; }
 .om-velo { --c: color-mix(in srgb, var(--tema-velo, #eef3f9) var(--om-lleno), #0000); --om-lleno: 72%; position: absolute; inset: 0 0 auto; height: calc(var(--om-hasta, 84px) + 42px); pointer-events: none; transition: opacity var(--om-difumina), visibility var(--om-difumina), height var(--om-difumina);
   background: linear-gradient(var(--c) 60%, color-mix(in srgb, var(--c) 86%, #0000) 68%, color-mix(in srgb, var(--c) 58%, #0000) 77%, color-mix(in srgb, var(--c) 27%, #0000) 86%, color-mix(in srgb, var(--c) 7%, #0000) 94%, #0000); }
 
@@ -149,7 +149,7 @@
 .om-segmentos > label { position: relative; flex: 1 1 auto; display: grid; place-items: center; border-radius: calc(15px * var(--e)); cursor: pointer; white-space: nowrap; transition: background-color var(--om-va), color var(--om-va), box-shadow var(--om-va); } .om-segmentos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .om-segmentos > label:has(:checked) { background: var(--om-marina); color: var(--tinta-reves); box-shadow: 0 3px 8px -3px color-mix(in srgb, var(--tema-sombra, #0a1220) 70%, #0000); }
 .om-nivel { position: absolute; top: calc(9px * var(--e)); right: 2px; margin: 0; font-size: var(--t-chica); line-height: calc(20px * var(--e)); font-weight: 500; color: var(--tinta-2); }
-.om-inter { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding: 6px 0 6px 1px; border-radius: var(--r-chico); cursor: pointer; } .om-inter > span:first-child { flex: 1; } .om-inter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.om-inter { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding: 6px 0 6px 1px; border-radius: var(--r-chico); cursor: pointer; } .om-inter > span:first-child { flex: 1; } .om-inter small { display: block; margin-top: 2px; font-size: var(--t-chica); font-weight: 500; line-height: 1.28; color: var(--tinta-2); text-wrap: balance; } .om-inter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .om-inter i { position: relative; flex: none; width: calc(50px * var(--e)); height: calc(30px * var(--e)); border-radius: 99px; box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--borde); transition: background-color var(--om-va), box-shadow var(--om-va); }
 .om-inter i::before { content: ""; position: absolute; top: calc(6px * var(--e)); left: calc(6px * var(--e)); width: calc(18px * var(--e)); height: calc(18px * var(--e)); border-radius: 99px; background: var(--borde); transition: translate var(--om-va) var(--suave), background-color var(--om-va); }
 .om-inter :checked + i { background: var(--om-marina); box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--om-marina); } .om-inter :checked + i::before { translate: calc(20px * var(--e)) 0; background: var(--tinta-reves); }
@@ -178,7 +178,8 @@
   .om-segmentos { height: calc(50px * var(--e)); font-size: calc(15px * var(--e)); } .om-inter { min-height: calc(47px * var(--e)); }
 }
 
-/* con la luz del salón prendida la orilla se marca, igual que .sobre en luz.css, y lo que era transparente se llena */
+/* con «Más contraste» la orilla se marca, igual que .sobre en luz.css, y lo que era transparente se llena */
+.ax[data-luz="prendida"] .om { --om-explica: var(--v-tinta); --om-flecha: var(--v-tinta); } @media (prefers-contrast: more) { .ax .om { --om-explica: var(--v-tinta); --om-flecha: var(--v-tinta); } }
 .ax[data-luz="prendida"] .om .om-v { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--v-tinta); } .ax[data-luz="prendida"] .om-decide.principal > i { box-shadow: inset 0 0 0 calc(2px * var(--e)) var(--acento-tinta); }
 .ax[data-luz="prendida"] .om-hoja { --om-papel: var(--hoja); background: var(--hoja); } .ax[data-luz="prendida"] .om-muestra[aria-pressed="true"] { background: none; } .ax[data-luz="prendida"] .om-velo { --om-lleno: 100%; } .ax[data-luz="prendida"] .om-rayas i[data-es="falta"] { background: none; box-shadow: inset 0 0 0 calc(1.2px * var(--e)) var(--v-tinta); }
 
@@ -187,5 +188,5 @@ html[data-movimiento-reducido="si"] :is(.om, .om-velo) { --om-va: .25s; --om-dif
 /* la hoja aparece donde queda. Primero se va lo de arriba y luego entra ella, para que no se encimen letras */
 html[data-movimiento-reducido="si"] .om-hoja { --om-desde: 0 0 !important; opacity: 0; transition: opacity .12s, overlay .12s allow-discrete, display .12s allow-discrete; } html[data-movimiento-reducido="si"] .om-hoja[open] { opacity: 1; transition: opacity .15s .1s, overlay .25s allow-discrete, display .25s allow-discrete; }
 @starting-style { html[data-movimiento-reducido="si"] .om-hoja[open] { opacity: 0; } }
-html[data-movimiento-reducido="si"] .om .om-campo { transform: none; transition: opacity .25s, visibility .25s; } html[data-movimiento-reducido="si"] .om .om-frase { transition: opacity .25s, visibility .25s; } html[data-movimiento-reducido="si"] .om-inter i::before { transition: background-color .25s; }
+html[data-movimiento-reducido="si"] .om .om-campo { transform: none; transition: opacity .25s, visibility .25s; } html[data-movimiento-reducido="si"] .om .om-largo { translate: none; } html[data-movimiento-reducido="si"] .om .om-frase { transition: opacity .25s, visibility .25s; } html[data-movimiento-reducido="si"] .om-inter i::before { transition: background-color .25s; }
 @media (forced-colors: active) { .om :is(.om-v, .om-largo, .om-hoja, .om-inter i, .om-segmentos) { border: 2px solid ButtonText; } .om-segmentos > label:has(:checked) { outline: 3px solid Highlight; } .om-rayas i:not([data-es]) { background: ButtonText; } }
