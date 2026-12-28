@@ -125,7 +125,14 @@ Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambi
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 
-**Según D (15:22), en su carpeta y sin probar ni subir:** F1, F4, F11, F12, F13, S1, S2 y S8. No lo he comprobado. **S9 y S10 no los cambia:** son de cómo se predice y se lee en Peso y masa, que Gato ya aprobó; los decide él. A La sal no le llegan hasta que Gato apruebe unirla.
+### Segunda impresión, solo la parte sin Chrome (`e3580ca0`, 16:15)
+D todavía no la da por probada, así que no la he abierto.
+- **Ya nace del contrato:** el control, los pasos, el tacto, el recorrido y los sonidos. Yo escribí solo la ciencia y las palabras. Cero código.
+- **Comprobado:** F7 (usa el modelo que ya existe), F8 (sonido con datos), F9 (no tocó ninguna otra pieza) y F11.
+- **F14 · D y C:** el contrato acepta un control que se desliza, y el kit lo rechaza. Además no hay postura de mano para eso.
+- **F15 · D y E:** el revisor de frases pide un dato (`dice`) que el contrato no tiene.
+
+**Subido por D en `e202e56b`; falta que yo lo juegue, salvo F11, que ya comprobé sin Chrome:** F1, F4, F11, F12, F13, S1, S2 y S8. **S9 y S10 no los cambia:** son de cómo se predice y se lee en Peso y masa, que Gato ya aprobó; los decide él. A La sal no le llegan hasta que Gato apruebe unirla.
 
 ## Qué no comprobé
 El sonido, el movimiento, un celular de verdad, Safari, otros tamaños y cuánto tarda una persona. Solo jugué la muestra de cebolla con el objetivo de 4×; no abrí el cuaderno, Ajustes ni las otras muestras.
