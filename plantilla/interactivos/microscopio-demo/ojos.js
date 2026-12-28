@@ -10,7 +10,7 @@ import { manoVisible, movimientoReducido } from "../kit/ajustes.js";
 import { ojosYManos, manos as misManos } from "../kit/ojos-y-manos.js";
 import { crearHojas } from "./interfaz.js";
 import { crearFino } from "../kit/maitl-fino.js";
-import { crearRitmo, leePaso, RITMO } from "../kit/frases.js";
+import { leeMeta, crearRitmo, leePaso, RITMO } from "../kit/frases.js";
 import { crearOficios } from "../kit/oficio-mano.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };      // pasos, controles, segunda parte y avisos: lo que se lee, se señala y toma cada mano
 
@@ -249,7 +249,7 @@ export function crearPractica(X) {
     return L;
   }
   // cuadro 6: la punta del objetivo, de cerca (lupa.js). Se queda hasta tocar «Mirar por el ocular»: ahí se ve a qué distancia quedó
-  /** @type {any} */ let lupa = null; let marco = /** @type {any} */ (null);
+  /** @type {any} */ let lupa = null; let meta = "", marco = /** @type {any} */ (null);
   function deCerca() {
     const p = P.activa && P.modo === "pasos" && E.modo === "normal" && !hoja && !O.viajando() && pasoDe().id === "platina" && !X.girando();      // con «Menos movimiento» la vista llega antes de que pare el revólver
     if (!p) { if (marco) { marco.quitar(); lupa.suelta(); } marco = null; return; }
@@ -257,7 +257,8 @@ export function crearPractica(X) {
     if (!marco) marco = U.cerca("El objetivo, de cerca", lupa.nodo, en); else marco.mueve(en);
   }
   /** justo antes de dibujar la escena */
-  function antesDeDibujar(/** @type {number} */ t, /** @type {number} */ dt = 16) { VID?.antes(Math.min(0.05, dt / 1000)); if (marco) lupa.cuadro(t, [E.platina, E.micro, E.luz, E.carroX, E.carroY, X.objetivo()].join(), cercaDelFoco() ? 0 : FINO.alto - E.platina); }
+  function antesDeDibujar(/** @type {number} */ t, /** @type {number} */ dt = 16) { VID?.antes(Math.min(0.05, dt / 1000)); if (marco) { const d = leeMeta((FINO.alto - E.platina) * 1000, cercaDelFoco()); if (d !== meta) { meta = d; lupa.nodo.setAttribute("role", "img"); lupa.nodo.setAttribute("aria-label", d); } }      // el círculo enseña el número; quien usa lector de pantalla oye la frase
+    if (marco) lupa.cuadro(t, [E.platina, E.micro, E.luz, E.carroX, E.carroY, X.objetivo()].join(), cercaDelFoco() ? 0 : FINO.alto - E.platina); }
   async function salirDelOcular() { if (E.modo !== "ocular") return; const fin = P.modo === "pasos" && P.guardada && (!enSegunda() || P.otra); await X.cerrarOcular(); if (fin) { modo("libre"); P.cierre = true; pintar(); } else if (P.modo !== "pasos") O.verTodo(); else if (enSegunda() && alcanza()) irAPaso(P.paso - 1); else { P.guardada = false; irAPaso(ENF - 1); } }
 
   // ---- entrar y salir del ocular: la cabeza baja y el campo crece desde el brillo de la lente (el campo y la noche son de F)

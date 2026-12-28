@@ -87,7 +87,7 @@
     "mano_ocupada": { "cuando": "Ya trae algo en la mano", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
     "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
-    "pellizco": { "borrador": true, "cuando": "Pellizca la imagen para acercarse", "dice": "Para ver más de cerca, cambia de objetivo." },
+    "pellizco": { "cuando": "Pellizca la imagen para acercarse", "dice": "Para acercarte más, cambia de lente." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
