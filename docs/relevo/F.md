@@ -31,7 +31,6 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 - `muestras()` sustituyó a `muestra()`, y `practica()` da los pasos. `U.resultado` va después de contestar.
 - «Más contraste» («Para proyector con la luz prendida») habla del salón de verdad, no del de la escena: sale apagado, y si el alumno ya lo tocó se queda como lo dejó. Por dentro sigue siendo `data-luz="prendida"` y `luzSalon`.
 - La frase y su explicación siguen `amoxtli-reunion/ojos-y-manos/4c-frase-y-explicacion.md`.
-- **Falta (28 dic):** correr `probar-ojos-y-manos.mjs` en 360, 433, 1366 y 1920 con la comprobación nueva de la flecha.
 - El piñón del círculo «de cerca» del ejemplo es un recorte de la imagen de Diseño; lo de adentro lo hace la pieza.
 - No trae: peligro ni la pista a los 8 segundos. La explicación (`largo`) ya está aprobada: la flecha sale sola y se cierra sola.
 - En el ejemplo quedaron sin uso `nada-*` y `laminilla-*`: no se borran sin permiso de Gato.
