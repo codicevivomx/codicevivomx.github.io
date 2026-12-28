@@ -18,7 +18,7 @@ const PIEZAS = {
     api: "__demo",
     url: "microscopio-demo/index.html?captura=1", listo: "!!window.__demo && !!window.__tlahcuilo && !!__tlahcuilo.nivel",
     vista: { macro: "tornillos", micro: "tornillos", revolver: "revolver", carroX: "platina", carroY: "platina", diafragma: "platina", intensidad: "luz" },
-    sube: { macro: [0, -1], micro: [0, -1], revolver: [1, 0], carroX: [1, 0], carroY: [1, 0], diafragma: [1, 0], intensidad: [0, -1] },
+    sube: { macro: [0, -1], micro: [0, -1], revolver: [-1, 0], carroX: [1, 0], carroY: [1, 0], diafragma: [1, 0], intensidad: [0, -1] },
     fuera: { pinza: "sigue en la página: entra a Maitl con los agarres (etapa 4)" },
   },
   mechero: {

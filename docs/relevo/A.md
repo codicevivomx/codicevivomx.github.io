@@ -161,3 +161,17 @@
 - **Ojo:** `O.actual` queda vacío cuando el encuadre es un objeto y no un nombre. Por eso no salía el rótulo del diafragma y la prueba no lo decía.
 - **Prueba:** `probar-por-dentro.mjs` (ANCHO, CALIDAD, MODO). Al salir compara punto por punto con antes de entrar.
 - **Esquema, sin fuente:** lentes, prisma, rayo, piñón y cremallera.
+
+### Cómoda a la primera: el dedo (rama `motores/ver-por-dentro`, 28 dic, tarde)
+
+- **Regla en el motor:** `kit/maitl-dedo.js` (Maitl 2.6.0). Decide de quién es el dedo, qué espera y por qué, y cuándo avisar que algo sigue en la mano. Sin 3D ni DOM.
+- **Dato:** `dedo` en `microscopio-demo/comodidad.json`, con la forma de `CONTRATO.md` (D). `encontrar`, en el mismo archivo, es de B (`arreglo/que-encontrar`): al unir su rama, se quedan los dos.
+- **Zona invisible:** en lo vacío de los pasos con mitades, solo cuenta a 24 px del centro del control. Antes, una zona amplia le ganaba a todo.
+- **Si algo se deshace** (se apaga la luz, se gira a otro objetivo), la práctica regresa a pedirlo. Antes no podía pasar porque todo estaba bloqueado.
+- **Falla vieja que salió:** tocar la perilla de la luz o las del carro daba error en cada cuadro (`d.ve` vacío en `ojos.js`). También pasaba «Por mi cuenta».
+- **Aviso en la mano:** sale en el segundo renglón de la frase. Mientras está, las rayitas se quitan; así lo hace `dice()` de F.
+- **Pruebas:** `probar-maitl-dedo.mjs` (sin Chrome) y `probar-dedo-toca.mjs` (con turno; `ANCHO`, `CALIDAD`, `MODO=zurdo`, `AJUSTE=1` para «Mover con botones»). `probar-dedo.mjs` es otra: mide el retraso del dedo.
+- **Tropiezos de G ya atendidos:** «cerca» se mide solo con el tornillo grande, así que al chico siempre le alcanza; el chico avisa si topa sin haber enfocado; los objetivos van hacia donde va el dedo (`sentidoRevolver`).
+- **Tropiezos de G pendientes, de A:** tocar la platina no contesta (6, usar `dedo.parece`), el arrastre largo del grande (7), la clavija desenchufada (9) y el pellizco en la imagen (15).
+- **Falta en `comodidad.json`:** `controles` y `pasos` del microscopio (C, E y F ponen sus partes). El aviso de tope está escrito en `ojos.js`; debe pasar a `controles.micro.tope`.
+- **No construido:** los deslizadores de luz y diafragma dentro del ocular (falta el sí de Gato).

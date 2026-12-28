@@ -30,7 +30,8 @@
 //     alternativos: elemento,      // opcional: el panel de «Controles alternativos» donde va la perilla «Altura»
 //     queToca: (ev) => id | null,  // opcional: la página dice qué objeto toca el dedo (si otra cosa lo tapa o un control
 //                                  // cercano manda); sin él, lo decide la mano con lo que se ve de cada objeto
-//     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir });
+//     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir,
+//     alEsperar(id) });      // sigue en la mano y no hay dedo: a los 2 s, una vez por espera; alEsperar(null) cuando deja de esperar
 //   Encajado (23 dic): objetos: [{ …, desde: () => ({ x, y, z }) }] y M.encajar(id) para lo que queda puesto en algo que
 //   la página mueve (la laminilla en la platina): su nodo es de la página hasta que se vuelva a tomar.
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
@@ -74,6 +75,7 @@
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
 import { crearAgarre } from "./maitl-nucleo.js";
+import { crearEspera } from "./maitl-dedo.js";
 import { orbitar } from "./camara.js";
 import { vibrar } from "./sonido.js";
 import { movimientoReducido } from "./ajustes.js";
@@ -111,8 +113,8 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, aguas = () => [], ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
   pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, unaSenal = false, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
-  const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alEsperar, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  const ESP = crearEspera(), rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
   const OBJ = new Map();
   function medir(o) {
@@ -568,7 +570,9 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     o.nodo.quaternion.copy(qP).invert().multiply(qT).multiply(qP).multiply(o.q0);
   }
   function cuadro(dt) {
-    const movio = N.paso(dt);
+    const movio = N.paso(dt), dicho = ESP.dicho;
+    // algo sigue en la mano y no hay un dedo: a los 2 s se avisa, una vez por espera, y nunca se suelta (28 dic)
+    if (ESP.paso(performance.now() / 1000, N.mano?.id ?? null, !!g)) { vibrar(10); alEsperar?.(N.mano.id); } else if (dicho && !ESP.dicho) alEsperar?.(null);
     for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio || n.llevado) { n.llevado = false; colocarNodo(o); o.sucio = vivo; } }
     const luz = pintarAyudas(dt); pintarControles();
     return movio || !!N.mano || luz === true;
