@@ -6,15 +6,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { leer as leerAjuste, movimientoReducido } from "../ajustes.js";
 import { crearManos, registrarMano } from "../manos.js";
-import { crearOficios, TABLA } from "../oficio-mano.js";
+import { crearOficios, llevaMano } from "../oficio-mano.js";
 import { crearDosManos, MANO_PERSONAJE } from "./mano-personaje.js";
 
 const TOPE = 0.35, REGRESA_S = 0.18;
 
 /** @param {any} comodidad comodidad.json */
 export const conOficio = (comodidad) => (/** @type {any} */ P) => {
-  // una tarjeta de la pantalla no lleva mano, y lo que se desliza todavía no tiene postura medida: sin esto, la pieza no abría
-  const C = Object.fromEntries(Object.entries(comodidad?.controles || {}).filter(([, c]) => c.tipo in TABLA.tipos)); if (!Object.keys(C).length) return null;
+  // lo que no lleva mano (una tarjeta de la pantalla, o lo que se desliza mientras no tenga postura medida) lo avisa revisar:comodidad; aquí la pieza abre igual
+  const C = Object.fromEntries(Object.entries(comodidad?.controles || {}).filter(([, c]) => llevaMano(c))); if (!Object.keys(C).length) return null;
   const MUEVE = P.datos.cuerpo?.mueve || [], TUERCE = /** @type {Record<string, { v: number, de: number }>} */ ({}), TL = () => P.motores.Tlahcuilo, CT = () => P.motores.Maitl?.CT; let OF = /** @type {any} */ (null), D = /** @type {any} */ (null), listo = /** @type {Promise<any> | null} */ (null);
   const zurdo = () => !!leerAjuste("zurdo"), ids = Object.keys(C);
   /** cuánto lleva girado el control, en radianes, sobre hacia donde sale */

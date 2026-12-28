@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import "../../../manos/fuentes/mano-en-node.mjs";      // para que «three» se encuentre en node
-const { revisarControles, manoDe } = await import("../../../../interactivos/kit/oficio-mano.js");
+const { revisarControles, manoDe, crearOficios } = await import("../../../../interactivos/kit/oficio-mano.js");
 
 /** @param {{ C: any }} o */
 export const revisar = ({ C }) => revisarControles(C.controles).map((dice) => ({ regla: 5, dice }));
@@ -22,7 +22,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ["sin decir para qué", (c) => { delete c.micro.oficio.para; }, /«micro» no dice para qué/], ["sin oficio", (c) => { delete c.diafragma.oficio; }, /«diafragma» no dice qué mueve/],
       ["dos tornillos sin distinguir", (c) => { delete c.macro.distingue; delete c.micro.distingue; }, /«macro» y «micro» se parecen/], ["dos perillas sin distinguir", (c) => { delete c.carroX.distingue; delete c.carroY.distingue; }, /«carroX» y «carroY» se parecen/],
       ["sin decir hacia dónde sale", (c) => { delete c.intensidad.sale; }, /no dice hacia dónde sale/], ["la mano escrita en la pieza", (c) => { c.intensidad.mano = "izq"; }, /la decide el kit/],
+      ["algo que se desliza, sin postura medida", (c) => { c.carroX.tipo = "desliza"; }, /«carroX» se desliza/],
       ["un tornillo que sale hacia arriba, sin postura medida", (c) => { c.micro.sale = [0, 1, 0]; }, /no hay postura medida/] ])) di(busca.test(con(f)), `atrapa: ${que}`);
+    di(con((c) => { c.tarjeta = { nombre: "Tarjeta", tipo: "pantalla", elemento: "#tarjeta" }; }) === "", "un control de la pantalla no lleva mano ni la pide");
+    di(crearOficios({ controles: { a: { tipo: "pantalla" }, b: { tipo: "desliza" }, c: { tipo: "rueda" } }, nodo: () => ({}) }).de("a") === null && ["b", "c"].every((k) => crearOficios({ controles: { [k]: { tipo: k === "b" ? "desliza" : "rueda" } }, nodo: () => ({}) }).de(k) === null), "sin mano que ofrecer, contesta nada y no se cae");
     const c = M.controles, lado = (/** @type {string} */ id, zurdo = false, x = 0) => manoDe(c[id], { zurdo, x }).lado;
     di(lado("macro") === "izq" && lado("micro") === "der" && lado("macro", true) === "der" && lado("micro", true) === "izq", "los tornillos, que están de los dos lados, cambian de mano para zurdos");
     di(["interruptor", "intensidad", "laminilla", "diafragma"].every((k) => lado(k) === "der" && lado(k, true) === "der"), "lo que está a la derecha se toma con la derecha, también para zurdos");
