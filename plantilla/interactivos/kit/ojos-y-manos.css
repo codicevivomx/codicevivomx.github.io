@@ -38,7 +38,7 @@
 
 /* ---- la frase: sin tarjeta. El velo va detrás del instrumento */
 .om-frase { position: absolute; left: calc(var(--om-izq) + var(--toque) + 12px); right: calc(var(--om-der) + var(--toque) + 12px); top: calc(var(--om-sup) + 3px); transition: opacity var(--om-difumina), visibility var(--om-difumina); }
-.om-frase[data-vacia], .om[data-hoja] :is(.om-frase, .om-abajo, .om-trazos, .om-senal, .om-cerca) { opacity: 0; visibility: hidden; transition-duration: .16s; }      /* con una hoja abierta solo queda el instrumento */
+.om-frase[data-vacia], .om[data-hoja] :is(.om-frase, .om-abajo, .om-trazos, .om-senal, .om-cerca, .om-rotulo) { opacity: 0; visibility: hidden; transition-duration: .16s; }      /* con una hoja abierta solo queda el instrumento */
 .om .om-frase > button { display: flex; flex-direction: column; width: 100%; min-height: var(--toque); border-radius: var(--r-chico); text-align: left; } .om .om-frase > button:disabled { cursor: default; }
 /* a 360 con «Letra grande» el título no pasa de 6.4vw: más grande se iría a tres renglones */
 /* si la pieza cambia su ancho junto con la frase (de cerca va en renglones cortos), el ancho espera a que la frase esté apagada: 165 ms, como difumina() */
@@ -167,14 +167,14 @@
 @media (min-width: 900px) and (max-width: 1599px) { html[data-modo-clase="si"]:has(.om) .ax { --e: 1.25; }
   html[data-modo-clase="si"] .om-frase { width: calc(39.5vw - var(--om-columna)); } html[data-modo-clase="si"] .om-largo { right: 0; }      /* tan ancha como las respuestas, y la explicación sin llegar al campo */
   html[data-modo-clase="si"] .om:not(:has(> .om-senal)) { --om-cerca-y: 43dvh; } }      /* si no hay otro letrero arriba, el círculo sube para no tapar la orilla del instrumento */
-@media (min-width: 900px) and (max-width: 1199px) { .om:not(:has(> .om-senal)) { --om-cerca-y: 43dvh; } }
+@media (min-width: 900px) and (max-width: 1199px), (min-width: 1600px) { .om:not(:has(> .om-senal)) { --om-cerca-y: 43dvh; } }
 
 /* ---- PC y proyector: la columna izquierda se lee y a su pie se decide */
 @media (min-width: 900px) {
   .om { --om-lado: calc(24px * var(--e)); --om-alto: calc(22px * var(--e)); --om-columna: calc(58px * var(--e)); }
   .om-frase { left: calc(env(safe-area-inset-left) + var(--om-columna)); right: auto; top: min(46%, var(--om-top, 46%)); width: min(360px * var(--e), 38vw - var(--om-columna)); translate: 0 -50%; transition: opacity var(--om-difumina), visibility var(--om-difumina), top var(--om-difumina) var(--suave); }
   .om-titulo { font-size: var(--t-grande); letter-spacing: -.018em; } .om-texto { margin-top: var(--s3); max-width: calc(340px * var(--e)); font-size: calc(19px * var(--e)); line-height: 1.37; } .om-rayas { margin-block: calc(10.3px * var(--e)) calc(3.7px * var(--e)); } .om-largo { top: calc(100% + 6.3px * var(--e)); right: calc(-1 * var(--x)); }
-  .om-frase[data-que="logro"] { width: min(430px * var(--e), 36vw); }      /* con su palomita, en un renglón */
+  .om-frase[data-que="logro"] { width: min(430px * var(--e), 35vw); }      /* con su palomita, en un renglón */
   .om-velo { --om-lleno: 86%; inset: 0 auto 0 0; width: 54vw; height: auto; background: linear-gradient(to right, var(--c) 24%, color-mix(in srgb, var(--c) 95%, #0000) 40%, color-mix(in srgb, var(--c) 82%, #0000) 56%, color-mix(in srgb, var(--c) 54%, #0000) 69%, color-mix(in srgb, var(--c) 25%, #0000) 81%, color-mix(in srgb, var(--c) 7%, #0000) 92%, #0000); }
   .om-abajo { left: calc(env(safe-area-inset-left) + var(--om-columna)); right: auto; bottom: calc(var(--om-inf) + 72px * var(--e)); justify-items: start; max-width: calc(39.5vw - var(--om-columna)); } .om-abajo > div::before { display: none; } .om-abajo .om-decide { width: auto; padding-inline: calc(26px * var(--e)); }
   .om-abajo button { padding-inline: calc(26px * var(--e)); } .om-conocer { grid-template-columns: calc(56px * var(--e)) auto calc(56px * var(--e)); } .om .om-conocer button:nth-child(2) { padding-inline: calc(26px * var(--e)); } .om-respuestas { width: min(400px * var(--e), 39.5vw - var(--om-columna)); margin-bottom: calc(-13px * var(--e)); } .om-respuestas[data-fila] { width: calc(39vw - var(--om-columna)); margin-bottom: 0; } .om-fichas { gap: calc(11px * var(--e)); margin-bottom: calc(16px * var(--e)); } .om .om-respuestas[data-fila] > button { flex: 0 0 auto; padding-inline: calc(26px * var(--e)); }
@@ -188,7 +188,8 @@
   .om .om-cerca { --d: min(180px * var(--e), 27.5dvh); right: var(--om-der); left: auto; top: calc(var(--om-cerca-y, 51.8dvh) - var(--d) / 2); translate: none; justify-items: center; } .om-senal { padding-inline: calc(11px * var(--e)); font-size: calc(16.3px * var(--e)); line-height: calc(32px * var(--e)); }
   .om-hoja[data-cual="ajustes"] { inset: 0 0 0 auto; border-radius: calc(26px * var(--e)) 0 0 calc(26px * var(--e)); } .om-hoja[data-cual="ajustes"] header { --om-sup: var(--om-alto); padding-bottom: 0; margin-bottom: calc(-5px * var(--e)); } .om-grupos { padding-left: calc(var(--om-orilla) + 2px * var(--e)); }
   /* Ajustes cabe completo en el proyector: 1080 de alto a 1.65 */
-  .om-segmentos { height: calc(50px * var(--e)); font-size: calc(15px * var(--e)); } .om-inter { min-height: calc(47px * var(--e)); }
+  .om-segmentos { height: calc(50px * var(--e)); font-size: calc(15px * var(--e)); } .om-inter { min-height: calc(45px * var(--e)); }
+  .om-grupos { padding-bottom: var(--om-inf); } .om-grupos legend { height: calc(33px * var(--e)); padding-top: calc(7px * var(--e)); } .om-nivel { top: calc(7px * var(--e)); }
 }
 
 /* con «Más contraste» la orilla se marca, igual que .sobre en luz.css, y lo que era transparente se llena */
