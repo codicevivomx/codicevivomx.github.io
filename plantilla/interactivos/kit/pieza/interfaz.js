@@ -138,7 +138,7 @@ export const conInterfaz = () => (/** @type {any} */ P) => {
   addEventListener("blur", () => { dedos = 0; });
 
   return {
-    nombre: "interfaz", get U() { return U; }, get modo() { return modo; }, /** ¿se están contando pasos? */ get guia() { return modo === "guia"; }, corte, /** el id del paso en que va; no se llama «paso»: así llama el molde a la función que hace correr el tiempo */ get paso() { return modo === "guia" && G()?.paso < corte() ? pasos()[G().paso].id : null; },
+    nombre: "interfaz", get U() { return U; }, get modo() { return modo; }, /** ¿se están contando pasos? */ get guia() { return modo === "guia"; }, corte, /** el id del paso en que va; no se llama «paso»: así llama el molde a la función que hace correr el tiempo */ get pasoId() { return modo === "guia" && G()?.paso < corte() ? pasos()[G().paso].id : null; },
     portada, empieza, libre, seguir, hueco, enPantalla, /** va a un paso (las pruebas) */ irA(/** @type {string} */ id) { modo = "guia"; segunda = lista(C.segunda?.pasos).includes(id); hoja = ""; escrito = ""; tocados.clear(); P.reiniciar(); TM().guiar(true); G().paso = pasos().findIndex((/** @type {any} */ p) => p.id === id); P.cambio(true); },
     aviso(/** @type {string} */ t) { U?.aviso(t); },
     conectar() {

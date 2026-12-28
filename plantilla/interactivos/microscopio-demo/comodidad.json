@@ -64,7 +64,7 @@
   },
   "dedo": {
     "nota": "De quién es el dedo: lo lee Maitl (kit/maitl-dedo.js). «mitades» en «enfocar»: a la izquierda enfoca y a la derecha recorre («letreros»); eso lo conecta A.",
-    "vacio": { "platina": "macro", "enfocar": "mitades" },
+    "vacio": { "platina": "mitades", "enfocar": "mitades" },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "enfocar_nitida", "recorre", "enfocar_10", "centra", "enfocar_40", "nucleo"] },
     "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." } ],
     "en_la_mano": {
@@ -92,7 +92,7 @@
       "para": "Cada capa de la cebolla tiene una piel transparente. Vas a verla muy de cerca.",
       "senala": null, "usa": [], "mira": [], "boton": { "dice": "Empezar", "hace": "empieza" }, "alternativo": null },
     { "id": "luz", "de": "luz", "tipo": "accion", "cuadro": "luz", "posicion": "antes", "momento": "Prender la luz",
-      "accion": "Prende la luz", "donde": "El interruptor naranja.",
+      "accion": "Prende la luz", "donde": "Interruptor naranja, a la {lado} de la base.",
       "para": "La luz sale de la base, atraviesa la muestra y llega a tu ojo. El rayo es un dibujo: en el aire no se ve.",
       "senala": "interruptor", "usa": ["interruptor"], "mira": ["micro_interruptor"], "lado": { "dice": "derecha", "de": "base" }, "boton": null, "alternativo": "Prender la luz" },
     { "id": "laminilla", "de": "laminilla", "tipo": "accion", "cuadro": "laminilla", "posicion": "antes", "momento": "Tomar la laminilla",
