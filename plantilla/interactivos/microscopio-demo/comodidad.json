@@ -1,6 +1,6 @@
 {
   "contrato": 1,
-  "nota": "Las palabras son de E, aprobadas por Gato el 28 dic; falta su sí en las respuestas de «preguntas». La lista: docs/propuestas/comodidad-cambios.md. «de»: el paso de ojos.js al que pertenece. «parte» 2: opcional. Se revisa con «npm run revisar:frases».",
+  "nota": "Las palabras son de E, aprobadas por Gato el 28 dic; sus listas están en docs/propuestas/comodidad-cambios.md y comodidad-respuestas.md. «de»: el paso de ojos.js al que pertenece. «parte» 2: opcional. Se revisa con «npm run revisar:frases».",
   "ritmo": { "nota": "De D. Decisión de Gato, 28 dic: la parte se señala desde el principio y el gesto sale a los 2.5 s.", "senala_ms": 0, "gesto_ms": 2500 },
   "vista": {
     "modelo": "microscopio-ligera.glb", "cuadros_de": "ojos.js", "escondidos": ["micro_funda"],
@@ -36,7 +36,8 @@
     "micro": { "nombre": "Tornillo chico", "tecnico": "micrométrico", "tipo": "tornillo_chico", "nodo": "micro_tornillo_micro", "sale": [1,0,0], "dos_lados": true,
       "dice": "Tornillo chico (micrométrico): enfoca. Úsalo mirando por el ocular.", "oficio": { "hace": "Enfoca", "mueve": "la platina, muy poquito", "para": "que la imagen quede clara", "cuando": "mirando por el ocular" },
       "tope": "Topó. Gíralo al otro lado; si no basta, usa el grande.",
-      "tope_en": { "enfocar_10": "Topó. Gíralo al otro lado; si no basta, regresa al 4×.", "enfocar_40": "Topó. Gíralo al otro lado; si no basta, regresa al 4×." },
+      "tope_en": { "enfocar_40": "Topó. Gíralo al otro lado; si no basta, regresa al 4×." },
+      "tope_con": { "40×": "Topó. Gíralo al otro lado; si no basta, regresa al 4×.", "100×": "Topó. Gíralo al otro lado; si no basta, regresa al 4×." },
       "distingue": { "macro": "El grande acerca; el chico enfoca." } },
     "diafragma": { "nombre": "Diafragma", "tipo": "palanca", "nodo": "micro_diafragma_palanca", "sale": [0.55,0,0.83],
       "dice": "Diafragma: contrasta. Marca las orillas o las suaviza.", "oficio": { "hace": "Contrasta", "mueve": "la abertura por donde pasa la luz", "para": "que las orillas se marquen", "cuando": "ya enfocada la imagen" },
@@ -60,32 +61,37 @@
   },
   "letreros": {
     "platina": [ { "control": "macro", "lado": "izquierda", "espeja": true, "hace": "Acerca", "que": "tornillo grande" } ],
-    "enfocas": [ { "control": "micro", "lado": "izquierda", "hace": "Enfoca", "que": "tornillo chico" }, { "control": "carroX", "tambien": ["carroY"], "lado": "derecha", "hace": "Recorre", "que": "la laminilla" } ]
+    "enfocas": [ { "control": "micro", "lado": "izquierda", "hace": "Enfoca", "que": "tornillo chico" }, { "control": "carroX", "tambien": ["carroY"], "lado": "derecha", "hace": "Recorre", "que": "la laminilla" } ],
+    "enfocar_lejos": [ { "control": "macro", "lado": "izquierda", "hace": "Acerca", "que": "tornillo grande" }, { "control": "carroX", "tambien": ["carroY"], "lado": "derecha", "hace": "Recorre", "que": "la laminilla" } ]
   },
   "dedo": {
     "nota": "De quién es el dedo: lo lee Maitl (kit/maitl-dedo.js). «mitades» en «enfocar»: a la izquierda enfoca y a la derecha recorre («letreros»); eso lo conecta A.",
     "vacio": { "platina": "mitades", "enfocar": "mitades" },
+    "mitades": { "platina": { "izquierda": "macro", "derecha": "macro" }, "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "enfocar_nitida", "recorre", "enfocar_10", "centra", "enfocar_40", "nucleo"] },
-    "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." } ],
+    "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." }, { "control": "micro", "pasos": ["platina"], "dice": "Ese es el chico. Toma el grande, por la orilla." } ],
     "en_la_mano": {
       "laminilla": "Sigue en tu mano. Llévala a la platina, a la izquierda.",
       "gotero": "Sigue en tu mano. Llévalo sobre la laminilla.",
       "papel": "Sigue en tu mano. Frótalo en el ocular."
     },
+    "en_la_mano_corto": { "hasta_px": 399, "laminilla": "Sigue en tu mano." },
     "parece": [
-      { "nodo": "micro_luz_led", "control": "interruptor", "dice": "Se prende con el interruptor naranja, a la derecha." },
-      { "nodo": "micro_platina", "control": "macro", "dice": "La platina se mueve con el tornillo grande." }
-    ]
+      { "nodo": "micro_luz_led", "control": "interruptor", "pasos": ["luz"], "dice": "Se prende con el interruptor naranja, a la derecha." },
+      { "nodo": "micro_platina", "control": "macro", "pasos": ["platina"], "dice": "La platina se mueve con el tornillo grande." }
+    ],
+    "arrastre_px": { "macro": 130, "micro": 150 }
   },
   "avisos": {
     "oscuro": { "cuando": "Quiere mirar a oscuras", "dice": "Prende la luz: el interruptor naranja de la base." },
     "mano_ocupada": { "cuando": "Ya trae algo en la mano", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
     "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
+    "pellizco": { "cuando": "Pellizca la imagen para acercarse", "dice": "Para acercarte más, cambia de lente." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
-  "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "nucleo", "guardado_40", "cierre_40"] },
+  "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "enfocar_lejos_40", "nucleo", "guardado_40", "cierre_40"] },
   "pasos": [
     { "id": "llegas", "de": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "momento": "Llega a la mesa",
       "accion": "¿De qué está hecha una cebolla?", "donde": "",
@@ -127,10 +133,10 @@
       "accion": "Gira el tornillo chico", "donde": "A la {lado}, donde dice «Enfoca».",
       "para": "Gira despacio hasta que las orillas se vean bien marcadas.",
       "senala": "micro", "usa": ["micro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "«Enfoca»" }, "nombra": { "tornillo chico": "«Enfoca»" }, "manos": { "izq": ["micro"], "der": ["carroX", "carroY"], "zurdos": "igual" }, "boton": null, "alternativo": null },
-    { "id": "enfocar_lejos", "de": "enfocar", "tipo": "accion", "cuadro": "enfocas", "posicion": "con_4", "momento": "El tornillo chico topó de los dos lados y no enfocó",
-      "accion": "El chico no alcanza", "donde": "Toca la flecha, arriba a la {lado}.",
-      "para": "Sal del ocular, acomoda la platina con el tornillo grande y vuelve a mirar.",
-      "senala": "macro", "usa": ["macro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "la flecha" }, "boton": null, "alternativo": null },
+    { "id": "enfocar_lejos", "de": "enfocar", "tipo": "accion", "cuadro": "enfocas", "posicion": "con_4", "momento": "El chico no alcanza a enfocar, con el 4× o el 10×: se arregla sin salir del ocular",
+      "accion": "Gira el tornillo grande", "donde": "A la {lado}, donde dice «Acerca».",
+      "para": "El chico no alcanza desde aquí. Acerca la imagen con el grande y luego termina con el chico.",
+      "senala": "macro", "usa": ["macro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "«Acerca»" }, "nombra": { "tornillo grande": "«Acerca»" }, "manos": { "izq": ["macro"], "der": ["carroX", "carroY"], "zurdos": "igual" }, "boton": null, "alternativo": null },
     { "id": "enfocar_nitida", "de": "enfocar", "tipo": "logro", "cuadro": "enfocas", "posicion": "con_4", "momento": "Quedó enfocada (cebolla): contesta la pregunta mientras se ven",
       "accion": "¡Ya se ven las células!", "donde": "De eso está hecha la cebolla.",
       "para": "Cada rectángulo largo es una célula. Las líneas que las separan son sus paredes.",
@@ -179,6 +185,10 @@
       "accion": "Enfoca despacio", "donde": "A la {lado}, donde dice «Enfoca».",
       "para": "Con más aumento se necesita más luz. Si se ve oscuro, toca el botón de sol: cambia la luz y el contraste.",
       "senala": "micro", "usa": ["micro"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "«Enfoca»" }, "manos": { "izq": ["micro"], "der": ["carroX", "carroY"], "zurdos": "igual" }, "boton": null, "alternativo": null },
+    { "id": "enfocar_lejos_40", "de": "enfocar_40", "parte": 2, "tipo": "accion", "cuadro": "enfocas", "posicion": "con_40", "momento": "El chico no alcanza a enfocar, con el 40× o el 100×: se regresa al 4×",
+      "accion": "Regresa al 4×", "donde": "Toca la flecha, arriba a la {lado}.",
+      "para": "Con esta lente, el tornillo grande puede romper el vidrio. Enfoca otra vez desde el 4×.",
+      "senala": "revolver", "usa": ["revolver"], "mira": ["imagen"], "lado": { "dice": "izquierda", "de": "pantalla", "parte": "la flecha" }, "nombra": { "4×": "«otra lente»" }, "boton": null, "alternativo": null },
     { "id": "nucleo", "de": "enfocar_40", "parte": 2, "tipo": "logro", "cuadro": "enfocas", "posicion": "con_40", "momento": "Quedó enfocada a 40× (cebolla)",
       "accion": "¡Ya se ve el núcleo!", "donde": "Es el punto café de adentro.",
       "para": "El núcleo guarda las instrucciones de la célula. ¿Todas tienen uno? Recorre la muestra y búscalo.",
@@ -212,7 +222,7 @@
     "cierre": { "otras": { "para": "Toca «Ver otra muestra» para seguir explorando.", "boton": { "dice": "Ver otra muestra", "hace": "sigue" }, "otro": null } }
   },
   "preguntas": {
-    "nota": "Las preguntas son de B y las respuestas de E, por aprobar (Gato). La respuesta sale solo cuando el alumno la pide, nunca junto con la pregunta. «alcanza»: false: la imagen no basta para contestar, y la respuesta lo dice.",
+    "nota": "Las preguntas son de B y las respuestas de E, aprobadas por Gato el 28 dic. La respuesta sale solo cuando el alumno la pide, nunca junto con la pregunta. «alcanza»: false: la imagen no basta para contestar, y la respuesta lo dice.",
     "respuesta": "al_pedirla", "boton": "Ver la respuesta",
     "fuentes": {
       "os_celula": { "que": "OpenStax, Biology 2e, 4.3 Eukaryotic Cells", "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells" },
@@ -220,7 +230,10 @@
       "coen": { "que": "Coen y Cosgrove, 2023, The mechanics of plant morphogenesis", "url": "https://rico-coen.jic.ac.uk/wp-content/uploads/2023/02/Coen-and-Cosgrove-Mechanics-Morphogenesis-2023.pdf" },
       "wjec": { "que": "WJEC, Preparation and scientific drawing of a slide of living cells", "url": "https://www.wjec.co.uk/media/qyrbrvbt/tg-03-preparation-and-scientific-drawing-of-a-slide-of-living-cells.pdf" },
       "wikibooks": { "que": "Wikibooks, How to prepare an onion cell slide", "url": "https://en.wikibooks.org/wiki/School_Science/How_to_prepare_an_onion_cell_slide" },
-      "stern": { "que": "Sterngucker, Qué ver al microscopio (página de aficionados que vende equipo)", "url": "https://www.sterngucker.de/es/microscopios/que-ver-al-microscopio/" },
+      "camino": { "que": "El Camino College, manual de laboratorio de Biología, Lab 4: fotos de burbujas, entre lo que se confunde con células", "url": "https://bio.libretexts.org/Courses/El_Camino_College/Fundamentals_of_Biology_Laboratory_Manual_(McEachin_and_Parks)/04:_Lab_4_Microscopes_and_Cells/4.02:_Lab_4_Procedures" },
+      "louis": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: preparación húmeda", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/depth-of-field-and-wet-mount-of-specimens/" },
+      "louis_mejilla": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: células animales", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/observe-animal-cells-and-identify-their-components/" },
+      "stern": { "que": "Sterngucker, Qué ver al microscopio (página de aficionados que vende equipo): forma irregular de la célula de mejilla", "url": "https://www.sterngucker.de/es/microscopios/que-ver-al-microscopio/" },
       "commons_hoja": { "que": "Wikimedia Commons, Leaf epithelium, stomata: la foto y su descripción", "url": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata.jpg" }
     }
   },
@@ -229,13 +242,13 @@
       "nota": "Preguntas pulidas por E, por aprobar (Gato). «en»: µm de la imagen desde su centro, con el carro centrado (x a la derecha, y hacia abajo); es también lo que se mueve el carro para dejar el punto al centro. «mide_um» en las fotos sale de contar pixeles y de la escala estimada de fotos/creditos.json (±25 %): no se le dice al alumno. Dibujo y Realista son la misma muestra; las fotos de 4×, 10× y 40× son tres tejidos distintos y sus puntos no se corresponden.",
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84, 4], "mide_um": 164, "pregunta": "Fíjate en su borde: ¿esto es una célula?",
-          "respuesta": "No. Es aire atrapado: un círculo de borde negro y grueso.", "fuente": ["stern"] },
+          "respuesta": "No. Es aire atrapado: un círculo de borde negro y grueso.", "fuente": ["camino"] },
         { "id": "burbuja-grande-dibujo-4", "es": "burbuja", "nombre": "Una burbuja grande", "vista": "dibujo", "aumento": 4, "en": [-1326, -1256], "mide_um": 708, "pregunta": "¿Cómo llegó aire hasta aquí?",
-          "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["stern"] },
+          "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["louis"] },
         { "id": "orilla-dibujo-4", "es": "orilla", "nombre": "La orilla de la piel", "vista": "dibujo", "aumento": 4, "en": [395, 2594], "pregunta": "¿Qué se ve donde se acaba la piel?",
           "respuesta": "Solo el vidrio y el líquido de la preparación. Ahí ya no hay células.", "fuente": ["wjec"] },
         { "id": "burbuja-dibujo-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 10, "en": [-84, 4], "mide_um": 164, "pregunta": "¿Qué tienen las células que esta burbuja no?",
-          "respuesta": "Pared, forma alargada y un núcleo. La burbuja solo es un borde con aire adentro.", "fuente": ["os_celula", "stern"] },
+          "respuesta": "Pared, forma alargada y un núcleo. La burbuja solo es un borde con aire adentro.", "fuente": ["os_celula", "camino"] },
         { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "El núcleo", "vista": "dibujo", "aumento": 40, "en": [186.4, 34.1], "mide_um": 17.8, "pregunta": "¿Todas las células tienen uno?",
           "respuesta": "Sí, cada célula de la cebolla tiene uno. Si no lo ves, puede estar fuera del círculo.", "fuente": ["wikibooks"] },
         { "id": "pared-dibujo-40", "es": "pared", "nombre": "La pared", "vista": "dibujo", "aumento": 40, "en": [125.3, 0.4], "mide_um": 2.6, "pregunta": "¿Dónde acaba una célula y empieza la de junto?",
@@ -258,11 +271,11 @@
     "mejilla": {
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [164, -1718], "mide_um": 254, "pregunta": "¿Esto también es una célula?",
-          "respuesta": "No. Es aire atrapado: un círculo de borde negro y grueso.", "fuente": ["stern"] },
+          "respuesta": "No. Es aire atrapado: un círculo de borde negro y grueso.", "fuente": ["camino"] },
         { "id": "celula-dibujo-10", "es": "celula", "nombre": "Una célula suelta", "vista": "dibujo", "aumento": 10, "en": [-221, -13.7], "mide_um": 68, "pregunta": "¿Por qué no está en hilera, como en la cebolla?",
-          "respuesta": "Porque se raspó de la mejilla y salió suelta. Las de cebolla siguen pegadas por sus paredes.", "fuente": ["stern", "coen"] },
+          "respuesta": "Porque se raspó de la mejilla y salió suelta. Las de cebolla siguen pegadas por sus paredes.", "fuente": ["louis_mejilla", "coen"] },
         { "id": "celula-dibujo-40", "es": "celula", "nombre": "Una célula suelta", "vista": "dibujo", "aumento": 40, "en": [-221, -13.7], "mide_um": 68, "pregunta": "¿Tiene la forma de la célula de cebolla?",
-          "respuesta": "No. Es plana y de forma irregular, porque no tiene una pared que le dé forma.", "fuente": ["stern", "os_celula"] },
+          "respuesta": "No. Es plana y de forma irregular, porque no tiene una pared que le dé forma.", "fuente": ["louis_mejilla", "stern", "os_celula"] },
         { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "El núcleo", "vista": "dibujo", "aumento": 40, "en": [-212.8, -17.4], "mide_um": 12.8, "pregunta": "¿La célula de cebolla también tiene uno?",
           "respuesta": "Sí, las dos tienen núcleo. Lo que esta no tiene es pared celular.", "fuente": ["os_celula"] }
       ],
@@ -277,11 +290,11 @@
         { "id": "orilla-dibujo-4", "es": "orilla", "nombre": "La orilla de la piel", "vista": "dibujo", "aumento": 4, "en": [2013,1742], "pregunta": "¿Qué se ve donde se acaba la piel?",
           "respuesta": "Solo el vidrio y el líquido. Ahí se acaba la piel que se despegó de la hoja.", "fuente": ["wjec"] },
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja grande", "vista": "dibujo", "aumento": 4, "en": [-821, 1795], "mide_um": 668, "pregunta": "¿Cómo llegó aire hasta aquí?",
-          "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["stern"] },
+          "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["louis"] },
         { "id": "estoma-dibujo-40", "es": "estoma", "nombre": "Un estoma", "vista": "dibujo", "aumento": 40, "en": [-34.5, -24.2], "mide_um": 28, "pregunta": "¿Cuántas células lo forman?",
           "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
         { "id": "burbuja-foto-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 10, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?",
-          "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "stern"] },
+          "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "camino"] },
         { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
           "respuesta": "No. Se acaba el pedazo de piel que se despegó de la hoja.", "fuente": ["commons_hoja"] },
         { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [45.3, 10.8], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",

@@ -47,12 +47,17 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // ---- dónde va cada cosa según su lugar: posición y giro en el mundo
   const enPlatina = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z: z + afuera.mete }; };      // dónde se deja: en el hueco si se mira desde los ojos; si no, al frente de la platina
   const laPuesta = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z: z + afuera.largo * E.lam }; };      // dónde está la que ya está en la platina
+  // la mano sube despacio y el dedo va rápido: la laminilla llegaba a la platina todavía abajo y se veía pasar por debajo (28 dic). Al acercarse a ella ya va por arriba
+  function porArriba(/** @type {number} */ x, /** @type {number} */ z) {
+    const k = limitar(1 - Math.hypot(Math.max(0, Math.abs(x) - 0.1025), Math.max(0, Math.abs(z) - 0.0845)) / 0.055, 0, 1);
+    return k ? CAJA.y + (altoPlatina() + 0.006 - CAJA.y) * k * k * (3 - 2 * k) : -1;
+  }
   const pos = new THREE.Vector3(), giro = new THREE.Quaternion(), ladeo = new THREE.Quaternion();
   const G = /** @type {Record<string, THREE.Object3D>} */ ({});                                     // las guías: lo que mueve Maitl
   const O = /** @type {Record<string, any>} */ ({
     laminilla: { lugar: "platina", nodo: lm,
       meta() {
-        if (this.lugar === "caja") { pos.fromArray(RANURA); giro.copy(giroX(Math.PI / 2)); } else { pos.copy(G.laminilla.position); pos.y -= VIDRIO; giro.copy(G.laminilla.quaternion); }
+        if (this.lugar === "caja") { pos.fromArray(RANURA); giro.copy(giroX(Math.PI / 2)); } else { pos.copy(G.laminilla.position); pos.y = this.lugar === "mano" ? Math.max(pos.y, porArriba(pos.x, pos.z)) : pos.y; pos.y -= VIDRIO; giro.copy(G.laminilla.quaternion); }
       } },
     gotero: { lugar: "frasco", nodo: gotero, giro: 0,
       meta() {
@@ -102,7 +107,11 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     if (casa) { const a = laPuesta(); pos.set(a.x, a.y - VIDRIO, a.z); giro.identity(); } else o.meta();
     if (o.va) {
       const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
-      if (k >= 1) o.va = null; else { pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
+      if (k >= 1) o.va = null; else {
+        const lejos = o.va.p.distanceTo(pos); pos.lerpVectors(o.va.p, pos.clone(), s);
+        // entre la caja y la platina va en arco: en línea recta cortaba la orilla y pasaba por debajo (28 dic)
+        if (id === "laminilla" && lejos > 0.05) { pos.y += 0.04 * Math.sin(Math.PI * s); if (Math.abs(pos.x) < 0.065 + 0.0375 && Math.abs(pos.z) < 0.072 + 0.013) pos.y = Math.max(pos.y, altoPlatina() - VIDRIO); }
+        giro.copy(o.va.q.clone().slerp(giro, s)); }
     }
     enMundo(o.nodo, pos, giro);
     if (id === "gotero") {                                 // la tapa va con el gotero: al salir da su media vuelta

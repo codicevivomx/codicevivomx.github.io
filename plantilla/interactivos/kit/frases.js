@@ -8,6 +8,7 @@
 //   const O = crearOficios(controles);  O.primera("macro") → «Tornillo grande (macrométrico): acerca rápido…», una sola vez; después, null
 
 import { HACE, LIMITES, TIPOS_PASO } from "./contrato.js";      // qué se acepta: la misma lista para todos
+import META from "./datos/meta.json" with { type: "json" };
 
 export { HACE, LIMITES };
 /** ms. mano: lo que tarda en leerse la acción (6 palabras). La atención se va cerca de los 10 s: antes de eso la mano ya enseñó una vez y va por la segunda */
@@ -15,7 +16,7 @@ export const RITMO = { mano: 2500, repite: [6000, 12000, 24000], sabe: 6000, int
 
 const OTRO = /** @type {Record<string, string>} */ ({ derecha: "izquierda", izquierda: "derecha" });
 // «Mira de lado» dice cómo, no dónde
-const LUGAR = /(derecha|izquierda|arriba|abajo|al centro|en medio|junto al?|al lado del?|encima del?|debajo del?|atrás del?|adelante del?|donde dice)(?![\p{L}])/iu;
+const LUGAR = /(?<!\p{L})(derecha|izquierda|arriba|abajo|al centro|en medio|junto al?|(al lado|encima|debajo|dentro|fuera|detrás|atrás|delante|adelante|enfrente) del?|(sobre|en) (el|la|los|las|tu|su)|donde dice)(?!\p{L})/iu;
 /** @param {string} [t] */
 export const palabras = (t) => (t || "").trim().split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 /** el verbo, sin su terminación: «Prende» y «Prender» son el mismo */
@@ -59,6 +60,12 @@ export function revisaOficio(c) {
 }
 /** la explicación de cada control sale una vez, la primera que se usa @param {Record<string, any>} controles */
 export function crearOficios(controles) { const ya = new Set(); return { primera: (/** @type {string} */ id) => { const d = diceDe(controles[id]); if (ya.has(id) || !d) return null; ya.add(id); return d; }, olvida: () => ya.clear() }; }
+
+/** cuánto falta en un paso con «meta»: «Faltan 3 mm», «Te pasaste 2 mm» o «En su lugar» (datos/meta.json) @param {number} mm lo que falta; negativo, si se pasó @param {boolean} [lista] la pieza ya lo da por bueno */
+export function leeMeta(mm, lista = false) {
+  if (lista) return META.lista; const a = Math.abs(mm), n = a >= 0.95 ? Math.round(a) : Math.max(0.1, Math.round(a * 10) / 10);      // nunca «0 mm» si todavía no llega
+  return mm < 0 ? META.pasa.replace("{n}", String(n)) : n === 1 ? META.falta_uno : META.falta.replace("{n}", String(n));
+}
 
 /** cuándo se señala la parte y cuándo la mano enseña el gesto. No dibuja nada: eso es de la interfaz (F) y de la mano (Maitl) */
 export function crearRitmo(R = RITMO) {
