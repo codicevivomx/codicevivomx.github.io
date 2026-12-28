@@ -17,7 +17,7 @@ export const HACE = ["empieza", "confirma", "sigue"], TIPOS = ["pregunta", "acci
 
 const OTRO = /** @type {Record<string, string>} */ ({ derecha: "izquierda", izquierda: "derecha" });
 // «Mira de lado» dice cómo, no dónde
-const LUGAR = /(derecha|izquierda|arriba|abajo|al centro|en medio|junto a|al lado de|encima de|debajo de|atrás de|adelante de|donde dice)(?![\p{L}])/iu;
+const LUGAR = /(?<!\p{L})(derecha|izquierda|arriba|abajo|al centro|en medio|junto al?|(al lado|encima|debajo|dentro|fuera|detrás|atrás|delante|adelante|enfrente) del?|(sobre|en) (el|la|los|las|tu|su)|donde dice)(?!\p{L})/iu;
 /** @param {string} [t] */
 export const palabras = (t) => (t || "").trim().split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 /** el verbo, sin su terminación: «Prende» y «Prender» son el mismo */
