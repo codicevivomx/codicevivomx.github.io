@@ -1,34 +1,24 @@
 {
-  "nota": "Lo que necesita medir la mano en el microscopio (modelos/manos/fuentes/medir-oficios.mjs). Los controles están en microscopio-demo/comodidad.json, una sola vez.",
+  "nota": "Lo que necesita medir la mano en el microscopio (modelos/manos/fuentes/medir-oficios.mjs). Los controles están una sola vez, en microscopio-demo/comodidad.json. «medidas_nuevas» son las tres que midió C (450e5654) y que la pieza todavía no usa: al conectarlas, A las pasa a comodidad.json y se quitan de aquí.",
   "modelo": "interactivos/microscopio-demo/microscopio-{nivel}.glb",
-  "escondidos": [
-    "micro_funda",
-    "micro_aceite",
-    "micro_papel_seda"
-  ],
-  "levanta_m": 0.017,
-  "mueve": [
-    {
-      "nodo": "micro_platina",
-      "va": [
-        0,
-        -0.02,
-        0
-      ],
-      "dice": "con la platina abajo"
-    },
-    {
-      "solo": "diafragma",
-      "nodo": "micro_diafragma_palanca",
-      "gira_y": 0.55,
-      "dice": "abierto"
-    },
-    {
-      "solo": "diafragma",
-      "nodo": "micro_diafragma_palanca",
-      "gira_y": -0.55,
-      "dice": "cerrado"
-    }
-  ],
-  "controles_de": "interactivos/microscopio-demo/comodidad.json"
+  "escondidos": ["micro_funda", "micro_aceite", "micro_papel_seda"],
+  "levanta": { "laminilla": 0.017 },
+  "hoja": { "en": [0, 0.3258, 0.1022], "gira": [1, 0, 0, 0.7854], "nota": "el papel lo hace la pieza (hoja_papel): aquí está apoyado en la lente, como se usa" },
+  "mueve": [{ "nodo": "micro_platina", "va": [0, -0.02, 0], "dice": "con la platina abajo" },
+    { "solo": "diafragma", "nodo": "micro_diafragma_palanca", "gira_y": 0.55, "dice": "abierto" }, { "solo": "diafragma", "nodo": "micro_diafragma_palanca", "gira_y": -0.55, "dice": "cerrado" },
+    { "solo": "pinza", "nodo": "micro_pinza", "gira_y": 0.9, "dice": "abierta" }, { "solo": "pinza", "nodo": "micro_pinza", "gira_y": 0.9, "y": { "nodo": "micro_platina", "va": [0, -0.02, 0] }, "dice": "abierta y con la platina abajo" },
+    { "solo": "gotero", "nodo": "micro_aceite_gotero", "con": ["micro_aceite_tapa"], "va": [0, 0.055, 0], "dice": "saliendo del frasco" },
+    { "solo": "gotero", "nodo": "micro_aceite_gotero", "con": ["micro_aceite_tapa"], "va": [0.0179, 0.1111, 0.0867], "gira": [0.41, 0, 0.912, 0.95], "dice": "a medio camino" },
+    { "solo": "gotero", "nodo": "micro_aceite_gotero", "con": ["micro_aceite_tapa"], "va": [0.0779, 0.0991, 0.1447], "gira": [0.41, 0, 0.912, 0.95], "dice": "sobre la muestra" },
+    { "solo": "gotero", "nodo": "micro_aceite_gotero", "con": ["micro_aceite_tapa"], "va": [0.0779, 0.0791, 0.1447], "gira": [0.41, 0, 0.912, 0.95], "y": { "nodo": "micro_platina", "va": [0, -0.02, 0] }, "dice": "sobre la muestra, con la platina abajo" },
+    { "solo": "gotero", "nodo": "micro_aceite_gotero", "con": ["micro_aceite_tapa"], "va": [0.0779, 0.0991, 0.1447], "gira": [0.41, 0, 0.912, 0.95], "y": { "nodo": "micro_revolver", "gira": [0, 0.9659, 0.2588, 1.5710] }, "dice": "sobre la muestra, con el de 100×" },
+    { "solo": "papel", "nodo": "hoja_papel", "va": [0.008, 0, 0], "dice": "frotando a la derecha" }, { "solo": "papel", "nodo": "hoja_papel", "va": [-0.008, 0, 0], "dice": "frotando a la izquierda" },
+    { "solo": "papel", "nodo": "hoja_papel", "va": [0, 0.0057, -0.0057], "dice": "frotando hacia arriba" }, { "solo": "papel", "nodo": "hoja_papel", "va": [0, -0.0057, 0.0057], "dice": "frotando hacia abajo" },
+    { "solo": "papel", "nodo": "hoja_papel", "va": [0.06, -0.12, 0.1], "gira": [1, 0, 0, -0.7854], "dice": "en el aire, acostado" }],
+  "controles_de": "interactivos/microscopio-demo/comodidad.json",
+  "medidas_nuevas": {
+    "pinza": {"nombre":"Pinza","tipo":"desliza","nodo":"micro_pinza","sale":[0.6,0.8,0],"punto":[-0.0085,0.0019,0.0215],"oficio":{"hace":"Suelta la laminilla","mueve":"el brazo que la detiene","para":"poner y quitar la muestra","cuando":"antes de mover la laminilla"}},
+    "gotero": {"nombre":"Gotero del aceite","tipo":"se_lleva","nodo":"micro_aceite_gotero","sale":[0,1,0],"punto":[0,0.011,0],"oficio":{"hace":"Pone una gota","mueve":"el aceite","para":"ver claro con el de 100×","cuando":"antes de pasar al de 100×"}},
+    "papel": {"nombre":"Papel para lentes","tipo":"se_lleva","forma":"hoja","nodo":"hoja_papel","sale":[1,0,0],"punto":[0.021,0.0027,0],"oficio":{"hace":"Limpia la lente","mueve":"el polvo y la grasa","para":"que la imagen se vea limpia","cuando":"al terminar"}}
+  }
 }

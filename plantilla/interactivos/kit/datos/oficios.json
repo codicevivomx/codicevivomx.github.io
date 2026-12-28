@@ -2,7 +2,8 @@
   "nota": "El oficio de cada mano (C, 28 dic 2026): de qué tipo es un control → qué mano lo toma, con qué postura medida, por dónde llega y qué no tapa. Lo lee kit/oficio-mano.js. La pieza solo dice el tipo; aquí nunca va una pieza en particular. Las posturas viven en manos/posturas.json y se miden con modelos/manos/fuentes/medir-oficios.mjs.",
   "mano": {
     "regla": "La mano que está de ese lado del instrumento: ninguna lo cruza. Lo que está al centro o de los dos lados, con la mano de costumbre.",
-    "zurdos": "Cambia de mano solo lo que está al centro o de los dos lados. Lo que existe de un solo lado se toma siempre con la mano de ese lado."
+    "zurdos": "Cambia de mano solo lo que está al centro o de los dos lados. Lo que existe de un solo lado se toma siempre con la mano de ese lado.",
+    "en_ocular": "Con el ojo en el ocular, la derecha se queda en el carro. Por eso el tornillo chico se toma con la izquierda, también para zurdos (Gato, 28 dic 2026)."
   },
   "radio_tolera_mm": 3,
   "tipos": {
@@ -14,7 +15,7 @@
       ]
     },
     "tornillo_chico": {
-      "nombre": "Tornillo chico", "costumbre": "der", "no_tapa": ["el tornillo", "lo que se enfoca"],
+      "nombre": "Tornillo chico", "costumbre": "der", "en_ocular": "izq", "no_tapa": ["el tornillo", "lo que se enfoca"],
       "posturas": [{ "id": "girar_chico", "eje": "de_lado", "radio_mm": 13, "hondo_mm": 4.4 }]
     },
     "perilla": {
@@ -43,13 +44,17 @@
     },
     "se_lleva": {
       "nombre": "Algo que se lleva", "costumbre": "der", "no_tapa": ["lo que lleva", "a dónde va"],
-      "posturas": [{ "id": "laminilla", "eje": "de_lado", "hondo_mm": 0 }]
+      "posturas": [
+        { "id": "laminilla", "eje": "de_lado", "hondo_mm": 0 },
+        { "id": "gotero", "eje": "arriba", "radio_mm": 6.7, "hondo_mm": 8.3, "muneca": [0.6, -0.2, 0.77] },
+        { "id": "hoja", "forma": "hoja", "eje": "de_lado", "hondo_mm": 7, "muneca": [0, -0.7365, 0.6764] }
+      ]
     },
     "desliza": {
       "nombre": "Algo que se desliza", "costumbre": "der", "no_tapa": ["lo que se desliza", "su escala"],
       "posturas": [
         { "id": "jalar", "eje": "abajo", "hondo_mm": 0 },
-        { "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.2, 0.95, 0.25], "muneca": [-0.09, -0.6, 0.8], "separa_mm": 1 }
+        { "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.35, 0.9, 0.1], "muneca": [-0.09, -0.6, 0.8], "separa_mm": 1.5 }
       ]
     }
   }
