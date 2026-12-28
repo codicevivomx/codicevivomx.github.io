@@ -4,10 +4,9 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 
 ## Al día (27 dic)
 
-- **Posturas de la mano, SUBIDAS:** `piezas/posturas-mano` = `00ad445b`, carpeta `biblioteca-C-bal`. Cinco posturas a 17.6 cm, medidas; uso y límites en `docs/manos.md` de esa rama. Falta: que A las conecte (`MANO.mostrar`, `giroEn`) y coloque el bote (`ph/bote.js`), y verlas en movimiento. La izquierda no sirve para soltar la laminilla (2.2 mm contra los objetivos) ni para el interruptor.
+- **Posturas de la mano, SUBIDAS (segunda vuelta):** `piezas/posturas-mano` = `e23fd98f`, carpeta `biblioteca-C-bal`. `girar_grande` (tornillo grande, solo con la izquierda, brazo desde abajo) ya no tapa a «girar»; manga nueva en alta y ligera; piñón y cremallera que engranan; cápsula «fría» a 25 °C (Gato dijo SÍ). Uso y límites en `docs/manos.md` de esa rama. Falta: que A conecte las posturas, coloque el bote (`ph/bote.js`) y escriba «esquema» en la ficha del piñón (`demo.js`); verlas en movimiento. Vistos sin tocar: el resorte del guante se ve disparejo de muy cerca con la muñeca doblada, y el atajo `DESDE=tela` de `captura-separacion.mjs` se atora a 390 (la guía completa pasa).
 
 - **Noche del 27 dic, LISTA:** `arreglo/quimica-noche` = `627c404a`, subida; carpeta `biblioteca-C-bal`. Números propios en los json y las tres piezas jugadas en 360, 433, 1366 y 1920. Tabla por pieza, correcciones y pendientes en `docs/carriles/C-noche-27dic.md` de esa rama. Falta: que D la una y que Gato la juegue. A D: `RESBALA_ML`, tela por Ollin térmico y prensa. A E: avisos y tarjetas que tapan.
-- **Decisión de Gato pendiente:** separación, paso 41, llama «fría» a la cápsula desde que baja de 40 °C.
 - **Botella de 1 L:** aprobada por Gato y unida a ronda-4 (`8c9bb6a3`, aviso de D). El coordinador repitió 76 de 76. No subir más a `piezas/botella`.
 - **Estimados de la botella, sin fuente:** estrías de la tapa, rosca (no se dibuja) y grosor de pared. Masa 1030 g, «verificar». La ficha de la tapa solo se leyó en el buscador.
 - **Anotado, sin tocar:** a 360, el aviso negro «Pesa más de 610 g…» tapa la tapa y el cuello de la botella en el platillo. Ya pasaba antes. Gato: se resuelve con la interfaz nueva de la balanza.
