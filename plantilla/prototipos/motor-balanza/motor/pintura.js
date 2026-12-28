@@ -1,6 +1,7 @@
 // Los sombreadores del motor mejorado. Un solo material para todo lo opaco (lo que cambia va en el vértice): así una pieza de 80 partes son pocas llamadas.
 // NIVEL 0 ligera · 1 alta · 2 deluxe.  MRT: escribe también normal, parte y peso de tinta, para la pasada de pantalla (motor/pantalla.js)
 import * as THREE from "three";
+import { CEDE } from "./cede.js";
 
 export const COMUN = /* glsl */ `
 precision highp float; precision highp sampler2DShadow; precision highp samplerCube;
@@ -17,8 +18,9 @@ float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .0058
 vec3 porEscalones(vec3 c, float n) { float y = max(dot(c, LU), 1e-4), s = y / (1.0 + y) * n, a = clamp(fwidth(s) * .8, .02, .5), f = fract(s), q = (floor(s) + smoothstep(.5 - a, .5 + a, f)) / n; q = clamp(q, .04, .96); return c * (q / (1.0 - q)) / y; }
 /* un reflejo ancho no puede encandilar: la ventana mide mucho más que lo blanco del papel, y vista de lado quemaba la mesa y el platillo completos */
 vec3 manso(vec3 e, float m) { float y = dot(e, LU); return y > m ? e * ((m + .35 * (1.0 - exp(-(y - m)))) / y) : e; }
+${CEDE}
 /* el hombro: lo muy brillante no se corta de golpe */
-vec3 tono(vec3 c) { c = max(c, vec3(0.0)) * uExpo; return mix(c, .70 + .30 * (1.0 - exp(-(c - .70) / .30)), step(vec3(.70), c)); }
+vec3 tono(vec3 c) { c = cede(max(c, vec3(0.0)) * uExpo); return mix(c, .70 + .30 * (1.0 - exp(-(c - .70) / .30)), step(vec3(.70), c)); }
 float sombra(vec3 w, vec3 n) {
   vec4 p = uMSombra * vec4(w + n * .0011, 1.0); vec3 q = p.xyz / p.w * .5 + .5; if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 || q.z > 1.0) return 1.0;
   #if NIVEL == 0
@@ -302,7 +304,7 @@ in vec3 vN, vW, vP; in float vFuera; uniform sampler2D tFondo; uniform vec2 uPan
 uniform vec4 uPl[14]; uniform mat4 uInv;
 #endif
 vec3 atras(vec2 uv, vec3 d) { if (uPlano > .5) return cuarto(d, 2.0); return texture(tFondo, clamp(uv, vec2(.002), vec2(.998))).rgb; }
-vec3 destono(vec3 c) { vec3 x = min(c, vec3(.985)); return mix(x, .70 - .30 * log(max(1.0 - (x - .70) / .30, .02)), step(vec3(.70), x)) / uExpo; }
+vec3 destono(vec3 c) { vec3 x = min(c, vec3(.985)); return descede(mix(x, .70 - .30 * log(max(1.0 - (x - .70) / .30, .02)), step(vec3(.70), x))) / uExpo; }
 void main() {
   vec3 w = vW, n = normalize(vN), v = normalize(uOjo - w); vec3 nv = (viewMatrix * vec4(n, 0.0)).xyz; float pa = uParte;
   #ifdef CORTE

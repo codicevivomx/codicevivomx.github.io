@@ -10,11 +10,15 @@ import { MUNDOS } from "../motor/mundos.js";
 import * as MODELO from "pieza-modelo"; const { leer, grosor } = MODELO;
 import { crearEstacion, lista, laboratorio, bajarLaboratorio, PUNTOS_LAB } from "estacion-pieza";
 import { aNivel } from "./hoy-objetos.js";
+import { crearOjo } from "../visual/vivo.js";
+import * as VISUAL from "../visual/visual.js";
+import { uCede, HOMBRO } from "../motor/cede.js";
 export * from "../../../interactivos/kit/tlahcuilo.js?original";
 
 const Q = new URLSearchParams(location.search), piezas = new Set();
 /** lo que maneja la barra de la página: motor.cual = "nuevo" | "hoy" · motor.mundo · motor.pon({ cual, mundo }) */
-export const motor = globalThis.__motor = { cual: Q.get("motor") === "hoy" ? "hoy" : "nuevo", mundo: crearEstacion ? "pesar" : MUNDOS[Q.get("mundo")] ? Q.get("mundo") : "tierra", piezas, MUNDOS, /** la mesa Pesar: "antes", la de siempre; "mezcla", esa con volumen suave en lo blanco; "ahora", la de Diseño */ pintura: ["antes", "mezcla", "ahora"].includes(Q.get("pintura")) ? Q.get("pintura") : "mezcla", /** a qué hora se dibujó cada cuadro (para «Cuadros por segundo») */ cuadros: [],
+export const motor = globalThis.__motor = { cual: Q.get("motor") === "hoy" ? "hoy" : "nuevo", mundo: crearEstacion ? "pesar" : MUNDOS[Q.get("mundo")] ? Q.get("mundo") : "tierra", piezas, MUNDOS, /** la mesa Pesar: "antes", la de siempre; "mezcla", esa con volumen suave en lo blanco; "fuerte", la mezcla con la sombra de antes; "ahora", la de Diseño */ pintura: ["antes", "mezcla", "fuerte", "ahora"].includes(Q.get("pintura")) ? Q.get("pintura") : "fuerte", /** a qué hora se dibujó cada cuadro (para «Cuadros por segundo») */ cuadros: [],
+  /** el medidor visual: motor.ojo.prende(true) lo despierta y motor.ojo.solo(true) lo deja ajustar la luz. Apagado no cuesta nada */ ojo: null, VISUAL, uCede,
   pon(o) { Object.assign(motor, o); for (const p of piezas) p.cambia(); document.dispatchEvent(new Event("motor-cambio")); } };
 
 export function crearTlahcuilo(op) {
@@ -39,11 +43,14 @@ export function crearTlahcuilo(op) {
       de un lienzo con muestras no se pueden leer. Le pasaría igual a kit/pieza/detalle.js en cualquier pieza que junte las dos cosas */
   function circulosHoy() { if (CI.length && R.getRenderTarget()) queueMicrotask(pintaHoy); else pintaHoy(); }
   function pintaHoy() { if (motor.cual !== "hoy" && !falla) return; for (const c of CI) { if (!c.hoy) { c.hoy = crearDetalle({ id: c.id, d: { mira: c.mira, desde: c.mira.map((v, i) => v + c.desde[i]), radio: c.radio, solo: "balanza", fondo: "#a9bdd6" }, renderer: R, escena: op.escena, TLA: T, sol: op.sol }); c.hoy.en(() => ({ x: c.x + c.lado / 2, y: c.y + c.lado / 2, r: c.lado / 2 })); } c.hoy.cambio(); c.hoy.pinta(); } }
+  // ---- el ojo del motor (visual/vivo.js): mira cada cuadro ya terminado. La causa de un movimiento la dice la página: un dedo, una vista que se pidió
+  const causa = () => globalThis.__pesar?.causa?.() ?? null, repinta = () => { for (const p of piezas) if (p.op.renderer === op.renderer) p.U?.E.cedio(); if (globalThis.__lab?.activo) LAB?.repinta(); else pedir(); };
+  const ojo = motor.ojo = crearOjo({ renderer: R, hombro: () => (crearEstacion && motor.pintura === "ahora" && !globalThis.__lab?.activo ? HOMBRO.ahora : HOMBRO.antes), pinta: repinta }); setInterval(() => { if (ojo.revisa()) { if (globalThis.__lab?.activo) { LAB?.repinta(); ojo.tras(LAB?.esc?.camara, causa()); } else pedir(); } }, 300);
   const cuenta = () => { motor.cuadros.push(performance.now()); if (motor.cuadros.length > 200) motor.cuadros.splice(0, 100); };
   // ---- la estación tiene dos escenas: el laboratorio en vivo y la mesa con la balanza. Nunca se dibujan juntas: mientras manda el laboratorio, la pieza no pinta. Solo la primera vez,
   //      con el cuarto ya quieto en pantalla, pinta un cuadro que no se ve (se repinta el cuarto encima, en el mismo turno) para dejar listos sus programas de dibujo
   const LAB = laboratorio && globalThis.__lab; let lista1 = false, pidio = false;
-  LAB?.conecta({ R, T, hace: laboratorio, bajar: bajarLaboratorio, PUNTOS: PUNTOS_LAB, cuenta, nivel: async (n) => { if (T.nivel !== n) await T.elegir(n); for (let i = 0; i < 100 && T.nivel !== n; i++) await new Promise((ok) => setTimeout(ok, 60)); } });
+  LAB?.conecta({ R, T, hace: laboratorio, bajar: bajarLaboratorio, PUNTOS: PUNTOS_LAB, cuenta: () => { cuenta(); ojo.tras(LAB.esc?.camara, causa()); }, nivel: async (n) => { if (T.nivel !== n) await T.elegir(n); for (let i = 0; i < 100 && T.nivel !== n; i++) await new Promise((ok) => setTimeout(ok, 60)); } });
   const espera = () => { if (!LAB?.activo) return false; if (T.nivel) LAB.asegura(T.nivel); if (nivelU !== T.nivel) lista1 = false; if (lista1 || !LAB.esc || LAB.esc.viajando) return true; if (!pidio) { pidio = true; setTimeout(() => { pidio = false; if (LAB.fase !== "cuarto") return; prepara = true; pedir(); }, 350); } if (!prepara) return true; prepara = false; return LAB.fase === "cuarto" ? "una" : true; }; let prepara = false;
   T.dibujar = (esc = op.escena, cam = op.camara) => {
     const q = espera(); if (q === true) return; pinta(esc, cam); if (q === "una") { if (U && nivelU === T.nivel) lista1 = true; LAB.repinta(); }
@@ -51,7 +58,7 @@ export function crearTlahcuilo(op) {
   // ---- «Antes / Mezcla / Ahora»: cambia la pintura y también el modelo. Las mallas del .glb se esconden del motor (no de la pieza: se siguen tocando igual) y se cuelgan las que tienen detalle, o al revés
   let vestida = "ahora"; const deAntes = {}, delGlb = new Set();
   function viste() {
-    if (!MODELO.conDetalle || !crearEstacion) return; const antes = motor.pintura !== "ahora";      // «Antes» y «Mezcla» llevan el modelo con detalle; «Ahora», el del .glb
+    if (!MODELO.conDetalle || !crearEstacion) return; const antes = motor.pintura !== "ahora";      // «Antes», «Mezcla» y «Fuerte» llevan el modelo con detalle; «Ahora», el del .glb
    
     if (antes && !deAntes[T.nivel]) { const L = deAntes[T.nivel] = [], R0 = MODELO.conDetalle(T.nivel), m = []; R0.traverse((o) => { if (o.userData.parte) m.push(o); }); for (const o of m) { const n = T.nodos[o.parent.name]; if (!n) continue; o.raycast = () => {}; o.userData.soloMotor = true; n.add(o); L.push(o); } }
     for (const k in deAntes) for (const o of deAntes[k]) o.visible = antes && k === T.nivel;
@@ -70,7 +77,7 @@ export function crearTlahcuilo(op) {
       else if (vestida !== motor.pintura) viste();
       if (T.sombraMesa) ocultar.add(T.sombraMesa.malla ?? T.sombraMesa);
       circulosNuevo(); const at = uAtenuar.value, S = at > 0 ? prendidas(esc) : null, f = S ? (o) => { if (o.userData.soloMotor) for (const c of o.parent.children) if (c.userData.cvNivel && c.visible) { let si = S.has(c); c.traverse((h) => { si ||= S.has(h); }); return si; /* con «Antes»: se prende si su pieza del .glb está prendida */ } for (let p = o; p; p = p.parent) if (S.has(p)) return true; return elegida(o); } : null; if (f) { const k = [...S].map((o) => o.uuid).join(); f.cambio = k !== antesP; antesP = k; } else antesP = "";
-      const antesN = U.E.cuenta().pintadas; if (U.dibuja(esc, cam, { atenuar: at, elegida: f })) pedir(); motor.recien = U.E.cuenta().pintadas !== antesN; motor.vueltas = (motor.vueltas ?? 0) + 1; if (motor.recien) cuenta();      // si nada cambió no pintó, y no cuenta
+      const antesN = U.E.cuenta().pintadas; if (U.dibuja(esc, cam, { atenuar: at, elegida: f })) pedir(); ojo.tras(cam, causa()); motor.recien = U.E.cuenta().pintadas !== antesN; motor.vueltas = (motor.vueltas ?? 0) + 1; if (motor.recien) cuenta();      // si nada cambió no pintó, y no cuenta
     } catch (e) { falla = e; motor.falla = String(e?.stack ?? e); console.error("motor nuevo:", e); deHoy(esc, cam); circulosHoy(); }
   };
   const fondo = () => { if (L || !op.escena) return; L = lugar(R, globalThis.__mesaFirme); L.pon(MUNDOS[motor.mundo]); for (const o of [L.pared, L.mesa]) { o.userData.soloHoy = true; o.raycast = () => {}; op.escena.add(o); } };

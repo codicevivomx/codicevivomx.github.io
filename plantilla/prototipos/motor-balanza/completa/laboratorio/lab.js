@@ -31,13 +31,14 @@ const L = globalThis.__lab = {
     }
   },
   /** un toque y la balanza ya está al frente, en cero */
-  async rapido() { const n = ++tareas; await tapa(150); if (n !== tareas) return; cierra(); PS().rapido(); fase("trabaja"); await pintada(); destapa(250); },
+  async rapido() { const n = ++tareas; despide(); await tapa(150); if (n !== tareas) return; cierra(); PS().rapido(); fase("trabaja"); await pintada(); destapa(250); },
   vuelve: () => vuelve(), /** eligió otra cosa para pesar */ eligio() { if (L.fase === "fin") void alaMesa(); },
   /** cada cuadro de la pieza */ cuadro() { const p = P(); if (L.activo || !p) return; if (L.fase === "trae" && p.enMesa()) { fase("trabaja"); } if (L.fase === "guarda" && p.E.cargada === "guardada" && !p.carga3d()) void sale(); boton(); },
   repinta() { if (L.activo && esc) { esc.dibuja(performance.now()); } }, corre: () => corre(), mide,
 };
 L.listo = new Promise((ok) => { avisa = ok; });
-const fase = (f) => { L.fase = f; dijo = null; const C = $("cara"); if (C) C.dataset.lab = f; document.body.dataset.lab = f; $("lab-mesas").hidden = f !== "cuarto"; if (f === "cuarto") letreros(); P()?.cambio(); };
+/** los letreros se van en 0.18 s; antes desaparecían de un cuadro a otro (lo encontró visual/regla8.mjs) */ let seVan = 0; const despide = () => { if (caja.hidden || seVan) return; caja.classList.add("van"); seVan = setTimeout(() => { seVan = 0; if (L.fase !== "cuarto") caja.hidden = true; caja.classList.remove("van"); }, 200); };
+const fase = (f) => { L.fase = f; dijo = null; const C = $("cara"); if (C) C.dataset.lab = f; document.body.dataset.lab = f; if (f === "cuarto") { clearTimeout(seVan); seVan = 0; caja.classList.remove("van"); caja.hidden = false; letreros(); } else despide(); P()?.cambio(); };
 /** espera a que la pieza haya pintado lo nuevo, y a que eso ya esté en pantalla */ const pintada = async () => { const M = globalThis.__motor, v = M.vueltas ?? 0, t = performance.now(), otro = () => new Promise((ok) => requestAnimationFrame(ok)); P().cambio(); do await otro(); while ((M.vueltas ?? 0) === v && performance.now() - t < 1500); await otro(); };
 
 // ---- lo que se ve entre un cuarto y otro: la última imagen, desenfocada. Nunca una pantalla vacía

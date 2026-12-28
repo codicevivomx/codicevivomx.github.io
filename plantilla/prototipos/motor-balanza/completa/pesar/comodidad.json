@@ -1,0 +1,23 @@
+{
+  "contrato": 1,
+  "nota": "Estación Pesar, moneda de $10, TAL COMO ESTÁ HOY (pesar-10). Lo que la pantalla todavía no dice va vacío a propósito: la revisión lo marca como falta. No es una propuesta de textos.",
+  "controles": {
+    "moneda": { "nombre": "Moneda de $10", "tipo": "se_lleva", "nodo": "moneda_10", "oficio": { "hace": "Se pone a pesar", "mueve": "la moneda", "para": "saber cuánta masa tiene", "cuando": "al empezar" } },
+    "pesa_500": { "nombre": "Pesa de 500 g", "tipo": "desliza", "nodo": "balanza_jinete_500g", "oficio": { "hace": "Suma centenas", "mueve": "la pesa de la regla de en medio", "para": "equilibrar cosas pesadas", "cuando": "si lo que pesas pasa de 100 g" }, "distingue": { "pesa_100": "va en la regla de en medio y es la más grande", "pesa_10": "no es roja y brinca de 100 en 100" } },
+    "pesa_100": { "nombre": "Pesa de 100 g", "tipo": "desliza", "nodo": "balanza_jinete_100g", "oficio": { "hace": "Suma decenas", "mueve": "la pesa de la regla de atrás", "para": "acercarte a la masa", "cuando": "después de la de 500" }, "distingue": { "pesa_10": "no es roja y brinca de 10 en 10" } },
+    "pesa_10": { "nombre": "Pesa roja", "tipo": "desliza", "nodo": "balanza_jinete_10g", "oficio": { "hace": "Suma gramos y décimas", "mueve": "la pesa roja de la regla de adelante", "para": "llegar justo a la raya", "cuando": "al final" } },
+    "perilla": { "nombre": "Perilla del cero", "tipo": "perilla", "nodo": "balanza_tornillo_cero", "oficio": { "hace": "Ajusta el cero", "mueve": "un contrapeso chico", "para": "que vacía marque 0", "cuando": "antes de pesar" } }
+  },
+  "dedo": {
+    "vacio": { "poner": "gira_la_vista", "grande": "gira_la_vista", "chica": "gira_la_vista", "leer": "gira_la_vista" },
+    "imagen": { "no_aplica": "La balanza se ve completa: se recorre girando la vista con el dedo en lo vacío." },
+    "todavia_no": [],
+    "en_la_mano": { "moneda": "" }
+  },
+  "pasos": [
+    { "id": "poner", "tipo": "accion", "accion": "Lleva la moneda al platillo", "donde": "", "para": "Al ponerla, el platillo baja.", "senala": "moneda", "usa": ["moneda"], "mira": ["moneda", "balanza_platillo"], "boton": null },
+    { "id": "grande", "tipo": "accion", "accion": "Recorre la pesa de 100 g", "donde": "", "para": "La meta es que la aguja llegue a la raya.", "senala": "pesa_100", "usa": ["pesa_100"], "mira": ["pesa_100", "aguja"], "boton": null },
+    { "id": "chica", "tipo": "accion", "accion": "Recorre la pesa roja", "donde": "", "para": "La meta es que la aguja llegue a la raya.", "senala": "pesa_10", "usa": ["pesa_10"], "mira": ["pesa_10", "aguja"], "boton": null },
+    { "id": "leer", "tipo": "pregunta", "accion": "¿Cuánto marca?", "usa": [], "boton": { "dice": "Escribir la masa", "hace": "sigue" } }
+  ]
+}

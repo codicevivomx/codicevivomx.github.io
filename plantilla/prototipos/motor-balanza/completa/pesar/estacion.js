@@ -58,6 +58,7 @@ export function crearEstacion({ renderer, nivel, mundo }) {
   const cam = new THREE.PerspectiveCamera(), PV = new THREE.Matrix4(), antes = new THREE.Matrix4(), e = new THREE.Vector3(); let rt = null, suave = false, uCalma = -1, deN = "", seVe = null;
   /** en qué pedazo de la pantalla cae lo que cuelga. null: no se ve, y entonces no se dibuja */
   function donde(camara, W, H, dpr) {
+    if (globalThis.__cara?.fuera) return null;      // con la interfaz de hoy se mira desde más lejos: sus esferas pasaban por detrás del título
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < 8; i++) { e.set(CAJON[i & 1][0], CAJON[i >> 1 & 1][1], CAJON[i >> 2][2]); e.project(camara); if (Math.abs(e.z) > 1) continue; const x = (e.x * .5 + .5) * W, y = (e.y * .5 + .5) * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const m = 3 * dpr; x0 = Math.floor(Math.max(0, x0 - m)); y0 = Math.floor(Math.max(0, y0 - m)); x1 = Math.ceil(Math.min(W, x1 + m)); y1 = Math.ceil(Math.min(H, y1 + m)); return x1 - x0 < 8 || y1 - y0 < 8 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
@@ -98,7 +99,7 @@ export function crearEstacion({ renderer, nivel, mundo }) {
       if (seMovio) acomoda(); if (camino || !rt || seMovio && seVe) dibuja(camara, W, H, dpr, uE);
       return cambioC || otro ? "todo" : seMovio && !!seVe && !mov;
     },
-    /** el móvil: "antes"; "mezcla", el de antes con colores más vivos; o "ahora", con la pintura de Diseño */ pintura(cual) { const si = cual === "ahora"; suave = si; uCalma = -1; for (const [m, antes, nuevo, o] of dobles) { m.fragmentShader = si ? FS_ARRIBA_S : FS_ARRIBA; m.uniforms.uColor.value.set(si ? nuevo : antes); if (cual === "mezcla") vivo(m.uniforms.uColor.value); m.uniforms.uOrilla.value = si ? Math.max(o, .8) : o; m.needsUpdate = true; } rt?.dispose(); rt = null; },
+    /** el móvil: "antes"; "mezcla" y "fuerte", el de antes con colores más vivos; o "ahora", con la pintura de Diseño */ pintura(cual) { const si = cual === "ahora"; suave = si; uCalma = -1; for (const [m, antes, nuevo, o] of dobles) { m.fragmentShader = si ? FS_ARRIBA_S : FS_ARRIBA; m.uniforms.uColor.value.set(si ? nuevo : antes); if (cual === "mezcla" || cual === "fuerte") vivo(m.uniforms.uColor.value); m.uniforms.uOrilla.value = si ? Math.max(o, .8) : o; m.needsUpdate = true; } rt?.dispose(); rt = null; },
     get quieto() { return quieto; }, soltar() { rt?.dispose(); sueltaCaras(); escena.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); } };
 }
 

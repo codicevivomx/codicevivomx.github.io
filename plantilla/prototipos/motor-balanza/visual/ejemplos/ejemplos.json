@@ -1,0 +1,222 @@
+[
+ {
+  "mide": "quemado",
+  "archivo": "quemado-pasa.png",
+  "pasa": true,
+  "W": 433,
+  "interfaz": [
+   [
+    8,
+    770,
+    417,
+    48
+   ],
+   [
+    12,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    68,
+    48,
+    48
+   ],
+   [
+    268,
+    725,
+    157,
+    32
+   ]
+  ]
+ },
+ {
+  "mide": "quemado",
+  "archivo": "quemado-no.png",
+  "pasa": false,
+  "W": 433,
+  "interfaz": [
+   [
+    8,
+    770,
+    417,
+    48
+   ],
+   [
+    12,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    68,
+    48,
+    48
+   ],
+   [
+    268,
+    725,
+    157,
+    32
+   ]
+  ]
+ },
+ {
+  "mide": "quemado",
+  "archivo": "quemado-luz-sola.png",
+  "pasa": true,
+  "W": 433,
+  "interfaz": [
+   [
+    8,
+    770,
+    417,
+    48
+   ],
+   [
+    12,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    8,
+    48,
+    48
+   ],
+   [
+    373,
+    68,
+    48,
+    48
+   ],
+   [
+    268,
+    725,
+    157,
+    32
+   ]
+  ]
+ },
+ {
+  "mide": "atencion",
+  "archivo": "atencion-pasa.png",
+  "pasa": true,
+  "W": 433,
+  "senala": [
+   [
+    182,
+    342,
+    19,
+    28
+   ],
+   [
+    160,
+    275,
+    86,
+    48
+   ]
+  ],
+  "ignora": [
+   [
+    0,
+    0,
+    433,
+    70
+   ],
+   [
+    0,
+    112,
+    433,
+    60
+   ]
+  ]
+ },
+ {
+  "mide": "atencion",
+  "archivo": "atencion-no.png",
+  "pasa": false,
+  "W": 433,
+  "senala": [
+   [
+    182,
+    342,
+    19,
+    28
+   ],
+   [
+    160,
+    275,
+    86,
+    48
+   ]
+  ],
+  "ignora": [
+   [
+    0,
+    0,
+    433,
+    70
+   ],
+   [
+    0,
+    112,
+    433,
+    60
+   ]
+  ]
+ },
+ {
+  "mide": "letra",
+  "archivo": "letra-no.png",
+  "pasa": false,
+  "W": 433,
+  "caja": [
+   190.8,
+   63.1,
+   2.5,
+   2.5
+  ],
+  "alto": 3.47,
+  "minimo": 12
+ },
+ {
+  "mide": "letra",
+  "archivo": "letra-pasa.png",
+  "pasa": true,
+  "W": 433,
+  "caja": [
+   100,
+   164,
+   15,
+   23
+  ],
+  "alto": 29.65,
+  "minimo": 12
+ },
+ {
+  "mide": "camara",
+  "archivo": "camara-pasa.json",
+  "pasa": true
+ },
+ {
+  "mide": "camara",
+  "archivo": "camara-no.json",
+  "pasa": false
+ }
+]

@@ -22,11 +22,13 @@ const FS_BORRA = CAB + /* glsl */ `uniform sampler2D tColor; uniform vec2 uPx; v
 /* los tres tamaños del resplandor, ya sumados: así la pasada grande lee uno y no tres */
 const FS_SUMA = CAB + `uniform sampler2D tColor, t2, t3; void main() { o = vec4(texture(tColor, vU).rgb * .30 + texture(t2, vU).rgb * .42 + texture(t3, vU).rgb * .55, 1.0); }`;
 const FS = CAB + /* glsl */ `
-uniform sampler2D tColor, tDatos, tProf, tAO, tB1, tPincel; uniform vec2 uPx, uPxAO; uniform vec3 uTinta; uniform vec4 uMarco; uniform float uGrueso, uMundo, uHayAO, uHayBrillo, uFilo, uPeso, uGrano, uAzar, uSuelta;
+uniform sampler2D tColor, tDatos, tProf, tAO, tB1, tPincel; uniform vec2 uPx, uPxAO; uniform vec3 uTinta; uniform vec4 uMarco; uniform float uGrueso, uMundo, uHayAO, uHayBrillo, uFilo, uPeso, uGrano, uAzar, uSuelta, uRegla;
 const vec3 LU = vec3(.2126, .7152, .0722);
 vec3 nor(vec4 d) { vec3 n; n.xy = d.xy * 2.0 - 1.0; n.z = sqrt(max(1.0 - dot(n.xy, n.xy), 0.0)); return n; }
 float cara(vec4 d) { return step(.895, d.z); }
-float peso(vec4 d) { return d.a; }
+/* las reglas de la balanza, en «Fuerte»: su tinta vale .62 y así se reconocen. Debajo de sus números la línea se dibuja solo por fuera: antes también entraba a lo blanco y los pisaba */
+float regla(vec4 d) { return uRegla * smoothstep(.54, .59, d.a) * (1.0 - smoothstep(.65, .74, d.a)); }
+float peso(vec4 d) { return mix(d.a, 1.0, regla(d)); }
 void main() {
   vec2 pag = uMarco.xy + vU * uMarco.zw;      /* en qué lugar de la pantalla entera está: para que un pedazo no se note */
   vec4 c4 = texture(tColor, vU); vec3 c = c4.rgb; vec4 d0 = texture(tDatos, vU);
@@ -38,11 +40,12 @@ void main() {
   /* la mano: el ancho de la línea cambia un poco a lo largo */
   float mano = .82 + .5 * texture(tPincel, pag * vec2(1.7, 2.9)).r, r = max(clamp(uMundo / z0, .92, uGrueso) * mano + uAzar, .5);      /* se lee por puntos enteros: sin este corrimiento por cuadro, la línea brincaba de 1 a 2 puntos y se veía cosida */
   vec2 X = vec2(uPx.x, 0.0) * r, Y = vec2(0.0, uPx.y) * r;
+  bool canto = regla(d0) > .5;
   vec4 vx = texture(tDatos, vU + X), wx = texture(tDatos, vU - X), vy = texture(tDatos, vU + Y), wy = texture(tDatos, vU - Y);
   vec2 q[4]; q[0] = X; q[1] = Y; q[2] = (X + Y) * .7071; q[3] = (X - Y) * .7071; float sil = 0.0, uni = 0.0, zn = z0, dz = 0.0;
   for (int i = 0; i < 4; i++) {
     if (i == 2 && sil + uni < .001 && dz < .0018) break;      /* en lo liso no hay orilla que buscar en diagonal */
-    vec4 a = i == 0 ? vx : i == 1 ? vy : texture(tDatos, vU + q[i]), b = i == 0 ? wx : i == 1 ? wy : texture(tDatos, vU - q[i]); float za = z(tProf, vU + q[i]), zb = z(tProf, vU - q[i]); float pe = min(peso(d0), min(peso(a), peso(b))) * step(.01, max(d0.z, max(a.z, b.z))); zn = min(zn, min(za, zb));
+    vec4 a = i == 0 ? vx : i == 1 ? vy : texture(tDatos, vU + q[i]), b = i == 0 ? wx : i == 1 ? wy : texture(tDatos, vU - q[i]); float za = z(tProf, vU + q[i]), zb = z(tProf, vU - q[i]); if (canto && i > 0) { if (i == 3) { a = d0; za = z0; } else { b = d0; zb = z0; } } float pe = min(peso(d0), min(peso(a), peso(b))) * step(.01, max(d0.z, max(a.z, b.z))); zn = min(zn, min(za, zb));
     float k = abs(za + zb - 2.0 * z0) / min(z0, min(za, zb)); sil = max(sil, smoothstep(.010, .022, k) * pe * (1.0 - cara(d0) * cara(a) * cara(b)));
     float f = max(abs(a.z - d0.z), abs(b.z - d0.z)); dz = max(dz, f); uni = max(uni, smoothstep(.0035, .011, f) * pe); vec3 na = nor(a), nb = nor(b); uni = max(uni, smoothstep(.30, .85, 1.0 - dot(na, nb)) * smoothstep(.22, .42, min(na.z, nb.z)) * .72 * pe * (1.0 - smoothstep(.004, .012, f)));
   }
@@ -75,12 +78,12 @@ export function crearPases(renderer, { nivel, pincel, mrt }) {
   const V = (v) => ({ value: v }), mezcla = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation };
   const mPon = mat(FS_PASA, { tColor: V(null), uCirculo: V(0), uAlfa: V(1), uSale: V(0), uSuave: V(0), uSuelta: V(0), uBorde: V(new THREE.Vector4()), uTam: V(new THREE.Vector2(1, 1)) }, { ...mezcla, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });      // el lienzo se queda opaco: si no, la página se asoma por la orilla de cada pedazo
   const mAO = mrt && mat(FS_AO, { tProf: V(null), tDatos: V(null), uInvP: V(new THREE.Matrix4()), uSemilla: V(0), uRadio: V(.011), uEsc: V(1), uN: V(14) }), mBri = mrt && mat(FS_BRILLO, { tColor: V(null) }), mBor = mrt && mat(FS_BORRA, { tColor: V(null) }), mSuma = mrt && mat(FS_SUMA, { tColor: V(null), t2: V(null), t3: V(null) });
-  const mJ = mrt && mat(FS, { tColor: V(null), tDatos: V(null), tProf: V(null), tAO: V(null), tB1: V(null), tPincel: V(pincel), uPxAO: V(new THREE.Vector2()), uTinta: V(new THREE.Color("#1B2433")), uMarco: V(new THREE.Vector4(0, 0, 1, 1)), uGrueso: V(1), uMundo: V(1), uHayAO: V(deluxe ? 1 : 0), uHayBrillo: V(1), uFilo: V(1), uPeso: V(1), uSuelta: V(0), uAzar: V(0), uGrano: V(deluxe ? .035 : 0) }, mezcla), mLiso = mrt && !deluxe && new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS_LISO, uniforms: mJ.uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending, ...mezcla });
+  const mJ = mrt && mat(FS, { tColor: V(null), tDatos: V(null), tProf: V(null), tAO: V(null), tB1: V(null), tPincel: V(pincel), uPxAO: V(new THREE.Vector2()), uTinta: V(new THREE.Color("#1B2433")), uMarco: V(new THREE.Vector4(0, 0, 1, 1)), uGrueso: V(1), uMundo: V(1), uHayAO: V(deluxe ? 1 : 0), uHayBrillo: V(1), uFilo: V(1), uPeso: V(1), uSuelta: V(0), uAzar: V(0), uRegla: V(0), uGrano: V(deluxe ? .035 : 0) }, mezcla), mLiso = mrt && !deluxe && new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS_LISO, uniforms: mJ.uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending, ...mezcla });
   /** la pintura de Diseño: solo silueta, sin uniones, filo, rincones, resplandor ni viñeta */
   let su = false, fino = 1; const mJs = mrt && mat(FS_TINTA_S, mJ.uniforms, mezcla), mLs = mrt && mat(FS_LISO_S, mJ.uniforms, mezcla); if (mrt) for (const m of [mJs, mLs]) m.uniforms = mJ.uniforms;
   const pasa = (m, t) => { malla.material = m; renderer.setRenderTarget(t); renderer.render(malla, plano); };
   return {
-    set suave(si) { su = !!si; }, /** qué parte de su grueso lleva el contorno */ set contorno(k) { fino = k; }, set tinta(c) { if (mJ) mJ.uniforms.uTinta.value.set(c); },
+    set suave(si) { su = !!si; }, /** qué parte de su grueso lleva el contorno */ set contorno(k) { fino = k; }, /** 1: la línea de abajo de las reglas va solo por fuera */ set regla(k) { if (mJ) mJ.uniforms.uRegla.value = k; }, set tinta(c) { if (mJ) mJ.uniforms.uTinta.value.set(c); },
     /** una capa nueva. muestras: orillas suaves en un solo cuadro (0 si de todos modos se va a afinar) */
     capa(muestras = 4, suelta = false) {      // suelta: nunca se afina, así que no necesita la precisión de quien junta 16 cuadros
       let P = null, ao = null, b = [], acum = null, copia = null, W = 0, H = 0;

@@ -13,9 +13,9 @@ body:is([data-lab="cuarto"], [data-lab="camino"], [data-lab="entra"], [data-lab=
 .cara:is([data-lab="cuarto"], [data-lab="camino"], [data-lab="fin"]) .tira :is([data-t="vista"], [data-t="mano"], [data-t="pintura"], [data-t="son"]) { display: none; }
 .cara:is([data-lab="camino"], [data-lab="entra"]) .velo { opacity: 0; } .estacion .cara[data-lab="cuarto"] .velo:not(.abajo) { height: 108px; }
 .estacion .cara[data-lab="fin"] .cab p { display: block; }
-.lab-abajo { display: none; } .cara[data-lab="cuarto"]::after { content: ""; position: absolute; inset: auto 0 0; height: 210px; background: linear-gradient(to top, #e9eff7f2 38%, #e9eff700); pointer-events: none; z-index: 0; } #lab-mesas { z-index: 1; }
+.lab-abajo { display: none; } .estacion .cara::after { content: ""; position: absolute; inset: auto 0 0; height: 210px; background: linear-gradient(to top, #e9eff7f2 38%, #e9eff700); pointer-events: none; z-index: 0; opacity: 0; transition: opacity .18s; } .estacion .cara[data-lab="cuarto"]::after { opacity: 1; } #lab-mesas { transition: opacity .16s; } #lab-mesas.van { opacity: 0; } #lab-mesas.van * { pointer-events: none !important; } #lab-mesas { z-index: 1; }
 @media (min-width: 900px) and (orientation: landscape) {
-  .cara[data-lab="cuarto"]::after { display: none; } .estacion .cara[data-lab="cuarto"] .velo:not(.abajo) { height: auto; }
+  .estacion .cara::after { display: none; } .estacion .cara[data-lab="cuarto"] .velo:not(.abajo) { height: auto; }
   #lab-mesas .rapido { left: 5vw; right: auto; bottom: auto; top: 53vh; } .estacion .cara[data-lab="cuarto"] .cab { top: 40vh; width: 24vw; }
   .cara:is([data-lab="cuarto"], [data-lab="fin"]) .tira { bottom: 14px; right: 14px; }
 }

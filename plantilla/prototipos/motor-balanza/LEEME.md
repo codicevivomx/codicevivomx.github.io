@@ -7,6 +7,7 @@ Prototipo aislado. No cambia `kit/`, los motores ni la balanza real. Parte de `c
 - `motor/mundos.js`: cada lugar es un renglón (Tierra, noche, Luna, Marte): cuarto, sol, ambiente, mesa y gravedad.
 - `balanza.html` + `juego/`: la balanza que se juega, con los dos motores y tres calidades. `juego/fisica.js` es el brazo de Ollin con la gravedad como dato. `comparador.html`: farol y Soplaluz.
 - `interfaz/`: copia de la 1.3.0 de `diseno/muestra`. Con sus dos pruebas: `revisar-lugar.js` y `revisar-luz.js`.
+- `visual/`: el medidor visual (regla 8 de comodidad) y sus ejemplos. Ver «Novena vuelta».
 - `pruebas/`: `fisica.mjs` (contra Ollin y contra las masas de balanza.json), `juego.mjs` (juega la práctica completa con el dedo o el mouse, gira la vista y revisa lugar y luz en 24 pantallas), `tarda.mjs` (ms por cuadro), `estampa.mjs`, `publicar.mjs`. Usan Chrome sin tarjeta gráfica, así que sus cuadros por segundo solo sirven para comparar.
 
 Aviso: al unir las dos ramas, `balanza/armado/balanza.js` quedó como estaba en `motores/blanco-frio` y no se rehízo. No tomar ese archivo de aquí.
@@ -269,7 +270,7 @@ Diez puntos lisos de «Ajusta el cero», de 0 a 255 (`pruebas/receta.mjs` y `pru
 Práctica completa con el dedo en alta y ligera a 433; visita completa en alta a 433 y a 1366 y en ligera a 360; momento del móvil, menos movimiento, Menú y otra pesada; tocar con prisa; parpadeo .14 % en alta y .03 % en ligera (límite .3 %). «Ahora → Antes → Ahora» regresa idéntica, punto por punto. **Sin comprobar:** el Moto, calor, batería, proyector y las otras prácticas con esta pintura.
 
 ## Séptima vuelta (28 dic): «Mezcla», la base es «Antes» (`motor/mezcla.js`)
-Gato comparó y en la balanza prefirió «Antes»: se ve de más calidad. «Mezcla» es el mismo dibujo y el mismo modelo de «Antes», con siete cambios. Es la que abre. El botón «Pintura» recorre Antes, Mezcla y Ahora (o `?pintura=antes|mezcla|ahora`).
+Gato comparó y en la balanza prefirió «Antes»: se ve de más calidad. «Mezcla» es el mismo dibujo y el mismo modelo de «Antes», con siete cambios. Era la que abría; ahora abre «Fuerte» (octava vuelta). El botón «Pintura» recorre Antes, Mezcla y Ahora (o `?pintura=antes|mezcla|ahora`).
 
 **Regla:** ningún cambio quita detalle ni hace que un material deje de parecer lo que es.
 
@@ -296,6 +297,130 @@ Cuesta menos que «Antes» porque lo blanco ya no busca sombra ni parte su refle
 
 ### Pruebas de esta versión (pesar-8)
 «Antes» y «Ahora» salen idénticas a pesar-7, 0 puntos distintos. Con «Mezcla»: práctica completa en alta a 433; visita completa en alta a 433 y a 1366 y en ligera a 360; momento del móvil, menos movimiento, Menú y otra pesada; tocar con prisa; parpadeo .14 % en alta y .03 % en ligera (límite .3 %). **Sin comprobar:** el Moto, calor, batería, proyector y las otras prácticas.
+
+## Octava vuelta (28 dic): «Fuerte» y todas las prácticas (pesar-9)
+A Gato le gustó la limpieza de «Mezcla», pero las sombras de «Antes» le dan más calidad. «Fuerte» es «Mezcla» con la sombra de «Antes». Es la que abre. El botón «Pintura» recorre Antes, Mezcla, Fuerte y Ahora (o `?pintura=antes|mezcla|fuerte|ahora`). Las otras tres no cambiaron. **Falta elegirla.**
+
+**Regla de Gato:** mejorar el aspecto no es cambiar el diseño. Aquí solo cambian sombra, luz y color.
+
+| En «Fuerte» (`motor/mezcla.js`, `FUERTE`) | Mezcla | Fuerte |
+|---|---|---|
+| Lo que deja pasar la sombra | .52 | .12 |
+| Orilla de la sombra | 8 mm | 4.5 mm |
+| Mesa, donde da la luz | 1.62, 1.58, 1.46 | 1.16, 1.13, 1.07 |
+| Lo blanco, qué tan alto sube | .44 | .46 |
+| Contorno de las reglas | Completo | Solo por fuera donde hay números (`uRegla`, `motor/pantalla.js`) |
+| Números de las reglas en ligera | Igual que el resto | Con más tinta, .66 |
+
+**La línea que pisaba los números:** el canto de abajo de cada regla es también una orilla, y su línea caía encima de los números. Ahora, sobre lo blanco de las reglas, la línea se dibuja solo del lado de afuera. No cambian forma, medidas ni números.
+
+**La señal del platillo (`completa/pesar/brillo.js`):** era un disco amarillo de orilla dura que pintaba la viga. Ahora es un brillo azul difuminado, pegado a la orilla por dentro. El acero se ve.
+
+### Lo que cambió al jugar
+- **Las prácticas del Menú** (sólido, monedas, polvo y crisol caliente) todavía usan la interfaz de la pieza. Con la cámara de esta mesa fallaban: la pesa por mover quedaba fuera de la pantalla, la base no se asentaba al guardarla, la tarjeta tapaba el platillo, la lectura de cerca salía en negro, y los avisos se encimaban con la tarjeta (a 360) y con Ajustes (en PC). En PC, además, la tarjeta tapaba una pesa y la muestra, y al arrastrar con el ratón se pintaba de azul el texto de la página. Corregido en `piel.css`, `pesar.js`, `estacion.js` y `pruebas/armar-pieza.mjs`.
+- **Regañaba al que leyó bien:** después de escribir la masa, al subir la vista decía que el fiel se ve corrido. Ya no.
+- **El círculo de la pesa roja** sale cuando le toca. Mientras falta la de 100 g, solo está el de la aguja (`interfaz-unica.md`, 4b).
+- **Al llegar, girar es voltear la cabeza.** El cuarto es una foto de 360° tomada desde los ojos. Antes el giro daba la vuelta a la mesa, los ojos se iban medio metro a un lado y lo que está parado se veía inclinado.
+- **Con la moneda ya sobre el platillo** se va la flecha de subir y bajar: solo falta tocar Soltar.
+- **La primera pesada dice la acción** («Recorre la pesa de 100 g»). Las siguientes, la meta («Lleva la aguja a la raya»).
+- **Letra para proyector:** está en Ajustes, en PC. Sale sola desde 1600 px de ancho o con «Preparar para proyector». A 1280×720 crece 1.25 veces; a 1920×1080, 1.65. También con `?proyector`.
+- **Botones de prueba:** se esconden desde Ajustes. «Medir» ya no va en azul lleno.
+- Ajustes, en celular, deja ver el instrumento. El título de «Mi cuaderno» ya no trae recuadro.
+
+### Cuánto cuesta (girando, sin tarjeta gráfica: solo para comparar)
+| | pesar-2, la que dio 60 en el Moto | Antes | Mezcla | Fuerte | Ahora |
+|---|---|---|---|---|---|
+| Alta | 70 a 78 ms | 76 a 86 ms | 71 a 76 ms | 72 ms | 54 a 55 ms |
+| Ligera | 41 ms | 45 a 46 ms | 40 a 42 ms | 41 a 42 ms | 36 a 40 ms |
+
+«Fuerte» cuesta lo mismo que «Mezcla» y que la versión que dio 60. Contraste de los números contra su fondo, en alta: tarjeta del cero 14.3 y reglas 15.0 (Antes: 14.4 y 14.7; Mezcla: 10.2 y 13.7).
+
+### Qué habría que agregar, y a quién
+- **`kit/demo.css`:** `.boton.sobre` fija 13 px y no crece con el proyector. Aquí se corrigió con `!important`.
+- **`kit/camara.js`:** la franja libre no baja de 30 %, y no toma en cuenta la tarjeta del paso. En celular la tarjeta tapa la pieza. Aquí el mínimo es 12 % y la tarjeta cuenta.
+- **Foco en el título del cuaderno (`kit/`):** pinta un aro donde no hay nada que tocar.
+- **`kit/paneles.js`:** el aviso esquiva el texto de la tarjeta, pero no su orilla. A 360 se le encimaba de 2 a 4 px. Falta sumar `#pasos` a lo que estorba.
+- **`kit/demo.css`, en PC:** Ajustes queda a media escena y el aviso lo toca, de 7 a 24 px entre 1280 y 1920. Aquí va a la orilla.
+- **`balanza.js`, vistas «platillo» y «fiel»:** en celular la tarjeta tapa la orilla del platillo o la aguja. Para la aguja no hay que subir los ojos, porque se lee mal: solo cambia a dónde miran.
+- **`kit/demo.css`, con ratón:** arrastrar en lo vacío selecciona el texto de los botones. Falta `user-select: none`.
+- **`balanza.js`:** `E.respondio` no se borra al avanzar el paso. Le pasa a la pieza de hoy, no solo a esta copia.
+- **Giro con fondo de 360° (quien haga las otras mesas):** la vista que enseña el cuarto nítido debe girar la cabeza, no dar la vuelta a la mesa.
+
+### Pruebas de esta versión (pesar-9)
+- **Prácticas completas con «Fuerte»:** moneda, sólido, dos monedas, polvo y crisol, en ligera y en alta, a 360×740, 433×831, 1366×768 y 1920×1080. Terminan las cinco en los ocho casos, sin nada encimado ni cortado, y el motor no falla. Se juega con `pruebas/practicas.mjs` (nueva) y `pruebas/estacion.mjs`. Aquí no hay tarjeta gráfica: alta se jugó con menos puntos por pixel (de 1 a .45), con el mismo acomodo.
+- Después de jugar en alta hubo dos arreglos que no dependen de la calidad (en celular, que la tarjeta no tape platillo ni aguja; en PC, la tarjeta y el texto azul). Se volvieron a jugar en ligera: en celular, las cinco; en PC, sólido y polvo.
+- **«Antes», «Mezcla» y «Ahora» no cambiaron:** contra pesar-8, 9 puntos distintos de 1.4 millones, y por 3 de 255.
+- Parpadeo con «Fuerte»: .12 % en alta y .03 % en ligera (límite .3 %). Visita completa a 433 y 1366, tocar con prisa, momento del móvil, segunda pesada y letra de proyector a 1280×720.
+- **Sin comprobar:** el Moto, calor, batería, un proyector de verdad y deluxe jugada completa.
+
+## Novena vuelta (28 dic): el medidor visual, regla 8 de comodidad (pesar-10, `visual/`)
+El motor sabía cuánto tarda un cuadro y no cómo se veía. Ahora mira la imagen terminada y dice si cansa o si no se entiende.
+
+- `visual/visual.js`: las medidas y los límites (`LIMITES`). Sin dependencias y sin conocer ninguna pieza: corre igual en la página y en la prueba.
+- `visual/vivo.js`: el ojo mientras se usa. Lee la imagen ya chica (un octavo) sin frenar a la tarjeta, una vez cada .45 s, y vigila la cámara en cada cuadro. Apagado no hace nada.
+- `motor/cede.js`: la luz que cede. Un solo número, `uCede`, antes del hombro de la pintura. En 0 la imagen es la misma de siempre.
+- `visual/regla8.mjs`: la prueba en pantalla. `visual/revisa.mjs` la corre aquí; en el repositorio la puede llamar `comodidad/pantalla.mjs` con un renglón (viene en el archivo).
+- `visual/reloj.js`: detiene el tiempo de la página y lo avanza cuadro por cuadro. Así la cámara se mide a 60 por segundo exactos en un aparato lento.
+- `visual/prueba.mjs` y `visual/ejemplos/`: prueba la prueba, sin Chrome. Cada ejemplo que Gato aprobó debe pasar y cada uno que no, fallar.
+- `completa/pesar/pesar-comodidad.js` y `comodidad.json`: lo que Pesar le presta a las pruebas (`window.__comodidad`) y lo que hoy declara. Los huecos son a propósito: es lo que la pantalla todavía no dice.
+
+### Los límites
+| Qué | Límite | Pasa | No pasa |
+|---|---|---|---|
+| Blanco quemado: mancha plana de 250 o más | .5 % de la pantalla | «Fuerte», ajustar el cero: 0.0 % | «Ahora», la misma vista: 6.1 % |
+| Lo que se toca destaca | Nada que no toque llama 1.3 veces más, si mide .2 % de la pantalla | pesar-9, pesa de 100 g | pesar-8: la pesa roja llamaba 2.3 veces más |
+| Lo que se lee | Como letra de 12 px en celular, 14 en PC y 24 en proyector; contraste 4.5 en texto y 3 en trazos (los de `revisar:lectura`) | Pesa roja en su círculo: 29.6 | Regla de 100: 3.4 |
+| Brinco: la imagen cambia de un cuadro a otro | 6 de 255, y 4 veces más que sus vecinos | pesar-10 | pesar-9: 14, al irse los círculos |
+| La cámara | 2.5 pantallas por segundo y .6 de jalón | El viaje más rápido de Pesar: 2.16 y .51 | El mismo viaje en un décimo de segundo |
+| Se mueve sola | Más de 2.5 s sin un dedo, un paso o un cambio en lo que se lee | | |
+| Destellos | 3 por segundo en la cuarta parte de la pantalla (WCAG 2.3.1) | | |
+
+### La luz que se ajusta sola
+Está en Ajustes, apagada: «El ojo del motor» y «Luz que se ajusta sola». Mide cuánta luz traía lo quemado, calcula cuánto debe ceder y llega ahí en 1.5 segundos, sin subir y bajar. Al apagarla, la imagen regresa idéntica.
+- En «Ahora», ajustar el cero: de 6.1 % a 0.0 %. Lo blanco pasa de 255 a 244 y sigue blanco. Lo demás no cambia.
+- En «Antes», «Mezcla» y «Fuerte» no actúa: ninguna vista de la práctica se quema.
+- Lo casi blanco cede color por color y lo de color vivo cede entero. Con los tres parejos, el blanco salía crema.
+- **No le pone volumen a una pintura que no lo trae.** Quita el deslumbre y separa la orilla; la parte de arriba sigue pareja.
+
+### Brincos que encontró y ya no están
+Los círculos, el botón azul y los letreros del laboratorio desaparecían de un cuadro a otro. Ahora se van y llegan en .18 a .22 s (`cara.js`, `lab.js`). No cambió nada más de la interfaz.
+
+**La pantalla gris al abrir** la encontró la prueba de D. `kit/arranque.js` esconde la portada al tocar «Empezar», y el `[hidden] { display: none !important }` de `kit/demo.css` le ganaba a la regla que la deja puesta. Ahora la portada se queda hasta que todo está listo y se difumina.
+
+### Pesar contra las diez reglas
+Con `revisar:comodidad` de `integracion/comodidad` 10c4cbeb, sin cambiarla, a 360, 433 y 1920, y con esta prueba para la 8.
+
+| Regla | | Qué pasa |
+|---|---|---|
+| 1 | No | La seña sale desde el principio. La frase dice la acción y no dice dónde |
+| 2 | Sí | El botón azul no hace ningún paso |
+| 3 | No | A 360 y 433, la pesa de 500 g no se puede tomar cuando toca otra. La perilla sí gira, con el gesto de girar; la prueba la arrastra derecho y la da por fija |
+| 4 | No | A 360 y 433, si tocas la pesa de 500 g se mueve la que marca el paso: la de 100 o la roja. A 1920 no pasa |
+| 5 | No | El letrero dice «La pesa roja, de cerca». Ninguna pesa dice cuánto suma. Falta declarar por dónde la toma la mano (`sale`) |
+| 6 | No | Al levantar el dedo, la moneda se queda en la mano y sale «Soltar», pero nada nuevo avisa que la sigues sosteniendo. La perilla no dice qué hacer cuando ya no gira más |
+| 7 | Sí, ya | Nada tapa lo del paso. Al abrir se asomaba una pantalla gris, «Cargando la balanza…»; ya no |
+| 8 | No | Sin blanco quemado, sin brincos y la cámara no se mueve sola. Los números de las reglas de 100 y 500 no se leen: 3.0 a 3.5 px en celular (a 433, de 6.1 a 6.9 al escribir la masa) y 6.3 a 6.5 en 1920 |
+| 9 | No | No declara nada que encontrar |
+| 10 | Falta anotar | En `aprobadas-por-gato.json` no hay nada de esta estación, así que nada la protege |
+
+**La 3, la 4 y la 8 tienen la misma causa en celular:** las tres pesas quedan a 14 px una de otra. Un círculo de cerca para la que toca, como el de la roja, arreglaría las tres.
+
+### Qué habría que agregar, y a quién
+- **`kit/toques.js`, `ordenarToques` (A):** la pieza del paso gana aunque el dedo caiga de lleno en otra. Debería ganar solo entre iguales. Afecta a todas las piezas.
+- **`kit/pintura-suave.js`, `finalSuave` (A):** la base del microscopio recibe 1.58 de luz y su hombro la deja en 253. Con la luz que cede queda en 242. Son estos renglones, después de calcular `alto` y `vivo`:
+  ```glsl
+  vec4 q = vec4(c, alto), d = max(q - 0.55, 0.0); q = min(q, 0.55) + d / (1.0 + uCede * d);
+  c = mix(q.rgb, c * (q.a / max(alto, 1e-4)), vivo); alto = q.a;
+  ```
+  Con `uCede` en 1.4 basta. En 0 no cambia nada.
+- **`docs/comodidad.md` (D):** la regla 8 mide el blanco total (20 %); el microscopio quemado saca 5 y pasa. Va la mancha. Una perilla se prueba girando. Y es opcional que la pieza preste `cajas()`, `cifras()`, `cajaSenal()`, `prueba`, `haz(paso)` y `alumbra`.
+
+### Pruebas de esta versión (pesar-10)
+- **Medidor:** 360×740, 433×831 y 1920×1080, en ligera y en alta; la cámara, en alta, en los cinco momentos de la práctica, 936 cuadros por tamaño. La misma prueba reprueba a pesar-9 en dos.
+- **Sin la luz que cede no cambia nada:** contra pesar-9, las cuatro pinturas en tres vistas. En ligera, idénticas o con 2 de 255 en el .01 % de los puntos; en alta, a lo más 2 de 255 en el 1.5 %, que es lo que varía el afinado.
+- **Igual de rápido** (girando, sin tarjeta gráfica): «Fuerte» 65 a 66 ms contra 66 a 67 en alta, y 38 contra 38 en ligera.
+- **Prácticas jugadas con el dedo:** las cinco en ligera a 433; moneda y sólido a 1366; la moneda en alta a 433 y 360. Sin fallas.
+- **Sin comprobar:** el Moto, cuánto cuesta ahí el ojo prendido (aquí, de 1 a 4 ms cada .45 s), calor, batería y un proyector de verdad. La medida de atención es un cálculo de contraste, no la mirada de una persona.
 
 ## ¿Y si…? (beta, `completa/y-si/`)
 La misma moneda en la Tierra y en la Luna, en la balanza real. El alumno la pesa, predice, cambia solo la gravedad, compara y explica. La etiqueta «Es hipotético» está siempre a la vista.

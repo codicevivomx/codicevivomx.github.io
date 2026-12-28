@@ -31,9 +31,10 @@ body[data-soltar="lejos"].con-cara .maitl-soltar:not([hidden]) { background: lin
 .estacion .cara .rot { padding: calc(6px * var(--e)) calc(11px * var(--e)); box-shadow: 0 0 0 1px #24405f38, 0 6px 14px -8px #24405f99; }
 /* el momento del móvil: suben los ojos y todo lo demás se va. Al nivelarse sale su frase */
 .cara:is([data-momento="2"], [data-momento="3"]) :is(.q, .pie, .tira, .nota, .ayuda, #p-todo) { opacity: 0 !important; visibility: hidden !important; transition: opacity .2s, visibility .2s; } .cara .cab, .cara .velo { transition: opacity .25s; } .cara[data-momento="2"] :is(.cab, .velo) { opacity: 0; }
-/* subir y bajar: de vidrio, como lo demás. El azul es solo del botón */
-.con-cara .maitl-flecha svg { filter: none; } .con-cara .maitl-flecha::before { content: ""; position: absolute; left: 6px; top: 0; width: 32px; height: 68px; border-radius: 16px; background: linear-gradient(#ffffffd9, #e6eef8d9); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 1.5px #3f5f86a8, 0 4px 12px #16305440; }
-.con-cara .maitl-flecha .fondo { fill: none !important; stroke: none !important; } .con-cara .maitl-flecha :is(.punta, .asta) { fill: #22324a !important; } .con-cara .maitl-flecha.dentro::before { box-shadow: inset 0 0 0 2.5px #25b67a, 0 4px 12px #16305440; } .con-cara .maitl-flecha.activa::before { background: #fff; }
+/* subir y bajar: de vidrio, como lo demás. El azul es solo del botón. También en las prácticas con la interfaz de hoy */
+.estacion .maitl-flecha svg { filter: none; } .estacion .maitl-flecha::before { content: ""; position: absolute; left: 6px; top: 0; width: 32px; height: 68px; border-radius: 16px; background: linear-gradient(#ffffffd9, #e6eef8d9); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 1.5px #3f5f86a8, 0 4px 12px #16305440; }
+.estacion .maitl-flecha .fondo { fill: none !important; stroke: none !important; } .estacion .maitl-flecha :is(.punta, .asta) { fill: #22324a !important; } .estacion .maitl-flecha.dentro::before { box-shadow: inset 0 0 0 2.5px #25b67a, 0 4px 12px #16305440; } .estacion .maitl-flecha.activa::before { background: #fff; }
+body.estacion:not(.con-cara) .maitl-soltar:not([hidden]) { background: linear-gradient(#ffffffe6, #eaf1fae6); color: #0f1520; box-shadow: inset 0 0 0 1.5px #3f5f86a8, 0 3px 10px #16305433; }
 /* el ojo, en verde: la aguja está en la raya */
 .estacion .cara .ayuda > .ayudante[data-estado="logrado"] { color: #86f3c6 !important; box-shadow: 0 0 0 calc(2px * var(--e, 1)) #5fe3ab, 0 0 0 calc(3.5px * var(--e, 1)) #0c6b45, 0 0 calc(20px * var(--e, 1)) #5fe3ab73, 0 10px 22px -10px #0009 !important; }
 /* la línea de la mirada, del ojo a la torre: solo en el hueco, nunca encima del 0 */
@@ -45,3 +46,11 @@ body[data-soltar="lejos"].con-cara .maitl-soltar:not([hidden]) { background: lin
   .estacion .cara .pie { left: 5vw; right: auto; bottom: 11vh; width: auto; max-width: 24vw; flex-wrap: wrap; } .estacion .cara .pie .boton { flex: 0 1 auto; padding-inline: calc(26px * var(--e)); }
   .estacion.con-cara .maitl-soltar:not([hidden]) { left: 5vw !important; right: auto !important; bottom: 11vh !important; width: auto !important; min-width: calc(170px * var(--e)) !important; }
 }
+/* ya está sobre su lugar: solo falta tocar Soltar. La flecha de subir y bajar se va: decía «arrastra» mientras el título decía «Toca Soltar» */
+.estacion .maitl-flecha { transition: opacity .18s; } body.con-cara[data-soltar="listo"] .maitl-flecha { opacity: 0; pointer-events: none; }
+/* los círculos que se van */ .aros-van { position: absolute; inset: 0; opacity: 1; pointer-events: none; transition: opacity .18s; } .aros-van * { pointer-events: none !important; } .aros-van.van { opacity: 0; }
+/* el botón que toca, también */ .estacion .cara .pie .boton { animation: c-nace .2s both; } .estacion .cara .pie.se-va { pointer-events: none; transition: opacity .18s; } .estacion .cara .pie.se-va.van { opacity: 0; } .estacion .cara .pie.se-va .boton { animation: none; }
+/* el círculo de la pesa roja, cuando le toca */ #c-aros .nace { animation: c-nace .26s both; } @keyframes c-nace { from { opacity: 0; } }
+/* con la tira de prueba abajo, «Ver todo» va encima de ella y no sobre «Medir» */
+.con-tira .cara:is([data-vista="llegada"], [data-vista="movil"], [data-vista="mesa"]) #p-todo { bottom: calc(76px * var(--e, 1) + 58px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) and (orientation: landscape) { .con-tira .cara:is([data-vista="llegada"], [data-vista="movil"], [data-vista="mesa"]) #p-todo { bottom: 78px; } }

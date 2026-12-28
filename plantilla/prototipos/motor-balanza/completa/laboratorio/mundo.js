@@ -1,13 +1,15 @@
 // El modo «mundo» del motor: dibuja en vivo el cuarto de Diseño (cuarto.bin) en una pasada. La luz ya viene horneada (hacer/): aquí solo se multiplica, y por eso cuesta poco.
 // Es para la vista desde la esquina y la llegada caminando. Al detenerse en la mesa, el cuarto pasa a ser imagen y esto se suelta de la memoria (suelta()).
 import * as THREE from "three";
+import { CEDE, uCede } from "../../motor/cede.js";
 
 export const MEDIDA = [9.45, 3.20, 8.00], SOL = [-.825, .399, .400];
 /** qué pedazo de la imagen de luz le toca a cada plano: x, y, ancho, alto (px de 1024). s y t: qué ejes recorren, desde dónde y cuánto. El mismo orden está en hacer/ */
 const AT = { piso: [[0, 0, 640, 542], [0, 0, 9.45], [2, 0, 8]], fondo: [[0, 548, 640, 217], [0, 0, 9.45], [1, 3.2, -3.2]], izq: [[646, 0, 217, 542], [1, 3.2, -3.2], [2, 0, 8]], der: [[0, 771, 542, 217], [2, 0, 8], [1, 3.2, -3.2]], jardin: [[646, 548, 376, 470], [0, -14, 34], [2, -16, 42.5]] };
 const eje = "xyz", n1 = (x) => (Number.isInteger(x) ? x + ".0" : String(x)), donde = (k, borde = .003) => { const [u, s, t] = AT[k]; return `(vec2(${n1(u[0])}, ${n1(u[1])}) + clamp(vec2((w.${eje[s[0]]} - ${n1(s[1])}) / ${n1(s[2])}, (w.${eje[t[0]]} - ${n1(t[1])}) / ${n1(t[2])}), ${borde}, ${1 - borde}) * vec2(${n1(u[2])}, ${n1(u[3])})) / 1024.0`; };
 const COMUN = /* glsl */ `precision highp float; uniform vec3 uOjo, uSol, uVelo; uniform float uT, uLejos, uTope, uDentro, uClaro, uEx, uExJ; uniform vec4 uFoco; layout(location = 0) out vec4 o;
-vec3 tono(vec3 c) { c = max(c, vec3(0.0)); return mix(c, .70 + .30 * (1.0 - exp(-(c - .70) / .30)), step(vec3(.70), c)); }
+${CEDE}
+vec3 tono(vec3 c) { c = cede(max(c, vec3(0.0))); return mix(c, .70 + .30 * (1.0 - exp(-(c - .70) / .30)), step(vec3(.70), c)); }
 vec3 aS(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - .055, step(vec3(.0031308), c)); }
 /* al acercarse a una mesa, lo de atrás pierde la mitad de su color; uClaro aclara todo al entrar a los ojos */
 void sale(vec3 c, vec3 w, float a) { float d = length(w - uFoco.xyz), k = uLejos * smoothstep(uFoco.w, uFoco.w * 3.2, d); c = mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))) * vec3(.96, 1.0, 1.05), .5 * k); c = mix(tono(c), vec3(.84, .90, .96), uClaro); o = vec4(aS(c), a); }`;
@@ -31,7 +33,7 @@ export async function abreCuarto(ab, deco) { await deco.ready; const l = new Dat
 /** datos: lo que da abreCuarto. luz, laminas y piso: ImageBitmap */
 export function crearMundo({ renderer, nivel, datos, luz, laminas, piso }) {
   const escena = new THREE.Scene(), GL3 = { glslVersion: THREE.GLSL3 }, chica = nivel === "ligera", tex = (im, o = {}) => { const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = o.luz ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.generateMipmaps = !o.luz; t.minFilter = o.luz ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.luz ? 1 : chica ? 2 : Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (o.repite) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; };
-  const T = { luz: tex(luz, { luz: 1 }), lam: tex(laminas), piso: tex(piso, { repite: 1 }) }, u = (value) => ({ value }), U = { uOjo: u(new THREE.Vector3()), uSol: u(new THREE.Vector3(...SOL).normalize()), uVelo: u(new THREE.Vector3(.72, .87, .80)), uT: u(0), uLejos: u(0), uTope: u(datos.tope), uClaro: u(0), uEx: u(1), uExJ: u(1), uFoco: u(new THREE.Vector4(8.8, .85, 6.1, 1.2)), tLuz: u(T.luz), tLam: u(T.lam), tPiso: u(T.piso), uLo: u(new THREE.Vector3(...datos.lo)), uTa: u(new THREE.Vector3(...datos.ta)) }, UNO = u(1), DEN = u(0);
+  const T = { luz: tex(luz, { luz: 1 }), lam: tex(laminas), piso: tex(piso, { repite: 1 }) }, u = (value) => ({ value }), U = { uCede, uOjo: u(new THREE.Vector3()), uSol: u(new THREE.Vector3(...SOL).normalize()), uVelo: u(new THREE.Vector3(.72, .87, .80)), uT: u(0), uLejos: u(0), uTope: u(datos.tope), uClaro: u(0), uEx: u(1), uExJ: u(1), uFoco: u(new THREE.Vector4(8.8, .85, 6.1, 1.2)), tLuz: u(T.luz), tLam: u(T.lam), tPiso: u(T.piso), uLo: u(new THREE.Vector3(...datos.lo)), uTa: u(new THREE.Vector3(...datos.ta)) }, UNO = u(1), DEN = u(0);
   const B = (a, C, n, norm) => new THREE.BufferAttribute(new C(a.buffer), n, norm), at = { aP: new THREE.BufferAttribute(new Uint16Array(datos.p.buffer), 4), aN: B(datos.n, Int8Array, 4, true), aC: B(datos.c, Uint8Array, 4, true), aZ: B(datos.z, Uint8Array, 4, true), aU: B(datos.uv, Uint16Array, 2, true) }, ind = new THREE.BufferAttribute(new Uint32Array(datos.i.buffer ?? datos.i), 1);
   const suelta = (o, orden = 0) => { o.frustumCulled = false; o.matrixAutoUpdate = false; o.renderOrder = orden; escena.add(o); return o; };
   const M = (g, fs, den, orden, x = {}) => { const q = new THREE.BufferGeometry(); for (const k in at) q.setAttribute(k, at[k]); q.setIndex(ind); q.setDrawRange(...datos.grupos[g]); return suelta(new THREE.Mesh(q, new THREE.ShaderMaterial({ ...GL3, vertexShader: VS, fragmentShader: fs, uniforms: { ...U, uDentro: den }, ...x })), orden); };

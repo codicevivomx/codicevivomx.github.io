@@ -25,14 +25,14 @@ vec3 foco(vec3 P, vec3 n, vec3 de, vec3 eje, vec3 c, float alcance, float d, flo
 vec3 luzPesar(vec3 w, vec3 n) { vec3 P = w + EN, L = parejoPesar(n); if (n.y > -.75) { L += foco(P, n, vec3(8.75, 3.1, 6.25), vec3(0.0, -.994145, -.108059), vec3(7.5, 7.04025, 6.291), 5.0, 1.2, .8678, .9986);
   L += foco(P, n, vec3(9.14, 2.29, 6.02), vec3(0.0, -.998561, .053614), vec3(4.42035, 3.7386, 2.7171), 4.2, 1.1, .8776, .9972); } return L; }`;
 /* lo común, con otros ajustes finales y sin sombra ni resplandor. Los nombres son los mismos: el vidrio se compila igual que siempre */
-const COMUN_S = COMUN.replace(/vec3 tono\(vec3 c\) \{[^\n]*\}/, () => `${FINAL}\nvec3 tono(vec3 c) { return final(c); }`).replace(/float sombra\(vec3 w, vec3 n\) \{[\s\S]*?\n\}\n/, "float sombra(vec3 w, vec3 n) { return 1.0; }\n").replace(/float ventana\(vec3 w\) \{[^\n]*\}/, "float ventana(vec3 w) { return 1.0; }")
+const COMUN_S = COMUN.replace(/vec3 tono\(vec3 c\) \{[^\n]*\}/, () => `${FINAL}\nvec3 tono(vec3 c) { return final(cede(max(c, vec3(0.0)))); }`).replace(/float sombra\(vec3 w, vec3 n\) \{[\s\S]*?\n\}\n/, "float sombra(vec3 w, vec3 n) { return 1.0; }\n").replace(/float ventana\(vec3 w\) \{[^\n]*\}/, "float ventana(vec3 w) { return 1.0; }")
   .replace(/float b = clamp\(max\(brilla[^;]*;/, "float b = 0.0;") + LUZ;
 export const FS_S = COMUN_S + /* glsl */ `
 in vec3 vN, vNl, vW, vP, vCol; in float vT; flat in vec4 vA, vB; flat in vec2 vC;
 void main() { vec3 n = normalize(vN), c = luzPesar(vW, n) * (vCol + .012 * (1.0 - vCol)); sale(c, 0.0, (viewMatrix * vec4(n, 0.0)).xyz, vC.x, vC.y); }`;
 export const FS_CASCO_S = FS_CASCO.replace(COMUN, COMUN_S);
 /* el vidrio no usa la fórmula: sigue como antes. Solo lee y escribe con los ajustes finales nuevos */
-export const FS_CLARO_S = FS_CLARO.replace(COMUN, COMUN_S).replace(/vec3 destono\(vec3 c\) \{[^\n]*\}/, "vec3 destono(vec3 c) { float g = dot(c, vec3(.25, .62, .13)); vec3 x = clamp(g + (c - g) / 1.12, 0.0, .985); return mix(x, .72 - .28 * log(max(1.0 - (x - .72) / .28, .02)), step(vec3(.72), x)); }").replace(/porEscalones\((cuarto\([^()]*\)|e|ex), [\d.]+\)/g, "$1");
+export const FS_CLARO_S = FS_CLARO.replace(COMUN, COMUN_S).replace(/vec3 destono\(vec3 c\) \{[^\n]*\}/, "vec3 destono(vec3 c) { float g = dot(c, vec3(.25, .62, .13)); vec3 x = clamp(g + (c - g) / 1.12, 0.0, .985); return descede(mix(x, .72 - .28 * log(max(1.0 - (x - .72) / .28, .02)), step(vec3(.72), x))); }").replace(/porEscalones\((cuarto\([^()]*\)|e|ex), [\d.]+\)/g, "$1");
 
 /* ---- el cuarto de atrás. Sus imágenes ya traen los colores finales: salen tal cual. Al trabajar, el montaje de «Ajusta el cero»: desenfocado, a 52 % de color y con un velo claro de 38 % */
 const LUGAR_S = /* glsl */ `
@@ -70,17 +70,17 @@ vec4 mueble(vec3 d) {      /* canto, cajoneras y zoclo. a = 0: por ahí no hay m
   float x0 = FIRME.x + .06, x1 = FIRME.y - .06, z0 = FIRME.z + .06, z1 = FIRME.w - .09; vec3 q;
   for (int i = 0; i < 2; i++) { float a = i == 0 ? x0 : x1 - .40, k = tocaCaja(uOjo, d, vec3(a, pi + .07, z0), vec3(a + .40, -GRUESO, z1), m); if (k < t) { t = k; n = m; q = uOjo + d * k; c = vec3(.74, .80, .86); if (n.z > .5) { float h = (-GRUESO - pi - .07) / 3.0, y = mod(q.y - pi - .07, h); c *= mix(.52, 1.0, smoothstep(.002, .006, min(min(y, h - y), min(q.x - a, a + .40 - q.x)))); vec2 g = abs(vec2(q.x - a - .20, y - h * .70)) - vec2(.060, .005); c = mix(c, vec3(.42, .50, .60), 1.0 - smoothstep(0.0, .003, max(g.x, g.y))); } }
     k = tocaCaja(uOjo, d, vec3(a + .02, pi, z0 + .02), vec3(a + .38, pi + .07, z1 - .04), m); if (k < t) { t = k; n = m; c = vec3(.10, .14, .20); } }
-  if (t > 1e5) return vec4(0.0); q = uOjo + d * t; c = final(c * luzPesar(q, n) * (q.y > -GRUESO - .0005 ? 1.0 : mix(.62, .80, smoothstep(0.0, .16, -GRUESO - q.y)))); return vec4(c, 1.0); }
+  if (t > 1e5) return vec4(0.0); q = uOjo + d * t; c = tono(c * luzPesar(q, n) * (q.y > -GRUESO - .0005 ? 1.0 : mix(.62, .80, smoothstep(0.0, .16, -GRUESO - q.y)))); return vec4(c, 1.0); }
 void main() {
   vec3 w = vW, v = normalize(uOjo - w); float o = orillaDe(w.xz, FIRME, .006), o1 = uCalma > 0.0 ? orillaDe(w.xz, FIRME + vec4(0.0, 0.0, 0.0, 2.0), .006) : o, di = length(uOjo - w), pu = max(length(vec2(dFdx(o), dFdy(o))), 1e-6), co = uLente * abs(1.0 - di / uFoco) / (di * uPunto), an = pu * max(.75, .5 * co), fuera = mix(smoothstep(-an, an, o), smoothstep(-an, an, o1), uCalma); vec3 c = vec3(0.0);
   if (fuera > 0.0) { vec3 at = lejos(-v); if (uCalma > .999) c = at; else {
     const int R = NIVEL == 0 ? 3 : 5; vec3 e1 = normalize(cross(v, vec3(0, 1, 0))), e2 = cross(e1, v), s = vec3(0.0); float p = 0.0, r = di * uPunto * max(.6, .5 * co);
-    for (int i = 0; i < R; i++) { float k = float(i) * 2.3999632, z = sqrt((float(i) + .5) / float(R)) * r; vec4 m = mueble(normalize(w + (e1 * cos(k) + e2 * sin(k)) * z - uOjo)); if (m.a < 0.0) continue; s += mix(at, m.rgb, m.a); p += 1.0; } c = p > 0.0 ? s / p : final(uCantoC * luzPesar(w, vec3(0.0, 0.0, 1.0))); } }
+    for (int i = 0; i < R; i++) { float k = float(i) * 2.3999632, z = sqrt((float(i) + .5) / float(R)) * r; vec4 m = mueble(normalize(w + (e1 * cos(k) + e2 * sin(k)) * z - uOjo)); if (m.a < 0.0) continue; s += mix(at, m.rgb, m.a); p += 1.0; } c = p > 0.0 ? s / p : tono(uCantoC * luzPesar(w, vec3(0.0, 0.0, 1.0))); } }
   if (fuera < 1.0) {
     vec3 col = texture(tPiedra, w.xz * PIEDRA).rgb * mix(vec3(1.07, 1.015, .97), vec3(1.06, 1.05, 1.07), uCalma); if (uCalma > 0.0) col = mix(col, aLineal(mix(aSRGB(col), vec3(.3765, .4392, .5216), .73 + .27 * smoothstep(.13, .26, w.z))), uCalma);      /* las pecas se pierden antes que el color */
     float labio = (1.0 - uCalma) * smoothstep(FIRME.w - .0165, FIRME.w - .0155, w.z), filo = (1.0 - uCalma) * smoothstep(.0045, .0035, abs(w.z - FIRME.w + .0195));      /* al llegar, el canto se dobla un poco hacia arriba: por eso brilla */
     vec2 to = vec2(0.0), q = w.xz / uLadoToca * .5 + .5; if (q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0) to = textureLod(tToca, q, 0.0).rg;
-    vec3 x = luzPesar(w, vec3(0.0, 1.0, 0.0)) * mix(col, uCantoC, labio) * (1.0 - .34 * to.r - .12 * to.g); float F = .04 + .60 * pow(1.0 - v.y, 5.0); x += vec3(.55, .62, .70) * (F * mix(1.0, .5, uCalma)) * (1.0 - .6 * to.r); x *= 1.0 - .55 * filo; c = mix(final(x), c, fuera); }
+    vec3 x = luzPesar(w, vec3(0.0, 1.0, 0.0)) * mix(col, uCantoC, labio) * (1.0 - .34 * to.r - .12 * to.g); float F = .04 + .60 * pow(1.0 - v.y, 5.0); x += vec3(.55, .62, .70) * (F * mix(1.0, .5, uCalma)) * (1.0 - .6 * to.r); x *= 1.0 - .55 * filo; c = mix(tono(x), c, fuera); }
   { float k = uCalma * max(PIERDE(w.z), smoothstep(.30, .165, uOjo.z - w.z) * smoothstep(.26, .13, uOjo.y)); vec3 r = mix(sqrt(c), vec3(.898, .933, .964), k); c = r * r; }      /* se mezcla como en su montaje: en la escala de la pantalla */
   saleYa(conArriba(c), (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xy, .004, 1.0);
 }`.replace("PIEDRA", "1.6129").replace("PIERDE(w.z)", "clamp((w.z - .150) / .245, 0.0, 1.0)");
