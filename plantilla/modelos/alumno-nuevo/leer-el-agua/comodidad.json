@@ -1,0 +1,102 @@
+{
+  "contrato": 1,
+  "controles": {
+    "ojos": {
+      "nombre": "Tus ojos",
+      "tipo": "desliza",
+      "nodo": "ojo",
+      "sale": [
+        0,
+        1,
+        0
+      ],
+      "punto": [
+        0,
+        0,
+        0
+      ],
+      "oficio": {
+        "hace": "Suben y bajan",
+        "mueve": "la altura desde donde miras",
+        "para": "leer el agua desde otro lugar",
+        "cuando": "en los dos pasos"
+      },
+      "tope": "Hasta aquí llegan. Prueba hacia el otro lado.",
+      "recorrido": {
+        "min": -12,
+        "max": 30,
+        "unidad": "cm",
+        "cada": 0.5,
+        "inicial": 8
+      }
+    }
+  },
+  "dedo": {
+    "vacio": {},
+    "imagen": {
+      "no_aplica": "La probeta completa cabe en la pantalla: no hay nada más grande que recorrer."
+    },
+    "todavia_no": [],
+    "en_la_mano": {},
+    "parece": [
+      {
+        "nodo": "probeta",
+        "control": "ojos",
+        "dice": "La probeta se queda quieta. Mueve el ojo, a la derecha."
+      }
+    ]
+  },
+  "pasos": [
+    {
+      "id": "arriba",
+      "tipo": "accion",
+      "accion": "Sube los ojos y lee",
+      "donde": "El ojo, a la {lado}.",
+      "para": "Así miras el agua desde arriba.",
+      "senala": "ojos",
+      "usa": [
+        "ojos"
+      ],
+      "mira": [
+        "probeta"
+      ],
+      "lado": {
+        "dice": "derecha",
+        "de": "probeta"
+      },
+      "boton": null,
+      "alternativo": "Subir los ojos",
+      "meta": {
+        "que": "tus ojos",
+        "hacia": "arriba del agua"
+      }
+    },
+    {
+      "id": "nivel",
+      "tipo": "accion",
+      "accion": "Baja los ojos hasta el agua",
+      "donde": "El ojo, a la {lado}.",
+      "para": "A esa altura, tu vista llega derecha a la raya.",
+      "senala": "ojos",
+      "usa": [
+        "ojos"
+      ],
+      "mira": [
+        "probeta"
+      ],
+      "lado": {
+        "dice": "derecha",
+        "de": "probeta"
+      },
+      "boton": null,
+      "alternativo": "Bajar los ojos",
+      "meta": {
+        "que": "tus ojos",
+        "hacia": "la altura del agua"
+      }
+    }
+  ],
+  "encontrar": {
+    "no_aplica": "Lo que se descubre es por qué cambia el número, no un lugar de la imagen."
+  }
+}

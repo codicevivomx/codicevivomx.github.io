@@ -11,7 +11,12 @@
         "mueve": "la sal, del frasco al vaso",
         "para": "echarla sin tirar nada",
         "cuando": "dos veces, al empezar"
-      }
+      },
+      "sale": [
+        0.31,
+        0.87,
+        0.39
+      ]
     },
     "agitador": {
       "nombre": "Agitador",
@@ -22,7 +27,12 @@
         "mueve": "el agua con la sal",
         "para": "que la sal se separe",
         "cuando": "después de equilibrar"
-      }
+      },
+      "sale": [
+        0,
+        1,
+        0
+      ]
     },
     "jinete_10": {
       "nombre": "Pesita fina",
@@ -166,7 +176,7 @@
       {
         "nodo": "vaso",
         "control": "cucharadita",
-        "dice": "La sal se toma del frasco, con la cucharadita."
+        "dice": "El vaso se queda quieto. Toma lo que está señalado."
       }
     ]
   },
@@ -174,7 +184,7 @@
     {
       "id": "pregunta",
       "tipo": "pregunta",
-      "accion": "Echas sal en agua, revuelves y ya no la ves",
+      "accion": "¿La balanza deja de notarla?",
       "boton": {
         "dice": "Averiguarlo",
         "hace": "empieza"
@@ -184,7 +194,7 @@
       "id": "echa",
       "tipo": "accion",
       "accion": "Echa una cucharadita de sal",
-      "donde": "Está en el frasco.",
+      "donde": "El frasco, abajo del vaso.",
       "para": "La balanza nota lo que entra al vaso.",
       "senala": "cucharadita",
       "usa": [
@@ -199,7 +209,7 @@
       "id": "otra",
       "tipo": "accion",
       "accion": "Regresa la cucharadita al frasco",
-      "donde": "Llénala otra vez.",
+      "donde": "Está abajo del vaso.",
       "para": "Con más sal, la aguja sube más.",
       "senala": "cucharadita",
       "usa": [
@@ -214,7 +224,7 @@
       "id": "echa_2",
       "tipo": "accion",
       "accion": "Échala también",
-      "donde": "Llévala sobre el vaso.",
+      "donde": "Arriba del vaso, ladéala.",
       "para": "Son dos cucharaditas en total.",
       "senala": "cucharadita",
       "usa": [
@@ -228,27 +238,27 @@
     {
       "id": "equilibra",
       "tipo": "accion",
-      "accion": "Pon la aguja en el centro",
-      "donde": "Desliza la pesita de enfrente.",
-      "para": "En el centro, la pesita marca los gramos de sal.",
+      "accion": "Pon la aguja en cero",
+      "donde": "Desliza la pesita de abajo.",
+      "para": "En cero, la pesita marca los gramos de sal.",
       "senala": "jinete_10",
       "usa": [
         "jinete_10"
       ],
       "mira": [
-        "aguja"
+        "balanza_fiel"
       ],
       "boton": null,
       "meta": {
         "que": "la aguja",
-        "hacia": "el centro"
+        "hacia": "el cero"
       }
     },
     {
       "id": "lee_sal",
       "tipo": "accion",
       "accion": "¿Cuántos gramos de sal echaste?",
-      "donde": "Los señala la flecha.",
+      "donde": "La flecha, abajo de la pesita.",
       "para": "Así sabrás si cambia al revolver.",
       "senala": "leo_g",
       "usa": [
@@ -266,7 +276,7 @@
       "id": "revuelve",
       "tipo": "accion",
       "accion": "Revuelve hasta que no la veas",
-      "donde": "Con el agitador, en círculos.",
+      "donde": "El agitador, arriba. En círculos.",
       "para": "El agua separa la sal en partes muy pequeñas.",
       "senala": "agitador",
       "usa": [
@@ -289,7 +299,7 @@
     {
       "id": "explica",
       "tipo": "pregunta",
-      "accion": "¿Por qué la aguja no se movió?",
+      "accion": "¿Por qué no se movió?",
       "boton": null
     },
     {

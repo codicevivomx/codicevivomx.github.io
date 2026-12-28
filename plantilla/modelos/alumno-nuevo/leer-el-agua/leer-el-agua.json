@@ -1,0 +1,182 @@
+{
+  "molde": 1,
+  "id": "leer-el-agua",
+  "nombre": "¿Cuánta agua hay?",
+  "tipo": "instrumento",
+  "impresion": "impecable",
+  "nota": "Datos preparados por G (28 dic 2026) para la tercera impresión, sin código. Los números y las fuentes son los de probeta-modelo.json, que Gato aprobó. Las condiciones se escriben contra el estado.",
+  "variables": [
+    {
+      "id": "ojos",
+      "nombre": "cuánto más arriba del agua están los ojos",
+      "unidad": "cm",
+      "inicial": 8,
+      "min": -12,
+      "max": 30
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "ve",
+      "formula": "nivel_mL + ojos * 0.10904",
+      "nota": "paralaje de probeta-modelo.json: la escala está 1.46 cm más cerca que el centro del agua y los ojos, a 70 cm; 1 mL son 0.1913 cm"
+    }
+  ],
+  "mesa": {
+    "cosas": [
+      {
+        "id": "probeta",
+        "tipo": "sumergible",
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 63,
+          "base_cm": 60,
+          "masa_g": 1,
+          "perfil": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0.1
+            ]
+          ]
+        }
+      }
+    ],
+    "mano": [],
+    "lee": {
+      "nivel_mL": "probeta.nivel_mL"
+    }
+  },
+  "lecturas": [
+    {
+      "id": "principal",
+      "texto": "Desde aquí se lee {ve:0} mL"
+    }
+  ],
+  "acciones": [
+    {
+      "id": "menos",
+      "cambia": "ojos",
+      "suma": -2
+    },
+    {
+      "id": "mas",
+      "cambia": "ojos",
+      "suma": 2
+    },
+    {
+      "id": "anotar",
+      "anota": {
+        "titulo": "Cuánta agua hay",
+        "datos": [
+          [
+            "Se lee",
+            "{ve:0} mL"
+          ],
+          [
+            "Los ojos",
+            "{ojos:0} cm arriba del agua"
+          ]
+        ]
+      }
+    }
+  ],
+  "guia": [
+    {
+      "id": "arriba",
+      "se_cumple": "ojos >= 22"
+    },
+    {
+      "id": "nivel",
+      "se_cumple": "abs(ojos) < 0.6"
+    }
+  ],
+  "guia_lista": "El agua no cambió. Cambió desde dónde la viste.",
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cambia el agua si tú te mueves?",
+      "texto": "Nadie toca la probeta. Solo suben y bajan tus ojos."
+    },
+    "predicciones": [
+      {
+        "id": "que_numero",
+        "antes_de": "nivel",
+        "pregunta": "Vas a bajar los ojos hasta la altura del agua. ¿Qué número leerás?",
+        "opciones": [
+          {
+            "texto": "Uno más grande",
+            "si": "ve >= 67"
+          },
+          {
+            "texto": "El mismo",
+            "si": "ve >= 64 y ve < 67"
+          },
+          {
+            "texto": "Uno más chico",
+            "si": "ve < 64"
+          }
+        ],
+        "porque": "La escala está en el vidrio, más cerca de ti que el agua. Desde arriba, tu vista cruza la escala más arriba y lees de más."
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "a_la_altura",
+      "nombre": "Se lee con los ojos a la altura del agua",
+      "pista": "Sube los ojos, lee, y luego bájalos hasta el agua",
+      "cuando": "abs(ojos) < 0.6",
+      "datos": [
+        [
+          "Se lee",
+          "{ve:0} mL"
+        ],
+        [
+          "Dónde se lee",
+          "En lo más bajo de la curva"
+        ]
+      ]
+    }
+  ],
+  "instrumentos": [
+    {
+      "id": "probeta",
+      "titulo": "Esta es una probeta",
+      "texto": "Mide cuánto líquido hay. Cada raya es 1 mililitro."
+    }
+  ],
+  "receta": {
+    "gancho": "Subes los ojos y el número cambia, aunque nadie toca el agua.",
+    "sorpresa": "El agua no se movió: te moviste tú.",
+    "vida_real": "Pasa igual con la aguja de un reloj o de una báscula vista de lado."
+  },
+  "recorrido": [
+    {
+      "lleva": {
+        "ojos": 26
+      }
+    },
+    {
+      "predice": "Uno más chico"
+    },
+    {
+      "lleva": {
+        "ojos": 0
+      }
+    }
+  ],
+  "fuentes": [
+    {
+      "dato": "El volumen se lee en lo más bajo de la curva y con los ojos a esa altura",
+      "fuente": "University of Wisconsin–Madison, Reading a Graduated Cylinder",
+      "url": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/gradcyl/gradread.htm"
+    },
+    {
+      "dato": "Una raya cada mililitro y 1.913 mm entre rayas: diámetro interior de 25.8 mm",
+      "fuente": "Ficha de la probeta PYREX 3022-100 (Corning), en plantilla/modelos/probeta/datos.json"
+    }
+  ]
+}
