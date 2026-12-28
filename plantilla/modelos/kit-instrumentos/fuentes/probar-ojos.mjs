@@ -29,7 +29,7 @@ const en = (/** @type {any} */ v, /** @type {number[]} */ p) => v.distanceTo(new
   S.dedo = false; corre(200); const medio = camara.position.clone(); S.dedo = true; corre(600); ok(medio.distanceTo(camara.position) < 1e-9 && !en(medio, cuadros.pie.p), "si el dedo baja a medio camino, se detiene ahí"); S.dedo = false; corre(560); ok(en(camara.position, cuadros.luz.p), "y al levantarlo termina de llegar");
 }
 { // 3. girar en vacío y «Ver todo»
-  const { O, camara, corre, oyentes } = mesa(); O.poner("luz"); ok(!O.girado, "«Ver todo» no sale si nadie giró"); oyentes.start(); camara.position.set(0.5, 0.3, 0.1); ok(O.girado, "al girar en vacío, sí"); O.verTodo(); corre(540); ok(!O.girado && en(camara.position, cuadros.pie.p), "«Ver todo» lo pone de pie");
+  const { O, camara, corre, oyentes } = mesa(); O.poner("luz"); ok(!O.girado, "«Ver todo» no sale si nadie giró"); oyentes.start(); ok(!O.girado, "un toque en vacío no cuenta como girar"); oyentes.change(); camara.position.set(0.5, 0.3, 0.1); ok(O.girado, "al girar en vacío, sí"); O.verTodo(); corre(540); ok(!O.girado && en(camara.position, cuadros.pie.p), "«Ver todo» lo pone de pie");
 }
 { // 4. menos movimiento
   const { O, camara, corre } = mesa({ reducido: () => true }); O.poner("pie"); const ani = /** @type {any[]} */ ([]);

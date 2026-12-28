@@ -68,6 +68,7 @@
 //   arrastrando el dedo sobre ella (a la izquierda, o como reloj si se ve desde arriba, aprieta); M.enroscar(id, grados); alRosca avisa.
 //   Agua y contacto (24 dic): `aguas: () => [{ id, x, z, radio, y, fondo?, de? }]` frena lo que entra; alContacto(c, obj) avisa qué tocó
 //   qué, dónde y con qué fuerza (kit/maitl-contacto.js). Algo colgado de un hilo: kit/maitl-hilo.js.
+//   `alza`: px que sube lo que se acaba de tomar con el dedo, para que el dedo quede debajo y no lo tape (sube con lo que avanza el dedo, sin brinco). Lo que se levantó de más abajo se junta con el dedo en el camino.
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
@@ -108,7 +109,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, aguas = () => [], ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
-  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
+  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
   alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -429,7 +430,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       return;
     }
     corta(ev); P.set(ev.pointerId, { x, y });
-    g = { tipo: "pend", pid: ev.pointerId, obj: id, en, x0: x, y0: y, t0: t, movio: false };
+    g = { tipo: "pend", pid: ev.pointerId, obj: id, en, x0: x, y0: y, t0: t, movio: false, alza: ev.pointerType === "mouse" ? 0 : alza, sube: 0 };
   }
   function mover(ev) {
     if (!g || !P.has(ev.pointerId)) return;
@@ -480,7 +481,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     // Un toque (para el doble toque) aguanta hasta `umbral` px de temblor.
     if (g.tipo === "lleva" && !g.anda && lejos >= fino) { g.anda = true; N.apuntar(rayo(x, y)); }
     if (g.tipo === "lleva" && lejos >= umbral) g.movio = true;
-    if (g.tipo === "lleva" && g.anda) { N.mover(rayo(x, y)); cambio(); }
+    if (g.tipo === "lleva" && g.anda) { if (g.alza) { g.sube = Math.max(g.sube, Math.min(g.alza, lejos)); const a = N.mano?.ancla, k = Math.exp(-Math.hypot(x - (g.xa ?? g.x0), y - (g.ya ?? g.y0)) / 50); if (a) { a.dx *= k; a.dz *= k; } g.xa = x; g.ya = y; } N.mover(rayo(x, y - (g.sube || 0))); cambio(); }
   }
   function arriba(ev) {
     if (!g || !P.has(ev.pointerId)) return;

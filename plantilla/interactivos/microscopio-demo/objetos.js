@@ -24,13 +24,13 @@ const FRASCO = { x: -0.13, y: 0.0405, z: 0.13 }, PUNTA = 0.05, TAPA = -0.0115;  
 const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
 const LENTE = { x: 0, y: 0.3258, z: 0.1022 };             // la lente del ocular, donde se apoya el papel
 const GOTA_Z = 0.008;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
-const GOTEA_S = 0.5, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar · camino o tiempo de frotar la lente
+const GOTEA_S = 0.5, GOTEA_OJOS_S = 0.8, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar (viéndola de cerca, con el dedo puesto: 0.8 s) · camino o tiempo de frotar la lente
 const VA_MS = 260;
 
 const NOMBRE = /** @type {Record<string, string>} */ ({ laminilla: "la laminilla", gotero: "el gotero", papel: "el papel para lentes" });
 
 /** @param {Record<string, any>} op */
-export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar }) {
+export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar, conOjos = false, alza = 0, listoGota = () => true }) {
   const lm = nodos.micro_laminilla, gotero = nodos.micro_aceite_gotero, tapa = nodos.micro_aceite_tapa;
   // la hoja suelta del librito, un poco levantada de una orilla
   const papel = new THREE.Group(); papel.name = "hoja_papel";
@@ -163,13 +163,15 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
       if (id === "laminilla") return CAJA; if (id === "gotero") return FRASCO; return { x: LIBRITO.x + 0.008, y: LIBRITO.y, z: LIBRITO.z + 0.002 };
     } })),
     mesa: { y: MESA, acepta: (/** @type {any} */ o) => o.id !== "gotero" }, limites: { x: [-0.2, 0.2], z: [-0.13, 0.27], yMax: 0.36 },
-    superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
+    alza, superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
     alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
     alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
     alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },
     alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
   });
   for (const id of Object.keys(O)) M.encajar(id);          // cada cosa empieza en su casa
+  // 27 dic, mirando desde los ojos: solo suelta el botón. Dos toques o apoyar la cosa en algo no la sueltan (como en el molde)
+  if (conOjos) { const N = M.nucleo, deja = N.soltar; let abierta = false; N.soltar = () => (abierta ? deja() : false); boton.addEventListener("click", () => { abierta = true; setTimeout(() => { abierta = false; }, 0); }, { capture: true }); }
 
   const antes = new THREE.Vector3();
   return {
@@ -178,16 +180,18 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     enOrden: () => O.laminilla.lugar === "platina" && O.papel.lugar === "librito" && !O.papel.va,
     mostrarPapel: (/** @type {boolean} */ si) => { papel.visible = si; }, tocables: () => papel.children.filter((n) => n.userData.cvObjeto),
     esGotero: (/** @type {any} */ n) => { for (; n; n = n.parent) if (n === gotero || n === tapa) return true; return false; },
+    /** dónde está lo que se lleva (la guía de Maitl), o null */
+    llevado() { const id = enMano(); if (!id) return null; const p = G[id].position; return { id, x: p.x, y: p.y, z: p.z }; },
     /** La página necesita la laminilla en la platina (cajón, reinicio, controles alternativos). */
     aLaPlatina() { if (O.laminilla.lugar === "platina") return; pasar("laminilla", "platina"); M.encajar("laminilla"); },
     /** Todo a su casa (reinicio, reto). */
-    reiniciar() { for (const [id, l] of [["laminilla", "platina"], ["gotero", "frasco"], ["papel", "librito"]]) { M.encajar(id); pasar(id, l); O[id].va = null; } },
+    reiniciar(laminilla = "platina") { for (const [id, l] of [["laminilla", laminilla], ["gotero", "frasco"], ["papel", "librito"]]) { M.encajar(id); pasar(id, l); O[id].va = null; } },
     /** Cada cuadro; dt en segundos. Regresa true si algo se movió. */
     cuadro(dt, t) {
-      const id = enMano(); if (id) antes.copy(G[id].position);
+      const id = enMano(); if (id) antes.copy(G[id].position); if (conOjos && M.nucleo.mano) M.nucleo.mano.pone = false;
       const vivo = M.cuadro(dt);
       const z = M.nucleo.mano?.zona ?? null;
-      if (id === "gotero" && z === "gota" && !goteo) { gota += dt; if (gota >= GOTEA_S) { goteo = true; gotear(); } }
+      if (id === "gotero" && z === "gota" && !goteo && listoGota()) { gota += dt; if (gota >= (conOjos ? GOTEA_OJOS_S : GOTEA_S)) { goteo = true; gotear(); } }
       if (id === "papel" && z === "ocular" && !limpio) { frota += antes.distanceTo(G.papel.position); tFrota += dt; if (frota > 0.002) S.mueve("papel.frota", antes.distanceTo(G.papel.position), 0.1); if (frota >= FROTA_M || tFrota >= FROTA_S) { limpio = true; limpiar(); } }
       let anima = false;
       for (const k of Object.keys(O)) { colocar(k, t); if (O[k].va) anima = true; }

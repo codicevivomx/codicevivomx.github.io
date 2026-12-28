@@ -82,7 +82,9 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
   const escala = LARGO_M / MIDE_M, v = new THREE.Vector3(), w = new THREE.Vector3(), eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = new THREE.Vector3(), m4 = new THREE.Matrix4();
   const una = (/** @type {string} */ lado) => {
     const P = crearManoPersonaje({ lienzo, camara, zonas, lado, escala });
-    const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); if (AZUL_DE[n]) mat.uniforms.uBase.value.set(AZUL_DE[n]); return mat; };
+    const pintadas = /** @type {[string, any][]} */ ([]);
+    // personaje.js vuelve a poner el color de piel en todas cada vez que viste una malla: el azul se pone otra vez en todas
+    const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); pintadas.push([n, mat]); for (const [k, x] of pintadas) if (AZUL_DE[k]) x.uniforms.uBase.value.set(AZUL_DE[k]); return mat; };
     const MANO = crearManos({ escena, renderer: { domElement: lienzo }, cargador, calidad, modelo: "personaje", lado, escala, particulas: 1, vestir }), U = P.YO.uniformes;
     for (const [k, x] of Object.entries(PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
     return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };

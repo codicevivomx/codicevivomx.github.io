@@ -1,0 +1,87 @@
+// Los ocho cuadros del microscopio, jugados con el dedo de principio a fin (27 dic). Con turno:
+//   CARRIL=A node turno.mjs "<regex>" "ANCHO=433 node plantilla/modelos/kit-instrumentos/fuentes/probar-ocho-cuadros.mjs"
+//   ANCHO=360|433|1920 · MODO=mano|sin|botones|zurdo|quieto · PARTE=1 (hasta la laminilla) o 2 (del objetivo al cuaderno) · FUENTE=1 (sin armar) · FOTOS=carpeta
+import { mkdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { arrancar } from "./probador.mjs";
+const AQUI = dirname(fileURLToPath(import.meta.url)), ANCHO = +(process.env.ANCHO || 433), MODO = process.env.MODO || "mano", PARTE = +(process.env.PARTE || 0);
+const ALTO = { 360: 740, 433: 872, 1920: 1080 }[ANCHO] || 872, PC = ANCHO >= 900, FOTOS = resolve(process.env.FOTOS || join(AQUI, "capturas-ojos")); mkdirSync(FOTOS, { recursive: true });
+const A = await arrancar({ raiz: resolve(AQUI, "../../../interactivos"), salida: FOTOS, puerto: 8460, gpu: !process.env.SIN_GPU });
+let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${typeof d === "string" ? d : JSON.stringify(d)}` : ""}`); return b; };
+const avanza = (b, t, d) => { if (!ok(b, t, d)) throw new Error("de aquí no pasa"); };      // lo que sigue depende de esto: no se espera en vano
+const foto = (n) => A.foto(`${MODO}-${ANCHO}-${n}.png`), J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null"));
+const hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(80); } return false; };
+const llega = () => hasta("!__demo.viajando() && __demo.modo() !== 'viaje'"), boton = () => A.evalua("[...document.querySelectorAll('#ojos-decide button')].map((b) => b.textContent).join('|')");
+const pulsa = async (t) => { const r = await J(`(() => { const b = [...document.querySelectorAll('#ojos-decide button')].find((x) => x.textContent === ${JSON.stringify(t)}); if (!b) return null; const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`); if (!r) { ok(false, `está el botón «${t}»`, await boton()); return; } await A.toque(...r, 150); };
+const frase = () => A.evalua("document.getElementById('ojos-paso').textContent"), manos = () => J("__demo.ojos().D.visibles()"), paso = () => A.evalua("__demo.ojos().paso()");
+const pagina = `microscopio-demo/index.html?captura=1&ojos=1&calidad=${process.env.CALIDAD || "alta"}${process.env.FUENTE ? "&fuente" : ""}${MODO === "sin" ? "&manos=0" : MODO === "botones" ? "&botones=1" : MODO === "zurdo" ? "&zurdo=1" : ""}`;
+try {
+  if (MODO === "quieto") await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await A.abrir(pagina, { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ojos?.()?.P.activa" });
+  await hasta("__demo.ojos().D.lista", 15000); await A.w(700);
+  console.log(`— ${MODO} · ${ANCHO}×${ALTO}`);
+  const E0 = await J("({ rev: __demo.E.rev, luz: __demo.E.luz, lam: __demo.E.lamEn, puesta: __demo.E.laminilla, fov: __demo.tres().camara.fov })");
+  ok(E0.rev === 1 && !E0.luz && E0.lam === "caja" && !E0.puesta && E0.fov === 46, "llega con 10×, la luz apagada y la laminilla en su caja, a 46°", E0);
+  ok(await frase() === "Vamos a ver una cebolla" && await boton() === "Empezar", "cuadro 1: su frase y «Empezar»"); await foto("1-llegas");
+  if (PARTE === 2) await A.evalua("(() => { const D = __demo, O = D.objetos(); D.E.luz = true; O.aLaPlatina(); D.E.laminilla = true; D.E.lam = 0; D.cambio(); D.ojos().irAPaso(3); return 1; })()");
+  if (PARTE !== 2) {
+  await pulsa("Empezar"); await llega(); await A.w(500);
+
+  // 2 · la luz
+  ok(await paso() === "luz", "cuadro 2: prende la luz", await frase());
+  if (MODO === "botones") await pulsa("Prender la luz"); else { const p = await J("__demo.pantallaControl('interruptor')"); await A.puntero("abajo", p.x, p.y); await A.w(420); await foto("2-luz"); ok((await manos()).length === (MODO === "sin" ? 0 : 1), "una mano en el interruptor", await manos()); await A.puntero("arriba", p.x, p.y); }
+  avanza(await hasta("__demo.E.luz", 1500), "la luz prende"); await A.w(300); await foto("2-prendida");
+  avanza(await hasta("__demo.ojos().paso() === 'laminilla'"), "sigue la laminilla"); await llega(); await A.w(300);
+
+  // 3 y 4 · la laminilla, de la caja a la platina
+  const lam = () => J("(() => { const o = __demo.objetos().llevado(); return o && __demo.pantallaDe([o.x, o.y, o.z]); })()"), meta = () => J("(() => { const D = __demo, p = D.tres().partes, w = p.micro_platina.position.y; return D.pantallaDe([D.E.carroX, w, 0.062]); })()");
+  if (MODO === "botones") { await foto("3-laminilla"); await pulsa("Tomar la laminilla"); }
+  else {
+    const p = await J("__demo.pantallaDe([0.12, 0.022, 0.1692])"), c = [p.x, p.y]; ok(await A.evalua(`__demo.objetoEn(${c})`) === "laminilla", "la laminilla se toma donde se ve"); const cam0 = await A.evalua("__demo.cam().join()");
+    await A.puntero("abajo", ...c); await A.w(60); let fotoYa = false;
+    for (let k = 0; k < 60; k++) { const a = await lam(), b = await meta(); if (a) { const dx = b.x - a.x, dy = b.y - a.y; if (k > 20 && Math.hypot(dx, dy) < 4) break; c[0] += Math.max(-9, Math.min(9, dx * 0.4)); c[1] += Math.max(-9, Math.min(9, dy * 0.4)); } else { c[0] -= 5; c[1] -= 5; } await A.puntero("mover", ...c); await A.w(45); if (k === 14 && !fotoYa) { fotoYa = true; await foto("3-laminilla"); ok(await boton() === "Soltar", "con ella en la mano sale «Soltar»", await boton()); const q = await lam(); ok(!q || PC || Math.hypot(q.x - c[0], q.y - c[1]) > 40, "no queda debajo del dedo", q && Math.round(c[1] - q.y)); } }
+    ok(await A.evalua("__demo.cam().join()") === cam0, "la cámara no se movió con el dedo abajo"); await A.w(250); ok(await A.evalua("__demo.cam().join()") === cam0 && await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "ni al quedarse quieto"); await A.puntero("arriba", ...c);
+  }
+  avanza(await hasta("__demo.ojos().O.enCerca() === 'platina'", 4000), "al levantar el dedo los ojos se acercan"); await A.w(350);
+  ok(await A.evalua("__demo.objetos().M.sostiene()") === "laminilla", "y no se soltó"); ok(await frase() === "Justo en la luz", "cuadro 4: «Justo en la luz»", await frase());
+  ok(await A.evalua("!document.querySelector('#ojos-decide button').classList.contains('vidrio')"), "«Soltar» se pone azul"); await foto("4-pones");
+  await pulsa("Soltar"); await A.w(520); await foto("4-entra"); ok(await hasta("__demo.E.laminilla && !__demo.cambiando()", 3000), "la pinza se abre, entra al centro y cierra"); await A.w(300); await foto("4-puesta");
+  avanza(await hasta("__demo.ojos().paso() === 'objetivo'"), "sigue el objetivo"); await llega(); await A.w(300);
+
+  }
+  if (PARTE !== 1) {
+  // 5 · el objetivo
+  await llega(); await A.w(400);
+  ok(await frase() === "Gira hasta el objetivo de 4×", "cuadro 5", await frase());
+  if (MODO === "botones") { await foto("5-objetivo"); for (let k = 0; k < 4 && await paso() === "objetivo"; k++) { await pulsa("Girar"); await A.w(1500); } }
+  else { const p = await J("__demo.pantallaControl('revolver')"), c = [p.x, p.y]; await A.puntero("abajo", ...c); for (let k = 0; k < 11; k++) { c[0] -= 10; await A.puntero("mover", ...c); await A.w(40); if (k === 5) await foto("5-objetivo"); } ok(await A.evalua("__demo.ojos().paso()") === "objetivo", "no avanza con el dedo abajo"); await A.puntero("arriba", ...c); }
+  avanza(await hasta("__demo.ojos().paso() === 'platina'", 6000), "queda en 4×", await A.evalua("__demo.E.rev")); await llega(); await A.w(300);
+
+  // 6 · la platina, con la mitad del tornillo grande
+  const x6 = PC ? (MODO === "zurdo" ? 1500 : 750) : ANCHO * (MODO === "zurdo" ? 0.75 : 0.25), xC = PC ? 1500 : ANCHO * (MODO === "zurdo" ? 0.25 : 0.75);
+  ok(await frase() === "Sube la platina sin tocar el vidrio", "cuadro 6", await frase()); const y6 = ALTO * 0.8;
+  if (MODO === "botones") { await foto("6-platina"); for (let k = 0; k < 30 && !(await boton()).includes("Mirar"); k++) await pulsa("Subir"); }
+  else {
+    await A.puntero("abajo", x6, y6); let y = y6; for (let k = 0; k < 14; k++) { y -= 8; await A.puntero("mover", x6, y); await A.w(40); } await foto("6-platina"); ok((await manos()).join() === (MODO === "sin" ? "" : MODO === "zurdo" ? "der" : "izq"), "la mano del tornillo grande", await manos());
+    await A.puntero("arriba", x6, y); const v1 = await A.evalua("__demo.E.platina"); await A.w(300); ok(await A.evalua("__demo.E.platina") === v1, "al levantar no regresa", +(v1 * 1000).toFixed(2));
+    for (let n = 0; n < 9 && !(await boton()).includes("Mirar"); n++) { await A.arrastrar(x6, y6, 0, -40, 6, 30); await A.w(150); }
+  }
+  avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); await A.w(500); await foto("6-lista");
+
+  // 7 · asomarse
+  await pulsa("Mirar por el ocular"); await A.w(260); await foto("7-asomas"); await A.w(330); await foto("7-crece"); avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);
+  // 8 · enfocar
+  ok(await frase() === "Gira el tornillo chico", "cuadro 8", await frase()); ok((await manos()).length === (MODO === "sin" ? 0 : 2), "las dos manos en los tornillos", await manos()); await foto("8-borroso");
+  ok(await boton() === (MODO === "botones" ? "Bajar|Subir" : ""), "todavía no se puede guardar", await boton());
+  if (MODO === "botones") { for (let k = 0; k < 24 && !(await boton()).includes("Guardar"); k++) await pulsa("Subir"); }
+  else { for (let n = 0; n < 5 && !(await boton()).includes("Guardar"); n++) await A.arrastrar(xC, y6, 0, -90, 10, 35); }
+  avanza(await boton() === "Guardar lo que veo", "al verse nítido sale «Guardar lo que veo»", await boton()); await A.w(500); await foto("8-enfocas");
+  const t = await J("[...document.querySelectorAll('#ojos button, #ojos .ojos-rotulo')].filter((e) => e.offsetParent && !e.hidden).map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 20), Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; })"); ok(t.every((q) => q[1] >= 0 && q[2] >= 0 && q[3] <= ANCHO && q[4] <= ALTO), "nada se sale de la pantalla", t);
+  await pulsa("Guardar lo que veo"); ok(await hasta("document.getElementById('ojos-paso').textContent.startsWith('Guardado')", 5000), "se guarda en el cuaderno", await frase()); await foto("8-guardado");
+  await pulsa("Dejar de mirar"); ok(await hasta("!__demo.ojos().P.activa", 5000), "sale de la práctica"); await A.w(1500); await foto("9-sale");
+  }
+  ok((await J("window.__errores || []")).length === 0, "sin errores en la página", await J("window.__errores || []"));
+} catch (err) { mal++; console.log("  MAL se cortó:", err.message); await foto("corte").catch(() => {}); }
+const feo = A.consola.filter((x) => /error|exception/i.test(String(x))).slice(0, 5); if (feo.length) console.log("consola:", feo.join("\n").slice(0, 1200));
+console.log(mal ? `${mal} MAL` : "TODO BIEN"); A.cerrar(); process.exit(mal ? 1 : 0);
