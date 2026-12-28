@@ -6,12 +6,15 @@
 
 **La fábrica abre el 31 de diciembre (margen, 3 de enero).** Desde el 4 de enero la probeta la trabaja A. El cuaderno, todavía no.
 
-**Turno de noche del 27 dic, terminado.** Sus dos ramas están subidas y sin unir. Lo anterior (lectura, atajo, hoja, letra, pruebas, «Guardando…») ya está en ronda-4 (`0bfa04f5`).
+**Turno de noche del 27 dic, terminado.** Sus dos ramas ya están en ronda-4 (`2f6bda97`). Lo anterior (lectura, atajo, hoja, letra, pruebas, «Guardando…») ya está en ronda-4 (`0bfa04f5`).
 
 | Rama | Commit | Carpeta | Estado |
 |---|---|---|---|
-| `interfaz/caja-comun` | `3a44b22b` | `.wt-caja` | Interfaz 1.3.1 en las ocho piezas del kit. Vista en Chrome a 360, 1366 y 1920. Gato no la ha visto |
+| `interfaz/caja-comun` | `3a44b22b` | `.wt-caja` | Interfaz 1.3.1 en las ocho piezas del kit. Ya en ronda-4. No la probé a 433: D encontró y corrigió ahí «Controles alternativos» partido |
 | `arreglo/medir-noche` | `15365000` | `.wt-guardando` | Probeta: al guardar, los textos y tiempos del molde. Jugada completa a 360 y 1920 |
+| `arreglo/reunion-e` | `aed0e947` | `.wt-guardando` | Probeta: la portada y la pestaña dicen «Amoxtli». Desde ronda-4, sin unir y SIN VER EN CHROME |
+
+**Reunión del 28 dic:** mi archivo es `amoxtli-reunion/reunion-28dic/E.md`. Desde ahora, 433 px va en todas mis pruebas.
 
 ### La caja común
 
