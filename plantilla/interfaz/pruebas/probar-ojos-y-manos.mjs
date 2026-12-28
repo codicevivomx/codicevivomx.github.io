@@ -81,7 +81,7 @@ for (c of cuales) {
   }, tocaNumero = async (/** @type {string} */ es) => { const n = (await numeros()).puestos.find((/** @type {any} */ x) => x.es === es); await A.toque(n.x + n.w / 2, n.y + n.h / 2, 300); };
 
   // ---- en la mesa
-  await abre("mesa"); await pasa("en la mesa"); await seLee("en la mesa"); await foto("1-mesa");
+  await abre("mesa"); pide("la letra es Inter, no la del aparato", await dice("document.fonts.ready.then(()=>[...document.fonts].some((f)=>f.family.includes('Inter')&&f.status==='loaded'))")); await pasa("en la mesa"); await seLee("en la mesa"); await foto("1-mesa");
   const B = { menu: await caja(".om-esquina"), cuaderno: await caja(".om-cuaderno"), ajustes: await caja(".om-ajustes") }, l = movil ? 12 : 24 * e, a = movil ? 12 : 22 * e;
   pide("arriba: Menú a la izquierda; Mi cuaderno a la derecha y Ajustes debajo, redondos y de 48", [B.menu, B.cuaderno, B.ajustes].every((r) => casi(r.w, 48 * e) && casi(r.h, 48 * e)) && casi(B.menu.x, l) && casi(B.menu.y, a) && casi(ancho - B.cuaderno.d, l) && casi(B.cuaderno.y, a) && casi(B.ajustes.y - B.cuaderno.b, 8 * e) && B.ajustes.x === B.cuaderno.x, B);
   pide("los de arriba: solo ícono, y con nombre para el lector de pantalla", await dice(`[...document.querySelectorAll('.om-redondo:not([aria-hidden])')].every((b)=>getComputedStyle(b).borderRadius==='50%'&&!b.textContent.trim()&&b.getAttribute('aria-label'))`) && await esquina() === "Menú" && !(await caja(".om-reloj")));
