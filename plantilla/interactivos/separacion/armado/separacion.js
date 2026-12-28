@@ -144,7 +144,7 @@ void main() {
       for (int i = 1; i < 8; i++) if (float(i) < uBN[juego]) g = mix(g, uBGris[juego * 8 + i], smoothstep(-ancho, ancho, tb - uBPos[juego * 8 + i]));
     }
     #endif
-    if (juego < 0) g = mix(mix(mix(0.52, 0.36, smoothstep(0.2, 0.42, tb)), 0.95, smoothstep(0.46, 0.55, tb)), 0.6, smoothstep(0.58, 0.8, tb)) * (uGris > 0.0 ? clamp(uGris * 1.8, 0.6, 1.0) : 1.0);
+    if (juego < 0) g = mix(mix(mix(0.66, 0.54, smoothstep(0.2, 0.42, tb)), 1.0, smoothstep(0.46, 0.55, tb)), 0.7, smoothstep(0.58, 0.8, tb)) * (uGris > 0.0 ? clamp(uGris * 1.8, 0.6, 1.0) : 1.0);
     // un tubo parado refleja siempre la misma altura: a lo ancho lleva una franja clara y las orillas oscuras
     float lado = rf.x + 0.3; g *= 1.0 - 0.4 * smoothstep(0.45, 1.0, abs(rf.x)) + 0.45 / (1.0 + 40.0 * lado * lado);
     c = finalSuave(uColor / max(uColor.r, max(uColor.g, uColor.b)) * g * mix(vec3(1.0), min(luzS * EXPOSICION, 1.15), 0.45), 1.0);      // la luz le da volumen, pero no lo blanquea
