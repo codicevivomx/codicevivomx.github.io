@@ -116,11 +116,12 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | S9 | La predicción se cierra al levantar el dedo: no deja corregirla | 2 | **D** (`marca.js`) | — |
 | S10 | Al corregir la lectura, la marca naranja se queda en el número equivocado hasta confirmar | 4 | **D** (`lectura.js`) | — |
 | S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — |
-| S12 | **Tomar el agitador en el aro y bajar a girar sin levantar el dedo casi no revuelve.** 25 vueltas dejaron media sal; levantando el dedo, 5 dejaron muy poca. Causa leída en el código, falta comprobarla en pantalla: el giro se sigue midiendo alrededor de la mano y no del vaso | 4 | **G** | — |
+| S12 | **Tomar el agitador en el aro y bajar a girar sin levantar el dedo casi no revuelve.** Comprobado con las mismas 5 vueltas: sin levantarlo queda casi toda la sal; levantándolo, casi nada. Causa: el giro se sigue midiendo alrededor de la mano y no del vaso | 4 | **G** | `s7` |
+| S13 | En el porqué, el botón para seguir está arriba; en todo lo demás, abajo | 1 | **D** y **F** | — |
 
 **Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas. También se entendió la sorpresa: la aguja sigue en cero, y luego «Creíste 4.9 g de menos» (`s6`).
 Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
-<!--resto-->Llegué hasta «¿Por qué la aguja no se movió?». Faltan las dos últimas pantallas: al repetir me detuvo el S12. Está en la fila de Chrome.
+<!--resto-->Llegué hasta la explicación. La última pantalla, la de guardar, no la jugué con esta prueba.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 
