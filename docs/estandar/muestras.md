@@ -81,20 +81,22 @@ Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **
 ## Qué hay que encontrar (comodidad, regla 9)
 
 Moverse por la muestra tiene que servir para algo. Cada muestra nueva trae su mapa en `comodidad.json` de la pieza, en
-`encontrar.<muestra>`; sin él, `npm run revisar:encontrar` falla. Ejemplo completo: la cebolla de `microscopio-demo`.
+`encontrar.<muestra>`; sin él, `npm run revisar:encontrar` falla. Ejemplos: cebolla,
+mejilla y hoja, en `microscopio-demo`.
 
 - `puntos`: tres o más, y **solo lo que se ve de verdad** en esa imagen. Cada uno lleva:
   - `id`, `nombre` y `pregunta` (60 letras o menos, con «?»);
   - `vista`: `dibujo` (vale también en Realista) o `foto`. Son imágenes distintas: un punto no se pasa de una a otra;
   - `aumento`: 4, 10, 40 o 100. Si algo se ve con dos aumentos, son dos puntos;
-  - `es`: `nucleo`, `pared`, `burbuja` u `orilla`. Para algo nuevo se agrega en la prueba cómo se comprueba;
+  - `es`: `nucleo`, `pared`, `burbuja`, `celula` (suelta), `estoma`, `poro` u `orilla`. Para algo nuevo se agrega en la prueba cómo se comprueba;
   - `en`: `[x, y]` en µm de la imagen desde su centro, con el carro centrado (x a la derecha, y hacia abajo). Es también
     lo que se mueve el carro para dejarlo al centro;
-  - `mide_um`: su lado corto (el grueso, si es una raya). La `orilla` no lo lleva.
+  - `mide_um`: su tamaño medio (raíz de largo × ancho; en una raya, el grueso). La `orilla` no lo lleva.
 - `no_esta`: lo que alguien esperaría ver y no está, con `que`, `vista` y `porque`.
 - Si no hay nada que explorar: `"encontrar": { "no_aplica": "la razón" }`.
 
 **Qué comprueba** (`fuentes/comodidad/encontrar.mjs`, sin Chrome): que el carro deje llegar al punto; que en un celular de
-360 (campo de 295 px) una mancha mida 8 px o más y una raya 0.6; en la foto, que su color se separe de lo que la rodea; en
+360 (campo de 295 px) una mancha mida 8 px o más y una raya 0.6; en la foto, que su color se separe de lo que la rodea
+y que en una orilla un lado tenga células y el otro no; en
 el dibujo, que la estructura esté ahí. **No comprueba** el contraste del dibujo: ese se mira en una captura. Los límites
 son nuestros, no de una norma. El color de las fotos necesita ffmpeg; sin él dice «sin medir», que no es aprobado.

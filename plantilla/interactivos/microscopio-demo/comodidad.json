@@ -20,6 +20,34 @@
         { "que": "orilla de la piel", "vista": "foto", "porque": "Ninguna foto llega a la orilla. El borde que se ve en «Foto» lo recorta el simulador con la forma del dibujo; no es de la foto." },
         { "que": "núcleo a 4× y a 10×", "vista": "foto y dibujo", "porque": "Sale de 1 a 3 px en un celular de 360: se nota un punto, no se distingue un núcleo." }
       ]
+    },
+    "mejilla": {
+      "puntos": [
+        { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [164, -1718], "mide_um": 254, "pregunta": "¿Esto también es una célula?" },
+        { "id": "celula-dibujo-10", "es": "celula", "nombre": "Una célula suelta", "vista": "dibujo", "aumento": 10, "en": [-221, -13.7], "mide_um": 68, "pregunta": "¿Por qué no está en hilera, como en la cebolla?" },
+        { "id": "celula-dibujo-40", "es": "celula", "nombre": "Una célula suelta", "vista": "dibujo", "aumento": 40, "en": [-221, -13.7], "mide_um": 68, "pregunta": "¿Tiene la forma de la célula de cebolla?" },
+        { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "El núcleo", "vista": "dibujo", "aumento": 40, "en": [-212.8, -17.4], "mide_um": 12.8, "pregunta": "¿La célula de cebolla también tiene uno?" }
+      ],
+      "no_esta": [
+        { "que": "pared celular", "vista": "dibujo", "porque": "Es una célula animal: solo tiene membrana (ya lo dice la guía de esta laminilla). Buscarla aquí es el error común." },
+        { "que": "membrana", "vista": "dibujo", "porque": "Se pinta de 0.6 px en un celular de 360, justo en el límite: se nota la orilla de la célula, no una raya que se pueda señalar." },
+        { "que": "foto en el campo", "vista": "foto", "porque": "Esta laminilla no tiene foto dentro del ocular; su foto real se abre aparte y no se sabe su escala." }
+      ]
+    },
+    "hoja": {
+      "puntos": [
+        { "id": "orilla-dibujo-4", "es": "orilla", "nombre": "La orilla de la piel", "vista": "dibujo", "aumento": 4, "en": [2013,1742], "pregunta": "¿Qué hay después de la orilla?" },
+        { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja grande", "vista": "dibujo", "aumento": 4, "en": [-821, 1795], "mide_um": 668, "pregunta": "¿Cómo llegó aire hasta aquí?" },
+        { "id": "estoma-dibujo-40", "es": "estoma", "nombre": "Un estoma", "vista": "dibujo", "aumento": 40, "en": [-34.5, -24.2], "mide_um": 28, "pregunta": "¿Cuántas células lo forman?" },
+        { "id": "burbuja-foto-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 10, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?" },
+        { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Dónde se acaba la hoja?" },
+        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [45.3, 10.8], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?" },
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-70, -70], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?" }
+      ],
+      "no_esta": [
+        { "que": "núcleo", "vista": "foto y dibujo", "porque": "En la foto de 40× no hay uno que se reconozca sin duda, y el dibujo no los trae." },
+        { "que": "partes del estoma a 10×", "vista": "foto y dibujo", "porque": "Sale de 5 a 7 px en un celular de 360: se nota un aro, no se distinguen sus dos células." }
+      ]
     }
   }
 }
