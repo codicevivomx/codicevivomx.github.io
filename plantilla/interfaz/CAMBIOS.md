@@ -30,6 +30,17 @@ Con la hoja de Diseño que aprobó Gato (28 dic):
 - «Mover con botones» ya no se prende con Tab, y − y + van dentro del letrero.
 - **Corregido:** un botón que sale debajo del dedo ya no se oprime al levantarlo. Al tocar la laminilla se tomaba y se soltaba en el mismo toque.
 
+Con las secciones 15 a 18, que aprobó Gato (28 dic):
+
+- `U.posiciones({ control, posiciones, puesta })`: el número junto a cada lente. `enPantalla("4×", "revolver")` dice dónde está cada una.
+- `U.rotulo(…)` regresa también `cambia(letrero)`. Su función recibe ahora `(hacia, control)`; las que solo leen `hacia` siguen sirviendo.
+- Un letrero con `tambien` lleva cuatro flechas de 44 con «Mover con botones».
+- `U.pregunta({ pregunta, respuesta }, boton)`: la respuesta sale solo al tocar «Ver la respuesta».
+- `U.aviso` pone en negrita la primera oración. La mano ayudante sale también junto a un letrero si el paso trae `ayuda.hacia`.
+- `U.decide(…, { otro: { dice, hace } })`: un segundo botón, de vidrio. Todavía no tiene dibujo de Diseño.
+- El «dónde» y los avisos bajan de 17 a 15 px en celular y de 19 a 18 por escala en PC, como en las imágenes. «Letra grande» los agranda.
+- `revisar-tapado.js` mide cada posición y falla si una se ve sin su número.
+
 Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
 
 - «Modo clase» en Ajustes: letra de proyector desde 900 px, 1.25 a 1024, 1280 y 1366, y 1.65 desde 1600. En esta interfaz no quita la mano (Gato).
@@ -37,8 +48,7 @@ Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio 
 - La línea del círculo «de cerca» es fina, sin punto, y no llega a tapar lo que señala. El círculo se corrió hacia la orilla.
 - En celular, la explicación del ocular sale debajo del campo.
 - El ancho de la frase cambia cuando ya está apagada, y el logro cabe en un renglón a 1280 y 1366. A 1920 sigue en dos: en uno entraría a la zona de las manos.
-- Con teclado, «Mover con botones» se prende solo.
-- A 1920, Ajustes vuelve a caber completo con la fila de «Modo clase», y el logro del ocular ya no entra a la zona de las manos.
+- A 1920, el logro del ocular ya no entra a la zona de las manos.
 - A 1920, el letrero del círculo «de cerca» ya no tapa la punta de la platina.
 - `U.paso({ …, bien: true })`: un logro que se queda, con palomita y explicación. Antes la pieza tenía que decir la misma frase dos veces: como logro y luego como paso (lo encontró A).
 - Con «menos movimiento» prendido en el aparato, Menú, Ajustes y el cuaderno entraban y salían de golpe en las piezas: `kit/demo.css` les cortaba el difuminado. Ya no; las demás piezas quedan igual.
