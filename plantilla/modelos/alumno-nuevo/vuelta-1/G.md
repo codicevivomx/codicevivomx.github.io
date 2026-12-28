@@ -74,8 +74,8 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | Impresión | Vueltas | Líneas propias | Errores que regresaron | Errores nuevos | Cómo va |
 |---|---|---|---|---|---|
 | **¿Quién jala más?** | 7; la última, con `10c4cbeb` | 0 | F5, el dedo adelanta al gancho | F1 a F15, F17 y F20 | **Jugada completa a 433** (`f4`). Queda F5 |
-| **La sal** | 5 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14 y F19 (resueltos), F18 y F21 | Nace de su contrato. Me detuve: lo demás pide código |
 | **La mejilla en el microscopio** | 1, solo datos | 0 | Ninguno: no agrega faltas al contrato | La segunda parte (10× y 40×) no está conectada | Escrita con seis pasos. Falta jugarla |
+| **La sal** | 5 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14 y F19 (resueltos), F18 y F21 | Nace de su contrato. Me detuve: lo demás pide código |
 | **Leer el agua** | 3 intentos | 0 | — | F16 | Solo datos. El contrato los acepta y la fábrica no la puede imprimir |
 
 - **F16 · D, y decide Gato:** ya explica que esa probeta no se puede prestar (`e5925acc`). Falta poner un recipiente con agua a partir de datos; hoy son 172 líneas de esa probeta.
@@ -87,7 +87,8 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 - **F20 · mío, y D ya lo toma:** no pasé el nombre y nació como «Quien jala mas», sin acentos. Así salía en el cuaderno. Ya lo reimprimí; la fábrica va a avisar.
 - **F21 · D, detiene La sal:** leer la pesita, dejar la marca, presentar la balanza y señalar a dónde se lleva algo solo funcionan con la interfaz de antes. La nueva no los conoce. Visto en código, no en pantalla. D contestó que no entra en su commit definitivo y que se lo pasa a Gato como decisión, junto con F16. Mientras, La sal impresa se queda sin eso; la práctica La sal, en su rama, sí lo hace con la interfaz de antes.
 - **Segunda parte del microscopio · A:** ocho pasos del contrato todavía no están en la práctica. Por eso la mejilla solo se puede jugar en 4×. A dice que ya los tiene hechos en su copia, sin subir, y que mis textos esperan el sí de Gato.
-- **La tercera impresión volvió a ser la mejilla** (Gato, 28 dic). «Leer el agua» queda guardada en datos.
+- **Orden que decidió Gato (28 dic):** «¿Quién jala más?», la mejilla y La sal al final, cuando exista F21. La práctica La sal sale el 6 de enero con la interfaz de antes, en su rama. «Leer el agua» queda guardada en datos.
+- **F22 · D:** la revisión en pantalla a 433 no encontró ninguna regla «MAL» en 60 s, y aun así dice «FALLA». Cuenta como falla las reglas 5, 6 y 9 «sin dato», aunque el contrato diga «no aplica» con su razón en la 9. También prueba el gancho jalándolo hacia arriba, donde está su tope, y dice que no responde.
 - **Menores · F:** el rótulo dice «Estira / gancho» en vez de «Estira el resorte», y en «¡Así fue!» desaparece la lectura que se quiere comparar.
 
 **Qué salió solo en pantalla:** una pregunta y un botón al abrir; la acción con su lugar; la seña; la mano que enseña el gesto; se toma el gancho; tocar el tubo contesta «Jala del gancho»; la pregunta sale con el dedo levantado; el porqué, el final y el cuaderno.

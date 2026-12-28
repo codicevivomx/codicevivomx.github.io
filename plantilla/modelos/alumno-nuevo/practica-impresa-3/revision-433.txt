@@ -1,0 +1,38 @@
+[16:54:31] hago fila: antes que yo va C, F, D
+[16:56:16] hago fila: antes que yo va C, F
+[17:09:24] hago fila: antes que yo va F
+[17:09:44] ya corren 1 (F): espero
+[17:12:59] arranca: turno normal, tope 15 min
+captura C:\Users\Gato\AppData\Local\Temp\comodidad\quien-jala-mas-433-abre.png
+· quien-jala-mas a 433: 60 s
+
+FALLA quien-jala-mas
+   1 Se sabe qué hacer y dónde: bien
+       bien a 433: cada frase dice dónde
+       bien a 433: en «Jala el gancho hacia abajo. Cuelga debajo del tubo.», la parte se señala a los 0.7 s (límite: 1.5)
+   2 Nadie lo hace por ti: bien
+       bien a 433: el botón principal no hace ningún paso
+   3 Se mueve siempre: por ver
+       por ver a 433: por su cuenta, sin pasos, no respondió: gancho. Puede que pida otro gesto
+       sin dato a 433: no hubo otra parte que mover por error
+       bien a 433: todo lo que se ve se mueve (2 toques)
+   4 El dedo mueve lo que toca: bien
+       bien a 433: en 2 toques, ninguno movió otra parte
+   5 Cada mano, su oficio: sin dato
+       sin dato a 433: no hay letreros de las manos que revisar en pantalla
+   6 Si espera, lo dice: sin dato
+       sin dato a 433: no hay en estos pasos algo que se quede en la mano, o la pieza no lo dice
+       bien a 433: detenerse a la mitad no pierde lo hecho (2 pasos)
+   7 Nada tapa ni se asoma: bien
+       bien a 433: al abrir no se asoma una escena a medio armar
+       bien a 433: al abrir ningún botón sale y se va
+       bien a 433: nada tapa el control del paso ni se encima
+   8 Los ojos descansan: bien
+       bien a 433: al abrir, 0 % de la pantalla en blanco puro (límite provisional: 20 %)
+       bien a 433: sin tocar, la cámara se queda quieta
+   9 Hay algo que encontrar: sin dato
+  10 Lo aprobado sigue ahí: bien
+       bien: no hay nada suyo anotado como aprobado que pueda perderse
+
+FALLAN 1 de 1. Pasar no es estar aprobada: eso lo dice Gato.
+[17:14:04] fin: sale 1; duró 1.1 min
