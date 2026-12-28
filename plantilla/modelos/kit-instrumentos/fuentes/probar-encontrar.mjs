@@ -6,9 +6,10 @@ import { cargarMicroscopio, hayFfmpeg, revisar, revisarMuestra } from "./comodid
 
 const dir = fileURLToPath(new URL("../../../interactivos/microscopio-demo/", import.meta.url));
 const C = JSON.parse(readFileSync(dir + "comodidad.json", "utf8")), E = C.encontrar.cebolla, M = await cargarMicroscopio(), ffmpeg = hayFfmpeg();
-const con = (id, cambio) => revisarMuestra("cebolla", { ...E, puntos: E.puntos.map((q) => (q.id === id ? { ...q, ...cambio } : q)) }, { ...M, m: M.muestra("cebolla"), ffmpeg }).fallas.join("\n");
+const en = (x) => (id, cambio) => revisarMuestra(x, { ...C.encontrar[x], puntos: C.encontrar[x].puntos.map((q) => (q.id === id ? { ...q, ...cambio } : q)) }, { ...M, m: M.muestra(x), ffmpeg }).fallas.join("\n");
+const con = en("cebolla");
 
-assert.deepEqual((await revisar({ id: "microscopio-demo", dir, C })).filter((r) => !r.sinDato), [], "la cebolla de hoy pasa");
+assert.deepEqual((await revisar({ id: "microscopio-demo", dir, C })).filter((r) => !r.sinDato), [], "las muestras de hoy pasan");
 for (const [que, id, cambio, dice] of [
   ["fuera de la muestra", "burbuja-dibujo-4", { en: [9000, 0] }, /el carro no lo deja llegar/],
   ["fuera de la foto", "nucleo-foto-40", { en: [260, 0] }, /fuera de la foto/],
@@ -22,6 +23,13 @@ for (const [que, id, cambio, dice] of [
   ["cosa que no se sabe comprobar", "pared-foto-40", { es: "vacuola" }, /no está entre lo que se sabe comprobar/],
   ...(ffmpeg ? [["núcleo en un lugar liso de la foto", "nucleo-foto-40", { en: [37.2, 27] }, /no se distingue/], ["pared en un lugar liso de la foto", "pared-foto-40", { en: [37.2, 31.5] }, /no se distingue/]] : []),
 ]) assert.match(con(id, cambio), dice, que);
+for (const [x, que, id, cambio, dice] of [
+  ["mejilla", "célula donde no hay", "celula-dibujo-10", { en: [2000, 0] }, /no hay eso en ese lugar/],
+  ["mejilla", "célula de otro tamaño", "celula-dibujo-40", { mide_um: 40 }, /no mide eso/],
+  ["mejilla", "una pared en una célula animal", "nucleo-dibujo-40", { es: "poro" }, /en ese lugar|no se sabe/],
+  ["hoja", "estoma donde no hay", "estoma-dibujo-40", { en: [0, 0] }, /no hay eso en ese lugar/],
+  ...(ffmpeg ? [["hoja", "orilla en medio de la hoja", "orilla-foto-10", { en: [100, 300] }, /no se nota que ahí se acabe/], ["hoja", "poro donde no hay", "poro-foto-40", { en: [0, 60] }, /no se distingue/]] : []),
+]) assert.match(en(x)(id, cambio), dice, `${x}: ${que}`);
 const falla = async (id, c) => (await revisar({ id, dir, C: c })).filter((r) => !r.sinDato).map((r) => r.dice).join("\n");
 assert.match(await falla("microscopio-demo", {}), /no declara/);
 assert.match(await falla("microscopio-demo", { encontrar: {} }), /cebolla: muestra sin/);

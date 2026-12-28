@@ -2244,6 +2244,11 @@ function conectarOjos() {
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
+    claridad: () => estadoOptico().b,
+    // el botón de sol pone el valor directo; la perilla y la palanca de la mesa giran con él
+    regula: (/** @type {"intensidad" | "diafragma"} */ c, /** @type {number} */ v) => { E[c] = limitar(v, 0, 1); alDia(c); ajustar(); cambio(); },
+    // hacia qué lado de la pantalla se arrastra el disco para llegar a esa lente, por el camino corto
+    haciaObjetivo: (/** @type {number} */ k) => { const d = ((k - objActual()) % 4 + 4) % 4; return (d === 3 ? -1 : 1) * sentidoRevolver() > 0 ? "derecha" : "izquierda"; },
     diafragma: (/** @type {number} */ d) => { E.diafragma = Math.max(0, Math.min(1, E.diafragma + d)); ajustar(); cambio(); },
     porDentro: () => crearPorDentro({ sombras: (/** @type {boolean} */ sin) => { pisadas(sin); TLA.sombra(); }, brillos: () => { const l = /** @type {any[]} */ ([]); escena.traverse((/** @type {any} */ o) => { if ((o.isMesh || o.isSprite) && o.material.blending === THREE.AdditiveBlending) l.push(o); }); return l; }, escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
       mallas: () => { const V = TLA.vestidos[TLA.nivel], l = /** @type {any[]} */ ([]); for (const p of V?.perchas.values() || []) p.traverseVisible((/** @type {any} */ o) => { if (o.isMesh) l.push(o); }); return l; },

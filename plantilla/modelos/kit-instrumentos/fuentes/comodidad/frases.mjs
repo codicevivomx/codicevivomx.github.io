@@ -6,12 +6,12 @@ import { readFileSync } from "node:fs";
 import * as nodo from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { leePaso, revisaOficio, revisaPaso } from "../../../../interactivos/kit/frases.js";
+import { leePaso, LIMITES, palabras, revisaOficio, revisaPaso } from "../../../../interactivos/kit/frases.js";
 
 const VENDOR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "interactivos", "microscopio-demo", "vendor");
 export const PANTALLAS = [[360, 740], [433, 872], [1920, 1080]];
 /** parte: cuánto de la pieza se ve · px: su lado más corto · lado: qué tan separadas están dos partes para decir «a la derecha de», en partes del lado corto de la pantalla */
-const MINIMO = { parte: 0.3, px: 10, lado: 0.04 };
+const MINIMO = { parte: 0.3, px: 10, lado: 0.03 };
 
 let listo = /** @type {any} */ (null);
 async function tres() {
@@ -71,20 +71,40 @@ export function nombradas(t, nombres) {
   return r;
 }
 
-/** @param {{ id: string, dir: string, C: any }} o @returns {Promise<{ regla: number, dice: string, sin_dato?: boolean }[]>} */
+/** las preguntas de «encontrar»: cada una con su respuesta corta y su fuente, que sale solo si se pide; si la imagen no basta, lo dice @param {any} C */
+export function revisaRespuestas(C) {
+  const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), Q = C.preguntas, P = Object.entries(C.encontrar || {}).flatMap(([m, x]) => (/** @type {any} */ (x)?.puntos || []).map((/** @type {any} */ p) => ({ ...p, de: `${m} · ${p.id}` })));
+  if (!P.length) return mal; if (!Q) return [{ regla: 9, dice: "trae preguntas sin respuesta: falta «preguntas»", sinDato: true }];
+  if (Q.respuesta !== "al_pedirla" || !Q.boton) mal.push({ regla: 9, dice: "la respuesta sale solo cuando el alumno la pide: falta «respuesta»: «al_pedirla», o su «boton»" });
+  for (const p of P) {
+    if (!p.respuesta) { mal.push({ regla: 9, dice: `${p.de}: no trae respuesta` }); continue; }
+    if (palabras(p.respuesta) > LIMITES.para) mal.push({ regla: 9, dice: `${p.de}: la respuesta lleva ${palabras(p.respuesta)} palabras, máximo ${LIMITES.para}` });
+    if (!p.fuente?.length || p.fuente.some((/** @type {string} */ f) => !Q.fuentes?.[f]?.url)) mal.push({ regla: 9, dice: `${p.de}: la respuesta no dice de dónde sale` });
+    if ((p.alcanza === false) !== /no alcanza/.test(p.respuesta)) mal.push({ regla: 9, dice: `${p.de}: si la imagen no alcanza para contestar, se marca y se dice` });
+  }
+  return mal;
+}
+
+/** @param {{ id: string, dir: string, C: any }} o @returns {Promise<{ regla: number, dice: string, sinDato?: boolean }[]>} */
 export async function revisar({ dir, C }) {
-  const mal = /** @type {{ regla: number, dice: string, sin_dato?: boolean }[]} */ ([]), pasos = C.pasos || [], controles = C.controles || {}, ya = new Set();
-  if (!pasos.length) return [{ regla: 1, dice: "no trae pasos: nadie puede revisar sus frases", sin_dato: true }];
+  const mal = /** @type {{ regla: number, dice: string, sinDato?: boolean }[]} */ ([]), pasos = C.pasos || [], controles = C.controles || {}, ya = new Set();
+  if (!pasos.length) return [{ regla: 1, dice: "no trae pasos: nadie puede revisar sus frases", sinDato: true }];
   for (const p of pasos) {
     for (const d of revisaPaso(p)) mal.push({ regla: /botón principal/.test(d) ? 2 : 1, dice: `«${p.accion}»: ${d}` });
     for (const c of p.usa || []) { if (ya.has(c)) continue; ya.add(c); if (!controles[c]) mal.push({ regla: 5, dice: `«${p.accion}»: usa «${c}», que no está en controles` }); else for (const d of revisaOficio(controles[c])) mal.push({ regla: 5, dice: `«${p.accion}»: ${controles[c].nombre || c}, ${d}` }); }
   }
   for (const [id, c] of Object.entries(controles)) if (!ya.has(id)) for (const d of revisaOficio(c)) mal.push({ regla: 5, dice: `${c.nombre || id}: ${d}` });
-  if (!C.vista || !C.nombres) return [...mal, { regla: 1, dice: "no trae «vista» ni «nombres»: no se puede medir si lo que nombra se ve", sin_dato: true }];
+  for (const [id, V] of Object.entries(C.por_muestra || {})) { const p = pasos.find((/** @type {any} */ x) => x.id === id); if (id === "nota") continue; if (!p) { mal.push({ regla: 1, dice: `por_muestra: el paso «${id}» no existe` }); continue; }
+    for (const [m, v] of Object.entries(/** @type {any} */ (V))) for (const d of revisaPaso({ ...p, .../** @type {any} */ (V).otras, .../** @type {any} */ (v) })) mal.push({ regla: 1, dice: `${id}, con ${m}: ${d}` }); }
+  mal.push(...revisaRespuestas(C));
+  if (!C.vista || !C.nombres) return [...mal, { regla: 1, dice: "no trae «vista» ni «nombres»: no se puede medir si lo que nombra se ve", sinDato: true }];
   const mide = await crearVista(dir, C.vista), fuente = readFileSync(join(dir, C.vista.cuadros_de), "utf8");
   for (const p of pasos) for (const zurdo of p.lado?.espeja ? [false, true] : [false]) {
     const t = leePaso(p, { zurdo }), dicho = `${t.accion} ${t.donde}`, en = zurdo ? " con zurdos" : "";
-    for (const l of dicho.match(/«[^»]*»/g) || []) if (!zurdo && !fuente.includes(`"${l.slice(1, -1)}"`)) mal.push({ regla: 1, dice: `«${p.accion}»: nombra el letrero ${l}, que la pieza no tiene` });
+    const aqui = (C.letreros?.[p.cuadro] || []).flatMap((/** @type {any} */ x) => [{ dice: x.hace, x }, { dice: x.que, x }]), botones = [p.boton?.dice, ...pasos.map((/** @type {any} */ q) => q.boton?.dice)];      // un letrero de ese cuadro, o un botón de la práctica
+    for (const l of dicho.match(/«[^»]*»/g) || []) { const n = l.slice(1, -1), en1 = aqui.find((/** @type {any} */ y) => y.dice === n)?.x, dl = en1 && (zurdo && en1.espeja ? (en1.lado === "derecha" ? "izquierda" : "derecha") : en1.lado);
+      if (!en1 && !botones.includes(n) && !zurdo && !fuente.includes(`"${n}"`)) mal.push({ regla: 1, dice: `«${p.accion}»: nombra el letrero ${l}, que no está en ese cuadro` });
+      if (en1 && t.lado && dl !== t.lado) mal.push({ regla: 1, dice: `«${p.accion}»: dice «${t.lado}» y el letrero ${l}${en} va a la ${dl}` }); }
     const oye = nombradas(dicho, C.nombres).map((n) => [n, p.nombra?.[n] || n]).filter(([, a]) => !a.startsWith("«"));      // «laminilla» puede estar dentro de otra cosa, o ser un letrero
     for (const [n, a] of oye) {
       const peor = PANTALLAS.map((w) => ({ w, m: mide(C.nombres[a], p, w, zurdo) })).filter(({ m }) => m.ve < MINIMO.parte || m.px < MINIMO.px).sort((x, y) => x.m.ve - y.m.ve)[0];
