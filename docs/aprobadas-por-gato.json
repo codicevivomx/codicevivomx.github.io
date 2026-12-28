@@ -108,13 +108,13 @@
       "pieza": "microscopio-demo",
       "que": "Tres explicaciones y la pregunta con la que empieza",
       "fecha": "2026-12-28",
-      "dijo": "Textos aprobados por Gato: … La frase «¿De qué está hecha una cebolla?» se queda.",
+      "dijo": "Textos aprobados por Gato: … La frase «¿De qué está hecha una cebolla?» se queda. · 28 dic, tarde: «En comodidad.json valen las frases y los nombres de paso de E» (dos explicaciones pasan a su versión corta)",
       "comprueba": [
         {
-          "archivo": "plantilla/interactivos/microscopio-demo/ojos.js",
+          "archivo": "plantilla/interactivos/microscopio-demo/comodidad.json",
           "dice": [
-            "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.",
-            "Se mira de lado para ver cuánto falta. Con el de 4× sobra espacio; con los de más aumento, el objetivo sí puede romper el vidrio.",
+            "Cada rectángulo largo es una célula. Las líneas que las separan son sus paredes.",
+            "Mirar de lado cuida el vidrio. Con el 4× sobra espacio; con los de más aumento, la lente puede romperlo.",
             "¿De qué está hecha una cebolla?"
           ]
         },
