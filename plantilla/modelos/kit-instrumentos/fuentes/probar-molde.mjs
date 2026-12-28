@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { probarPieza } from "./molde-pruebas.mjs";
-import { generar } from "./pieza-nueva.mjs";
+import { comodidadDeEjemplo, generar } from "./pieza-nueva.mjs";
 
 const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), salida = process.argv[2] || join(tmpdir(), "probar-molde");
 const base = mkdtempSync(join(tmpdir(), "molde-")), raiz = join(base, "plantilla", "interactivos"), solo = process.env.SOLO?.split(",");
@@ -25,7 +25,7 @@ const CASOS = [
 ].filter((c) => !solo || solo.includes(c.caso));
 const mal = /** @type {string[]} */ ([]);
 for (const { caso, ...o } of CASOS) {
-  const id = `molde-${caso}`; console.log(`\n== ${caso}`); generar({ id, raiz, ...o });
+  const id = `molde-${caso}`; console.log(`\n== ${caso}`); generar({ id, raiz, comodidad: comodidadDeEjemplo(id, caso !== "actividad" && caso !== "sin-ollin"), ...o });
   if (process.env.LECTURA !== "solo" && await probarPieza({ id, raiz, salida: join(salida, caso) })) mal.push(caso);
 }
 if (process.env.LECTURA) {      // revisar-lectura busca la pieza y su declaración junto a sí misma: va una copia a la carpeta temporal

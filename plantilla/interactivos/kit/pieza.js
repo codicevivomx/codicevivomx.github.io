@@ -20,6 +20,7 @@ import { crearAjustes } from "./ajustes-pantalla.js";
 import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
+import { conPalabras } from "./pieza/comodidad.js";
 
 const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "lleva", "balanza", "minijuegos", "propio"];      // «mano» no está: va antes que todos, para que «Soltar» ya ocupe su lugar cuando Tlahcuilo mide
 /** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
@@ -30,9 +31,10 @@ export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Reco
 };
 const LATE_MS = 8000;      // lo que late una señal después del último toque o cambio
 
-/** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
-export function crearPieza({ id, datos, motores = [] }) {
-  instalarAvisos(id);
+/** «comodidad»: lo que la pieza declara para usarse a la primera (kit/pieza/comodidad.js); los motores lo leen en P.comodidad y las frases de los pasos salen de ahí
+ * @param {{ id: string, datos: any, comodidad?: any, motores?: ((P: any) => any)[] }} o */
+export function crearPieza({ id, datos, comodidad = null, motores = [] }) {
+  instalarAvisos(id); datos = conPalabras(datos, comodidad);
   const L = leerDatos(datos), E = { ...L.inicial }, problemas = /** @type {string[]} */ ([]);
   const limites = Object.fromEntries((datos.variables || []).map((/** @type {any} */ v) => [v.id, v]));
   /** @type {any[]} */ let conectores = [];
@@ -44,7 +46,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
 
   const P = {
-    id, datos, L, E, problemas, $, llenar, motores: /** @type {Record<string, any>} */ ({}),
+    id, datos, comodidad, L, E, problemas, $, llenar, motores: /** @type {Record<string, any>} */ ({}),
     /** lo que ven Guíame, Tlamatini, la colección y las lecturas: E + lo que dice cada motor + las derivadas */
     estado() { const s = { ...E }; for (const c of conectores) Object.assign(s, c.estado?.()); return L.derivar(s); },
     /** EL ÚNICO lugar donde cambia el estado; quien quiera cambiarlo llama a poner() */

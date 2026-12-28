@@ -1,0 +1,21 @@
+{
+  "contrato": 1,
+  "nota": "EJEMPLO COMPLETO del contrato de comodidad (docs/comodidad.md): es el del resorte con el que nacen las piezas de prueba. «pieza:nueva» no lo copia: pide el tuyo.",
+  "controles": {
+    "__CONTROL__": {
+      "nombre": "Perilla", "tipo": "perilla", "nodo": "__ID___perilla", "sale": [0, 1, 0],
+      "oficio": { "hace": "Jala el resorte", "mueve": "el resorte", "para": "ver cuánto jala él de regreso", "cuando": "en los dos pasos" }
+    }
+  },
+  "dedo": {
+    "vacio": {},
+    "imagen": { "no_aplica": "Es un aparato completo a la vista: no hay nada más grande que la pantalla que recorrer." },
+    "todavia_no": [],
+    "en_la_mano": {}
+  },
+  "pasos": [
+    { "id": "tensar", "tipo": "accion", "accion": "Gira la perilla", "donde": "Está en el centro del aparato.", "para": "El resorte se estira hasta que jala igual que tú.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" },
+    { "id": "tope", "tipo": "accion", "accion": "Llévala hasta el tope", "donde": "Es la misma perilla.", "para": "Ahí el resorte jala lo más que puede.", "senala": "__CONTROL__", "usa": ["__CONTROL__"], "mira": ["__ID___perilla"], "boton": null, "alternativo": "Un poco más" }
+  ],
+  "encontrar": { "no_aplica": "Es un solo resorte de muestra: lo que se descubre es la relación entre dos fuerzas, no un lugar." }
+}

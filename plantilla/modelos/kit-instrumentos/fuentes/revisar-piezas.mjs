@@ -7,7 +7,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { revisarAprobadas } from "./comodidad/aprobadas.mjs";
 import { deEjemplo, revisarDatos } from "../../../interactivos/kit/pieza/datos.js";
+import { conPalabras, revisarConDatos, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 
 const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const json = (/** @type {string} */ f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : undefined);
@@ -42,8 +44,9 @@ export const delMolde = (raiz) => readdirSync(raiz, { withFileTypes: true }).fil
 
 /** @param {string} raiz @param {string} id @param {Record<string, string>} eventos */
 export function revisarPieza(raiz, id, eventos) {
-  const dir = join(raiz, id), datos = json(join(dir, `${id}.json`)), L = json(join(carpetaLectura(raiz), `${id}.json`));
-  return { mal: [...revisarDatos({ id, datos, tacto: json(join(dir, "tacto.json")), niveles: json(join(dir, "niveles.json")), noAplica: json(join(dir, "motores.json"))?.no_aplica, eventos }), ...revisarLectura(L, datos)], ejemplo: [...deEjemplo(datos), ...(L?.ejemplo ? ["lectura"] : [])] };
+  const dir = join(raiz, id), C = json(join(dir, "comodidad.json")), datos = conPalabras(json(join(dir, `${id}.json`)), C), tacto = json(join(dir, "tacto.json")), L = json(join(carpetaLectura(raiz), `${id}.json`));
+  return { mal: [...revisarDatos({ id, datos, tacto, niveles: json(join(dir, "niveles.json")), noAplica: json(join(dir, "motores.json"))?.no_aplica, eventos }), ...revisarLectura(L, datos),
+    ...(C ? [...revisarContrato(C).map((x) => `comodidad, regla ${x.regla}: ${x.dice}`), ...revisarConDatos(C, datos, tacto)] : [])], ejemplo: [...deEjemplo(datos), ...(L?.ejemplo ? ["lectura"] : [])] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -56,7 +59,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (ejemplo.length) console.log(`        todavía es del ejemplo: ${ejemplo.join(", ")}`);
   }
   if (raiz === INTER) {
-    const REPO = resolve(INTER, "..", "..");
+    const REPO = resolve(INTER, "..", ".."), A = revisarAprobadas(REPO); malas += A.mal.length;      // regla 10: lo que Gato aprobó, parte por parte
+    for (const x of A.mal) console.log(`FALLA ${x.pieza}: ${x.dice}`);
+    for (const x of A.avisos) console.log(`aviso ${x.pieza}: ${x.dice}`);
+    if (!A.mal.length) console.log(`ok    las ${A.sanas} partes que Gato aprobó siguen en su lugar`);
     for (const f of execFileSync("git", ["ls-files", "*.json"], { cwd: REPO, encoding: "utf8" }).split("\n").filter((x) => x && existsSync(join(REPO, x)))) { const x = repetidas(readFileSync(join(REPO, f), "utf8")); if (x.length) { malas++; console.log(`FALLA ${f}: dos veces «${x.join("», «")}»`); } }
     if (malas) { console.log("\nHay pendientes"); process.exit(1); }
   }
