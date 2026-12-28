@@ -269,7 +269,7 @@ for (c of cuales) {
   await abre("objetivo", G); await clic(".om-esquina"); await clic("dialog[open] [data-de=muestras]", 600); await pasa("letra grande, Muestras"); await seLee("Muestras con la luz del salón", sal); await foto("21c-grande-muestras"); await clic("dialog[open] .om-cierra", 600); await clic("dialog[open] [data-de=practicas]", 600); await pasa("letra grande, Prácticas"); await foto("21d-grande-practicas");
   await abre("dentro", G); await pasa("letra grande, Ver por dentro"); await foto("21e-grande-dentro");
   await abre("objetivo", G); await A.w(500); await pasa("letra grande, los números"); await foto("21f-grande-numeros"); await abre("recorrer", G); await A.w(900); await pasa("letra grande, las cuatro flechas"); await foto("21g-grande-flechas");
-  await abre("encontrar", G); await A.w(900); await clic(".om-abajo .om-decide", 900); await pasa("letra grande, la respuesta de la pregunta"); await foto("21h-grande-respuesta");
+  await abre("encontrar", G); await A.w(900); await clic(".om-abajo .om-decide", 900); pide("la respuesta sale al tocarla aunque haya un aviso puesto", /^Sí, cada célula/.test(await texto()), await texto()); await pasa("letra grande, la respuesta de la pregunta"); await foto("21h-grande-respuesta");
   await abre("ocular", G); await A.w(500); await pasa("letra grande, por el ocular"); await seLee("por el ocular con la luz del salón", sal); await foto("22-grande-ocular");
   console.log(`     ${c}: ${Math.round((Date.now() - T1) / 1000)} s`);
 }

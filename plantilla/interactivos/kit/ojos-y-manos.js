@@ -362,7 +362,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function pregunta(q, boton = "Ver la respuesta") {
     if (!q) { quitaAbajo("decide"); return; }
     const p = { frase: q.pregunta, n: base.n, de: base.de, mira: base.mira }; paso(p);
-    decideCon(boton, () => { paso({ ...p, donde: q.respuesta }); decideCon(null); }, { lista: false });
+    decideCon(boton, () => { aviso = null; quitaReloj(); nota = ""; paso({ ...p, donde: q.respuesta });      // lo que pidió va antes que cualquier aviso, que usa el mismo renglón
+      decideCon(null); }, { lista: false });
   }
 
   /** Ponte a prueba, al contestar: tu respuesta y, si no era, también la buena; las dos arriba de Seguir. Sin «buena», acertó.
