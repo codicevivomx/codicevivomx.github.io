@@ -131,3 +131,4 @@
 - **Ojo:** `claude/cuarto-para-el-motor.md` y `claude/pintura-suave.md` no están en la PC. Medidas y colores salen de las imágenes de Diseño y sus cámaras. Si alguien trae los documentos, se corrigen las cajas de `cuarto.mjs` y los tonos de `mesa.js`.
 - **Rayo (`rayo.js`):** nace en el foco, ancho y cálido, entra al condensador y se cierra en la muestra; arriba se abre hacia el objetivo. Sigue a la platina.
 - **Tiempo por cuadro:** `medir-cuarto.mjs` (con turno).
+- **`microscopio-demo/lupa.js` (cuadro 6):** «El objetivo, de cerca», con el modelo real y una segunda cámara. Salen la punta y el vidrio juntos; lo de atrás se corta con el `far` de esa cámara. Solo se redibuja si algo cambió o cada medio segundo. Se quita al llegar, porque ahí va «Mirar por el ocular».

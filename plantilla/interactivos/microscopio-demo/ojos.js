@@ -151,6 +151,16 @@ export function crearPractica(X) {
     const aMano = conBotones() && !viaje && !X.lleva(), r = enOcular || (libre && aMano && E.laminilla) ? "ambos" : aMano && !libre && p.id === "platina" && !listaPlatina() && !O.viajando() ? "grande" : "";
     if (r !== rotulado) { rotulado = r; for (const x of rotulos) x.quitar(); rotulos = r ? [U.rotulo("Grande", (h) => { P.micro = 1; X.arrastrar("macro", 0, -20 * h); }, "izquierda"), ...(r === "ambos" ? [U.rotulo("Chico", (h) => { P.micro = 1; X.arrastrar("micro", 0, -18 * h); }, "derecha")] : [])] : []; }
   }
+  // cuadro 6: la punta del objetivo, de cerca (lupa.js). Se quita al llegar: ahí va «Mirar por el ocular»
+  /** @type {any} */ let lupa = null; let marco = /** @type {any} */ (null);
+  function deCerca() {
+    const p = P.activa && P.modo === "pasos" && E.modo === "normal" && !hoja && !O.viajando() && pasoDe().id === "platina" && !listaPlatina();
+    if (!p) { marco?.quitar(); marco = null; return; }
+    lupa ||= X.lupa(() => Object.values(D.H).map((h) => h.MANO.raiz)); v.copy(lupa.punta()).project(camara); const r = lienzo.getBoundingClientRect(), en = { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    if (!marco) marco = U.cerca("El objetivo, de cerca", lupa.nodo, en); else marco.mueve(en);
+  }
+  /** justo antes de dibujar la escena */
+  function antesDeDibujar(/** @type {number} */ t) { if (marco) lupa.cuadro(t, [E.platina, E.micro, E.luz, E.carroX, E.carroY, X.objetivo()].join()); }
   async function salirDelOcular() { if (E.modo !== "ocular") return; await X.cerrarOcular(); if (P.modo === "pasos") irAPaso(PASOS.length - 2); else O.verTodo(); }
 
   // ---- entrar y salir del ocular: la cabeza baja y el campo crece desde el brillo de la lente (el campo y la noche son de F)
@@ -230,11 +240,11 @@ export function crearPractica(X) {
         const p = pasoDe(), hecho = !X.dedoAbajo() && !hoja && !!p.hecho?.() && E.modo === "normal"; if (!hecho) P.hechoDesde = 0; else { P.hechoDesde ||= t; if (t - P.hechoDesde > (p.espera || 0)) siguiente(); }
         const ocioso = p.pista && !p.hecho?.() && !p.decide?.() && !P.pistas; if (ocioso && !P.demo && t - P.quieto > PISTA_MS) { P.demo = t; P.pistas = 1; }
       }
-      pintar(); H.cuadro();
+      pintar(); deCerca(); H.cuadro();
     }
     return manos(t, dt / 1000);
   }
-  /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, paso: () => pasoDe().id, toca: H.toca, conPasos: () => P.activa && P.modo === "pasos",
+  /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, paso: () => pasoDe().id, toca: H.toca, conPasos: () => P.activa && P.modo === "pasos",
     mitades: () => P.activa && (P.modo === "pasos" ? !!pasoDe().mitades : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
     otraMuestra: () => { P.guardada = false; if (P.modo === "pasos" && P.paso > 2) irAPaso(2); else if (P.modo !== "pasos") modo("libre"); pintar(); },

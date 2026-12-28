@@ -81,6 +81,8 @@ try {
   // 6 · la platina, con la mitad del tornillo grande
   const x6 = PC ? (MODO === "zurdo" ? 1500 : 750) : ANCHO * (MODO === "zurdo" ? 0.75 : 0.25), xC = PC ? (MODO === "zurdo" ? 900 : 1500) : ANCHO * (MODO === "zurdo" ? 0.25 : 0.75);
   ok(await frase() === "Sube la platina sin tocar el vidrio", "cuadro 6", await frase()); const y6 = ALTO * 0.8;
+  const lupa = () => J("(() => { const l = __demo.ojos().lupa(), c = l && l.nodo; if (!c || !c.width) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, tonos = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; tonos.add(d[i] >> 4); } return { lleno: +(n / (d.length / 4)).toFixed(2), tonos: tonos.size, dibujos: l.dibujos }; })()");
+  const lupaA = await lupa(); ok(lupaA?.lleno > 0.2 && lupaA.tonos > 4, "cuadro 6: el círculo «El objetivo, de cerca» no está vacío", lupaA);
   if (MODO === "botones") { await foto("6-platina"); for (let k = 0; k < 30 && !(await boton()).includes("Mirar"); k++) await pulsa("Grande, más"); }
   else {
     await A.puntero("abajo", x6, y6); let y = y6; for (let k = 0; k < 14; k++) { y -= 8; await A.puntero("mover", x6, y); await A.w(40); } await foto("6-platina"); ok((await manos()).join() === (MODO === "sin" ? "" : MODO === "zurdo" ? "der" : "izq"), "la mano del tornillo grande", await manos());
@@ -93,7 +95,7 @@ try {
     for (let n = 0; n < 12 && !(await hay()); n++) await A.arrastrar(x6, await foco6() > -0.6 ? y6 - 60 : y6, 0, await foco6() > -0.6 ? 40 : -40, 6, 30);      // sabe subir y bajar
     ok(await foco6() === -0.6, "y al bajar hace alto en el mismo lugar", await foco6());
   }
-  avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok(await frase() === "Ya está cerca", "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
+  ok(await hasta("!__demo.ojos().lupa()", 1500), "el círculo se quita al llegar"); avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok(await frase() === "Ya está cerca", "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
   { const q = await J("(() => { const a = __demo.pantallaDe([-0.115, 0.03, -0.12]), b = document.querySelector('.om-decide').getBoundingClientRect(); return { x: Math.round(a.x), y: Math.round(a.y), sobre: a.x > b.left - 40 && a.x < b.right + 40 && a.y > b.top - 60 }; })()"); ok(!q.sobre, "el frasco no estorba al botón", q); }
 
   // 7 · asomarse

@@ -36,6 +36,7 @@ modeloPrevio.catch(() => {});
 import { luzLED, vibrar, volumenActual } from "../kit/sonido.js";
 import { crearRayo } from "./rayo.js";
 import { crearMesa } from "./mesa.js";
+import { crearLupa } from "./lupa.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -2201,7 +2202,7 @@ function conectarOjos() {
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enLaPlatina, regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
-    poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(), reinicia: estadoInicial,
+    lupa: (manos) => crearLupa({ renderer, TLA, objetivo: partes.micro_objetivo_4x, vidrio: partes.micro_laminilla, manos, sol: SOL, uSol: uSolVista }), poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(), reinicia: estadoInicial,
     // lo que abren el menú y Ajustes (interfaz.js)
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
@@ -2370,7 +2371,7 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
-      if (CUARTO?.cuadro()) sucio3d = true; TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
+      if (CUARTO?.cuadro()) sucio3d = true; OJ?.antesDeDibujar(t); TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
       CAL.cuadro(t);
       vista3d(t);
     }
