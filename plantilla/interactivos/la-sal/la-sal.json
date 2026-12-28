@@ -725,7 +725,7 @@
       "id": "lee_sal",
       "usa": "balanza",
       "titulo": "¿Cuánta sal echaste?",
-      "texto": "La flecha de la pesita señala los gramos. Cada rayita vale 0.1 g.",
+      "texto": "Lee la flecha. Cada rayita vale 0.1 g.",
       "vista": "fina",
       "lee": {
         "control": "leo_g",
@@ -755,6 +755,11 @@
           "si": "sal_a_la_vista_g < 0.007",
           "titulo": "Ya no se ve. Suelta el agitador",
           "texto": "Y no toques la balanza."
+        },
+        {
+          "si": "sal_a_la_vista_g < 1 y en_mano == 0",
+          "titulo": "Todavía se ve un poco",
+          "texto": "Toma el agitador otra vez, en círculos."
         },
         {
           "si": "sal_a_la_vista_g < 1",
