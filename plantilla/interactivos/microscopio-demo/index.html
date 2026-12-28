@@ -19,6 +19,15 @@
 <link rel="stylesheet" href="../kit/caja.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
+<!-- la interfaz de antes no se asoma mientras carga: se esconde desde el primer cuadro (misma condición que CON_OJOS en demo.js) -->
+<script>(function (q) { if (q.get("incognita") !== "1" && q.get("guia") !== "enfocar" && q.get("ojos") !== "0" && (!q.has("captura") || q.get("ojos") === "1")) document.documentElement.classList.add("con-ojos", "ojos-espera"); })(new URLSearchParams(location.search));</script>
+<style>
+html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, #aviso, #pasos, .zona-conocer, .etiqueta, .etiqueta-linea, #ocular, .sonido-btn) { display: none !important; }
+html.con-ojos .entrada-previa img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; opacity: 1; }
+html.ojos-espera #mesa, html.ojos-espera #lienzo canvas { visibility: hidden; }  /* mientras carga se ve solo la imagen: la mesa vacía y chueca no se asoma */
+html.ojos-espera #lienzo { opacity: 1 !important; }
+html.con-ojos .cargando { top: auto; bottom: 26px; left: 50%; right: auto; translate: -50%; padding: 12px 20px; border-radius: 999px; background: rgb(255 255 255 / .86); color: #10182b; white-space: nowrap; z-index: 6; }
+</style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>

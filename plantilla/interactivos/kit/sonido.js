@@ -128,6 +128,7 @@ function leerElecciones() {
     .then((/** @type {any} */ j) => { elecciones = { ...(j.elecciones || {}), ...local }; });
 }
 let pedidas = false, pElecciones = null;
+
 function bajar(n) {
   if (!n || muestras[n] || bajando[n]) return bajando[n];
   return (bajando[n] = fetch(urlDe(n)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
@@ -241,7 +242,44 @@ function cuidarRoces() {
 // lo mismo, a partir de cuánto se movió el mando desde la llamada anterior: `rapido` = unidades por segundo que ya
 // cuentan como girar rápido (ahí el roce suena a todo su volumen)
 const ultRoce = {};
+// ---- mandos con dientes (prueba, 27 dic): un tornillo no es una grabación que se acelera; cada diente que pasa es un toque. Más rápido son
+// MÁS toques, no un tono más agudo. Se calculan con las notas del metal, cuatro tomas por receta; la fuerza cambia volumen y brillo.
+const POR_DIENTE = { "microscopio/macro.gira": 0.01 / 36, "microscopio/micro.gira": 0.0002 / 30 };       // recorrido (m) por diente: vuelta de 10 mm y de 0.2 mm
+const RECETAS_DIENTE = {                                       // [Hz, cuánto suena, segundos en apagarse] · ruido del roce · Hz del filtro de suave a fuerte
+  engrane: { macro: { m: [[1180, 1, 0.05], [2250, 0.6, 0.032], [3900, 0.35, 0.02], [6100, 0.14, 0.012]], r: 0.5, f: [1800, 7500], g: 0.5 }, micro: { m: [[2350, 1, 0.026], [4100, 0.55, 0.018], [6800, 0.22, 0.01]], r: 0.35, f: [2600, 9000], g: 0.34 } },
+  suave: { macro: { m: [[420, 1, 0.055], [870, 0.45, 0.035], [1500, 0.12, 0.02]], r: 0.16, f: [700, 2400], g: 0.46 }, micro: { m: [[760, 1, 0.032], [1480, 0.35, 0.02]], r: 0.1, f: [1000, 3000], g: 0.3 } },
+  fino: { macro: { m: [[2600, 1, 0.02], [4700, 0.6, 0.014], [7300, 0.25, 0.008]], r: 0.4, f: [3000, 9500], g: 0.34 }, micro: { m: [[4300, 1, 0.012], [7100, 0.5, 0.008]], r: 0.3, f: [4000, 11000], g: 0.24 } },
+};
+const CLAVE_DIENTES = "amoxtli-tornillos", eligeDiente = { macro: "suave", micro: "suave" }, tomasDiente = {}, cuentaDiente = {}, ultimaDiente = {};
+try { Object.assign(eligeDiente, JSON.parse(localStorage.getItem(CLAVE_DIENTES) || "{}")); } catch { /* sin almacenamiento */ }
+function tomasDe_(rec, cual) {
+  const n = rec + "/" + cual; if (tomasDiente[n]) return tomasDiente[n];
+  const R = RECETAS_DIENTE[rec][cual], sr = ctx.sampleRate, N = Math.round(sr * 0.08);
+  return (tomasDiente[n] = [0, 1, 2, 3].map(() => { const b = ctx.createBuffer(1, N, sr), d = b.getChannelData(0); let pico = 0, ant = 0;
+    const M = R.m.map(([h, a, t]) => [2 * Math.PI * h * (0.985 + Math.random() * 0.03) / sr, a * (0.8 + Math.random() * 0.4), 6.9 / (t * sr), Math.random() * 6.28]);
+    for (let i = 0; i < N; i++) { let y = 0; for (const [w, a, k, f] of M) y += a * Math.sin(w * i + f) * Math.exp(-k * i); const x = Math.random() * 2 - 1; y += R.r * (x - ant) * Math.exp(-i / (sr * 0.0012)); ant = x; d[i] = y * Math.min(1, i / (sr * 0.0004)); pico = Math.max(pico, Math.abs(d[i])); }
+    for (let i = 0; i < N; i++) d[i] /= pico; return b; }));
+}
+function tocarDiente(cual, fuerza, cuando = 0, rec = eligeDiente[cual]) {
+  const R = RECETAS_DIENTE[rec]?.[cual]; if (!R || !activo || !ctx || !salida) return;
+  const T = tomasDe_(rec, cual); let k = Math.floor(Math.random() * 3); if (k >= (ultimaDiente[cual] ?? 9)) k++; ultimaDiente[cual] = k;
+  const f = ctx.createBufferSource(), g = ctx.createGain(), l = ctx.createBiquadFilter(), v = Math.min(1, Math.max(0, fuerza));
+  f.buffer = T[k]; l.type = "lowpass"; l.frequency.value = R.f[0] + (R.f[1] - R.f[0]) * v; g.gain.value = 1.4 * R.g * (0.34 + 0.66 * v) * (0.88 + Math.random() * 0.24);
+  f.connect(l).connect(g).connect(salida); f.start(ctx.currentTime + cuando); f.onended = () => g.disconnect();
+}
+function dientes(clave, delta) {
+  const cual = clave.includes("/macro") ? "macro" : "micro", ahora = performance.now(), c = (cuentaDiente[clave] ||= { x: 0, t: ahora }), dt = Math.min(0.15, Math.max(0.008, (ahora - c.t) / 1000)); c.t = ahora;
+  c.x += Math.abs(delta) / POR_DIENTE[clave]; const n = Math.floor(c.x); if (!n) return; c.x -= n;
+  const porS = n / dt, v = Math.min(1, porS / 45), m = Math.min(n, 5);          // muy rápido: no se amontonan
+  for (let i = 0; i < m; i++) tocarDiente(cual, (0.25 + 0.75 * v) * (m < n ? 0.85 : 1), (i / m) * dt);
+  anotar("dientes:" + clave);
+}
+export const dienteElegido = (cual) => eligeDiente[cual];
+export function elegirDiente(cual, rec) { eligeDiente[cual] = rec; try { localStorage.setItem(CLAVE_DIENTES, JSON.stringify(eligeDiente)); } catch { /* sin almacenamiento */ } }
+/** Para oírlo sin girar: despacio, rápido y despacio, como al enfocar. */
+export function probarDiente(cual) { let t = 0; for (let i = 0; i < 26; i++) { const v = Math.sin(Math.PI * i / 25); tocarDiente(cual, 0.2 + 0.8 * v, t); t += 0.13 - 0.1 * v; } }
 export function roceMovido(clave, delta, rapido) {
+  if (POR_DIENTE[clave]) { if (delta) dientes(clave, delta); return; }
   const t = performance.now(), dt = Math.min(0.12, Math.max(0.008, (t - (ultRoce[clave] ?? t - 16)) / 1000));
   ultRoce[clave] = t;
   if (delta) roce(clave, Math.abs(delta) / dt / rapido);

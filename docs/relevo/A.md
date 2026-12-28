@@ -4,6 +4,25 @@
 - Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
 - **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
   enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
+## Microscopio, ocho puntos (28 dic, tarde) · rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos` · DETENIDO por orden de Gato
+**Hecho y subido**
+- Antes (`61a64c70`): el foco queda cerca de la mitad del recorrido del chico; 4×, 10× y 40× enfocan; círculo «de cerca» fijo; «Acerca»; tope de fotos. Coordinación lo jugó a 433: 80 de 80.
+- Punto 1 (`2a4264a7`): entrada «Lente y manos», sonido por dientes y carga sin la interfaz vieja. Pasa las revisiones sin Chrome. **Sin ver en Chrome.**
+
+**Falta (puntos 2 a 8: sin código todavía, solo leído y localizado)**
+- 2, laminilla por arriba: `objetos.js`, `porArriba` y el arco entre caja y platina. Mi prueba solo mide el centro; hay que pasar R6 de D (`comodidad/choque.js`, en `integracion/comodidad`), que mira esquinas y cada cuadro, llevándola en línea recta y rápido.
+- 3, base quemada: `kit/pintura-suave.js`, `finalSuave`, después de `alto` y `vivo`; `uCede` 1.4. Primero sacar el «antes», en la misma vista. Afecta también a la balanza.
+- 4, 10× y 40× llegan nítidas porque todas las lentes comparten el mismo foco. Idea: un corrimiento pequeño por lente, anotado como modelo (sin cifra con fuente). Revisar `tolera`, `FINO.alcanza` y `yaNitida`.
+- 5, círculo: `lupa.js`, `mide()`; quitar el número de la raya y pasar «Faltan 2 mm» al letrero (`U.cerca`, en `deCerca()` de `ojos.js`). Falta ver si el marco de F deja cambiar el letrero.
+- 6, sonidos: macro.gira, micro.gira, revolver.gira, revolver.encaja, pinza.cierra, interruptor.cambia, luz.gira y diafragma.desliza. `elegir` (`kit/caquiztli-nucleo.js`) no mira el `origen` del banco. Si se cambia ahí, cambian también balanza, mechero, estereoscopio y separación. revolver.gira no tiene grabación propia de «girar».
+- 7, `kit/toques.js`, `ordenarToques`: `delPaso` va primero; debe contar solo en empate. Correr las pruebas de toque de las cinco piezas antes y después.
+- 8, tonos crema de `ojos.js`: revisar los que queden; no se ha hecho.
+
+**En pausa:** `comodidad.json`, hasta que Gato pase el commit definitivo de D. Las preguntas al mover la laminilla están sin probar y NO están en GitHub: `git stash` de esta carpeta y copia en `amoxtli-reunion/comodidad/A-preguntas-en-pausa.patch`.
+
+**Sin comprobar:** el punto 1 en Chrome; enfoque a 1920; ocho cuadros completos a 433, 360, 1920 y con botones; dedo a 433, 360 y 1920; salidas a 360 y carro Y al máximo; por dentro; `revisar:comodidad`. Tampoco celular real, Safari, proyector, PC sencilla, deluxe ni cómo se oye.
+
+**Siguiente paso:** punto 6 sin Chrome, y luego un turno de Chrome para ver el punto 1 y sacar el «antes» de los puntos 3 y 7. Un commit por punto.
 ## Ojos y manos (27 dic) · rama `motores/ojos-y-manos`, carpeta `biblioteca-a-ojos`
 - Encargo de Gato: mirar desde los ojos del personaje y usar sus manos; empieza por el microscopio. Reglas: `amoxtli-reunion/ojos-y-manos/LEEME.md`.
 - Hecho: los ocho cuadros se juegan de principio a fin con mano, sin mano, con botones, zurdo y menos movimiento, a 360, 433 y 1920. **Sin aprobar por Gato.**
