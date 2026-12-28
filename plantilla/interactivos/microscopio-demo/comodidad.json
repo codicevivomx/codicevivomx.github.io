@@ -33,7 +33,7 @@
     ],
     "arrastre_px": { "macro": 130, "micro": 150 }
   },
-  "avisos": { "borrador": true, "oscuro": "Se ve oscuro. Sube la luz con su perilla.", "invitacion": "Ya terminaste. Sigue si quieres.", "no_alcanza": "Regresa y mueve el tornillo grande." },
+  "avisos": { "borrador": true, "falta_luz": "Falta luz", "oscuro": "Súbela con su perilla, abajo a la derecha.", "invitacion": "Ya terminaste. Sigue si quieres.", "no_alcanza": "Regresa y mueve el tornillo grande." },
   "segunda": { "opcional": true, "despues_de": "guardado", "invita": "Ver más de cerca", "pasos": ["diez", "ves_diez", "cuarenta", "afina", "ves_cuarenta"] },
   "pasos": [
     { "id": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "momento": "Llega a la mesa", "accion": "¿De qué está hecha una cebolla?", "donde": "", "para": "Cada capa de la cebolla tiene una piel transparente. Vas a verla muy de cerca.", "senala": null, "usa": [], "boton": { "dice": "Empezar", "hace": "empieza" }, "alternativo": null },

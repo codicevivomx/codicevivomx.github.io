@@ -121,7 +121,7 @@ export function crearPractica(X) {
   async function masDeCerca(/** @type {number} */ k) { P.micro = 0; if (E.modo === "ocular") await X.cerrarOcular(); irAPaso(k); }
   // «cerca» se mide solo con el grande: así, esté donde esté el chico, siempre le alcanza para enfocar (28 dic; antes el paso podía quedar sin salida)
   const falta = () => E.platina - (CERCA_DEL_FOCO - MICRO_LLEGA), cercaDelFoco = () => X.objetivo() === 0 && falta() >= ABAJO && falta() <= ARRIBA, alcanza = () => Math.abs(E.platina) <= MICRO_ALCANZA + 1e-5, listaPlatina = () => cercaDelFoco() && !X.dedoEnObjeto();
-  let yaNitida = false; const nitida = () => yaNitida;
+  let yaNitida = false; const nitida = () => yaNitida && !aOscuras(), aOscuras = () => E.modo === "ocular" && E.intensidad < OSCURO && !P.guardada;      // enfocada pero sin luz no cuenta como vista
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {
     P.modo = "pasos"; P.paso = k; P.desde = performance.now(); P.hechoDesde = 0; P.demo = P.faltaDesde = 0; if (k <= ENF) P.otra = false; if (pasoDe().ocular) { yaNitida = false; P.micro = 0; } O.alejarse(); D.quitarTodas();
@@ -213,8 +213,9 @@ export function crearPractica(X) {
   function sigueEnLaMano() { const id = P.modo === "pasos" || P.modo === "libre" ? X.enEspera() : null; return id ? X.dedo.enLaMano(id, id === "laminilla" ? X.enSuLugar() : id === "gotero" ? E.aceite : !E.mancha && !E.polvo) : ""; }
   /** lo que se lee en el paso, con su lugar y su seña. Lo que ya se logró va con su palomita */
   function deLoQueToca(/** @type {number} */ n) {
-    const t = toca(), oscuro = E.modo === "ocular" && t.tipo === "accion" && E.intensidad < OSCURO, junta = t.id === "suelta" && !X.lleva();      // ya la soltó: no se le pide otra vez
-    return { frase: t.accion, donde: oscuro ? DICE.oscuro : junta ? "" : t.donde, largo: t.para, n, de: !pasoDe().n ? 0 : enSegunda() ? 5 : LISTA.length, senala: t.tipo === "accion" && !X.asentando() ? t.senala : null, mira: t.mira, ...(t.tipo === "logro" && E.modo === "ocular" ? { bien: true } : {}) };
+    const t = toca(), junta = t.id === "suelta" && !X.lleva();      // ya la soltó: no se le pide otra vez
+    if (aOscuras()) return { frase: DICE.falta_luz, donde: DICE.oscuro, n, de: enSegunda() ? 5 : LISTA.length };
+    return { frase: t.accion, donde: junta ? "" : t.donde, largo: t.para, n, de: !pasoDe().n ? 0 : enSegunda() ? 5 : LISTA.length, senala: t.tipo === "accion" && !X.asentando() ? t.senala : null, mira: t.mira, ...(t.tipo === "logro" && E.modo === "ocular" ? { bien: true } : {}) };
   }
   function pintar() {
     if (!P.activa || P.modo === "partes" || P.modo === "prueba") return; if (enDentro()) { pintaDentro(); return; } const enOcular = E.modo === "ocular", viaje = E.modo === "viaje", p = pasoDe(), libre = P.modo === "libre"; venia = P.modo; U.nodo.toggleAttribute("data-libre", libre); U.nodo.toggleAttribute("data-cerca", !libre && p.id === "laminilla" && enLaLuz());
