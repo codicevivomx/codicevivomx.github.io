@@ -174,9 +174,8 @@ export function crearPractica(X) {
   const hueco = () => { const p = laminillaEn(); return { id: "hueco", x: 0, y: p.y + 0.012, z: 0, radio: 0.014 }; };
   const CANTO = -0.8;      // rad: la muñeca de canto. Así se ven el índice y el pulgar; de frente, el dorso los escondía y tapaba lo que se lleva (probado lado a lado, 27 dic)
   const DE = /** @type {Record<string, () => any>} */ ({
-    // «girar_grande» solo cabe con la izquierda (con la derecha se mete en la platina): para zurdos sigue «girar» hasta que exista «girar_grande_der»
-    macro: () => ({ oficio: "grande", ...(zurdo() ? { postura: "girar", punto: X.punto("micro_tornillo_macro", [0.03, -0.004, 0.012]), cara: [1, 0, 0], eje: [1, 0, 0], gira: tuerce("macro") }
-      : { mide: true, postura: "girar_grande", punto: X.punto("micro_tornillo_macro", [-0.0265, 0, 0]), eje: [-1, 0, 0], gira: -tuerce("macro") }), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
+    // la platina no es igual de los dos lados: cada mano lleva su postura (C, dd4c19df)
+    macro: () => ({ oficio: "grande", mide: true, postura: zurdo() ? "girar_grande_der" : "girar_grande", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.0265, 0, 0]), eje: [zurdo() ? 1 : -1, 0, 0], gira: (zurdo() ? 1 : -1) * tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
     micro: () => ({ oficio: "chico", mide: true, postura: "girar_chico", punto: X.punto("micro_tornillo_micro", [(zurdo() ? -1 : 1) * 0.0342, 0, 0]), eje: [zurdo() ? -1 : 1, 0, 0], gira: (zurdo() ? -1 : 1) * tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), hueco()] }),
     // la mano se queda quieta en la orilla y el disco gira entre los dedos, como se midió
     revolver: () => { const e = w.set(0, 1, 0).applyQuaternion(partes.revolver0), o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", mide: true, postura: "girar_orilla", punto: partes.micro_revolver.getWorldPosition(new THREE.Vector3()).addScaledVector(e, 0.006), eje: e.toArray(), queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
