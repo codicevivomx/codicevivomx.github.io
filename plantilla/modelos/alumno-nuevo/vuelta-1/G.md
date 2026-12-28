@@ -29,7 +29,7 @@ Primero los que no dejan seguir. «Ya lo tienen» quiere decir que su dueño lo 
 | # | Qué pasó | Regla | Dueño | Qué arreglo pido, para todas las piezas | Captura |
 |---|---|---|---|---|---|
 | 1 | **El paso del tornillo chico se puede volver imposible.** Si antes subiste un poco de más la platina, el chico topa antes de que la imagen quede nítida. No dice que topó ni qué falta. Repetido desde cero: con los mismos giros, un camino pasa y el otro no | 1, 6 | **A** (Maitl) y **E** (guía) | Todo tope se siente y dice hacia dónde seguir. Si alguien lleva varios intentos sin avanzar, la guía dice qué falta | `m6`, `m11` |
-| 2 | **Al terminar, mover la perilla de la luz hace fallar la página:** «Cannot read properties of undefined (reading 'map')», `demo.js:4919` del armado. 2 de 2. Falta saber si es la perilla o cualquier control que toques primero ahí; lo estoy separando | 3 | **A** | Tocar todo lo que se mueve, también sin guía, y fallar si la página da un error | `m8` |
+| 2 | **Al terminar, mover la perilla de la luz hace fallar la página:** «Cannot read properties of undefined (reading 'map')», `demo.js:4919` del armado. 2 de 2. **A encontró la causa:** falla con la perilla de la luz y con las dos que mueven la laminilla; su mano no decía qué hay que dejar ver | 3 | **A** | Tocar todo lo que se mueve, también sin guía, y fallar si la página da un error | `m8` |
 | 3 | Los objetivos giran al lado contrario del dedo | 4 | **A** | Lo que está bajo el dedo va hacia donde va el dedo | `m3` |
 | 4 | No se sabe cuál es el de 4×. Toqué el rojo y nada me dijo cuál era | 1, 5 | **F** y **C** | Al tocar una posición, su rótulo dice cuál es | `m3` |
 | 5 | «Todavía no: el de 100× necesita aceite» tapó la instrucción | 1 | **F** | El aviso sale aparte. La instrucción nunca se va | `m3` |
@@ -53,6 +53,33 @@ Los siete tropiezos de Gato caben en el borrador 3. Estos míos no:
 5. **Hacia dónde.** La regla 4 revisa que se mueva lo que tocas, no que se mueva hacia donde vas. El #3 pasaría.
 
 Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a la mitad y en su máximo, y ver que el paso todavía se pueda terminar con el control que pide.
+
+## La fábrica: imprimí una práctica chica solo con datos
+«¿Quién jala más, tú o el resorte?», con el dinamómetro que ya existe. Hecha con `pieza:nueva` y el contrato de `arreglo/comodidad-d` (`952c98a0`), en una copia aparte. No es una pieza nueva del proyecto: es la prueba. **No escribí código.** Sus datos están en mi rama, en `practica-impresa`.
+
+**Salió solo:**
+- Con la hoja sin llenar no la creó, y dijo las 17 cosas que faltaban.
+- El modelo real, el resorte que se estira y tarda en quedarse quieto, y los números.
+- La pregunta al abrir, la predicción, el porqué y la página en Mi cuaderno. La terminé (`f1`, `f3`).
+
+**No salió.** Todo es de la fábrica, no de la pieza:
+
+| # | Qué le falta | Dueño |
+|---|---|---|
+| F1 | **No se lee la acción.** El paso solo dice «Cuelga debajo del tubo.» y luego «Es el mismo gancho.». Falta «Jala el gancho hacia abajo» | **D** |
+| F2 | **Nace con la interfaz vieja:** seis botones, cuatro calidades y tarjeta de pasos. Para la de un paso a la vez hay que cambiar el `.js` y la página: ahí me detuve | **D** |
+| F3 | La señal, el oficio, el «para qué» y la mano se declaran, pero no salen en pantalla. El molde solo lee `accion` y `donde` | **D**, con **C**, **E** y **F** |
+| F4 | La frase pide jalar el gancho, pero solo se puede tomar el disco rojo. `punto` ya está en el contrato y el molde no lo lee (`f2`) | **D** y **A** |
+| F5 | El dedo baja 263 px y el disco, unos 50. No va debajo del dedo | **A** |
+| F6 | Nace con los datos de otra práctica, que no coinciden con mi contrato. Reescribí 12 partes a mano. Lo que ya dice el contrato (pasos y controles) debería venir puesto | **D** |
+| F7 | Para usar un modelo que ya existe copié cuatro archivos. Pido `--modelo dinamometro-molde` | **D** |
+| F8 | No se puede escoger un sonido con datos. Le tocó el de una perilla de metal | **D** |
+| F9 | Crear una pieza volvió a armar todas: cambió los archivos armados de otras 15 y de la página | **D** |
+| F10 | La pregunta sale con el dedo todavía puesto, y el dibujo se encoge de golpe (`f2`, en medio) | **E** y **D** |
+| F11 | La revisión de datos no conoce lo que se lleva en la mano (`mano.objetos`): marca mal la cucharadita y el agitador de La sal | **D** |
+
+**¿Aprendió la fábrica?** Todavía no. Hace una práctica que funciona, pero con F1 a F4 un alumno se queda sin saber qué hacer.
+Las pruebas automáticas de esta práctica (`revisar:comodidad` y la suya) siguen en la fila de Chrome; aquí anoto qué dijeron.
 
 Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 
