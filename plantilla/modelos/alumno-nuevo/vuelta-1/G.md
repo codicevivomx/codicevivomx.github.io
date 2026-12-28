@@ -70,6 +70,19 @@ Los siete tropiezos de Gato caben en el borrador 3. Estos míos no:
 
 Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a la mitad y en su máximo, y ver que el paso todavía se pueda terminar con el control que pide.
 
+## Las tres impresiones aprobadas
+| Impresión | Vueltas | Líneas propias | Errores que regresaron | Errores nuevos | Cómo va |
+|---|---|---|---|---|---|
+| **¿Quién jala más?** | 4: `952c98a0`, `e202e56b`, `e3580ca0` y `e8d426ed` | 0 | Ninguno visto sin Chrome | F1 a F15 y F17 | Imprimió completa. Falta jugar la última a 433 |
+| **La sal** | 3 intentos sin Chrome | 308 que la fábrica todavía no sabe hacer | S1, S2 y S8 siguen en su rama hasta la unión | F14 y F18 | Nació de su contrato. Me detuve: lo demás pide código |
+| **Leer el agua** | 2 intentos | 0 | — | F16 | Solo datos. El contrato los acepta y la fábrica no la puede imprimir |
+
+- **F16 · D:** con `--modelo probeta-modelo` se cae sin explicar por qué. Falta poner un recipiente con agua a partir de datos; hoy son 172 líneas de esa probeta.
+- **F17 · D y E:** la regla 1 pide «vista» y «nombres», pero solo sabe leer las cámaras del microscopio.
+- **F18 · C:** no hay postura de mano para lo que se toma por arriba, como la cucharadita y el agitador.
+- **E corrigió** la lista de lugares, que rechazaba «debajo del» y «junto al» (`77ecd6a6`). Falta que D lo una.
+- **Lo que pide código en La sal:** dibujar la sal en el agua, ladear la cucharadita, revolver y las señales encima del dibujo.
+
 ## La fábrica: imprimí una práctica chica solo con datos
 «¿Quién jala más, tú o el resorte?», con el dinamómetro que ya existe. Hecha con `pieza:nueva` y el contrato de `arreglo/comodidad-d` (`952c98a0`), en una copia aparte. No es una pieza nueva del proyecto: es la prueba. **No escribí código.** Sus datos están en mi rama, en `practica-impresa`.
 
@@ -110,14 +123,15 @@ Y una prueba: **que siempre haya salida.** Poner cada control en su mínimo, a l
 | S3 | Para leer 8 g hay que arrastrar la regla de dos a cuatro veces, y no trae números para saber cuánto falta | 3 | **D** y **F** | `s4` |
 | S4 | La lectura llega con tres renglones: la flecha, cuánto vale la rayita y los dos dedos | 1 | **G**, frases de **E** | `s4` |
 | S5 | «Desliza» queda encima de la pesita que hay que deslizar | 7 | **E** y **F** | — |
-| S6 | Tocar el vaso antes que la cucharadita no contesta nada | 3 | **G**, con `parece` del contrato | — |
-| S7 | **La sal ya no se ve y sigue pidiendo «Un poco más».** Con 16 vueltas no quedaba nada a la vista; pasó entre la 17 y la 24. Espera a que queden 0.0005 g y el grano más chico que se dibuja vale 0.007 g. Arreglo: «Ya no se ve» cuando queda menos de un grano dibujado | 6 | **G** | `s5` |
+| S6 | Tocar el vaso antes que la cucharadita no contesta nada | 3 | **G**, con `parece` del contrato | — · dato escrito; se verá con la unión |
+| S7 | **La sal ya no se ve y sigue pidiendo «Un poco más».** Con 16 vueltas no la vi; pasó entre la 17 y la 24. **Mi primer diagnóstico estaba mal:** con 0.007 g todavía se dibujan 49 puntitos. Corregido: baja el límite y el dibujo termina justo ahí | 6 | **G** | `s5` |
 | S8 | Mientras falta revolver, lo azul también es «Soltar» (como S2). Si lo tocas, el título sigue en «Ya casi no se ve» y no dice que hay que tomarlo otra vez | 1, 2 | **D**; la frase, **G** y **E** | `s5` |
 | S9 | La predicción se cierra al levantar el dedo: no deja corregirla | 2 | **D** (`marca.js`) | — |
 | S10 | Al corregir la lectura, la marca naranja se queda en el número equivocado hasta confirmar | 4 | **D** (`lectura.js`) | — |
-| S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — |
+| S11 | Al tomar el agitador, «llévalo en círculos» cambia por «el tiempo corre 15 veces más rápido»: se va lo que hay que hacer | 1 | **G** y **E** | — · corregido, falta verlo |
 | S12 | **Tomar el agitador en el aro y bajar a girar sin levantar el dedo casi no revuelve.** Comprobado con las mismas 5 vueltas: sin levantarlo queda casi toda la sal; levantándolo, casi nada. Causa: el giro se sigue midiendo alrededor de la mano y no del vaso | 4 | **G** | `s7` |
 | S13 | En el porqué, el botón para seguir está arriba; en todo lo demás, abajo | 1 | **D** y **F** | — |
+| S14 | Si giras al revés, los granos siguen girando hacia el mismo lado. Lo vi en el código, falta verlo en pantalla. Lo pedí junto con S12 | 4 | **A**, con el giro como dato | — |
 
 **Lo que sí se entendió solo:** el aro en cada extremo con el camino de puntos; que levantar el dedo a medio camino no la suelta; que al volver al frasco se llena; y, lo mejor, «Te pasaste. La aguja bajó: regresa un poco la pesita» (`s3`). Eso pide el #6 para todas las piezas. También se entendió la sorpresa: la aguja sigue en cero, y luego «Creíste 4.9 g de menos» (`s6`).
 Su contrato borrador ya pasa la revisión de D; no está conectado, porque cambia frases que faltan por aprobar.
@@ -129,8 +143,8 @@ Las capturas están en esta carpeta. El cuadro rosa es donde cayó el dedo.
 D todavía no la da por probada, así que no la he abierto.
 - **Ya nace del contrato:** el control, los pasos, el tacto, el recorrido y los sonidos. Yo escribí solo la ciencia y las palabras. Cero código.
 - **Comprobado:** F7 (usa el modelo que ya existe), F8 (sonido con datos), F9 (no tocó ninguna otra pieza) y F11.
-- **F14 · D y C:** el contrato acepta un control que se desliza, y el kit lo rechaza. Además no hay postura de mano para eso.
-- **F15 · D y E:** el revisor de frases pide un dato (`dice`) que el contrato no tiene.
+- **F14 · C, y decide Gato:** el contrato acepta un control que se desliza y el kit lo rechaza. El cambio de C está en su rama, fuera de lo que se pidió unir, y falta medir la postura de la mano.
+- **F15:** el revisor pedía un dato (`dice`) que el contrato no tiene. D ya lo arma con el oficio (`2df7a0a0`); comprobado sin Chrome.
 
 **Subido por D en `e202e56b`; falta que yo lo juegue, salvo F11, que ya comprobé sin Chrome:** F1, F4, F11, F12, F13, S1, S2 y S8. **S9 y S10 no los cambia:** son de cómo se predice y se lee en Peso y masa, que Gato ya aprobó; los decide él. A La sal no le llegan hasta que Gato apruebe unirla.
 
