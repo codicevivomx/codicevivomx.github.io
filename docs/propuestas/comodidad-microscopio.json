@@ -1,5 +1,5 @@
 {
-  "nota": "PROPUESTA DE E, POR APROBAR (Gato). La pieza todavía no lee este archivo. Va con la forma de comodidad.json (contrato 1): cuando se apruebe, A copia «controles», «pasos» y «dedo» al de la pieza. «hoy» es el texto que está puesto; la prueba revisa que siga ahí. Lista para leer: comodidad-microscopio.md, que sale de aquí con «npm run revisar:frases -- --lista».",
+  "nota": "PUNTO DE COMPARACIÓN, no se cambia: los textos que había en la pieza («hoy»), los 27 que aprobó Gato el 28 dic y las preguntas de B antes de pulirlas. Los vigentes están en microscopio-demo/comodidad.json; lo que cambió, en comodidad-cambios.md",
   "contrato": 1,
   "pieza": "microscopio-demo",
   "vista": {
@@ -103,5 +103,17 @@
     { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "hoy": "Primero abre la pinza.", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     { "cuando": "La lente choca con la laminilla", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La lente tocó el vidrio. Usa solo el tornillo chico." },
     { "cuando": "La platina baja sola al cambiar de lente", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La platina bajó sola para que la lente no choque." }
-  ]
+  ],
+  "preguntas_de_b": {
+    "burbuja-dibujo-4": "¿Esto es una célula?",
+    "burbuja-grande-dibujo-4": "¿Cómo llegó aire hasta aquí?",
+    "orilla-dibujo-4": "¿Qué hay después de la orilla?",
+    "burbuja-dibujo-10": "¿En qué se distingue de una célula?",
+    "nucleo-dibujo-40": "¿Todas las células tienen uno?",
+    "pared-dibujo-40": "¿Dónde acaba una célula y empieza la otra?",
+    "pared-foto-10": "¿Dónde acaba una célula y empieza la otra?",
+    "nucleo-foto-40": "¿Todas las células tienen uno?",
+    "nucleo-de-lado-foto-40": "¿Por qué este se ve alargado?",
+    "pared-foto-40": "¿Dónde acaba una célula y empieza la otra?"
+  }
 }
