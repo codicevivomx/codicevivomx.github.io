@@ -733,7 +733,7 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .boton { min-height: 64px; padding: 0 24px; font-size: 24px; border-radius: 16px; }
   .lienzo, .barra, .cargando, .etiqueta-linea { right: 460px; }
   .escena::after { width: 460px; }
-  .mini { right: 484px; }
+  .mini { right: 484px; } .mini-etiqueta { font-size: 24px; }
   .sonido-btn { right: 668px; min-height: 52px; height: 52px; padding: 0 16px; font-size: 24px; }
   .pista { right: 480px; font-size: 24px; }
   .vistas { width: 420px; }

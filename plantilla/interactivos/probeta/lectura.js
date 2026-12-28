@@ -4,7 +4,7 @@
 // los ojos a 150 mm, así que con los ojos `ojos` mm arriba la curva parece `ojos × 12.9 / (150 × 1.913)` mL más arriba
 // (la misma fórmula que `lectura_aparente` en probeta.json). La usan la página (canvas «campo») y «Lectura real».
 
-const tinta = "#1c2333", gris = "#525a6b", coral = "#d9694f", verde = "#2e8b57", papel = "#f4f1e8";
+const tinta = "#1c2333", gris = "#525a6b", coral = "#d9694f", verde = "#2e8b57", papel = "#f5f7fc";
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 export const MM_POR_ML = 1.913, RADIO_MM = 12.9, DIST_MM = 150, SUBIDA_MM = 2.5, CAPILAR_MM = 2.7;
 export const corrimiento = (ojos) => (ojos * RADIO_MM) / (DIST_MM * MM_POR_ML);   // mL que parece subir la curva

@@ -93,3 +93,10 @@ html{ --cv-bien:#2E7D32; --cv-error:#C62828; --cv-cuidado:#C2410C; --cv-elegido:
 html[data-colores="rojo-verde"]{ --cv-bien:#0072B2; --cv-error:#D55E00; --cv-cuidado:#5E5E5E; --cv-elegido:#CC79A7; }
 html[data-colores="azul-amarillo"]{ --cv-bien:#007A5E; --cv-error:#C2185B; --cv-cuidado:#5E5E5E; --cv-elegido:#7A3E9D; }
 html[data-colores="rojo-verde"] .cv-aj, html[data-colores="azul-amarillo"] .cv-aj{ --aj-acento: var(--cv-elegido); }
+/* proyector: se lee a 3 m (nada queda en 11 o 12 px) */
+@media (min-width:1600px){
+  .cv-aj{ --aj-u:24px; width:min(620px, 92vw); }
+  html[data-letra-grande="si"]:not([data-modo-clase="si"]) .cv-aj{ --aj-u:28px; }
+  .cv-aj-cabeza small{ font-size:.75em; }
+  .cv-aj-grupo h3{ font-size:.84em; }
+}

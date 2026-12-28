@@ -157,6 +157,29 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 
 **La portada de Amoxtli** va directo sobre el fondo, sin recuadro: título, frase, tres entradas del mismo nivel en vidrio y, abajo, el botón azul y «El salón».
 
+## La interfaz única: «Ojos y manos» (Gato, 27 dic 2026)
+
+Arriba se lee, en medio trabajan las manos, abajo se decide. Las piezas están hechas en `kit/ojos-y-manos.js` y `.css`, con las medidas de las imágenes que aprobó Gato; el dueño de cada práctica las coloca. Se copian de `kit/ejemplos/ojos-y-manos.html`, donde también se prueban: `?pantalla=conocer` abre directo en esa pantalla. La página enlaza `luz.css` **después** de `ojos-y-manos.css`; al revés se pierden la orilla de escena clara y «Luz del salón». Todavía no están en ninguna práctica.
+
+| Pantalla | Se lee | Trabajan las manos | Se decide |
+|---|---|---|---|
+| Celular | Hasta 96 px | Del 40 % del alto a los últimos 84 px | Últimos 84 px |
+| PC y proyector (desde 900 px) | Columna izquierda, a media altura | Mitad de abajo de la escena | Al pie de la columna |
+
+- **Arriba:** círculos de vidrio de 48, solo ícono. A la izquierda, Menú en la mesa y Regresar adentro de algo (`U.adentro`). A la derecha, Mi cuaderno, Ajustes y, en Ponte a prueba, el reloj (`U.reloj`).
+- **Frase, sin tarjeta:** 8 palabras y dos renglones a 360. Si el paso trae explicación (`largo`, 25 palabras), una flecha va pegada a la última palabra y al tocar la frase sale una tarjeta debajo, sin orilla ni sombra y con su letra alineada a la frase. Se cierra al tocar la frase otra vez, al mover algo (dedo, rueda o teclado) o al cambiar de paso; la pieza no hace nada. Sin `largo` no hay flecha. `texto` va siempre a la vista, en lugar de las rayitas. **Las rayitas son tantas como pasos** (ocho en el microscopio) y salen desde el paso 1: la bienvenida no lleva.
+- **El velo de la frase va detrás del instrumento:** la pieza dice cuál es su lienzo, que se dibuja sobre transparente. Aclara el fondo y no toca el instrumento, así que **la cámara no debe poner nada oscuro detrás de la letra**.
+- **Error y logro** (`U.error`, `U.logro`) toman el lugar de la frase: nunca hay dos mensajes a la vez y manda el error. «Todavía no» lo pone el kit; la pieza da solo qué revisar, en 10 palabras o menos. El logro dura 1.6 s y el error, 5. **Soltar algo fuera de su lugar no es un error:** la cosa regresa a donde vive, el botón se va y se puede volver a tomar.
+- **Abajo, una sola cosa a la vez:** decidir (`U.decide`), Conocer (`U.conocer`) o las respuestas (`U.respuestas`). «Soltar» es de vidrio en el camino y azul al llegar (`U.lista`). Tres respuestas van en un renglón si caben enteras; si no, apiladas: 56 de alto como mínimo y 10 de separación; en PC, 400 de ancho (660 a 1920). Nunca se cortan ni se achican.
+- **Al contestar** (`U.resultado`) se queda en la pantalla hasta tocar Seguir. Si no era: «Todavía no», el porqué en 10 palabras o menos, tu respuesta con ✕ y la buena con ✓. Si era: tu respuesta con ✓.
+- **Menú:** un renglón sale solo si la pieza da su función. **Prácticas** (`practica()`) y **Muestras** (`muestras()`) se abren en la misma hoja, y una flecha regresa al menú. Prácticas dice en qué paso vas, con «Seguir», «Empezar otra vez» y «Por mi cuenta». Muestras trae la rejilla, la que está puesta, cómo se ve, los nombres y los créditos; lo que no trae su función no sale.
+- **Ajustes** no lleva velo, para ver el instrumento al cambiar la calidad. Mientras está abierto, `U.nodo.dataset.hoja` vale `"ajustes"` (o `"menu"`): con eso la cámara corre el instrumento a lo que queda libre. «Tus manos» y «Luz del salón» se guardan aparte, en `codice-manos`; `manos()` dice qué eligió el alumno, y esconder la mano le toca a la pieza. «Luz del salón prendida» sale encendida mientras el salón se ve claro (`data-tema`, o `data-luz` si la página lo pone) y eso no cambia nada; el refuerzo para el proyector entra cuando el alumno la prende.
+- **Ocular** (`U.ocular`): el campo, sus tamaños y la noche. Crece desde el brillo del ocular si la pieza dice dónde está en la pantalla.
+- **Señalar una parte** (`U.contorno`): orilla ámbar y blanca, siempre por fuera. La silueta la da la pieza, en px de la pantalla, y la actualiza con `mueve` cuando se mueve la cámara.
+- **Ver por dentro:** `U.senala` pone un rótulo con su línea y `U.cerca`, el círculo «de cerca» con la suya. El instrumento transparente y lo que se ve en el círculo son de la pieza.
+- **Rótulos de los tornillos** (`U.rotulo`): «Grande» a la izquierda y «Chico» a la derecha; «Soy zurdo» los cambia. Con «Mover con botones» traen − y +.
+- **En la zona de las manos** solo entra lo que lleva `data-manos`: los rótulos, las respuestas y el círculo «de cerca»; el kit ya se lo pone. `revisaLugar` falla con todo lo demás, y con una frase de tres renglones.
+
 ## Nada de cortes duros (Gato, 24 dic 2026, para todo Amoxtli)
 
 - **Todo cambio lleva difuminado:** de color, de sección, de imagen y de página. Nunca una raya recta entre dos fondos ni una imagen cortada contra el fondo.
