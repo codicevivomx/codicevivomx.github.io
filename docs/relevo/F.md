@@ -14,22 +14,26 @@
 
 Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**; es idéntica a la de `prototipos/f-laboratorio-oscuro` (`be29217c`).
 
-## En curso (28 dic): revisar el microscopio de A como revisor externo
+## Encargo del 28 dic: kit corregido, cuaderno y reunión
 
-Commit `5c7525e5` de `motores/ojos-y-manos`. Solo se mira y se apunta. Entrega: `docs/revision-interfaz-microscopio.md` en `interfaz/ojos-y-manos` y las capturas en `amoxtli-reunion/ojos-y-manos/revision-microscopio/`. Modo noche: solo mi rama, nadie une a main.
-
-**Hecho:** 203 fotos vistas una por una: 360, 433, 1366 y 1920 completos, y 433 en zurdo y con letra grande; también el foco del teclado a 433. Tabla subida con 27 fallas (2 graves). El número de cada fila es el de su captura. **Falta:** 433 con botones, con «Más contraste» y con «Menos movimiento»; hojas y pistas; foco y hojas a 360, 1366 y 1920; segunda pasada y reporte. Las pruebas corren solas en turnos cortos; las fotos quedan en el borrador `scratchpad/rev/` y las notas en `notas.md`. En zurdo, la laminilla y el interruptor van con la derecha por decisión de Gato (27 dic): no es falla.
-
-## Después de la revisión (encargo del 28 dic): «Mi cuaderno» con la interfaz nueva
-
-Rama `interfaz/ojos-y-manos`. Archivos: `plantilla/interactivos/kit/cuaderno.js` y `cuaderno.css` (A no los toca). **Borrador escrito en `biblioteca-f-interfaz`, sin probar y sin subir.** Reconoce la interfaz nueva por `[data-om]`. Falta: fotos de hoy en todas las piezas, probarlo y comparar.
-
-1. Lo usan todas las piezas: el aspecto nuevo sale SOLO si la pieza usa ojos y manos. En las demás queda idéntico; se comprueba con capturas de antes y después.
-2. Vidrio en Listo, Dibujar, Imprimir, Terminar clase, Deshacer, Empezar de nuevo, Volver y Guardar. Difuminados en los cambios de color. Títulos, letra y márgenes de Menú y Ajustes.
-3. Sube desde la mesa y regresa a ella; con «Menos movimiento», difuminado.
-4. No cambia lo que hace: guardar solo en el aparato, borrar con dos toques, imprimir y dibujar. Se queda «No escribas tu nombre».
-5. Vistas: vacío, con páginas, dibujo y Terminar clase, en 360, 433, 1366 y 1920, con «Más contraste» y letra grande.
-6. Sin acomodos nuevos: Diseño dibuja la pantalla completa y se ajusta después. Reporte con hoy y nuevo juntos.
+1. **Kit corregido** (`interfaz/ojos-y-manos`): filas 4, 8, 12, 13, 22, 24, 26 y 27 de `docs/revision-interfaz-microscopio.md`; «Modo clase» en Ajustes; manos y contraste en `kit/ajustes.js`. Commits: `d0f6bd84`, `d5ccd2df`, `d0ee5786` y `d6be0dd7`. **A unió los dos primeros** (`96ac3ec8`).
+   - Las manos y «Más contraste» viven en `codice-ajustes` (`verManos`, `zurdo`, `botones`, `altoContraste`). `codice-manos` se sigue escribiendo como copia, porque una pieza armada antes todavía la lee. «Más contraste» es ahora el mismo «Contraste» de las demás piezas.
+   - Letra de «Modo clase»: 1.65 desde 1600 px; 1.25 a 1024, 1280 y 1366, porque 1.65 ahí no cabe. No quita la mano (Gato).
+   - `U.paso({ …, bien: true })`: un logro que se queda, con palomita y explicación.
+   - **`kit/demo.css` es de A y le cambié un renglón** (la regla de `prefers-reduced-motion`): le cortaba el difuminado a «Ojos y manos». Las demás piezas quedan igual.
+   - El círculo «de cerca» sube con un botón abajo solo en celular; en PC tapaba Ajustes. `revisar-lugar.js` ya lo busca.
+   - **Lo que debe hacer A:** unir `32426a03` (trae todo lo anterior; ensayado, no choca con `motores/ojos-y-manos` ni con `motores/ver-por-dentro`); en `ojos.js`, usar `bien: true` en «¡Ya se ven las células!» y «Guardado en tu cuaderno», y quitar su `U.logro` repetido; y volver a armar (`npm run armar`), porque las páginas cargan `armado/`.
+2. **«Mi cuaderno»**: `32426a03` en `interfaz/ojos-y-manos`. `kit/cuaderno.js` 1.6.0 y `cuaderno.css`.
+   - El aspecto nuevo sale solo si la página tiene `[data-om]`. En las demás piezas quedó idéntico: 19 piezas, 152 vistas comparadas elemento por elemento.
+   - No hace nada distinto: guarda en el aparato, borra con dos toques, imprime y dibuja.
+   - Queda claro también en el ocular, porque sus hojas son blancas. La hoja «red» (`cuaderno-red.js`) **no está vestida**.
+   - El acomodo es el de siempre. Diseño dibuja la pantalla completa y ahí se ajusta. Dos cosas para ese dibujo: a 360 con letra grande «Deshacer» queda solo en un renglón, y el aviso queda muy pegado a lo que se recorre.
+   - Hoy y nuevo: `amoxtli-reunion/ojos-y-manos/cuaderno/`.
+   - Observación menor, de antes: al borrar una página, la miniatura de la que queda sale en blanco un cuadro (unas 10 milésimas).
+3. **Reunión** (`amoxtli-reunion/reunion-28dic/F.md`): listo, y también `RESUMEN.md`, porque F fue el último. No se repite: una sola vuelta.
+4. **Lecciones de esta noche:**
+   - No detengas la tarea de la fila a la mitad de una prueba: `turno.mjs` se va y la prueba sigue viva, sin ficha y con el puerto ocupado. Parte los turnos antes de formarte. El ejemplo del kit tarda unos 3 minutos por ancho en 360 y 433: uno por turno.
+   - Para ver el microscopio de A con mi kit sin tocar su carpeta: copia de `microscopio-demo`, `manos` y `kit` con `git archive`, y encima mis archivos. Se abre con `?captura=1&ojos=1&calidad=alta&fuente`.
 
 ## Terminado
 
@@ -43,11 +47,11 @@ Rama `interfaz/ojos-y-manos`. Archivos: `plantilla/interactivos/kit/cuaderno.js`
 **Interfaz única («Ojos y manos»), 27 dic:** Gato aprobó el diseño (`amoxtli-reunion/ojos-y-manos/LEEME.md`, secciones 4 y 5) y F fabricó sus piezas en `kit/ojos-y-manos.js` y `.css`, con las medidas de la Galería de Diseño de las 20:35. **Gato aprobó cómo se ven** las primeras (`cd74e269`). Coordinación revisó `1291ba78` y dijo que está lista para que A la coloque. Lo nuevo: Prácticas, Muestras, Ver por dentro, el contorno y las respuestas (`ojos-y-manos/piezas/con-diseno-2/`). Ejemplo: `kit/ejemplos/ojos-y-manos.html`. Prueba: `plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> 360,433,1366,1920`. Uso: `docs/interfaz.md`, «La interfaz única». **No está en ninguna práctica:** la coloca el dueño de cada una. Lo que cada quien debe saber:
 
 - La página enlaza `kit/ojos-y-manos.css` y **después** `interfaz/luz.css`.
-- `manos()` dice verManos, zurdo, botones y luzSalon. Se guardan en `codice-manos`; esconder la mano o cambiarla de lado le toca a A.
+- `manos()` dice verManos, zurdo y botones. Viven en `kit/ajustes.js` (`codice-ajustes`); `codice-manos` queda solo como copia para lo que ya está armado; esconder la mano o cambiarla de lado le toca a A.
 - El lienzo del instrumento va sobre transparente (el velo de la frase queda detrás) y nada oscuro detrás de la letra. Con una hoja abierta, `U.nodo.dataset.hoja` avisa para correr el instrumento: es de A.
 - Lo que da la pieza: la silueta de `U.contorno`, los puntos de `U.senala` y `U.cerca` (px de la pantalla; `mueve` cuando gira la cámara) y lo de adentro del instrumento. La cámara deja 10 px libres alrededor de la parte señalada: en el ejemplo, a 360, el tornillo chico queda en la orilla y se le corta el blanco.
 - `muestras()` sustituyó a `muestra()`, y `practica()` da los pasos. `U.resultado` va después de contestar.
-- «Más contraste» («Para proyector con la luz prendida») habla del salón de verdad, no del de la escena: sale apagado, y si el alumno ya lo tocó se queda como lo dejó. Por dentro sigue siendo `data-luz="prendida"` y `luzSalon`.
+- «Más contraste» («Para proyector con la luz prendida») habla del salón de verdad, no del de la escena: sale apagado, y si el alumno ya lo tocó se queda como lo dejó. Desde `d0f6bd84` es el mismo `altoContraste` de las demás piezas; `luzSalon` viejo se pasa una sola vez.
 - La frase y su explicación siguen `amoxtli-reunion/ojos-y-manos/4c-frase-y-explicacion.md`.
 - El piñón del círculo «de cerca» del ejemplo es un recorte de la imagen de Diseño; lo de adentro lo hace la pieza.
 - No trae: peligro ni la pista a los 8 segundos. La explicación (`largo`) ya está aprobada: la flecha sale sola y se cierra sola.
