@@ -22,6 +22,7 @@ const PREVIAS = process.argv[2];
 // id, foto de origen, recorte (x, y, lado en px del archivo webp), tipo, lado de salida; µm por px de la foto (UM_FOTO)
 // medidos en la foto con el tamaño real conocido (núcleo de cebolla ≈ 20 µm, de mejilla ≈ 10 µm, estoma ≈ 30 µm)
 const AUTOR_CORTO = { "Berkshire Community College Bioscience Image Library": "Berkshire Community College", "Zituba (Wikipedia en alemán)": "Zituba" };   // para la línea corta del ocular
+const CREDITO = { "cebolla-10x": "cebolla-40x-hileras" };      // 28 dic: esa foto se ve a 40×; el archivo conserva su nombre
 const UM_FOTO = { "cebolla-40x": 0.33, "cebolla-10x": 0.9, "mejilla-40x": 0.22, "hoja-40x": 0.15 };
 export const TEXTURAS = [
   { id: "cebolla-citoplasma", foto: "cebolla-40x", x: 225, y: 95, lado: 60, tipo: "detalle", sale: 160, que: "citoplasma con granitos (lugol)" },
@@ -120,11 +121,11 @@ function guardar(out) {
   // créditos: cada textura hereda autor y licencia de su foto
   const ruta = join(FOTOS, "creditos.json"), cr = JSON.parse(readFileSync(ruta, "utf8"));
   cr.texturas = Object.fromEntries(TEXTURAS.map((t) => {
-    const f = cr.fotos[t.foto];
+    const clave = CREDITO[t.foto] || t.foto, f = cr.fotos[clave];
     const cambios = t.tipo === "detalle"
       ? `recorte de ${t.lado}×${t.lado} px de «${f.archivo}» (x ${t.x}, y ${t.y}), escalado a ${t.sale} px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada`
       : `recorte de ${t.lado}×${t.lado} px de «${f.archivo}» (x ${t.x}, y ${t.y}), escalado a ${t.sale} px, orilla difusa (transparencia) alrededor del núcleo${t.tono ? ", color un poco menos saturado y más café" : ""}; en la página se gira y escala dentro de cada célula dibujada`;
-    return [t.id, { archivo: `texturas/${t.id}.webp`, de: t.foto, que: t.que, titulo: f.titulo, autor: f.autor, ...(AUTOR_CORTO[f.autor] ? { autor_corto: AUTOR_CORTO[f.autor] } : {}), licencia: f.licencia, licencia_url: f.licencia_url, enlace: f.enlace, um_por_px: t.um, cambios }];
+    return [t.id, { archivo: `texturas/${t.id}.webp`, de: clave, que: t.que, titulo: f.titulo, autor: f.autor, ...(AUTOR_CORTO[f.autor] ? { autor_corto: AUTOR_CORTO[f.autor] } : {}), licencia: f.licencia, licencia_url: f.licencia_url, enlace: f.enlace, um_por_px: t.um, cambios }];
   }));
   writeFileSync(ruta, JSON.stringify(cr, null, 2) + "\n");
   console.log("creditos.json: texturas", Object.keys(cr.texturas).length);

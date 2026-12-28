@@ -545,7 +545,7 @@ if (va("muestras")) {
   await abrir(412, 915, true, "index.html?captura=ocular&m=mejilla&k=2"); await w(800);
   res.push({ prueba: "foto real: donde sí hay foto del aumento el botón dice «Foto real» (mejilla 40×)", ok: (await evalua('document.getElementById("o-verfoto").textContent.trim()')) === "Foto real" && !(await evalua('document.getElementById("o-verfoto").hidden')) });
   // la foto dentro del campo: sin botón aparte; el selector llega a «Foto», el campo se pinta con la foto y sale su crédito
-  for (const [m, k] of [["cebolla", 0], ["sangre", 1], ["hoja", 2], ["maguey", 2], ["sangre", 3]]) {
+  for (const [m, k] of [["cebolla", 1], ["sangre", 1], ["hoja", 2], ["maguey", 2], ["sangre", 3]]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
     const oculto = await evalua('document.getElementById("o-verfoto").hidden');
     await evalua("__demo.ponerEstilo(1)"); await w(200); await tocarEl("#o-estilo");

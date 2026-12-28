@@ -15,7 +15,7 @@ La respuesta sale solo cuando el alumno toca «Ver la respuesta». Nunca junto c
 | 6 | La pared, dibujo a 40× | ¿Dónde acaba una célula y empieza la de junto? | En esa línea. Ahí se juntan las paredes de las dos células. | Sí | [Coen y Cosgrove](https://rico-coen.jic.ac.uk/wp-content/uploads/2023/02/Coen-and-Cosgrove-Mechanics-Morphogenesis-2023.pdf) |
 | 7 | La pared, foto a 10× | Sigue esta línea: ¿rodea a toda la célula? | Sí. Cada célula tiene su pared por fuera, todo alrededor. | Sí | [OpenStax](https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells) |
 | 8 | El núcleo, foto a 40× | ¿Todas las células tienen uno? | Sí, cada célula de la cebolla tiene uno. La foto no alcanza para comprobarlo: en algunas no se ve. | **No**, y lo dice | [Wikibooks](https://en.wikibooks.org/wiki/School_Science/How_to_prepare_an_onion_cell_slide) |
-| 9 | Un núcleo junto a la pared, foto a 40× | ¿Por qué este se ve alargado y otros no? | La foto no alcanza para saberlo. Quizá lo vemos de canto, junto a la pared. | **No**, y lo dice | [OpenStax](https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells) |
+| 9 | Un núcleo junto a la pared, foto a 40× | ¿Por qué este se ve ovalado y otros, redondos? | La foto no alcanza para saberlo. Quizá lo vemos de canto, junto a la pared. | **No**, y lo dice | [OpenStax](https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells) |
 | 10 | La pared, foto a 40× | ¿Dónde acaba una célula y empieza la de junto? | En esa línea. Ahí se juntan las paredes de las dos células. | Sí | [Coen y Cosgrove](https://rico-coen.jic.ac.uk/wp-content/uploads/2023/02/Coen-and-Cosgrove-Mechanics-Morphogenesis-2023.pdf) |
 
 ## Mejilla

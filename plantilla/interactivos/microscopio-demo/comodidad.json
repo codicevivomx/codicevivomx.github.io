@@ -84,6 +84,8 @@
     "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
+    "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
+    "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
   "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "enfocar_lejos_40", "nucleo", "guardado_40", "cierre_40"] },
@@ -234,7 +236,7 @@
   },
   "encontrar": {
     "cebolla": {
-      "nota": "Preguntas pulidas por E, por aprobar (Gato). «en»: µm de la imagen desde su centro, con el carro centrado (x a la derecha, y hacia abajo); es también lo que se mueve el carro para dejar el punto al centro. «mide_um» en las fotos sale de contar pixeles y de la escala estimada de fotos/creditos.json (±25 %): no se le dice al alumno. Dibujo y Realista son la misma muestra; las fotos de 4×, 10× y 40× son tres tejidos distintos y sus puntos no se corresponden.",
+      "nota": "Preguntas de B, pulidas por E. «en»: µm de la imagen desde su centro, con el carro centrado (x a la derecha, y hacia abajo); es también lo que se mueve el carro para dejar el punto al centro. «mide_um» en las fotos sale de contar pixeles y de la escala estimada de fotos/creditos.json (±25 %): no se le dice al alumno. Dibujo y Realista son la misma muestra; las fotos de 10× y 40× son dos cebollas distintas y sus puntos no se corresponden. A 4× no hay foto: ninguna llena el campo sin repetirse en espejo.",
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84, 4], "mide_um": 164, "pregunta": "Fíjate en su borde: ¿esto es una célula?",
           "respuesta": "No. Es aire atrapado: un círculo de borde negro y grueso.", "fuente": ["camino"] },
@@ -248,19 +250,20 @@
           "respuesta": "Sí, cada célula de la cebolla tiene uno. Si no lo ves, puede estar fuera del círculo.", "fuente": ["wikibooks"] },
         { "id": "pared-dibujo-40", "es": "pared", "nombre": "La pared", "vista": "dibujo", "aumento": 40, "en": [125.3, 0.4], "mide_um": 2.6, "pregunta": "¿Dónde acaba una célula y empieza la de junto?",
           "respuesta": "En esa línea. Ahí se juntan las paredes de las dos células.", "fuente": ["coen"] },
-        { "id": "pared-foto-10", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 10, "en": [-8.3, 63.8], "mide_um": 4.5, "pregunta": "Sigue esta línea: ¿rodea a toda la célula?",
+        { "id": "pared-foto-10", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 10, "en": [75.5, -123.4], "mide_um": 7, "pregunta": "Sigue esta línea: ¿rodea a toda la célula?",
           "respuesta": "Sí. Cada célula tiene su pared por fuera, todo alrededor.", "fuente": ["os_celula"] },
-        { "id": "nucleo-foto-40", "es": "nucleo", "nombre": "El núcleo", "vista": "foto", "aumento": 40, "en": [63, 54.9], "mide_um": 14, "pregunta": "¿Todas las células tienen uno?",
+        { "id": "nucleo-foto-40", "es": "nucleo", "nombre": "El núcleo", "vista": "foto", "aumento": 40, "en": [23.2, 50.3], "mide_um": 20, "pregunta": "¿Todas las células tienen uno?",
           "respuesta": "Sí, cada célula de la cebolla tiene uno. La foto no alcanza para comprobarlo: en algunas no se ve.", "fuente": ["wikibooks"], "alcanza": false },
-        { "id": "nucleo-de-lado-foto-40", "es": "nucleo", "nombre": "Un núcleo junto a la pared", "vista": "foto", "aumento": 40, "en": [13.9, 14.3], "mide_um": 12.7, "pregunta": "¿Por qué este se ve alargado y otros no?",
+        { "id": "nucleo-de-lado-foto-40", "es": "nucleo", "nombre": "Un núcleo junto a la pared", "vista": "foto", "aumento": 40, "en": [27, -86], "mide_um": 16.4, "pregunta": "¿Por qué este se ve ovalado y otros, redondos?",
           "respuesta": "La foto no alcanza para saberlo. Quizá lo vemos de canto, junto a la pared.", "fuente": ["os_celula"], "alcanza": false },
-        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-42, 56], "mide_um": 3, "pregunta": "¿Dónde acaba una célula y empieza la de junto?",
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [4.6, 79.7], "mide_um": 4, "pregunta": "¿Dónde acaba una célula y empieza la de junto?",
           "respuesta": "En esa línea. Ahí se juntan las paredes de las dos células.", "fuente": ["coen"] }
       ],
       "no_esta": [
-        { "que": "burbuja de aire", "vista": "foto", "porque": "En ninguna de las tres fotos hay una que se reconozca. La de 4× y la de 10× traen manchas negras, pero nada dice que sean aire." },
+        { "que": "burbuja de aire", "vista": "foto", "porque": "En ninguna de las dos fotos hay una que se reconozca. La de 10× trae dos manchas negras y la de 40×, algunas en la orilla, pero nada dice que sean aire." },
         { "que": "orilla de la piel", "vista": "foto", "porque": "Ninguna foto llega a la orilla. El borde que se ve en «Foto» lo recorta el simulador con la forma del dibujo; no es de la foto." },
-        { "que": "núcleo a 4× y a 10×", "vista": "foto y dibujo", "porque": "Sale de 1 a 3 px en un celular de 360: se nota un punto, no se distingue un núcleo." }
+        { "que": "núcleo a 4× y a 10×", "vista": "foto y dibujo", "porque": "En el dibujo sale de 1 a 3 px en un celular de 360, y en la foto de 10× de 4: se nota un punto, no se distingue un núcleo." },
+        { "que": "foto a 4×", "vista": "foto", "porque": "Ninguna de las que tenemos llena ese campo sin repetirse en espejo. Quedan Dibujo y Realista." }
       ]
     },
     "mejilla": {

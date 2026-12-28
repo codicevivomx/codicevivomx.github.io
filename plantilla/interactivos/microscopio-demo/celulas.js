@@ -694,8 +694,9 @@ export let versionFotos = 0;
 //   { mosaico, um, tapiz, clave }     mosaico multirresolución (kit/mosaico.js): se bajan solo los cuadros que caen en el
 //                                     campo; `tapiz`: más allá de la orilla la foto sigue en espejo (el tejido continúa) y se
 //                                     recorta con la orilla del trozo de muestra; `clave`: su crédito en fotos/creditos.json
-//   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100× se usa la de 40×)
-export function fotoDe(m, fov) { const f = m?.foto; return f?.porFov ? f.porFov[fov] || f.porFov[450] || null : f || null; }
+//   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100×, si no trae la suya, la de 40×; null: no hay)
+// null a propósito: con ese objetivo no hay foto que llene el campo. Si el objetivo no está en la lista (100×), se usa la de 40×
+export function fotoDe(m, fov) { const f = m?.foto; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
 let pMosaico = null, avisoFoto = 0;
 function llegoFoto() {                       // varios cuadros llegan casi juntos: un solo aviso por cuadro de pantalla
   if (avisoFoto) return;
@@ -734,7 +735,15 @@ export const MUESTRAS = {
     capaDe: (c, estilo) => (estilo === "realista" ? planoDe(c) : 0),   // Realista: el tejido ondula (A1); Dibujo: plano
     capas: { 1: granosArriba, 2: capaAtrasNitida },
     // foto en el campo (ronda 2): µm por pixel del original medido o estimado, con su evidencia en fotos/creditos.json («um»)
-    foto: { fase: 1.3, porFov: { 450: { mosaico: "fotos/mosaicos/cebolla-40x-campo", um: 0.15, tapiz: true, clave: "cebolla-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/cebolla-10x", um: 0.375, tapiz: true, clave: "cebolla-10x" }, 4500: { mosaico: "fotos/mosaicos/cebolla-4x", um: 1, tapiz: true, clave: "cebolla-4x" } } },
+    // 28 dic (Gato): cada foto pasó al aumento siguiente, para que llene el campo sin repetirse en espejo. A 4× ninguna alcanza
+    // (null: quedan Dibujo y Realista). «tope»: µm que se mueve a cada lado, [x, y], sin que salga el espejo. «entrada»: dónde
+    // se entra, en µm desde el centro de la foto (x a la derecha, y hacia abajo), igual que el carro.
+    foto: { fase: 1.3, porFov: {
+      4500: null,
+      1800: { mosaico: "fotos/mosaicos/cebolla-4x", um: 1, tapiz: true, clave: "cebolla-10x-rosa", tope: [440, 440], entrada: [125, -141] },     // al entrar, las dos manchas negras quedan fuera
+      450: { mosaico: "fotos/mosaicos/cebolla-10x", um: 0.375, tapiz: true, clave: "cebolla-40x-hileras", tope: [385, 118], entrada: [0, 0] },
+      180: { mosaico: "fotos/mosaicos/cebolla-40x-campo", um: 0.15, tapiz: true, clave: "cebolla-100x-campo", tope: [152, 46], entrada: [0, 0] },
+    } },
     ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
   },
   mejilla: {
