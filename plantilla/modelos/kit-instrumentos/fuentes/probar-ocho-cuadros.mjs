@@ -113,7 +113,7 @@ try {
   else { for (let n = 0; n < 5 && !(await boton()).includes("Guardar"); n++) await A.arrastrar(xC, y6, 0, -90, 10, 35); }
   avanza(await boton() === "Guardar lo que veo", "al verse nítido sale «Guardar lo que veo»", await boton()); await A.w(500); await foto("8-enfocas");
   await sinEstorbos("cuadro 8, ya nítido"); ok(await J("document.querySelectorAll('.om-rayas i:not([data-es])').length") === 7, "la última rayita se llena al verse nítida", await rayitas());
-  await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().U.nodo.querySelector(':scope > [role=status]').textContent.startsWith('Guardado')", 5000), "se guarda en el cuaderno", await frase()); await foto("8-guardado");
+  await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().U.nodo.querySelector(':scope > [role=status]').textContent.startsWith('Guardado')", 5000), "se guarda en el cuaderno", await frase()); await A.w(900); ok(await hasta("[...__demo.ojos().U.nodo.querySelectorAll('.om-titulo, .om-decide')].every((e) => { let o = 1; for (const x of [e, ...e.querySelectorAll('*')]) if (x.textContent.trim()) o = Math.min(o, +getComputedStyle(x).opacity); return o > .98 && e.textContent.trim(); })", 1500), "y la frase y el botón se leen, sin quedar vacíos"); await foto("8-guardado");
   await pulsa("Dejar de mirar"); ok(await hasta("__demo.ojos().P.modo === 'libre' && __demo.modo() === 'normal'", 6000), "sale del ocular y sigue por su cuenta"); await A.w(1500); ok(await frase() === "Está hecha de células", "cierra contestando la pregunta del principio", await frase()); await foto("9-sale");
   }
   ok((await J("window.__errores || []")).length === 0, "sin errores en la página", await J("window.__errores || []"));

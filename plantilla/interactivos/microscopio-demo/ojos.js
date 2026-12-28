@@ -45,7 +45,7 @@ const CSS = `
 /* al acercar el ojo no hay nada que tocar: los botones se van y vuelven ya de noche */
 .om :is(.om-esquina, .om-lado) { transition: opacity .2s, visibility .2s; } .om[data-asoma] :is(.om-esquina, .om-lado) { opacity: 0; visibility: hidden; }
 /* de cerca, el tubo queda junto a la frase: va en renglones cortos, como en el cuadro 4 de Diseño */
-@media (max-width: 899.9px) { .om[data-cerca] .om-titulo { max-width: 5.4em; } }
+@media (max-width: 899.9px) { .om[data-cerca] .om-titulo { max-width: 5.4em; } } @media (max-width: 399.9px) { .om[data-cerca] .om-rayas { width: calc(74px * var(--e)); } }      /* de cerca, el cabezal llega hasta ahí: las rayitas caben antes de él */
 /* la mesa a pantalla completa, con la interfaz única encima: la de antes se guarda */
 html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, .maitl-flecha, .maitl-altura, #flecha-n, #flecha, #aviso, #pasos, .zona-conocer, .etiqueta, .etiqueta-linea, #ocular, .sonido-btn) { display: none !important; }
 html.con-ojos #escena[hidden] { display: block !important; } html.con-ojos .escena::after { display: none; }
