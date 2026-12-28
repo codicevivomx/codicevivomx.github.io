@@ -1,10 +1,13 @@
 // pieza-nueva.mjs — «npm run pieza:nueva -- <id>»: el molde (docs/molde.md). Escribe una pieza que ya abre, hecha de DATOS: el código
 // vive en kit/pieza.js y en un conector por motor, así que un arreglo llega a todas. La plantilla está en ../plantilla-pieza/.
 //
-//   npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable]
+//   npm run pieza:nueva -- --hoja comodidad.json                    escribe la hoja en blanco: llénala primero
+//   npm run pieza:nueva -- <id> --comodidad <hoja llena.json> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable]
 //                               [--sin motor:"por qué no aplica"]… [--raiz <carpeta interactivos>] [--pruebas <carpeta>]
 //
 //   <id>         minúsculas, números y guiones (p. ej. «plano-inclinado»). Se niega si no es válido o si la carpeta ya existe.
+//   --comodidad  el contrato de comodidad (docs/comodidad.md): qué se mueve y para qué, la frase con su lugar y qué hay que encontrar.
+//                Sin él, o si le falta algo, la pieza no se crea y se lista lo que falta.
 //   --tipo       qué motores lleva (por omisión, instrumento: los seis). simulador: sin Maitl. actividad: Tlamatini, Caquiztli y Amatl.
 //   --impresion  el nivel de la regla 13 (por omisión, impecable).
 //   --sin        quita un motor. La razón es obligatoria y queda en motores.json. Se puede repetir.
@@ -22,6 +25,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { IMPRESIONES, MOTORES, TIPOS } from "../../../interactivos/kit/pieza/datos.js";
+import { hojaEnBlanco, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 import { revisar } from "./revisar-manifiesto.mjs";
 import { carpetaLectura } from "./revisar-piezas.mjs";
 
@@ -127,12 +131,13 @@ function entrada(id, lleva) {
     "// va en propio.js, un conector más: export default (P) => ({ nombre: \"propio\", … }), y se agrega al final de «motores».",
     `import { crearPieza } from "../kit/pieza.js";`, ...lleva.map((m) => `import { con${m} } from "../kit/pieza/${m.toLowerCase()}.js";`),
     ...(lleva.includes("Ollin") ? [`import { mecanica } from "../kit/ollin/mecanica.js";`, json("calibracion", "../kit/ollin/datos/calibracion-mecanica.json")] : []),
-    json("datos", `./${id}.json`), ...(lleva.includes("Tlahcuilo") ? [json("niveles", "./niveles.json")] : []), ...(lleva.includes("Maitl") ? [json("tacto", "./tacto.json")] : []),
-    "", `crearPieza({ id: "${id}", datos, motores: [${lleva.map((m) => `con${m}(${ARG[m] || ""})`).join(", ")}] });`, ""].join("\n");
+    json("datos", `./${id}.json`), json("comodidad", "./comodidad.json"), ...(lleva.includes("Tlahcuilo") ? [json("niveles", "./niveles.json")] : []), ...(lleva.includes("Maitl") ? [json("tacto", "./tacto.json")] : []),
+    "", `crearPieza({ id: "${id}", datos, comodidad, motores: [${lleva.map((m) => `con${m}(${ARG[m] || ""})`).join(", ")}] });`, ""].join("\n");
 }
 const DUENO = { Tlahcuilo: ["cuerpo"], Maitl: ["gestos"], Caquiztli: ["sonidos"], Tlamatini: ["guia", "guia_lista", "tlamatini"], Amatl: ["coleccion"] };      // qué claves de los datos son de cada motor
-function datosDe(texto, lleva) {
+function datosDe(texto, lleva, comodidad) {
   const d = JSON.parse(texto);
+  for (const g of d.guia || []) if (comodidad.pasos.some((p) => p.id === g.id)) { delete g.titulo; delete g.texto; }      // sus palabras viven en comodidad.json, una sola vez
   for (const [m, claves] of Object.entries(DUENO)) if (!lleva.includes(m)) for (const k of claves) delete d[k];
   if (!lleva.includes("Amatl")) d.acciones = d.acciones.filter((a) => !a.anota);
   if (!lleva.includes("Maitl") && d.sonidos) { d.sonidos.tope = {}; if (!lleva.includes("Amatl")) d.sonidos.accion = {}; }
@@ -152,12 +157,22 @@ function lecturaDe(lleva) {
     parametros: "lectura=1", listo: "window.__pieza?.abierta === true", vistas };
 }
 
+/** el contrato de la pieza de ejemplo (el resorte), para las pruebas del molde @param {string} id @param {boolean} [conMesa] */
+export function comodidadDeEjemplo(id, conMesa = true) {
+  const C = JSON.parse(readFileSync(join(PLANTILLA, "comodidad.json"), "utf8").replaceAll("__ID__", id).replaceAll("__CONTROL__", conMesa ? "perilla_N" : "lado")); if (conMesa) return C;
+  // sin mesa, el ejemplo es un cuadrado que crece (datos/sin-mesa.json)
+  C.controles.lado.oficio = { hace: "Agranda el cuadrado", mueve: "el lado del cuadrado", para: "ver cuántos cuadritos caben", cuando: "en los dos pasos" };
+  Object.assign(C.pasos[0], { id: "crece", accion: "Haz más grande el cuadrado", donde: "Con la perilla del centro.", para: "Al crecer el lado caben más cuadritos." });
+  Object.assign(C.pasos[1], { id: "doble", accion: "Lleva el lado hasta 4", donde: "Con la misma perilla.", para: "Cuenta los cuadritos: el lado creció 4 veces y ellos más." });
+  C.encontrar.no_aplica = "Es un cuadrado de muestra: lo que se descubre es cuántas veces crece, no un lugar."; return C;
+}
+
 /**
  * Escribe la pieza. Lanza un Error (sin haber escrito nada) si el id no sirve, si algo ya existe o si la raíz no trae el kit.
- * @param {{ id: string, nombre?: string, tipo?: string, impresion?: string, sin?: Record<string, string>, raiz?: string, pruebas?: string }} o
+ * @param {{ id: string, comodidad?: any, nombre?: string, tipo?: string, impresion?: string, sin?: Record<string, string>, raiz?: string, pruebas?: string }} o
  * @returns {{ dir: string, prueba: string, lectura: string, eventos: string, archivos: string[], lleva: string[] }}
  */
-export function generar({ id, nombre, tipo = "instrumento", impresion = "impecable", sin = {}, raiz, pruebas }) {
+export function generar({ id, comodidad, nombre, tipo = "instrumento", impresion = "impecable", sin = {}, raiz, pruebas }) {
   if (typeof id !== "string" || !ID.test(id) || id.length > 40 || id === "kit") throw new Error(`el id «${id}» no sirve: minúsculas, números y guiones, empezando con letra (p. ej. «plano-inclinado»)`);
   nombre = (nombre ?? nombreDe(id)).trim();
   if (!nombre || /[<>&"\\\n]/.test(nombre) || nombre.length > 60) throw new Error(`el nombre «${nombre}» no sirve: hasta 60 letras, sin < > & " ni \\`);
@@ -174,6 +189,10 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
   if (!/export const EVENTOS\s*=\s*\{/.test(ev) || fin < 0) throw new Error(`${eventos} no tiene la forma esperada (export const EVENTOS = { … };)`);
   if (ev.includes(`"${id}/`)) throw new Error(`${eventos} ya trae eventos de «${id}»`);
 
+  if (!comodidad) throw new Error("falta el contrato de comodidad: --comodidad <archivo.json>. La hoja en blanco sale con: npm run pieza:nueva -- --hoja comodidad.json (docs/comodidad.md)");
+  const huecos = revisarContrato(comodidad);
+  if (huecos.length) throw new Error(`al contrato de comodidad le falta (${huecos.length}); la pieza no se creó:\n` + huecos.map((x) => `  regla ${x.regla} · ${x.dice}`).join("\n"));
+
   const control = lleva.includes("Ollin") ? { CONTROL: "perilla_N", MIN: "0", MAX: "4" } : { CONTROL: "lado", MIN: "1", MAX: "4" };
   const marcas = { ID: id, NOMBRE: nombre, TIPO: tipo, IMPRESION: impresion, ...control };
   const poner = (t) => Object.entries(marcas).reduce((s, [k, v]) => s.split(`__${k}__`).join(v), t);
@@ -185,7 +204,8 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
     escribir(join(dir, "index.html"), recortar(plantilla("index.html"), lleva));
     escribir(join(dir, `${id}.css`), plantilla("pieza.css"));
     escribir(join(dir, `${id}.js`), entrada(id, lleva));
-    escribir(join(dir, `${id}.json`), datosDe(plantilla(lleva.includes("Ollin") ? "datos/con-mesa.json" : "datos/sin-mesa.json"), lleva));
+    escribir(join(dir, `${id}.json`), datosDe(plantilla(lleva.includes("Ollin") ? "datos/con-mesa.json" : "datos/sin-mesa.json"), lleva, comodidad));
+    escribir(join(dir, "comodidad.json"), JSON.stringify(comodidad, null, 2) + "\n");
     escribir(join(dir, "motores.json"), JSON.stringify({ no_aplica: razones }, null, 2) + "\n");
     if (lleva.includes("Maitl")) escribir(join(dir, "tacto.json"), plantilla("tacto.json"));
     if (lleva.includes("Tlahcuilo")) {
@@ -209,10 +229,13 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), op = /** @type {any} */ ({ sin: {} });
+  const h = args.indexOf("--hoja");
+  if (h >= 0) { const f = resolve(args[h + 1] || "comodidad.json"); if (existsSync(f)) { console.error(`pieza:nueva: ya existe ${f}`); process.exit(1); } writeFileSync(f, JSON.stringify(hojaEnBlanco(), null, 2) + "\n"); console.log(`Hoja en blanco: ${f}\nLlénala y luego: npm run pieza:nueva -- <id> --comodidad <esa hoja>`); process.exit(0); }
   for (let i; (i = args.indexOf("--sin")) >= 0;) { const x = String(args[i + 1] || ""), k = x.indexOf(":"); op.sin[k < 0 ? x : x.slice(0, k)] = k < 0 ? "" : x.slice(k + 1); args.splice(i, 2); }
-  for (const k of ["nombre", "tipo", "impresion", "raiz", "pruebas"]) { const i = args.indexOf("--" + k); if (i >= 0) { op[k] = args[i + 1]; args.splice(i, 2); } }
-  if (args.length !== 1 || args[0].startsWith("--")) { console.error('uso: npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable] [--sin motor:"razón"] [--raiz <carpeta>] [--pruebas <carpeta>]'); process.exit(2); }
+  for (const k of ["comodidad", "nombre", "tipo", "impresion", "raiz", "pruebas"]) { const i = args.indexOf("--" + k); if (i >= 0) { op[k] = args[i + 1]; args.splice(i, 2); } }
+  if (args.length !== 1 || args[0].startsWith("--")) { console.error('uso: npm run pieza:nueva -- <id> --comodidad <hoja.json> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable] [--sin motor:"razón"] [--raiz <carpeta>] [--pruebas <carpeta>]'); process.exit(2); }
   try {
+    if (op.comodidad) { try { op.comodidad = JSON.parse(readFileSync(resolve(op.comodidad), "utf8")); } catch (e) { throw new Error(`no pude leer ${op.comodidad}: ${e instanceof Error ? e.message : e}`, { cause: e }); } }
     const r = generar({ id: args[0], ...op }), id = args[0], rel = (f) => posix(relative(process.cwd(), f)) || ".";
     console.log(`Pieza «${id}» creada en ${rel(r.dir)} (${r.archivos.length} archivos). Motores: ${r.lleva.join(", ")}.`);
     if (!op.raiz) { console.log("Armando…"); const a = spawnSync(process.execPath, [join(FUENTES, "armar.mjs")], { encoding: "utf8" }); if (a.status) console.error(a.stderr || "npm run armar falló: córrelo a mano"); }
@@ -227,6 +250,7 @@ Pasos siguientes:
      GitHub la corre sola: no hay que anotarla.
   5. ¿Se lee? Si el modelo trae números, rayas o letreros, decláralos en contenido/lectura/${id}.json (cómo: LEER.md, ahí mismo). Con turno:
        node revisar-lectura.mjs ${id}
-  6. Agrégala a docs/medidas-pendientes.md y a «Estado» de docs/metodo-piezas.md.`);
+  6. ¿Se usa a la primera? npm run revisar:comodidad -- ${id} (abre Chrome: con el semáforo).
+  7. Agrégala a docs/medidas-pendientes.md y a «Estado» de docs/metodo-piezas.md.`);
   } catch (err) { console.error("pieza:nueva: " + (err instanceof Error ? err.message : err)); process.exit(1); }
 }

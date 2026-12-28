@@ -12,13 +12,18 @@
 //       modo: "dibujo", ponModo: (modo) => {}, nombres: false, ponNombres: (si) => {}, creditos: () => {} }),                 // modo: dibujo, realista o foto. Lo que no trae su función no sale
 //     cuaderno: () => {},                      // Mi cuaderno. Sin él, el botón no sale
 //     calidad: T,                              // el Tlahcuilo de la pieza (elegir, eleccion). Sin él, solo se guarda la elección
+//     enPantalla: (id) => "M10 20L30 40…Z",    // dónde se ve lo que el paso senala, lo que mira o la "mano": su silueta, su caja { left, top, right, bottom }, el letrero de la pantalla que lo nombra (rotulo.nodo) o, para la mano, una lista de puntos. En px de la pantalla; null si no se ve o si la vista se mueve. Se pregunta en cada cuadro: guarda lo que cueste
 //     alCambiar: (clave, valor) => {},         // Ajustes, al momento: calidad, verManos, zurdo, botones, volumen, letraGrande, modoClase, menosMovimiento, altoContraste. Con el teclado, «botones» avisa solo
 //   });
 //   U.paso({ frase: "Lleva la laminilla a la platina", largo: "La muestra va…", n: 2, de: 8 });   // largo: solo al tocar la frase. Las rayitas son tantas como pasos; sin n, no salen
 //   U.paso({ frase: "Revólver", texto: "Cambia el objetivo que queda sobre la muestra." });        // texto: siempre a la vista, en lugar de las rayitas
+//   U.paso({ frase: "¡Ya se ven las células!", largo: "Cada…", n: 7, de: 8, bien: true });           // bien: un logro que se queda, con su palomita y su explicación. No se repite con U.logro
+//   U.paso({ frase: "Prende la luz", donde: "Interruptor, a la derecha de la base.", senala: "interruptor", mira: ["foco"], n: 1, de: 8 });      // los nombres son los de comodidad.json. donde: siempre a la vista, junto con las rayitas. senala: el kit lo marca desde el principio, por fuera, y se quita mientras el dedo trabaja; ya hecho, va sin él. mira: lo que nada debe tapar; el campo del ocular ya cuenta
+//   U.aviso("Sigue en tu mano. Llévala a la platina.");       // cinco segundos en el lugar del dónde: la instrucción no se va. Para lo que comodidad.json llama en_la_mano, todavia_no, tope y parece. U.aviso("") lo quita
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
+//   U.decide("Prender la luz", alTocar, { alterno: true })     // un botón que hace el paso: de vidrio, y solo sale con «Mover con botones». El azul empieza, confirma o sigue; nunca hace el paso
 //   U.conocer({ anterior, mas, siguiente }) · U.conocer(null)
 //   U.respuestas(["El grande", "El chico", "Los dos"], (k) => {}) · U.respuestas(null)
 //   U.resultado({ tuya: "El grande", buena: "El chico", porque: "Es el chico: el grande puede romper el vidrio." }, alSeguir)   // no era: «Todavía no»
@@ -31,7 +36,7 @@
 //   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone la orilla blanca y ámbar, por fuera
 //   U.senala("Prisma (esquema)", { x, y }, { x, y })    // de qué punto sale la línea y dónde va el rótulo; nunca se sale de la pantalla
 //   U.cerca("Piñón y cremallera", nodo, { x, y })       // el círculo «de cerca»: lo de adentro lo dibuja la pieza y su lugar lo pone el kit
-//   const G = U.rotulo("Grande", (hacia) => mover(hacia), "izquierda");  G.quitar();   // con «Mover con botones» salen − y +; «Soy zurdo» cambia el lado
+//   const G = U.rotulo({ nombre: "Grande", oficio: { hace: "Acerca la muestra" } }, (hacia) => mover(hacia), "izquierda");  G.quitar();      // hace: 4 palabras o menos   // con «Mover con botones» salen − y +; «Soy zurdo» cambia el lado
 //
 // Zona de las manos: lo único que puede entrar lleva data-manos, y lo pone el kit: "rotulo", "respuestas" (al contestar no hay manos) o "cerca".
 // Lo revisa interfaz/pruebas/revisar-lugar.js.
@@ -84,23 +89,24 @@ function difumina(/** @type {HTMLElement} */ e, /** @type {() => void} */ pon, v
 }
 const cambia = (/** @type {HTMLElement} */ e, /** @type {string} */ texto) => { if (espera.has(e) || e.textContent !== texto) difumina(e, () => { e.textContent = texto; }, !e.textContent); };
 
-/** @typedef {{ frase: string, texto?: string, largo?: string, n?: number, de?: number }} Paso */
+/** @typedef {{ frase: string, texto?: string, largo?: string, n?: number, de?: number, bien?: boolean, donde?: string, senala?: string | null, mira?: string[] }} Paso */
+/** @typedef {string | { left: number, top: number, right: number, bottom: number } | HTMLElement} Lugar una silueta, como la escribe un <path>, una caja o un letrero; en px de la pantalla */
 /** @typedef {{ x: number, y: number }} Punto */
 /** @typedef {{ nombre: string, pasos: string[], n?: number, seguir: () => void, otraVez: () => void, porMiCuenta?: () => void }} Practica */
 /** @typedef {{ lista: Array<{ clave: string, nombre: string, foto: string }>, puesta: string, elegir: (clave: string) => void, foto?: string, modo?: string, ponModo?: (modo: string) => void,
  *   nombres?: boolean, ponNombres?: (si: boolean) => void, creditos?: () => void }} Muestras */
 /**
  * @param {{ raiz: HTMLElement, lienzo?: HTMLElement | null, nombre?: string, menu?: Record<string, (() => void) | undefined>, practica?: () => Practica, muestras?: () => Muestras,
- *   cuaderno?: () => void, calidad?: any, alCambiar?: (clave: string, valor: any) => void }} op
+ *   cuaderno?: () => void, calidad?: any, enPantalla?: (id: string) => any, alCambiar?: (clave: string, valor: any) => void }} op
  */
-export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, practica, muestras, cuaderno, calidad = null, alCambiar = () => {} }) {
+export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, practica, muestras, cuaderno, calidad = null, enPantalla, alCambiar = () => {} }) {
   ajustes.reflejarEnPagina(); ajustes.conservarMano();
   const id = `om${++serie}`, boton = (/** @type {string} */ clase, /** @type {string} */ dice, /** @type {string} */ icono, mas = "") => `<button type="button" class="om-v ${clase}" aria-label="${dice}"${mas}>${ic(icono)}</button>`;
   const U = crea(`<div class="om" data-om>
     <div class="om-noche" data-fuera></div><div class="om-campo" data-fuera></div><svg class="om-trazos" aria-hidden="true"></svg>
     <button type="button" class="om-v om-redondo om-esquina"><span data-de="menu">${ic("menu")}</span><span data-de="regresar">${ic("regresar")}</span></button>
     <div class="om-frase" data-vacia><button type="button" aria-expanded="false" aria-controls="${id}-largo"><span class="om-titulo">${ic("bien")}<span class="om-dicho" data-om-frase></span></span><span class="om-oculto"></span>
-      <span class="om-rayas" aria-hidden="true"></span><span class="om-texto"></span></button><div id="${id}-largo" class="om-largo" data-fuera><p></p></div></div>
+      <span class="om-rayas" aria-hidden="true"></span><span class="om-texto"></span><span class="om-texto om-aviso"></span></button><div id="${id}-largo" class="om-largo" data-fuera><p></p></div></div>
     <div class="om-lado">${cuaderno ? boton("om-redondo om-cuaderno", "Mi cuaderno", "cuaderno") : ""}${boton("om-redondo om-ajustes", "Ajustes", "ajustes", ' aria-haspopup="dialog"')}${boton("om-redondo om-reloj", "Reloj", "reloj", " data-fuera")}</div>
     <div class="om-abajo"><div data-de="decide" data-fuera><div class="om-fichas" data-manos="respuestas"></div><button type="button" class="om-v om-decide"><i></i><span></span></button></div>
       <div data-de="conocer" class="om-conocer" role="group" aria-label="Las partes" data-fuera>${boton("", "Parte anterior", "antes")}<button type="button" class="om-v">Más</button>${boton("", "Parte siguiente", "despues")}</div>
@@ -111,7 +117,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   // el velo, entre el fondo y el instrumento. Un lienzo sin posición quedaría debajo de él
   if (lienzo) { lienzo.before(velo); if (getComputedStyle(lienzo).position === "static") lienzo.style.position = "relative"; } else raiz.prepend(velo);
   const $ = (/** @type {string} */ s) => U.querySelector(s);
-  const esquina = $(".om-esquina"), frase = $(".om-frase"), toca = $(".om-frase > button"), dicho = $(".om-dicho"), cuenta = toca.querySelector(".om-oculto"), rayas = $(".om-rayas"), texto = $(".om-texto"),
+  const esquina = $(".om-esquina"), frase = $(".om-frase"), toca = $(".om-frase > button"), dicho = $(".om-dicho"), cuenta = toca.querySelector(".om-oculto"), rayas = $(".om-rayas"), texto = $(".om-texto"), otros = $(".om-aviso"),
     largo = $(".om-largo"), decide = $(".om-decide"), voz = U.lastElementChild, noche = $(".om-noche"), campo = $(".om-campo"), trazos = $(".om-trazos"), fichas = $(".om-fichas");
   const fuera = (/** @type {Element} */ e, /** @type {boolean} */ si) => e.toggleAttribute("data-fuera", si);
   const nace = (/** @type {Element} */ e) => { e.getBoundingClientRect(); fuera(e, false); };      // entra difuminado
@@ -126,7 +132,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     h.querySelector(".om-cierra").onclick = () => h.close();
     // tocar fuera la cierra. El clic en el velo llega al dialog; se mide porque su propio relleno también es dialog
     h.addEventListener("click", (/** @type {MouseEvent} */ e) => { const r = h.getBoundingClientRect(); if (e.target === h && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) h.close(); });
-    h.addEventListener("close", () => { delete U.dataset.hoja; velos(); });
+    h.addEventListener("close", () => { delete U.dataset.hoja; velos(); if (aviso) { quitaReloj(); avisoDesde = performance.now(); dice(); } });
     return () => { cierraFrase(); h.scrollTop = 0; h.showModal(); U.dataset.hoja = cual; velos(); };
   }
   const velos = () => fuera(velo, !dicho.textContent || !!U.dataset.hoja);
@@ -191,8 +197,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const segmentos = (n, op) => `<div class="om-segmentos">${Object.entries(op).map(([k, t]) => `<label><input type="radio" name="${id}-${n}" value="${k}">${t}</label>`).join("")}</div>`;
   const inter = (/** @type {string} */ dice, nota = "") => `<label class="om-inter"><span>${dice}${nota && ` <small>${nota}</small>`}</span><input type="checkbox" role="switch"><i></i></label>`;
   const A = crea(`<div class="om-grupos"><fieldset><legend>Calidad</legend>${segmentos("calidad", NIVELES)}<p class="om-nivel" role="status"></p></fieldset>
-    <fieldset><legend>Tus manos</legend>${segmentos("mano", { si: "Con mano", no: "Sin mano" })}</fieldset><fieldset><legend>Sonido</legend></fieldset><fieldset><legend>Para ver mejor</legend></fieldset></div>`);
-  const [gCalidad, gManos, gSonido, gVer] = A.children, nivel = A.querySelector(".om-nivel");
+    <fieldset><legend>Tus manos</legend>${segmentos("mano", { si: "Con mano", no: "Sin mano" })}</fieldset><fieldset><legend>Sonido</legend></fieldset><fieldset><legend>Para ver mejor</legend></fieldset><fieldset><legend>Controles alternativos</legend></fieldset></div>`);
+  const [gCalidad, gManos, gSonido, gVer, gOtros] = A.children, nivel = A.querySelector(".om-nivel");
   const eleccion = () => calidad?.eleccion || ajustes.leer("calidad");
   gCalidad.addEventListener("change", async (/** @type {any} */ e) => {
     const v = /** @type {"alta"} */ (e.target.value);
@@ -203,20 +209,26 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   gManos.addEventListener("change", (/** @type {any} */ e) => { if (e.target.type !== "radio") return; const si = e.target.value === "si"; ajustes.poner("verManos", si); alCambiar("verManos", si); });
   /** @param {HTMLElement} donde @param {string} clave @param {string} dice @param {() => boolean} lee @param {(v: boolean) => void} pon @param {string} [nota] */
   const interruptor = (donde, clave, dice, lee, pon, nota) => {
-    const i = crea(inter(dice, nota)), c = i.querySelector("input");
-    c.addEventListener("change", () => { pon(c.checked); alCambiar(clave, c.checked); i.scrollIntoView({ block: "nearest" }); });      // si la letra crece, lo que se tocó no se va de la vista
+    const i = crea(inter(dice, nota)), c = i.querySelector("input"), arriba = () => i.getBoundingClientRect().top; let y = NaN;
+    // el renglón que se toca no se mueve de su lugar, aunque crezca la letra: otro toque ahí prendía el de junto (medido el 28 dic)
+    i.addEventListener("pointerdown", () => { y = arriba(); });
+    c.addEventListener("change", () => { pon(c.checked); alCambiar(clave, c.checked); if (y >= 0) i.closest("dialog").scrollTop += arriba() - y; else i.scrollIntoView({ block: "nearest" }); y = NaN; });
     leer.push(() => { c.checked = lee(); }); donde.append(i);
   };
   /** @type {Array<() => void>} */ const leer = [() => { for (const r of gCalidad.querySelectorAll("input")) r.checked = r.value === eleccion(); for (const r of gManos.querySelectorAll("[type=radio]")) r.checked = (r.value === "si") === ajustes.leer("verManos"); }];
   const deAjustes = (/** @type {string} */ k) => /** @type {const} */ ([() => ajustes.leer(k), (/** @type {boolean} */ v) => { ajustes.poner(k, v); }]);
   /** @type {Set<() => void>} */ const senales = new Set();
-  function refleja() { const m = manos(); U.dataset.botones = m.botones ? "si" : "no"; U.dataset.zurdo = m.zurdo ? "si" : "no"; for (const f of senales) f(); }
+  let antes = { zurdo: false, botones: false };                                   // los dos vienen apagados: lo que ya esté prendido se avisa al abrir
+  function refleja() {
+    const m = manos(), prendio = (m.zurdo && !antes.zurdo) || (m.botones && !antes.botones); antes = m;
+    U.dataset.botones = m.botones ? "si" : "no"; U.dataset.zurdo = m.zurdo ? "si" : "no"; for (const f of senales) f(); if (prendio || aviso) avisa();
+  }
   const contraste = (/** @type {boolean} */ si) => { if (si) raiz.dataset.luz = "prendida"; else delete raiz.dataset.luz; };
-  refleja(); if (ajustes.leer("altoContraste")) contraste(true);                    // sin elegirlo, se queda lo que puso la página
+  if (ajustes.leer("altoContraste")) contraste(true);                    // sin elegirlo, se queda lo que puso la página
   ajustes.alCambiar((c) => { if (c.clave === "altoContraste") contraste(c.valor); refleja(); });
-  addEventListener("keydown", (e) => { if (e.key !== "Tab" || conTeclado !== null || ajustes.leer("botones")) return; conTeclado = true; refleja(); for (const f of leer) f(); alCambiar("botones", true); }, true);
-  interruptor(gManos, "zurdo", "Soy zurdo", ...deAjustes("zurdo"));
-  interruptor(gManos, "botones", "Mover con botones", () => manos().botones, (x) => { conTeclado = x && null; ajustes.poner("botones", x); refleja(); });
+  addEventListener("keydown", (e) => { if (e.key !== "Tab" || conTeclado !== null || ajustes.leer("botones") || !matchMedia("(any-pointer: fine)").matches) return;      /* algunos teclados de celular mandan Tab */ conTeclado = true; refleja(); for (const f of leer) f(); alCambiar("botones", true); }, true);
+  interruptor(gOtros, "botones", "Mover con botones", () => manos().botones, (x) => { conTeclado = x && null; ajustes.poner("botones", x); refleja(); });
+  interruptor(gOtros, "zurdo", "Soy zurdo", ...deAjustes("zurdo"));
   const volumen = crea(`<div class="om-volumen"><label for="${id}-volumen">Volumen</label><input id="${id}-volumen" type="range" min="0" max="100" step="5"><label class="om-inter"><span class="om-oculto">Sonido</span><input type="checkbox" role="switch"><i></i></label></div>`), [v, suena] = volumen.querySelectorAll("input");
   let conSonido = 60;                                                              // a cuánto regresa al prenderlo
   const pintaVolumen = () => { v.style.setProperty("--v", String(v.value / 100)); suena.checked = +v.value > 0; if (+v.value) conSonido = +v.value; v.setAttribute("aria-valuetext", +v.value ? `${v.value} %` : "Sin sonido"); };
@@ -229,7 +241,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   // la luz del salón de verdad, no la de la escena: apagado de fábrica aunque la escena sea clara
   interruptor(gVer, "altoContraste", "Más contraste", () => raiz.dataset.luz === "prendida", (x) => { ajustes.poner("altoContraste", x); contraste(x); }, "Para proyector con la luz prendida");
   const abreAjustes = hoja("ajustes", "Ajustes", A);
-  $(".om-ajustes").onclick = () => { for (const f of leer) f(); abreAjustes(); };
+  $(".om-ajustes").onclick = () => { for (const f of leer) f(); abreAjustes(); if (aviso) gOtros.scrollIntoView({ block: "end" }); };      // si se acaba de avisar, se abre donde se apagan
 
   // ------------------------------------------------------------ la frase. En su lugar salen también el error y el logro: nunca dos mensajes a la vez
   function abreFrase(/** @type {boolean} */ si) { fuera(largo, !si); toca.setAttribute("aria-expanded", String(si)); }
@@ -245,29 +257,46 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** @type {Paso} */ let base = { frase: "" };
   /** @type {{ error: Paso | null, logro: Paso | null }} */ const avisos = { error: null, logro: null };
   let visto = "", escrito = "", reloj = 0;
+  // un control alternativo prendido se avisa al abrir y al prenderlo: debajo de la frase, cinco segundos por lo menos y hasta que cambie el paso. Si el paso dice dónde, toma ese lugar cinco segundos; si no hay frase, sale solo, otros cinco
+  let nota = "", relojNota = 0;                                                    // lo que avisa la pieza (U.aviso)
+  /** @type {Paso | null} */ let aviso = null; let avisoDesde = 0, solo = false, relojSolo = 0, plazo = 0;
+  const sinLugar = () => innerWidth < 900 && !campo.hasAttribute("data-fuera");      // en celular, el campo del ocular llega hasta la frase: ahí ya se ven − y +, y el aviso sale al regresar a la mesa
+  const quitaReloj = () => { clearTimeout(relojSolo); plazo = 0; solo = false; };
+  function avisa() {
+    const L = [antes.botones && "«Mover con botones»", antes.zurdo && "«Soy zurdo»"].filter(Boolean), dos = L.length > 1;
+    aviso = L.length ? { frase: `${L.join(" y ")} ${dos ? "están prendidos" : "está prendido"}`, texto: `Se ${dos ? "apagan" : "apaga"} en Ajustes.` } : null; avisoDesde = performance.now(); quitaReloj(); dice();
+  }
   function dice() {                                                                // manda el error, luego el logro y al final el paso
-    const que = avisos.error ? "error" : avisos.logro ? "logro" : "paso", p = (que === "paso" ? null : avisos[/** @type {"error"} */ (que)]) || base;
+    const que = avisos.error ? "error" : avisos.logro ? "logro" : "paso"; let p = (que === "paso" ? null : avisos[/** @type {"error"} */ (que)]) || base;
     clearTimeout(reloj); visto = que;
+    // la frase también se vacía un momento cuando se mueve la vista: solo cuenta si sigue vacía
+    const conAviso = aviso && que === "paso" && !nota && !sinLugar(), falta = !conAviso || "hoja" in U.dataset ? 0 : p.frase ? (p.donde ? ERROR_MS : 0) : solo ? ERROR_MS : 1200; if (p.frase) solo = false;
+    if (falta !== plazo) { clearTimeout(relojSolo); plazo = falta; if (falta) relojSolo = window.setTimeout(() => { plazo = 0; solo = falta === 1200; if (!solo) aviso = null; dice(); }, falta); }
+    if (conAviso && solo) p = aviso;
+    const junto = conAviso && p !== aviso && p.frase ? `${aviso.frase}. ${aviso.texto}` : "";
     if (que !== "paso") reloj = window.setTimeout(() => { avisos[/** @type {"error"} */ (que)] = null; dice(); }, que === "logro" ? LOGRO_MS : ERROR_MS);
-    const { frase: f, texto: t = "", largo: l = "", n = 0, de = 0 } = p, clave = JSON.stringify([que, f, t, l, n, de]); if (clave === escrito) return; escrito = clave;
-    cierraFrase(); voz.textContent = [f, t].filter(Boolean).join(". ");
-    frase.toggleAttribute("data-vacia", !f); if (!f) { velo.setAttribute("data-fuera", ""); return; }
+    const { frase: f, texto: t = "", donde = "", largo: l = "", n = 0, de = 0 } = p, debajo = (que === "paso" && nota) || (junto ? "" : t || donde), cara = p.bien ? "logro" : que, clave = JSON.stringify([cara, f, t, debajo, l, n, de, junto]); if (clave === escrito) return; escrito = clave;
+    cierraFrase(); voz.textContent = [f, debajo, junto].filter(Boolean).map((x) => x.replace(/\.$/, "")).join(". ");
+    frase.toggleAttribute("data-vacia", !f && !debajo); if (!f && !debajo) { velo.setAttribute("data-fuera", ""); return; }
     difumina(toca, () => {
-      frase.dataset.que = que; ponFrase(f, !!l); texto.textContent = t; largo.firstElementChild.textContent = l; toca.disabled = !l;
+      frase.dataset.que = cara; ponFrase(f, !!l); texto.textContent = debajo; otros.textContent = junto; largo.firstElementChild.textContent = l; toca.disabled = !l;
       const van = t ? 0 : de; cuenta.textContent = de ? `. Paso ${n} de ${de}` : "";   // las rayitas no llevan número a la vista; a quien no ve, sí se le dice
       rayas.replaceChildren(...Array.from({ length: van }, (_, k) => { const i = document.createElement("i"); if (k >= n) i.dataset.es = "falta"; return i; }));
       velos();
     }, !dicho.textContent);
   }
   /** @param {Paso} p */
-  function paso(p) { if (p.n !== base.n || p.frase !== base.frase) avisos.error = null; base = p; if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
+  function paso(p) { if (p.n !== base.n || p.frase !== base.frase) { avisos.error = null; nota = ""; } if (p.frase && p.frase !== base.frase && performance.now() - avisoDesde > ERROR_MS && !sinLugar()) aviso = null; base = p; senalaPaso(); if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
   const cabe = (/** @type {string} */ t) => { if (t.trim().split(/\s+/).length > 10) console.warn(`Ojos y manos: «Todavía no» y «${t}» pasan de 12 palabras`); };      // las pruebas de cada pieza fallan con esto
   /** Lo que salió mal: arriba dice «Todavía no» y aquí va solo qué revisar. @param {string} revisa */
   function error(revisa) { cabe(revisa); avisos.error = { frase: "Todavía no", texto: revisa }; dice(); }
+  /** @param {string} que */
+  function ponNota(que) { clearTimeout(relojNota); nota = que; if (que) relojNota = window.setTimeout(ponNota, ERROR_MS, ""); dice(); }
   /** @param {string} f */
   function logro(f) { avisos.logro = { frase: f, n: base.n, de: base.de }; if (!avisos.error) dice(); }
-  // el velo llega hasta donde llega lo escrito
-  new ResizeObserver(() => { velo.style.setProperty("--om-hasta", `${Math.round(frase.offsetTop + frase.offsetHeight)}px`); sube(); }).observe(frase);
+  // el velo llega hasta donde llega lo escrito. En celular, el campo del ocular empieza después; mientras se mira no vuelve a subir, para que la imagen no brinque
+  let libre = 0;
+  new ResizeObserver(() => { const h = Math.round(frase.offsetTop + frase.offsetHeight); velo.style.setProperty("--om-hasta", `${h}px`); libre = campo.hasAttribute("data-fuera") ? h : Math.max(libre, h); U.style.setProperty("--om-libre", `${libre + 4}px`); sube(); }).observe(frase);
 
   // ------------------------------------------------------------ abajo: una sola cosa a la vez
   const ABAJO = Object.fromEntries([...$(".om-abajo").children].map((/** @type {any} */ e) => [e.dataset.de, e]));
@@ -277,11 +306,15 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
 
   /** @type {((lista: boolean) => void) | null} */ let alDecidir = null;
   let esLista = true;
+  /** @type {(() => void) | null} */ let alterno = null;
+  senales.add(() => alterno?.());
   const ponLista = (/** @type {boolean} */ s) => { esLista = s; decide.classList.toggle("principal", s); };      // .principal: el único azul
   decide.onclick = () => alDecidir?.(esLista);
   /** Sin texto se va. «Soltar» en el camino: { lista: false }, de vidrio; al llegar, U.lista(true) lo pone azul. Siempre se puede tocar.
-   * @param {string | null} dice @param {(lista: boolean) => void} [fn] @param {{ lista?: boolean }} [o] */
-  function decideCon(dice, fn, { lista: s = true } = {}, arriba = "") {
+   * alterno: hace el paso por el alumno. Va de vidrio y solo existe con «Mover con botones»: sale y se va solo al prenderlo o apagarlo.
+   * @param {string | null} pide @param {(lista: boolean) => void} [fn] @param {{ lista?: boolean, alterno?: boolean }} [o] */
+  function decideCon(pide, fn, { lista: s = true, alterno: a = false } = {}, arriba = "") {
+    const dice = a && U.dataset.botones !== "si" ? null : pide; alterno = a ? () => decideCon(pide, fn, { alterno: true }) : null; if (a) s = false;
     alDecidir = dice && fn ? fn : null; if (!dice) { quitaAbajo("decide"); return; }             // al irse conserva su palabra y su color mientras se difumina
     const e = decide.lastElementChild, seVe = +getComputedStyle(ABAJO.decide).opacity > 0, pon = () => { fichas.innerHTML = arriba; };      // lo que todavía se ve cambia difuminando
     if (seVe) cambia(e, dice); else e.textContent = dice;
@@ -337,7 +370,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
       if (desde) campo.style.setProperty("--desde", `translate(${desde.x - r.left - campo.offsetLeft - a / 2}px, ${desde.y - r.top - campo.offsetTop - a / 2}px) scale(${desde.d / a})`); else campo.style.removeProperty("--desde");
       campo.offsetWidth; campo.style.transition = "";                             // que parta de ahí
     }
-    fuera(noche, !nodo); fuera(campo, !nodo);
+    fuera(noche, !nodo); fuera(campo, !nodo); if (aviso) { avisoDesde = performance.now(); dice(); }
     if (!espera.has(toca)) difumina(toca, () => {});                               // la frase pasa de tinta a blanco cuando no se ve
     clearTimeout(anochece); anochece = window.setTimeout(() => { if (nodo) U.dataset.tema = "oscuro"; else delete U.dataset.tema; largo.toggleAttribute("data-manos", !!nodo);      /* en celular va debajo del campo; el dedo la atraviesa */ }, 165);
   }
@@ -348,7 +381,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function contorno(d) {
     const c = `${id}-c${++serie}`, g = traza(`<clipPath id="${c}"><path clip-rule="evenodd"/></clipPath><g clip-path="url(#${c})"><path class="om-orilla-blanca"/><path class="om-orilla-ambar"/></g>`), [hueco, ...orillas] = g.querySelectorAll("path");
     const mueve = (/** @type {string} */ s) => { for (const p of orillas) p.setAttribute("d", s); hueco.setAttribute("d", `M-9999-9999H9999V9999H-9999Z${s}`); };      // el recorte deja las orillas solo por fuera: la parte no se tapa
-    mueve(d); nace(g); return { mueve, quitar: () => seVa(g) };
+    mueve(d); nace(g); return { nodo: g, mueve, quitar: () => seVa(g) };
   }
   /** La línea va del punto a la orilla de lo que lo nombra; la de un círculo se queda corta, para no tapar lo que señala. @param {any} nodo @param {any} hasta @param {string} html @param {Punto} punto @param {(p?: Punto) => void} [coloca] */
   function senal(nodo, hasta, html, punto, coloca = () => {}) {
@@ -361,6 +394,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     };
     const mueve = (/** @type {Punto} */ p, /** @type {Punto | undefined} */ donde) => { punto = p; coloca(donde); pon(); };
     mueve(punto, undefined); senales.add(pon); const mide = new ResizeObserver(() => { coloca(); pon(); }); mide.observe(nodo); mide.observe(U);
+    const sigue = () => { pon(); if (nodo.getAnimations().length) requestAnimationFrame(sigue); }; nodo.addEventListener("transitionrun", (/** @type {TransitionEvent} */ e) => { if (e.propertyName === "translate") sigue(); });      // el círculo sube cuando hay un botón abajo, y su línea va con él
     nace(g); nace(nodo); return { nodo, mueve, quitar() { senales.delete(pon); mide.disconnect(); seVa(g, nodo); } };
   }
   /** @param {string} dice @param {Punto} punto de dónde sale la línea @param {Punto} donde el centro del rótulo; si no cabe, se recorre hasta el margen */
@@ -377,10 +411,30 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     return senal(f, f.firstElementChild, `<path class="om-orilla-linea"/><path class="om-linea"/>`, punto);
   }
 
-  // ------------------------------------------------------------ rótulos de los tornillos
-  /** @param {string} dice @param {(hacia: 1 | -1) => void} alMover @param {"izquierda" | "derecha"} lado el de quien usa la derecha */
-  function rotulo(dice, alMover, lado) {
-    const r = crea(`<div class="om-v om-rotulo" data-manos="rotulo" data-lado="${lado}" data-fuera role="group" aria-label="${dice}"><b>${dice}</b><div role="group"></div></div>`);
+  // ------------------------------------------------------------ la señal del paso: su control, marcado por fuera desde el principio
+  const REGRESA_MS = 600;
+  /** @type {any} */ let marca = null; let deQuien = "", marcada = "", desde = 0;
+  const siluetaDe = (/** @type {Lugar | null | undefined} */ r) => {
+    if (!r) return ""; if (typeof r === "string") return r; const a = 4, redondo = r instanceof Element ? parseFloat(getComputedStyle(r).borderTopLeftRadius) + a : 10; if (r instanceof Element) r = r.getBoundingClientRect(); const x = r.left - a, y = r.top - a, w = r.right - r.left + 2 * a, h = r.bottom - r.top + 2 * a, q = Math.min(redondo, w / 2, h / 2), e = (/** @type {number} */ i, /** @type {number} */ j) => `a${q} ${q} 0 0 1 ${i * q} ${j * q}`;
+    return `M${x + q} ${y}h${w - 2 * q}${e(1, 1)}v${h - 2 * q}${e(-1, 1)}h${2 * q - w}${e(-1, -1)}v${2 * q - h}${e(1, -1)}Z`;
+  };
+  function sigueSenal() {
+    const cual = base.senala || "", d = cual && performance.now() >= desde ? siluetaDe(enPantalla?.(cual)) : "";
+    if (marca && (!d || cual !== deQuien)) { marca.quitar(); marca = null; } deQuien = cual;
+    if (d && !marca) { marca = contorno(d); marca.nodo.dataset.senal = cual; } else if (d && d !== marcada) marca.mueve(d); marcada = d;
+    if (cual) requestAnimationFrame(sigueSenal); else sigue = false;
+  }
+  let sigue = false;
+  function senalaPaso() { if (sigue || !base.senala) return; if (!enPantalla) { console.warn(`Ojos y manos: el paso señala «${base.senala}» y falta enPantalla para señalarlo`); return; } sigue = true; sigueSenal(); }
+  // mientras el dedo trabaja no hay nada que señalar; si se suelta sin terminar, regresa. Los botones de la interfaz no cuentan, salvo los del letrero que se señala
+  addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target), s = base.senala && enPantalla?.(base.senala); if (!U.contains(t) || (s instanceof Element && s.contains(t))) desde = Infinity; }, true);
+  for (const s of ["pointerup", "pointercancel"]) addEventListener(s, () => { if (desde === Infinity) desde = performance.now() + REGRESA_MS; }, true);
+
+  // ------------------------------------------------------------ rótulos de los controles: su nombre y qué hacen
+  /** @param {string | { nombre: string, oficio?: { hace?: string } }} que lo que declara la pieza en `controles` @param {(hacia: 1 | -1) => void} alMover @param {"izquierda" | "derecha"} lado el de quien usa la derecha */
+  function rotulo(que, alMover, lado) {
+    const { nombre: dice, oficio } = typeof que === "string" ? { nombre: que, oficio: undefined } : que, hace = oficio?.hace || "";
+    const r = crea(`<div class="om-v om-rotulo" data-manos="rotulo" data-lado="${lado}" data-fuera role="group"><b>${letra(dice)}</b>${hace && `<small>${letra(hace)}</small>`}<div role="group"></div></div>`); r.setAttribute("aria-label", hace ? `${dice}: ${hace}` : dice);
     let t = 0;
     for (const [hacia, icono, como] of /** @type {Array<[1 | -1, string, string]>} */ ([[-1, "menos", "menos"], [1, "mas", "más"]])) {
       const b = crea(`<button type="button" aria-label="${dice}, ${como}">${ic(icono)}</button>`);
@@ -395,5 +449,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     return { nodo: r, quitar() { clearTimeout(t); seVa(r); } };
   }
 
-  return { nodo: U, paso, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
+  refleja();
+  // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
+  U.mide = () => ({ senala: base.senala, mira: [...new Set([...(base.mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: base.frase, enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : enPantalla?.(que)), declara: !!enPantalla });
+  return { nodo: U, paso, aviso: ponNota, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }

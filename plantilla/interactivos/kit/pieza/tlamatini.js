@@ -18,6 +18,7 @@ export const conTlamatini = () => (/** @type {any} */ P) => {
       const C = P.motores.Amatl?.C;
       T = crearTlamatini(L.datos.tlamatini || {}, { derivar: L.derivar, cambio: () => P.cambio(true),
         ...(C ? { alGuardar: (/** @type {any} */ r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) } : {}) });
+      if (P.comodidad) L.guiame = L.guiame.map((/** @type {any} */ g) => (g.titulo && g.texto && !g.texto.startsWith(g.titulo) ? { ...g, texto: `${g.titulo.replace(/[.\s]+$/, "")}. ${g.texto}` } : g));      // aquí solo se lee «texto»: con el contrato lleva la acción y el lugar
       L.guiame = T.conPasos(L.guiame);                                 // con predicciones los pasos cambian de número: se usa su id
       G = crearGuiame(/** @type {any} */ ({ pasos: L.guiame, sesion: null, listo: P.datos.guia_lista || "Resolviste el misterio.", arranque: { ...L.inicial, ...L.arranqueGuia },
         aplicar: (/** @type {any} */ a) => { for (const [k, v] of Object.entries(a)) P.poner(k, v, "reinicio"); } }));

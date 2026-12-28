@@ -6,8 +6,12 @@ la entrada, la pantalla y el ritmo salen de las dos piezas modelo cuando Gato la
 
 ## Crear una
 
+Primero, el contrato de comodidad (`docs/comodidad.md`): qué se mueve y para qué, la frase con su lugar y qué hay que encontrar.
+Sin él, o si le falta algo, la pieza no se crea.
+
 ```
-npm run pieza:nueva -- mi-pieza --nombre "Mi pieza" --tipo instrumento --impresion detalle
+npm run pieza:nueva -- --hoja comodidad.json
+npm run pieza:nueva -- mi-pieza --comodidad comodidad.json --nombre "Mi pieza" --tipo instrumento --impresion detalle
 ```
 
 | Tipo | Motores | Para |
@@ -27,6 +31,7 @@ Para quitar otro motor: `--sin ollin:"por qué no aplica"`. Sin razón, el coman
 | `gestos` y `tacto.json` | qué toma el dedo, topes y muescas | Maitl |
 | `mesa` | qué hay, qué le hace la mano y qué se lee | Ollin |
 | `sonidos` | qué suena al mover, al llegar al tope, al tocar un botón o al pasar algo | Caquiztli |
+| `comodidad.json` | qué hace cada control, qué se dice y dónde, qué hay que mirar y qué encontrar. La acción y el lugar de cada paso de la `guia` salen de aquí | todos |
 | `guia`, `tlamatini` | pasos, misterio, predicción y su porqué | Tlamatini |
 | `instrumentos` | con `un_paso`: cómo se llama, qué mide y cómo se usa lo que el paso pide (abajo) | Tlamatini, Maitl |
 | `coleccion` | qué se descubre y cuándo | Amatl |
@@ -93,7 +98,7 @@ Ejemplo que abre: `kit/ejemplos/balanza-molde.html`. El dinamómetro aprobado no
 ```
 
 - Un aro señala qué se toma; un camino, a dónde va. Ya en la mano, el aro de su lugar se pone verde cuando se puede soltar ahí.
-- «Soltar» va abajo: de vidrio mientras se lleva algo y azul cuando está sobre un lugar donde se puede dejar. Mientras tanto los demás botones van oscuros: es el único azul.
+- «Soltar» va abajo: de vidrio mientras se lleva algo y azul cuando está sobre un lugar donde se puede dejar y soltarlo ahí es lo que pide el paso: su `se_cumple` nombra `<objeto>_en` o la variable que pesa, o soltarlo en ese instante lo cumpliría (`mano_lleva == nada`, `en_mano == 0`). Si no, no va azul: con sal en la cucharadita no; ya vacía, sí. Un paso puede decidirlo con `"lleva": { …, "suelta": false }`. Mientras tanto los demás botones van oscuros: es el único azul.
 - Lo que queda en el platillo se mueve con él, también con cuadros lentos (Maitl 2.4.0). La página no hace nada.
 - Estado nuevo: `mano_lleva` (el objeto o `nada`) y `<objeto>_en` (`mano`, `aire`, `mesa` o la superficie).
 - `"toma": ["aluminio"]`: qué se puede tomar en ese paso. Un paso con `lee` u `opciones` lleva `"toma": []`; si no, «Soltar» ocuparía su lugar. El revisor lo dice.

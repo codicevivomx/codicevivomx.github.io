@@ -153,17 +153,17 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
 
   const rayo = new THREE.Raycaster(), punto = new THREE.Vector3();
   /** dónde se ve un nodo, en píxeles de la ventana (centro de lo que tiene colgado) */
-  function enPantalla(/** @type {string} */ nodo) {
+  function enPantalla(/** @type {string} */ nodo, /** @type {number[] | null} */ en = null) {
     const n = TLA.nodos[nodo]; if (!n) return null;
-    const r = lienzo.getBoundingClientRect(), caja = new THREE.Box3().setFromObject(n); (caja.isEmpty() ? n.getWorldPosition(punto) : caja.getCenter(punto)); punto.project(camara);
+    const r = lienzo.getBoundingClientRect(), caja = new THREE.Box3().setFromObject(n); (en ? n.localToWorld(punto.fromArray(en)) : caja.isEmpty() ? n.getWorldPosition(punto) : caja.getCenter(punto)); punto.project(camara);
     return { x: r.left + (punto.x + 1) / 2 * r.width, y: r.top + (1 - punto.y) / 2 * r.height };
   }
-  /** cuál de esos nodos está bajo el dedo; si ninguno, el más cercano */
-  function queToca(/** @type {number} */ x, /** @type {number} */ y, /** @type {string[]} */ nodos) {
+  /** cuál de esos nodos está bajo el dedo; si ninguno, el más cercano a su centro o a donde se toma: puntos[nodo], medido desde el nodo */
+  function queToca(/** @type {number} */ x, /** @type {number} */ y, /** @type {string[]} */ nodos, /** @type {Record<string, number[]>} */ puntos = {}) {
     const r = lienzo.getBoundingClientRect();
     rayo.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), camara);
     for (const h of rayo.intersectObjects(escena.children, true)) for (let o = /** @type {any} */ (h.object); o; o = o.parent) if (nodos.includes(o.name) && TLA.nodos[o.name] === o) return o.name;
-    const cerca = nodos.map((n) => { const p = enPantalla(n); return { n, d: p ? Math.hypot(p.x - x, p.y - y) : Infinity }; }).sort((a, b) => a.d - b.d)[0];
+    const cerca = nodos.map((n) => { const d = [enPantalla(n), puntos[n] ? enPantalla(n, puntos[n]) : null].map((p) => (p ? Math.hypot(p.x - x, p.y - y) : Infinity)); return { n, d: Math.min(...d) }; }).sort((a, b) => a.d - b.d)[0];
     return cerca && cerca.d <= CERCA_PX ? cerca.n : null;
   }
 

@@ -6,17 +6,18 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { generar } from "./pieza-nueva.mjs";
+import { comodidadDeEjemplo, generar } from "./pieza-nueva.mjs";
 import { delMolde, revisarLectura, revisarPieza } from "./revisar-piezas.mjs";
 import { revisar } from "./revisar-manifiesto.mjs";
 import { leerTacto } from "../../../interactivos/kit/tacto.js";
 import { llenar, MOTORES, revisarDatos } from "../../../interactivos/kit/pieza/datos.js";
+import { conPalabras, hojaEnBlanco, revisarConDatos, revisarContrato } from "../../../interactivos/kit/pieza/comodidad.js";
 import { etiqueta, ACCIONES } from "../../../interactivos/kit/caquiztli-nucleo.js";
 
 const FUENTES = dirname(fileURLToPath(import.meta.url));
 let n = 0; const mal = [];
 const ok = (c, que, detalle = "") => { n++; if (!c) mal.push(que); console.log(`${c ? "ok   " : "FALLA"} ${que}${detalle !== "" ? ` · ${detalle}` : ""}`); };
-const niega = (o, que) => { try { generar(o); ok(false, que, "no se negó"); } catch (e) { ok(true, que, e.message.slice(0, 70)); } };
+const niega = (o, que) => { try { generar({ comodidad: comodidadDeEjemplo(ID), ...o }); ok(false, que, "no se negó"); } catch (e) { ok(true, que, e.message.slice(0, 70)); } };
 const lee = (f) => readFileSync(f, "utf8"), json = (f) => JSON.parse(lee(f));
 
 ok(llenar("Marca {a:2} N, {b}, {c}, {d:1}", { a: 1.005 + 0.001, b: "rojo", d: -0.01 }) === "Marca 1.01 N, rojo, —, 0.0", "llenar: decimales, textos, lo que falta y nunca «-0.0»");
@@ -36,11 +37,27 @@ try {
   niega({ id: ID, raiz, sin: { motorcito: "una razón suficientemente larga" } }, "se niega con un motor que no existe");
   niega({ id: ID, raiz, sin: { tlahcuilo: "una razón suficientemente larga" } }, "se niega a dejar la mano sin nada dibujado");
   niega({ id: ID, raiz: join(tmp, "sin-kit") }, "se niega si la raíz no trae el kit");
+  // el contrato de comodidad: sin él no hay pieza, y cada hueco se nota con su regla
+  niega({ id: ID, raiz, comodidad: undefined }, "sin contrato de comodidad no crea la pieza");
+  niega({ id: ID, raiz, comodidad: hojaEnBlanco() }, "con la hoja en blanco tampoco");
+  ok(!revisarContrato(comodidadDeEjemplo(ID)).length, "el contrato de ejemplo está completo", revisarContrato(comodidadDeEjemplo(ID)).map((x) => x.dice).join(" | "));
+  ok([1, 2, 3, 4, 5, 6, 7, 9].every((n) => revisarContrato(null).some((x) => x.regla === n)), "sin nada declarado faltan las ocho reglas que son de datos");
+  for (const [que, regla, espera, daña] of /** @type {[string, number, RegExp, (c: any) => void][]} */ ([
+    ["una frase sin su lugar", 1, /no dónde/, (c) => { delete c.pasos[0].donde; }], ["una frase que no se lee en 5 segundos", 1, /palabras/, (c) => { c.pasos[0].donde = "Está arriba, en medio del aparato, junto a la base negra de metal."; }],
+    ["un botón que hace la acción", 2, /control alternativo/, (c) => { c.pasos[0].boton = { dice: "Un poco más", hace: "confirma" }; }], ["un botón que «hace» otra cosa", 2, /solo puede ser/, (c) => { c.pasos[0].boton = { dice: "Girar", hace: "gira" }; }],
+    ["algo que no se mueve y no dice por qué", 3, /no dice por qué/, (c) => { c.dedo.todavia_no.push({ control: "perilla_N", pasos: ["tope"] }); }], ["un control que no se sabe dónde está", 4, /«nodo»/, (c) => { delete c.controles.perilla_N.nodo; }],
+    ["un control sin decir para qué", 5, /«para»/, (c) => { delete c.controles.perilla_N.oficio.para; }], ["dos perillas iguales", 5, /se parecen/, (c) => { c.controles.otra = structuredClone(c.controles.perilla_N); }],
+    ["dos tornillos sin en qué se distinguen", 5, /se parecen/, (c) => { const k = c.controles, p = structuredClone(k.perilla_N); k.a = { ...p, tipo: "tornillo_grande" }; k.b = { ...p, tipo: "tornillo_chico" }; }],
+    ["algo que se lleva y no dice nada al esperar", 6, /en_la_mano/, (c) => { c.controles.vidrio = { ...structuredClone(c.controles.perilla_N), tipo: "se_lleva" }; }], ["un paso sin lo que hay que mirar", 7, /«mira»/, (c) => { c.pasos[0].mira = []; }],
+    ["nada que encontrar", 9, /encontrar/, (c) => { delete c.encontrar; }], ["solo dos cosas que encontrar", 9, /hacen falta 3/, (c) => { c.encontrar = { m: { puntos: [{ nombre: "a", pregunta: "¿b?" }, { nombre: "a", pregunta: "¿b?" }] } }; }],
+    ["un «no aplica» sin razón", 9, /di por qué/, (c) => { c.encontrar = { no_aplica: "no" }; }]])) {
+    const c = comodidadDeEjemplo(ID); daña(c); const x = revisarContrato(c); ok(x.some((m) => m.regla === regla && espera.test(m.dice)), `se nota: ${que} (regla ${regla})`, x[0]?.dice || "nada"); niega({ id: ID, raiz, comodidad: c }, `y no crea la pieza: ${que}`);
+  }
   ok(!existsSync(join(raiz, ID)) && lee(EV) === EV0, "al negarse no escribe nada");
 
-  const r = generar({ id: ID, nombre: "Pieza de prueba", raiz }), dir = r.dir;
-  const esperados = ["index.html", `${ID}.css`, `${ID}.js`, `${ID}.json`, "motores.json", "tacto.json", "niveles.json", `${ID}-ligera.glb`, `${ID}-alta.glb`, `${ID}-deluxe.glb`];
-  ok(esperados.every((f) => existsSync(join(dir, f))) && readdirSync(dir).length === esperados.length && existsSync(r.prueba), "escribe los diez archivos de la pieza y su prueba", readdirSync(dir).join(" "));
+  const r = generar({ id: ID, comodidad: comodidadDeEjemplo(ID), nombre: "Pieza de prueba", raiz }), dir = r.dir;
+  const esperados = ["index.html", `${ID}.css`, `${ID}.js`, `${ID}.json`, "motores.json", "comodidad.json", "tacto.json", "niveles.json", `${ID}-ligera.glb`, `${ID}-alta.glb`, `${ID}-deluxe.glb`];
+  ok(esperados.every((f) => existsSync(join(dir, f))) && readdirSync(dir).length === esperados.length && existsSync(r.prueba), "escribe los once archivos de la pieza y su prueba", readdirSync(dir).join(" "));
   const textos = [...esperados.filter((f) => !f.endsWith(".glb")).map((f) => join(dir, f)), r.prueba].map(lee).join("\n");
   ok(!/__[A-Z]+__/.test(textos) && !/<!--(si|no|fin):/.test(textos) && textos.includes("Pieza de prueba"), "no queda ningún marcador sin llenar");
   const codigo = lee(join(dir, `${ID}.js`)).split("\n").filter((l) => l.trim() && !l.startsWith("//"));
@@ -48,8 +65,11 @@ try {
   const N = json(join(dir, "niveles.json"));
 
   // los datos se entienden, y cada error se nota
-  const { EVENTOS: SUYOS } = await import(pathToFileURL(EV).href), R = revisarPieza(raiz, ID, SUYOS), D = json(join(dir, `${ID}.json`)), T = json(join(dir, "tacto.json"));
+  const { EVENTOS: SUYOS } = await import(pathToFileURL(EV).href), R = revisarPieza(raiz, ID, SUYOS), CO = json(join(dir, "comodidad.json")), D0 = json(join(dir, `${ID}.json`)), D = conPalabras(D0, CO), T = json(join(dir, "tacto.json"));
   ok(!R.mal.length && R.ejemplo.length > 5 && delMolde(raiz).join() === ID, "los datos de ejemplo pasan la revisión y se sabe qué es ejemplo", R.mal.join(" | ") || R.ejemplo.length);
+  ok(!D0.guia.some((g) => g.titulo || g.texto) && D.guia[0].titulo === CO.pasos[0].accion && D.guia[0].texto === CO.pasos[0].donde, "las palabras de cada paso están una sola vez, en comodidad.json");
+  ok(!revisarConDatos({ ...CO, controles: { ...CO.controles, cuchara: {} } }, { ...D, mano: { objetos: { cuchara: {} } } }, T).length, "lo que se lleva en la mano también cuenta como control");
+  ok(!revisarConDatos(CO, D, T).length && revisarConDatos({ ...CO, pasos: CO.pasos.slice(1) }, D, T).length === 1 && revisarConDatos({ ...CO, controles: {} }, D, T).length === 1, "se nota un paso o un control que está en los datos y no en el contrato");
   ok(Object.keys(leerTacto(T).controles).join() === D.variables[0].id, "tacto.json: el control tiene el id de su variable");
   const L = json(r.lectura), leer = (x) => revisarLectura(x, D);
   ok(existsSync(join(tmp, "contenido", "lectura", `${ID}.json`)) && Object.keys(L.vistas).join() === "al_abrir,guiame,sin_guia" && !/captura/.test(L.parametros) && R.ejemplo.includes("lectura"), "nace diciendo qué debe leerse, y mientras no se revise cuenta como ejemplo");
@@ -86,7 +106,7 @@ try {
 
   // los tres tipos, según el tablero del proyecto
   const tipos = { "pieza-simulador": { tipo: "simulador", van: 5 }, "pieza-actividad": { tipo: "actividad", van: 3 }, "pieza-sin-sonido": { sin: { Caquiztli: "Pieza de prueba: se usa donde no puede sonar" }, van: 5 } };
-  for (const [id, o] of Object.entries(tipos)) generar({ id, raiz, ...(o.tipo ? { tipo: o.tipo } : {}), ...(o.sin ? { sin: o.sin } : {}) });
+  for (const [id, o] of Object.entries(tipos)) generar({ id, raiz, comodidad: comodidadDeEjemplo(id, o.tipo !== "actividad"), ...(o.tipo ? { tipo: o.tipo } : {}), ...(o.sin ? { sin: o.sin } : {}) });
   const tablero = spawnSync(process.execPath, [join(FUENTES, "revisar-motores.mjs"), raiz], { encoding: "utf8" }), todos = spawnSync(process.execPath, [join(FUENTES, "revisar-piezas.mjs"), raiz, "--con-ejemplo"], { encoding: "utf8" });
   for (const [id, van] of [[ID, MOTORES.length], ...Object.entries(tipos).map(([k, o]) => [k, o.van])]) { const fila = tablero.stdout.split("\n").find((l) => l.includes(`\`${id}\``)) || ""; ok(fila.includes(`${van} de ${van}`), `revisar-motores: ${id} sale completa con ${van}`, fila); }
   ok(todos.status === 0, "revisar-piezas: las cuatro pasan", todos.stdout.trim().split("\n").at(-1));

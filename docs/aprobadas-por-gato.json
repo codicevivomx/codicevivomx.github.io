@@ -1,7 +1,234 @@
 {
-  "nota": "Solo se anota lo que Gato aprobó después de usar la pieza (regla 6 de CLAUDE.md). Pruebas en verde o lo que diga otro chat no cuentan. Forma: \"mechero\": { \"fecha\": \"2027-01-05\", \"dijo\": \"sus palabras\" }",
+  "nota": "Solo se anota lo que Gato aprobó (regla 6 de CLAUDE.md), con fecha y sus palabras, tal como las mandó. Pruebas en verde o lo que diga otro chat no cuentan. «piezas»: una pieza entera, después de usarla. «partes»: algo dentro de una pieza o del kit; «comprueba» dice dónde vive, y «npm run revisar:piezas» falla si desaparece. «por_confirmar»: se mide y se avisa, pero no está aprobado. Cómo se anota: docs/comodidad.md",
   "piezas": {
-    "probeta-modelo": { "fecha": "2026-12-24", "dijo": "Jugué la probeta y me agradó bastante. Queda aprobada con detalles: ya es la base del molde. (Detalles: el pico, la pirita y el vaso borroso del fondo; falta que vea cómo quedaron.)" },
-    "entrar-celula": { "fecha": "2026-12-26", "dijo": "Sí, Gato aprueba «Entrar a la célula» con sus cinco motores (6971456f). Gato aprueba la portada con letra grande en modo proyector (a19380c4). (Después de eso, y sin su visto bueno todavía: el aviso de carga y que la gota pase por detrás de la pregunta.)" }
+    "probeta-modelo": {
+      "fecha": "2026-12-24",
+      "dijo": "Jugué la probeta y me agradó bastante. Queda aprobada con detalles: ya es la base del molde. (Detalles: el pico, la pirita y el vaso borroso del fondo; falta que vea cómo quedaron.)"
+    },
+    "entrar-celula": {
+      "fecha": "2026-12-26",
+      "dijo": "Sí, Gato aprueba «Entrar a la célula» con sus cinco motores (6971456f). Gato aprueba la portada con letra grande en modo proyector (a19380c4). (Después de eso, y sin su visto bueno todavía: el aviso de carga y que la gota pase por detrás de la pregunta.)"
+    },
+    "dinamometro-molde": {
+      "fecha": "2026-12-25",
+      "dijo": "Gato jugó el molde del dinamómetro en su celular y lo APRUEBA: «me mantuvo muy enganchado, más de lo normal… me encantó todo»."
+    }
+  },
+  "partes": {
+    "aguja-de-cerca": {
+      "pieza": "dinamometro-molde",
+      "que": "El círculo «La aguja, de cerca», con el modelo real",
+      "fecha": "2026-12-26",
+      "dijo": "El molde y «La aguja, de cerca» con el modelo real quedan aprobados.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/kit/pieza/balanza.js",
+          "dice": [
+            "La aguja, de cerca"
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/kit/pieza/detalle.js",
+          "dice": [
+            "export function crearDetalle"
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/dinamometro-molde/dinamometro-molde.json",
+          "dice": [
+            "\"detalles\"",
+            "\"aguja\""
+          ]
+        }
+      ]
+    },
+    "blanco-frio": {
+      "pieza": "kit",
+      "que": "Instrumentos en blanco frío con contorno gris azulado muy oscuro",
+      "fecha": "2026-12-25",
+      "dijo": "Gato APRUEBA el blanco frío con contorno gris azulado muy oscuro para los instrumentos.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/kit/pintura.js",
+          "dice": [
+            "TINTA_FRIA = \"#1B2433\"",
+            "CUERPO = \"F1F4F9\""
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/kit/tlahcuilo.js",
+          "dice": [
+            "./pintura.js"
+          ]
+        }
+      ]
+    },
+    "mano-azul": {
+      "pieza": "kit",
+      "que": "La mano del personaje, en azul",
+      "fecha": "2026-12-27",
+      "dijo": "Gato aprobó en imagen la mano del personaje en azul.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/manos/personaje.js",
+          "dice": [
+            "export const MANO_PERSONAJE"
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/manos/personaje.glb"
+        },
+        {
+          "archivo": "plantilla/interactivos/manos/personaje-ligera.glb"
+        },
+        {
+          "archivo": "plantilla/interactivos/kit/pieza/mano.js",
+          "dice": [
+            "crearManoPersonaje"
+          ]
+        }
+      ]
+    },
+    "ojos-y-manos": {
+      "pieza": "microscopio-demo",
+      "que": "Mirar desde los ojos del personaje y usar sus manos",
+      "fecha": "2026-12-27",
+      "dijo": "Gato aprobó mirar desde los ojos del personaje y usar sus manos.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/microscopio-demo/ojos.js",
+          "dice": [
+            "ojosYManos(",
+            "MANO_PERSONAJE"
+          ]
+        }
+      ]
+    },
+    "microscopio-frases": {
+      "pieza": "microscopio-demo",
+      "que": "Tres explicaciones y la pregunta con la que empieza",
+      "fecha": "2026-12-28",
+      "dijo": "Textos aprobados por Gato: … La frase «¿De qué está hecha una cebolla?» se queda.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/microscopio-demo/ojos.js",
+          "dice": [
+            "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.",
+            "Se mira de lado para ver cuánto falta. Con el de 4× sobra espacio; con los de más aumento, el objetivo sí puede romper el vidrio.",
+            "¿De qué está hecha una cebolla?"
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/microscopio-demo/tlamatini.json",
+          "dice": [
+            "Al objetivo de 100× le falta algo para verse nítido"
+          ]
+        }
+      ]
+    },
+    "primera-vista-del-ocular": {
+      "pieza": "microscopio-demo",
+      "que": "La primera vista del ocular empieza corrida, con la burbuja a un lado",
+      "fecha": "2026-12-28",
+      "dijo": "La primera vista del ocular empieza corrida, sin la burbuja al centro. La burbuja no se quita.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/microscopio-demo/demo.js",
+          "dice": [
+            "burbujas || []).some((b) => Math.hypot("
+          ]
+        }
+      ]
+    },
+    "flecha-de-lado": {
+      "pieza": "prensa-jeringas",
+      "que": "La flecha entra de lado al leer el dinamómetro (pasos 29, 32 y 34)",
+      "fecha": "2026-12-26",
+      "dijo": "SÍ: Gato aprueba la flecha de lado también en la prensa, pasos 29, 32 y 34.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/prensa-jeringas/prensa-jeringas.js",
+          "dice": [
+            "lado: control === \"ver_dinamometro\" ? \"izquierda\""
+          ]
+        }
+      ]
+    },
+    "sal": {
+      "pieza": "balanza",
+      "que": "La sal",
+      "fecha": "2026-12-26",
+      "dijo": "Gato aprobó la sal.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/kit/sal.js",
+          "dice": [
+            "export function crearSal"
+          ]
+        },
+        {
+          "archivo": "plantilla/interactivos/balanza/muestras.js",
+          "dice": [
+            "crearSal"
+          ]
+        }
+      ]
+    },
+    "portada-en-proyector": {
+      "pieza": "entrar-celula",
+      "que": "La portada abre con letra grande en modo proyector",
+      "fecha": "2026-12-26",
+      "dijo": "Gato aprueba la portada con letra grande en modo proyector (a19380c4).",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/entrar-celula/portada.js",
+          "dice": [
+            "leer(\"modoClase\")",
+            "dataset.modoClase = \"si\""
+          ]
+        }
+      ]
+    }
+  },
+  "por_confirmar": {
+    "sonido-por-dientes": {
+      "pieza": "microscopio-demo",
+      "que": "Los tornillos suenan diente por diente al girar",
+      "porque": "Gato ya lo había oído y notó que se perdió (28 dic); no encontré sus palabras aprobándolo. Nunca entró a una rama: está en amoxtli-reunion/microscopio-tarde/cambios-de-la-tarde.diff.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/kit/sonido.js",
+          "dice": [
+            "POR_DIENTE"
+          ]
+        }
+      ]
+    },
+    "carga-limpia": {
+      "pieza": "microscopio-demo",
+      "que": "Al cargar no se asoma la interfaz vieja",
+      "porque": "Gato notó que se asoma (28 dic). El arreglo está en el mismo archivo suelto y tampoco entró a una rama.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/microscopio-demo/index.html",
+          "dice": [
+            "ojos-espera"
+          ]
+        }
+      ]
+    },
+    "estereoscopio": {
+      "pieza": "estereoscopio",
+      "que": "El estereoscopio de B",
+      "porque": "Dijo «Gato aprobó el estereoscopio de B (conectar/estereoscopio-tlahcuilo, fb72d9de)» (25 dic), en una lista de uniones: no es claro si aprobó la pieza entera o solo unir su aspecto.",
+      "comprueba": [
+        {
+          "archivo": "plantilla/interactivos/estereoscopio/tono.js",
+          "dice": [
+            "F1F4F9"
+          ]
+        }
+      ]
+    }
   }
 }

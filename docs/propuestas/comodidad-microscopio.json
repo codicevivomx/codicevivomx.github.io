@@ -1,0 +1,30 @@
+{
+  "nota": "Lo que hay hoy y los avisos propuestos (E). Las frases propuestas están en plantilla/interactivos/microscopio-demo/comodidad.json, una sola vez. «hoy» es el texto que está puesto; la prueba revisa que siga ahí. La lista para leer, comodidad-microscopio.md, sale de los dos con «npm run revisar:frases -- --lista».",
+  "contrato": 1,
+  "pieza": "microscopio-demo",
+  "hoy": {
+    "archivo": "ojos.js",
+    "controles": { "macro": { "nombre": "Tornillo grande" }, "micro": { "nombre": "Tornillo chico" } },
+    "pasos": [
+      { "id": "llegas", "tipo": "pregunta", "cuadro": "llegas", "posicion": "antes", "accion": "¿De qué está hecha una cebolla?", "para": "Su piel es tan delgada que la luz la atraviesa. Con el microscopio la vas a ver por dentro.", "boton": { "dice": "Empezar", "hace": "empieza" } },
+      { "id": "luz", "tipo": "accion", "cuadro": "luz", "posicion": "antes", "accion": "Prende la luz", "para": "La luz sale de la base, atraviesa la muestra y llega a tu ojo. El rayo es un dibujo: en el aire no se ve.", "boton": { "dice": "Prender la luz", "hace": "la acción" } },
+      { "id": "toma", "tipo": "accion", "cuadro": "laminilla", "posicion": "antes", "accion": "Lleva la laminilla a la platina", "para": "La laminilla es el vidrio donde va la muestra. Tiene que quedar sobre el hueco por donde pasa la luz.", "nombra": { "laminilla": "caja azul" }, "boton": { "dice": "Tomar la laminilla", "hace": "la acción" } },
+      { "id": "suelta", "tipo": "logro", "cuadro": "pones", "posicion": "puesta", "accion": "Justo en la luz", "para": "La laminilla es el vidrio donde va la muestra. Tiene que quedar sobre el hueco por donde pasa la luz.", "boton": { "dice": "Soltar", "hace": "confirma" } },
+      { "id": "objetivo", "tipo": "accion", "cuadro": "objetivo", "posicion": "puesta", "accion": "Gira hasta el objetivo de 4×", "para": "Se empieza con el de menor aumento: enseña más muestra a la vez y así es fácil encontrarla.", "boton": { "dice": "Girar", "hace": "la acción" } },
+      { "id": "platina", "tipo": "accion", "cuadro": "platina", "posicion": "despues", "usa": ["macro"], "accion": "Sube la platina sin tocar el vidrio", "para": "Se mira de lado para ver cuánto falta. Con el de 4× sobra espacio; con los de más aumento, el objetivo sí puede romper el vidrio." },
+      { "id": "te_pasaste", "tipo": "accion", "cuadro": "platina", "posicion": "despues", "usa": ["macro"], "accion": "Baja un poco la platina" },
+      { "id": "cerca", "tipo": "logro", "cuadro": "platina", "posicion": "despues", "accion": "Ya está cerca", "boton": { "dice": "Mirar por el ocular", "hace": "sigue" } },
+      { "id": "enfocar", "tipo": "accion", "cuadro": "enfocas", "posicion": "despues", "usa": ["micro"], "accion": "Gira el tornillo chico", "para": "El tornillo chico mueve la platina muy poquito. Gira despacio hasta que las orillas se vean bien marcadas." },
+      { "id": "celulas", "tipo": "logro", "cuadro": "enfocas", "posicion": "despues", "accion": "¡Ya se ven las células!", "para": "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.", "boton": { "dice": "Guardar lo que veo", "hace": "confirma" } },
+      { "id": "guardado", "tipo": "logro", "cuadro": "enfocas", "posicion": "despues", "accion": "Guardado en tu cuaderno", "boton": { "dice": "Dejar de mirar", "hace": "sigue" } },
+      { "id": "cierre", "tipo": "logro", "cuadro": "llegas", "posicion": "despues", "accion": "Está hecha de células", "para": "Cada rectángulo que viste es una célula. Tu foto quedó en el cuaderno.", "boton": { "dice": "Ver otra muestra", "hace": "sigue" } }
+    ]
+  },
+  "avisos": [
+    { "cuando": "Quiere mirar a oscuras", "hoy": "Prende la luz para ver.", "dice": "Prende la luz: el interruptor naranja de la base." },
+    { "cuando": "Ya trae algo en la mano", "hoy": "Primero suelta lo que traes.", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
+    { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "hoy": "Primero abre la pinza.", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
+    { "cuando": "La lente choca con la laminilla", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La lente tocó el vidrio. Usa solo el tornillo chico." },
+    { "cuando": "La platina baja sola al cambiar de lente", "hoy": "Con este objetivo toca el vidrio. Gira al 4×.", "dice": "La platina bajó sola para que la lente no choque." }
+  ]
+}

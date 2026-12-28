@@ -1,0 +1,34 @@
+{
+  "nota": "Lo que necesita medir la mano en el microscopio (modelos/manos/fuentes/medir-oficios.mjs). Los controles están en microscopio-demo/comodidad.json, una sola vez.",
+  "modelo": "interactivos/microscopio-demo/microscopio-{nivel}.glb",
+  "escondidos": [
+    "micro_funda",
+    "micro_aceite",
+    "micro_papel_seda"
+  ],
+  "levanta_m": 0.017,
+  "mueve": [
+    {
+      "nodo": "micro_platina",
+      "va": [
+        0,
+        -0.02,
+        0
+      ],
+      "dice": "con la platina abajo"
+    },
+    {
+      "solo": "diafragma",
+      "nodo": "micro_diafragma_palanca",
+      "gira_y": 0.55,
+      "dice": "abierto"
+    },
+    {
+      "solo": "diafragma",
+      "nodo": "micro_diafragma_palanca",
+      "gira_y": -0.55,
+      "dice": "cerrado"
+    }
+  ],
+  "controles_de": "interactivos/microscopio-demo/comodidad.json"
+}

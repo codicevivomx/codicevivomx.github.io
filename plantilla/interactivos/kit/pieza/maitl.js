@@ -27,9 +27,9 @@ export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
   /** @type {{ id: number, x: number, y: number, g: any } | null} */ let dedo = null;
   const soltar = () => { if (dedo) { CT.soltar(dedo.g.control); dedo = null; } };
   function conectar() {
-    const lienzo = P.$("lienzo"), vista = P.motores.Tlahcuilo?.vista;
+    const lienzo = P.$("lienzo"), vista = P.motores.Tlahcuilo?.vista, PUNTOS = Object.fromEntries(GESTOS.filter((/** @type {any} */ g) => P.comodidad?.controles?.[g.control]?.punto).map((/** @type {any} */ g) => [g.nodo, P.comodidad.controles[g.control].punto]));      // dónde se toma, si no es el centro
     if (!lienzo || !GESTOS.length) return;
-    const cual = (/** @type {PointerEvent} */ e) => (GESTOS.length === 1 && !GESTOS[0].nodo ? GESTOS[0] : GESTOS.find((/** @type {any} */ g) => g.nodo === vista?.queToca(e.clientX, e.clientY, GESTOS.map((/** @type {any} */ x) => x.nodo))));
+    const cual = (/** @type {PointerEvent} */ e) => (GESTOS.length === 1 && !GESTOS[0].nodo ? GESTOS[0] : GESTOS.find((/** @type {any} */ g) => g.nodo === vista?.queToca(e.clientX, e.clientY, GESTOS.map((/** @type {any} */ x) => x.nodo), PUNTOS)));
     lienzo.addEventListener("pointerdown", proteger((/** @type {PointerEvent} */ e) => {
       const g = !dedo && cual(e); if (!g) return;
       dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, g }; try { lienzo.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ }

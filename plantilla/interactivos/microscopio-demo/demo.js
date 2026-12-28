@@ -1802,7 +1802,7 @@ function rayo(ev) {
 }
 // qué control toca el dedo: primero la pieza VISIBLE bajo el dedo (si es un control, ese gana: así una zona grande de
 // otro control no le roba el gesto); si no, la zona de toque invisible más cercana (controles chicos o tapados)
-const DEDO = crearDedo(leerDedo(COMODIDAD.dedo, TACTO));          // de quién es el dedo: lo decide Maitl (kit/maitl-dedo.js) con lo que declara comodidad.json
+const DEDO = crearDedo(leerDedo(COMODIDAD.dedo, TACTO, COMODIDAD.pasos));          // de quién es el dedo: lo decide Maitl (kit/maitl-dedo.js) con lo que declara comodidad.json
 const CONTROL_DE_NODO = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const controlEn = (ev) => toqueEn(ev)?.id ?? null;
 /** @returns {{ id: string, directo: boolean, distPx?: number } | null} */
@@ -1864,7 +1864,7 @@ function conectarToques() {
     if (gesto || DEDOS.otros(ev)) return;
     // 28 dic: primero la parte tocada; la mitad de la pantalla, solo en lo vacío. Y nada se queda quieto sin decir por qué
     const toque = E.conocer && E.modo === "normal" ? null : toqueEn(ev);      // «Conocer»: arrastrar solo gira la cámara
-    const paso = OJ?.conPasos() ? OJ.paso() : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
+    const paso = OJ?.conPasos() ? (OJ.paso() === "dentro" ? "platina" : OJ.paso()) : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
     const control = q.control, parece = paso && !q.dice && toque?.id !== control ? DEDO.parece(parteEn(ev), paso) : null; if (q.dice) OJ?.espera(q.dice); else if (parece && parece.control !== control) OJ?.espera(parece.dice);
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
       antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType, parece: parece?.control === control ? parece.dice : "", par: control && control === mitad[0] && toque?.id !== control ? mitad[1] : E.modo === "ocular" && control?.startsWith("carro") ? (control === "carroX" ? "carroY" : "carroX") : null, mano: null };      // par: esa mitad mueve dos (el carro, a los lados y arriba y abajo)
@@ -1913,7 +1913,7 @@ function conectarToques() {
     if (ev.timeStamp - g.ts > 700 && !(enPractica() && g.control === "interruptor")) return;      // en la práctica el interruptor responde aunque se oprima largo
     if (E.conocer && E.modo === "normal") {            // «Conocer»: tocar una parte muestra su ficha
       const parte = parteEn(ev);
-      if (enPractica()) { OJ?.toca(parte); return; }
+      if (enPractica()) { OJ?.tocaParte(parte); return; }
       if (REC.activo) { if (parte) irParte(ORDEN.indexOf(parte)); }
       else if (parte) ficha(parte);
       else { $("ficha").hidden = true; quitarSeleccion(); }
@@ -1966,9 +1966,10 @@ function sincronizarPerillas() {
 function correMuestra(dx, dy, mueve = ["carroX", "carroY"]) {
   const ancho = $("campo").getBoundingClientRect().width; if (!(ancho > 0)) return false;
   const m = OBJ[objActual()].fov / ancho * 1e-6;
-  if (mueve.includes("carroX")) E.carroX = limitar(E.carroX - dx * m, -CARRO_X, CARRO_X);
-  if (mueve.includes("carroY")) E.carroY = limitar(E.carroY - dy * m, -CARRO_Y, CARRO_Y);
-  limitarCarro(); cambio(); return true;
+  const x = mueve.includes("carroX") ? E.carroX - dx * m : E.carroX, y = mueve.includes("carroY") ? E.carroY - dy * m : E.carroY;
+  E.carroX = limitar(x, -CARRO_X, CARRO_X); E.carroY = limitar(y, -CARRO_Y, CARRO_Y); limitarCarro(); cambio();
+  if (Math.hypot(x - E.carroX, y - E.carroY) > 1e-7) OJ?.tope(Math.abs(x - E.carroX) >= Math.abs(y - E.carroY) ? "carroX" : "carroY");      // se acabó la muestra
+  return true;
 }
 // arrastrar la imagen grande mueve la laminilla
 function conectarCampoGrande() {

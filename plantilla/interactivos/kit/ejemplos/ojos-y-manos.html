@@ -46,17 +46,20 @@ import { ojosYManos, manos } from "../ojos-y-manos.js";
 const $ = (id) => document.getElementById(id), app = $("app"), lienzo = $("lienzo"), F = "ojos-y-manos/";
 for (const v of ["mesa", "lleva", "puesta", "revolver", "lado", "ocular"]) lienzo.insertAdjacentHTML("beforeend", `<picture><source media="(min-width: 900px)" srcset="${F}${v}-pc.webp"><img class="${v}" src="${F}${v}-cel.webp" alt=""></picture>`);
 const mira = (v) => { app.dataset.vista = v; };
-let n = 0, sube = 0, foco = .9, fino = false, senales = [], coloca = null, alMoverse = null;
+let n = 0, sube = 0, foco = .9, fino = false, senales = [], coloca = null, alMoverse = null, alTocar = null;
 
-// ---- los pasos: lo que dice la frase, el botón, desde dónde se mira y la explicación. Llevar la laminilla y enfocar se hacen con las manos
+// ---- los pasos: lo que dice la frase, el botón que lo hace por ti (solo con «Mover con botones»), desde dónde se mira, la explicación, su control, que el kit señala, y dónde está.
+// Se hacen tocando ese control. Llevar la laminilla y enfocar se hacen arrastrando. El azul nunca hace el paso: empieza, confirma o sigue
 const PASOS = [
-  ["Prende la luz", "Prender", "mesa", "El foco está abajo, en la base. Sin luz no se ve nada por el ocular."], ["Pon la laminilla"],
-  ["Elige el objetivo de 4×", "Poner el de 4×", "revolver", "Es el más corto. Se empieza con él porque deja ver un pedazo más grande de la muestra."],
-  ["Sube la platina", "Subir", "lado", "Si el vidrio toca el objetivo, se rompe. Por eso se sube viendo de lado y se enfoca bajando.", "Sube la platina sin tocar el vidrio"], ["Enfoca"],
-  ["Ajusta el diafragma", "Cerrarlo un poco", "lado", "El diafragma deja pasar más o menos luz. Con menos, las orillas se marcan más."],
-  ["Cambia a 10× y afina", "Poner el de 10×", "revolver", "Con el de 10× solo hace falta mover un poco el tornillo chico."],
-  ["Deja todo en su lugar", "Guardar todo", "mesa", "Baja la platina, quita la laminilla y apaga la luz."],
+  ["Prende la luz", "Prender la luz", "mesa", "El foco está abajo, en la base. Sin luz no se ve nada por el ocular.", "interruptor", "Interruptor, a la derecha de la base."], ["Pon la laminilla"],
+  ["Gira hasta el 4×", "Poner el de 4×", "revolver", "Es el más corto. Se empieza con él porque deja ver un pedazo más grande de la muestra.", "revolver", "Es el disco de arriba de la platina."],
+  ["Sube la platina", "Subir la platina", "lado", "Si el vidrio toca el objetivo, se rompe. Por eso se sube viendo de lado y se enfoca bajando.", "grande", "Tornillo grande, a la izquierda.", "Sube la platina sin tocar el vidrio"], ["Enfoca"],
+  ["Ajusta el diafragma", "Cerrarlo un poco", "lado", "El diafragma deja pasar más o menos luz. Con menos, las orillas se marcan más.", "diafragma", "Palanca, debajo de la platina."],
+  ["Cambia a 10× y afina", "Poner el de 10×", "revolver", "Con el de 10× solo hace falta mover un poco el tornillo chico.", "revolver", "Es el disco de arriba de la platina."],
+  ["Deja todo en su lugar", "Guardar todo", "mesa", "Baja la platina, quita la laminilla y apaga la luz.", "interruptor", "Al final, el interruptor de la derecha."],
 ], DE = PASOS.length;
+// lo que declara la pieza de cada control: su nombre y qué hace, en 4 palabras o menos. Son textos de E, sin aprobar
+const CONTROLES = { grande: { nombre: "Tornillo grande", oficio: { hace: "Acerca rápido" } }, chico: { nombre: "Tornillo chico", oficio: { hace: "Afina la imagen" } } };
 const MUESTRAS = Object.entries({ cebolla: "Cebolla", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" }).map(([clave, nombre]) => ({ clave, nombre, foto: `${F}muestras/${clave}.webp` }));
 let puesta = "cebolla", modo = "dibujo", nombres = false;
 
@@ -69,9 +72,13 @@ const U = ojosYManos({
     lista: MUESTRAS, puesta, elegir: (clave) => { puesta = clave; }, foto: puesta === "cebolla" ? F + "campo.webp" : "", modo, ponModo: (m) => { modo = m; }, nombres, ponNombres: (si) => { nombres = si; },
     creditos: () => { U.paso({ frase: "Créditos de las fotos", largo: "Cada pieza abre aquí su lista de autores y licencias. La de este ejemplo está junto a las fotos, en CREDITOS.md.", n, de: DE }); setTimeout(() => document.querySelector(".om-frase > button").click(), 400); },
   }),
+  enPantalla: (id) => { if (letreros[id]) return letreros[id].nodo; const [vista, d] = DONDE[id] || []; return vista === app.dataset.vista ? enFoto(vista).silueta(d) : null; },
   alCambiar: (clave) => { if (clave === "botones" && n === 2) lleva(); },
 });
-function limpia() { for (const s of senales) s.quitar(); senales = []; coloca = alMoverse = null; U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); }
+let espera = 0;      // dejar la laminilla en la mano dos segundos sin tocar: se dice, para que no parezca trabada
+const cuentaEspera = (si) => { clearTimeout(espera); if (si) espera = setTimeout(() => U.aviso("Sigue en tu mano. Llévala a la platina."), 2000); };
+let letreros = {};      // por el ocular no se ven los tornillos: se señala el letrero que los nombra
+function limpia() { cuentaEspera(false); for (const s of senales) s.quitar(); senales = []; letreros = {}; coloca = alMoverse = alTocar = null; U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); }
 
 // ---- señalar sobre una foto: de px de la foto de celular a px de la pantalla. La de PC es la misma vista, corrida 866. En la pieza lo da la cámara
 function enFoto(v) {
@@ -81,19 +88,28 @@ function enFoto(v) {
 }
 const pon = (fn) => { coloca = fn; fn(); }; addEventListener("resize", () => coloca?.());
 const REVOLVER = "M308.3 785L350 819L381.7 821L416.7 820L441.7 818.3L443.3 823.3L453.3 840L466.7 855L476 865L480 876.7L482.7 890L480 899.3L460 908.3L433.3 915.7L406.7 919.3L380 920.3L353.3 918L326.7 912.7L300 904L280 894L263.3 881.7L251.7 866.7L245.7 850L246 835L251.7 820L261.7 806.7L275 797.3L290 790Z", CHICO = "M37.1 1223.1L47.1 1218.9L58.6 1216.7L70 1218.1L80 1223.1L90 1233.1L97.1 1244.6L101.1 1257.4L101.4 1268.9L99.3 1283.1L95 1294.6L88.6 1304.6L78.6 1311L67.1 1314.6L55.7 1315.7L45.7 1313.9L38.6 1309.6L33.6 1304.6L25.7 1293.1L20.7 1281.7L18.6 1270.3L18.1 1258.9L19.7 1247.4L23.6 1234.6L28.6 1227.4Z", PLATINA = "M54.7 1171.3L62 1165.3L94.7 1160.7L96 1155.3L108 1153.3L108.7 1143.3L122 1138.7L200 1145.3L218 1145.3L316.7 1125.3L380 1115.3L388 1093.3L408.7 1094.7L410 1105.3L446.7 1100L460.7 1102L460.7 1122L686.7 1150L688.7 1161.3L687.3 1180L443.3 1245.3L420 1254.7L376.7 1255.3L296.7 1243.3L150 1216.7L63.3 1202L54.7 1190Z", OCULAR = "M433.8 519.2L449.7 520.8L464.7 527.5L478 537.5L487.2 551.7L491.7 568.3L491.3 581.7L487.2 596.7L482.2 610L478.8 620.8L478 625L473 633.3L469.7 648.3L456.3 660.8L434.7 669.2L411.3 661.7L398 648.3L394.7 633.3L389.7 625L388.8 618.3L383.8 606.7L378.8 593.3L376 578.3L377.2 563.3L382.2 548.3L391.3 536.7L404.7 526.7L419.7 520.8Z";
+const GRANDE = "M101 1192L125 1202L142 1222L152 1250L154 1285L148 1312L135 1335L115 1349L92 1349L70 1338L54 1317L80 1314L97 1296L102 1269L97 1244L82 1223L62 1215L46 1217L54 1200L70 1192Z";
+// en qué vista está cada control y su silueta: enPantalla se lo dice al kit
+const DONDE = { interruptor: ["mesa", "M598 1183L608 1187L608 1229L601 1235Z"], revolver: ["revolver", REVOLVER], grande: ["lado", GRANDE], diafragma: ["lado", "M415 1252L446 1254L455 1247L470 1246L480 1256L480 1270L468 1279L453 1277L445 1265L415 1266Z"], caja: ["mesa", "M667 1529L866 1529L866 1674L685 1674Z"] };
 function rodea(d, v) { const c = U.contorno(d); senales.push(c); pon(() => c.mueve(enFoto(v).silueta(d))); }
 
 // ---- la práctica: llevar, soltar, mirar y enfocar
 function mesa() { limpia(); mira("mesa"); n = 0; U.paso({ frase: "Vamos a ver una cebolla", largo: "Vas a poner una capa muy delgada de cebolla en el microscopio y a enfocarla hasta ver sus células." }); U.decide("Empezar", () => irA(1)); }
 function irA(k) {
   if (k > DE) { mesa(); return; } if (k === 2) { lleva(); return; } if (k === 5) { asoma(); return; }
-  limpia(); n = k; const [corto, boton, vista, largo, frase = corto] = PASOS[k - 1]; mira(vista); U.paso({ frase, largo, n, de: DE }); U.decide(boton, () => irA(k + 1));
+  limpia(); n = k; const [corto, boton, vista, largo, senala, donde, frase = corto] = PASOS[k - 1]; mira(vista); U.paso({ frase, donde, largo, n, de: DE, senala }); U.decide(boton, alTocar = () => irA(k + 1), { alterno: true });
+}
+/** ¿ese toque cayó en el control del paso? Con 24 px de más, porque el dedo es ancho */
+function toca(e) {
+  const [vista, d] = DONDE[alTocar && PASOS[n - 1]?.[4]] || []; if (vista !== app.dataset.vista) return false;
+  const q = enFoto(vista).silueta(d).match(/[\d.]+/g).map(Number), [x, y] = [0, 1].map((r) => q.filter((_, i) => i % 2 === r)), dentro = (v, L) => v > Math.min(...L) - 24 && v < Math.max(...L) + 24; return dentro(e.clientX, x) && dentro(e.clientY, y);
 }
 function lleva() {
-  limpia(); n = 2; U.paso({ frase: "Lleva la laminilla a la platina", largo: "Es un vidrio delgado con cebolla teñida. Va justo sobre el círculo por donde sube la luz.", n, de: DE });
-  if (manos().botones) { mira("lleva"); U.decide("Poner la laminilla", suelta); return; }
+  const pide = (senala) => U.paso({ frase: senala ? "Toma la laminilla" : "Llévala a la platina", donde: senala ? "En la caja azul, abajo a la derecha." : "Es la mesita negra, a la izquierda.", largo: "Es un vidrio delgado con cebolla teñida. Va justo sobre el círculo por donde sube la luz.", n, de: DE, senala });
+  limpia(); n = 2; pide();
+  if (manos().botones) { mira("lleva"); U.decide("Poner la laminilla", suelta, { alterno: true }); return; }
   // soltarla fuera de la platina también sirve: regresa a su caja y se puede volver a tomar
-  const toma = () => { sube = 0; mira("lleva"); U.decide("Soltar", (lista) => { if (lista) suelta(); else { sube = -1; mira("mesa"); U.decide(null); lienzo.focus(); } }, { lista: false }); };
+  const toma = () => { sube = 0; mira("lleva"); U.decide("Soltar", (lista) => { if (lista) suelta(); else { cuentaEspera(false); sube = -1; mira("mesa"); U.decide(null); pide("caja"); lienzo.focus(); } }, { lista: false }); pide(); };
   toma(); alMoverse = (_, dy) => { if (sube < 0) toma(); sube = Math.max(0, Math.min(1, sube - dy / (innerHeight * .2))); const llego = sube > .7; mira(llego ? "puesta" : "lleva"); U.lista(llego); };
 }
 function suelta() { irA(3); U.logro("¡Quedó en su lugar!"); }
@@ -102,19 +118,21 @@ function entra() {
   limpia(); mira("ocular"); foco = .9; fino = false;
   const foto = Object.assign(new Image(), { src: F + "campo.webp", alt: "Lo que se ve por el ocular: células de cebolla" }); foto.id = "vista"; const pc = innerWidth >= 900;
   U.ocular(foto, { x: innerWidth * (pc ? .625 : .5), y: innerHeight * (pc ? .4 : .37), d: innerHeight * .05 }); U.adentro(asoma);
-  senales = [U.rotulo("Grande", (h) => enfoca(-h * .06), "izquierda"), U.rotulo("Chico", (h) => enfoca(-h * .012), "derecha")];
-  n = 5; U.paso({ frase: "Gira el tornillo grande", largo: "El grande sube y baja mucho la platina. Sirve para encontrar la imagen; todavía no para verla bien.", n, de: DE });
+  letreros = { grande: U.rotulo(CONTROLES.grande, (h) => enfoca(-h * .06), "izquierda"), chico: U.rotulo(CONTROLES.chico, (h) => enfoca(-h * .012), "derecha") }; senales = Object.values(letreros);
+  n = 5; U.paso({ frase: "Gira el tornillo grande", donde: `A la ${manos().zurdo ? "derecha" : "izquierda"}, donde dice «Tornillo grande».`, largo: "El grande sube y baja mucho la platina. Sirve para encontrar la imagen; todavía no para verla bien.", n, de: DE, senala: "grande" });
   alMoverse = (x, dy) => enfoca(dy * ((x < innerWidth * (pc ? .625 : .5)) !== manos().zurdo ? .006 : .0016)); enfoca(0);
 }
 function enfoca(cuanto) {
   foco = Math.max(-1, Math.min(1, foco + cuanto)); $("vista").style.filter = `blur(${(Math.abs(foco) * 13).toFixed(2)}px)`; $("vista").style.scale = "1.06";
-  if (!fino && Math.abs(foco) < .2) { fino = true; U.paso({ frase: "Gira el tornillo chico", largo: "El chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula.", n, de: DE }); }
-  if (fino) { if (Math.abs(foco) < .04) { U.logro("¡Ya se ven las células!"); U.decide("Guardar lo que veo", () => irA(6)); } else U.decide(null); }
+  if (!fino && Math.abs(foco) < .2) { fino = true; }
+  if (fino) { const ya = Math.abs(foco) < .04; U.decide(ya ? "Guardar lo que veo" : null, () => irA(6));
+    U.paso(ya ? { frase: "¡Ya se ven las células!", largo: "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.", n, de: DE, bien: true } : { frase: "Gira el tornillo chico", donde: `A la ${manos().zurdo ? "izquierda" : "derecha"}, donde dice «Tornillo chico».`, senala: "chico", largo: "El chico mueve la platina muy poquito. Con él se ven nítidas las orillas de cada célula.", n, de: DE }); }
 }
-let y = null;      // arrastrar, o las flechas
-lienzo.addEventListener("pointerdown", (e) => { if (!alMoverse) return; y = e.clientY; lienzo.setPointerCapture(e.pointerId); });
+let y = null;      // tocar el control del paso, arrastrar, o las flechas
+lienzo.addEventListener("click", (e) => { if (toca(e)) alTocar(); });
+lienzo.addEventListener("pointerdown", (e) => { if (!alMoverse) return; cuentaEspera(false); U.aviso(""); y = e.clientY; lienzo.setPointerCapture(e.pointerId); });
 lienzo.addEventListener("pointermove", (e) => { if (y === null) return; alMoverse?.(e.clientX, e.clientY - y); y = e.clientY; });
-for (const s of ["pointerup", "pointercancel"]) lienzo.addEventListener(s, () => { y = null; });
+for (const s of ["pointerup", "pointercancel"]) lienzo.addEventListener(s, () => { if (y !== null) cuentaEspera(app.dataset.vista === "lleva"); y = null; });
 lienzo.addEventListener("keydown", (e) => { const d = { ArrowUp: -20, ArrowDown: 20 }[e.key]; if (d && alMoverse) { e.preventDefault(); alMoverse(e.shiftKey ? innerWidth : 0, d); } });
 
 // ---- Conocer las partes y Ver por dentro

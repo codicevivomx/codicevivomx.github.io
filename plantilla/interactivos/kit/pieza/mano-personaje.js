@@ -73,6 +73,8 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 //   punto: lo que tocan las yemas (mundo) · eje + cara: una perilla (la palma mira a su cara; `gira`, en rad, la tuerce con ella) · palo: algo delgado (el cerillo)
 //   mide: true si la postura se midió en su control (manos/posturas.json): punto es el centro del control, eje sale hacia afuera y `gira` va sobre ese eje
 //   lado: "izq" o "der" si eso siempre va con esa mano, también para zurdos
+//   llega: con «mide», por dónde llega la muñeca, si el control no mira hacia donde se midió
+//   Lo más fácil: que la pieza diga qué es cada control y kit/oficio-mano.js escriba todo esto:  D.poner("luz", OF.de("luz", { gira }))
 //   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
 export const LARGO_M = 0.176;
 const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
@@ -106,7 +108,7 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
   }
   function acomodar(/** @type {any} */ h) {
     const D = h.D, c = camara(), desde = v; h.donde.copy(D.punto); h.P.ponerHombro(h.donde, suave() && /^girar_grande/.test(D.postura) ? DIAGONAL : 0); desde.copy(h.P.hombro).sub(h.donde).normalize(); if (D.desde) desde.lerp(w.fromArray(D.desde).normalize(), 0.6).normalize();
-    let q; if (D.mide) q = giroEn(D.postura, { eje: D.eje, lado: h.lado, vuelta: D.gira || 0 }); else if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
+    let q; if (D.mide) q = giroEn(D.postura, { eje: D.eje, lado: h.lado, vuelta: D.gira || 0, ...(D.llega ? { desde: D.llega } : {}) }); else if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
     if (q !== h.q) h.q.copy(q); if (D.gira && D.eje && !D.mide) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
     // entra y sale por abajo: del hombro a su lugar, frenando
     const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
