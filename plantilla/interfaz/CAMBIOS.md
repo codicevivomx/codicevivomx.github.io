@@ -27,6 +27,7 @@ La versión no cambia. Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, vi
 - Los botones de «Mi cuaderno» conservan su orilla completa también en el ocular.
 - Con «Más contraste», los botones de color dentro de una hoja llevan la orilla oscura, como los demás. La blanca no se veía y el botón quedaba más chico.
 - En PC y proyector el círculo «de cerca» ya no sube cuando hay un botón abajo: a 1920 tapaba la orilla de Ajustes. En celular sí sube, y ahora se desliza con su línea en vez de saltar; con «Menos movimiento» se apaga, cambia de lugar y vuelve. `revisar-lugar.js` ahora avisa si el círculo se encima con un botón.
+- Con «Menos movimiento», la frase se va antes de que entre una hoja y vuelve cuando la hoja ya se fue: el título y la frase ya no se enciman.
 - Con una hoja abierta también se esconden «Grande» y «Chico»; antes se asomaban cortados.
 - En pantallas chicas con letra de proyector, «Grande» y «Chico» se acercan a las manos para no salirse.
 - `revisar-lugar.js` ya no marca «orilla» abajo en una hoja que se recorre; antes solo perdonaba a Ajustes.
