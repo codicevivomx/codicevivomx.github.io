@@ -4,6 +4,8 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 
 ## Al día (27 dic)
 
+- **Posturas de la mano, SUBIDAS:** `piezas/posturas-mano` = `00ad445b`, carpeta `biblioteca-C-bal`. Cinco posturas a 17.6 cm, medidas; uso y límites en `docs/manos.md` de esa rama. Falta: que A las conecte (`MANO.mostrar`, `giroEn`) y coloque el bote (`ph/bote.js`), y verlas en movimiento. La izquierda no sirve para soltar la laminilla (2.2 mm contra los objetivos) ni para el interruptor.
+
 - **Noche del 27 dic, LISTA:** `arreglo/quimica-noche` = `627c404a`, subida; carpeta `biblioteca-C-bal`. Números propios en los json y las tres piezas jugadas en 360, 433, 1366 y 1920. Tabla por pieza, correcciones y pendientes en `docs/carriles/C-noche-27dic.md` de esa rama. Falta: que D la una y que Gato la juegue. A D: `RESBALA_ML`, tela por Ollin térmico y prensa. A E: avisos y tarjetas que tapan.
 - **Decisión de Gato pendiente:** separación, paso 41, llama «fría» a la cápsula desde que baja de 40 °C.
 - **Botella de 1 L:** aprobada por Gato y unida a ronda-4 (`8c9bb6a3`, aviso de D). El coordinador repitió 76 de 76. No subir más a `piezas/botella`.
