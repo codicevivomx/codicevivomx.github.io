@@ -6,7 +6,7 @@
 
 | Carpeta (`Documents\…`) | Rama | Último commit | Para qué |
 |---|---|---|---|
-| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `cd74e269` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
+| `biblioteca-f-interfaz` | `interfaz/ojos-y-manos` | `f8881e0f` | **La vigente**: las piezas de la interfaz única. Sale de `integracion/ronda-4` (`2f6bda97`) |
 | `biblioteca-f-muestra` | `diseno/muestra` | `d08b75f7` | Muestra, portada 3D e interfaz |
 | `biblioteca-f` | `diseno/pagina` | el de este archivo | Solo este relevo |
 | `biblioteca-f-personajes` | `prototipos/f-personajes` | `69934f7f` | En pausa. Desde aquí se pide el turno |
@@ -22,12 +22,16 @@ Todo está subido. En `biblioteca-f` sale sin seguimiento `plantilla/interactivo
 
 **A medias:** la portada de Probeta. Gato aprobó la imagen el 27 dic; ya funciona en la muestra (`d08b75f7`) y **espero su respuesta al movimiento**: videos y capturas en `amoxtli-reunion/muestra-video/portada-probeta/`. Código: `plantilla/laboratorio/umbral-probeta.js`; se graba con `plantilla/laboratorio/tomas/graba-probeta-umbral.mjs` (lee la pieza de E de su commit `f71ead25`) y se revisa con `plantilla/muestra/pruebas/probar-umbral-probeta.mjs`. **Espero de otros:** el commit de D con la densidad real en el probador (opción de `arrancar()`, después de unir blanco frío).
 
-**Interfaz única («Ojos y manos»), 27 dic:** Gato aprobó el diseño (`amoxtli-reunion/ojos-y-manos/LEEME.md`, secciones 4 y 5) y F fabricó sus piezas en `kit/ojos-y-manos.js` y `.css`, ya con las medidas de sus 20 imágenes (`ojos-y-manos/diseno/`). Falta que Gato vea las parejas de `ojos-y-manos/piezas/con-diseno/`. Ejemplo: `kit/ejemplos/ojos-y-manos.html`. Prueba: `plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> 360,433,1366,1920`. Uso: `docs/interfaz.md`, «La interfaz única». **No está en ninguna práctica:** la coloca el dueño de cada una. Lo que cada quien debe saber:
+**Interfaz única («Ojos y manos»), 27 dic:** Gato aprobó el diseño (`amoxtli-reunion/ojos-y-manos/LEEME.md`, secciones 4 y 5) y F fabricó sus piezas en `kit/ojos-y-manos.js` y `.css`, con las medidas de la Galería de Diseño de las 20:35. **Gato aprobó cómo se ven** las primeras (`cd74e269`). Falta que vea lo nuevo: Prácticas, Muestras, Ver por dentro, el contorno y las respuestas (`ojos-y-manos/piezas/con-diseno-2/`). Ejemplo: `kit/ejemplos/ojos-y-manos.html`. Prueba: `plantilla/interfaz/pruebas/probar-ojos-y-manos.mjs <carpeta> 360,433,1366,1920`. Uso: `docs/interfaz.md`, «La interfaz única». **No está en ninguna práctica:** la coloca el dueño de cada una. Lo que cada quien debe saber:
 
 - La página enlaza `kit/ojos-y-manos.css` y **después** `interfaz/luz.css`.
 - `manos()` dice verManos, zurdo, botones y luzSalon. Se guardan en `codice-manos`; esconder la mano o cambiarla de lado le toca a A.
 - El lienzo del instrumento va sobre transparente (el velo de la frase queda detrás) y nada oscuro detrás de la letra. Con una hoja abierta, `U.nodo.dataset.hoja` avisa para correr el instrumento: es de A.
-- No trae: peligro, la pista a los 8 segundos, Ver por dentro ni las listas de Prácticas y Muestras (Diseño no las ha dibujado).
+- Lo que da la pieza: la silueta de `U.contorno`, los puntos de `U.senala` y `U.cerca` (px de la pantalla; `mueve` cuando gira la cámara) y lo de adentro del instrumento. La cámara deja 10 px libres alrededor de la parte señalada: en el ejemplo, a 360, el tornillo chico queda en la orilla y se le corta el blanco.
+- `muestras()` sustituyó a `muestra()`, y `practica()` da los pasos. `U.resultado` va después de contestar.
+- «Luz del salón prendida» sale encendida con el salón claro, sin refuerzo; el refuerzo (`data-luz`) entra cuando el alumno la prende. Decisión pendiente de Gato: separar el refuerzo.
+- El piñón del círculo «de cerca» del ejemplo es un recorte de la imagen de Diseño; lo de adentro lo hace la pieza.
+- No trae: peligro ni la pista a los 8 segundos. La explicación (`largo`) ya está aprobada: la flecha sale sola y se cierra sola.
 - En el ejemplo quedaron sin uso `nada-*` y `laminilla-*`: no se borran sin permiso de Gato.
 - `revisaLuz` pide 3 a 1 en el 60 % de la orilla; sobre gris medio ni la imagen aprobada llega. La prueba de estas piezas acepta 2.5 a 1 en la mitad, que es lo que ella tiene.
 - La hoja vieja de Ajustes (`kit/ajustes-pantalla.css`) creció solo desde 1600 px.
