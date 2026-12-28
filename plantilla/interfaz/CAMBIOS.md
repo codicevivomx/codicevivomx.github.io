@@ -24,10 +24,11 @@ La versión no cambia. Para que sea cómoda a la primera (28 dic, nombres de `co
 Con la hoja de Diseño que aprobó Gato (28 dic):
 
 - La señal del paso trae su **mano ayudante**. Sale sola; el paso puede afinarla con `ayuda`.
-- **Letrero del oficio:** dibujo, verbo y con qué, en lugar de «Grande» y «Chico». `U.rotulo(control, fn, lado, { de, fijo })`. Las llamadas de antes siguen sirviendo.
+- **Letrero del oficio:** dibujo, verbo y con qué, en lugar de «Grande» y «Chico». `U.rotulo(L, fn)`, con `L` como viene en `letreros` de `comodidad.json`: `{ control, lado, espeja, hace, que }`. Las llamadas de antes siguen sirviendo.
 - `U.sol`: Luz y Contraste, por el ocular. `U.nodo.dataset.hoja` puede valer ahora `"luz"`.
 - `U.tienes`: lo que se lee y se señala mientras lleva algo en la mano.
 - «Mover con botones» ya no se prende con Tab, y − y + van dentro del letrero.
+- **Corregido:** un botón que sale debajo del dedo ya no se oprime al levantarlo. Al tocar la laminilla se tomaba y se soltaba en el mismo toque.
 
 Lo que se corrigió en `kit/ojos-y-manos.js` y `.css`, visto con el microscopio de verdad:
 

@@ -486,6 +486,11 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     if (!ve || U.dataset.hoja) { quieto = t; mueve = 0; } else if (mueve && t - mueve > GESTO.dura) { mueve = 0; quieto = t; veces++; intento = false; } else if (!mueve && t - quieto > (intento ? GESTO.intento : veces ? GESTO.repite[Math.min(veces, 3) - 1] : GESTO.mano)) mueve = t;
     ayuda.toggleAttribute("data-gesto", !!mueve);
   }
+  // el toque es de quien lo recibió: un botón que sale debajo del dedo (al tomar la laminilla, «Soltar») no se oprime al levantarlo
+  let bajoEnU = true, olvida = 0;      // se olvida enseguida: un lector de pantalla oprime sin bajar el dedo
+  addEventListener("pointerdown", (e) => { if (e.isTrusted) { clearTimeout(olvida); bajoEnU = U.contains(/** @type {Node} */ (e.target)); } }, true);
+  for (const s of ["pointerup", "pointercancel"]) addEventListener(s, (e) => { if (e.isTrusted) olvida = window.setTimeout(() => { bajoEnU = true; }, 300); }, true);
+  addEventListener("click", (e) => { if (e.isTrusted && e.detail && !bajoEnU && U.contains(/** @type {Node} */ (e.target))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   // todo ayudante se toca de verdad (docs/interfaz.md): lo que el dedo hace en él le llega a la pieza como si estuviera sobre la parte
   /** @type {{ id: number, x: number, y: number, a: Element } | null} */ let presta = null;
   const pasa = (/** @type {any} */ e) => presta?.a.dispatchEvent(new PointerEvent(e.type, { bubbles: true, cancelable: true, composed: true, pointerId: presta.id, pointerType: e.pointerType, isPrimary: true, button: e.button, buttons: e.buttons, detail: e.detail, clientX: e.clientX + presta.x, clientY: e.clientY + presta.y }));

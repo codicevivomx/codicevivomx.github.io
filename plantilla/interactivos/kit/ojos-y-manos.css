@@ -26,7 +26,7 @@
 @media (max-resolution: 1.4dppx) { .om .om-v::before { border-width: 2px; } }      /* como luz.css: a un punto por píxel, 1.5 se vuelve 1 */
 .om button.om-v:active { scale: .95 .91; transition-duration: .07s; }
 .om [data-fuera], .om-velo[data-fuera] { opacity: 0; visibility: hidden; pointer-events: none; }
-.om [data-fuera] * { pointer-events: none; }      /* lo que se está yendo no le quita el toque a lo que llega */
+.om .om-ayuda[data-fuera], .om [data-fuera] *, .om [data-fuera] .om-luz { pointer-events: none; }      /* lo que se está yendo no le quita el toque a lo que llega */
 .om :is(button, input):focus-visible, .om label:has(:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; box-shadow: 0 0 0 2px var(--foco-aro); }
 .om label:has(:focus-visible) input { outline: none; box-shadow: none; }
 
