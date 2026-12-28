@@ -58,6 +58,28 @@
 .cv-amatl-pagina dd{ margin:0; font-weight:650; overflow-wrap:anywhere; }
 .cv-amatl-fin p{ margin:var(--s3) 0; }
 
+/* ---- con «Ojos y manos» (kit/ojos-y-manos.css) la misma hoja se viste como Menú y Ajustes. «om-hoja» la pone cuaderno.js solo si la página
+   tiene esa interfaz: en las demás piezas nada de lo de abajo entra. Sube desde la mesa y regresa a ella; siempre clara, también en el ocular */
+.cv-amatl.om-hoja{ --om-marina:#15203b; --om-desde:0 calc(100% + 40px); --am-texto:var(--om-marina); --am-raya:color-mix(in srgb,var(--borde) 34%,#0000); --am-hoja:color-mix(in srgb,var(--borde) 11%,#0000);
+  inset:0; width:min(100%,calc(860px*var(--e))); height:100dvh; margin:0 auto; overflow:hidden; border-radius:calc(26px*var(--e)) calc(26px*var(--e)) 0 0; background:color-mix(in srgb,var(--om-papel) 95%,#0000); font:500 calc(17px*var(--e))/1.4 Inter,system-ui,sans-serif;
+  transition:translate .46s var(--suave),overlay .46s allow-discrete,display .46s allow-discrete; }
+@media (max-width:899.9px){ .cv-amatl.om-hoja{ --toque:48px; } }
+@media (min-width:900px) and (min-height:700px){ .cv-amatl.om-hoja{ height:calc(100dvh - 48px); margin:auto; border-radius:calc(26px*var(--e)); } }
+.cv-amatl.om-hoja::backdrop{ background:rgb(10 18 32 / .2); } :root:has(.om[data-hoja="cuaderno"]) .om-velo{ opacity:0; visibility:hidden; }
+.cv-amatl.om-hoja::after, .cv-amatl.om-hoja header::before{ content:none; }
+.cv-amatl.om-hoja header{ position:static; justify-content:space-between; padding:var(--om-sup) var(--om-der) var(--s1) calc(var(--om-orilla) + 1px); }
+.cv-amatl.om-hoja h2{ order:0; font-weight:750; line-height:1.17; letter-spacing:-.012em; } .cv-amatl.om-hoja h2:focus-visible{ outline:0; } .cv-amatl.om-hoja h2 small{ font-weight:500; line-height:1.28; }
+.cv-amatl.om-hoja h3{ font-size:calc(19px*var(--e)); letter-spacing:-.008em; } .cv-amatl.om-hoja b{ font-weight:700; }
+.cv-amatl.om-hoja .cv-amatl-aviso{ padding-inline:calc(var(--om-orilla) + 1px); }
+/* lo que se recorre se difumina en sus dos orillas, y al cambiar de vista lo nuevo entra difuminado */
+.cv-amatl.om-hoja :is(.cv-amatl-cuerpo,.cv-amatl-dibujo,.cv-amatl-red,.cv-amatl-fin){ padding:var(--s3) var(--om-orilla) var(--s5); -webkit-mask:linear-gradient(#0000,#000 var(--s3),#000 calc(100% - var(--s5)),#0000); mask:linear-gradient(#0000,#000 var(--s3),#000 calc(100% - var(--s5)),#0000); }
+.cv-amatl.om-hoja [data-v]{ transition:opacity .25s; } @starting-style{ .cv-amatl.om-hoja [data-v]{ opacity:0; } }
+.cv-amatl.om-hoja canvas{ box-shadow:0 0 0 1.5px var(--am-raya); }      /* por fuera: hacia adentro la tapa el dibujo */
+.cv-amatl.om-hoja[data-vista] > footer{ gap:calc(10px*var(--e)); padding:calc(6px*var(--e)) var(--om-orilla) calc(var(--om-inf) + 18px*var(--e)); border:0; }
+.cv-amatl.om-hoja .om-v{ width:auto; min-height:var(--toque); padding:var(--s2) calc(14px*var(--e)); font:var(--peso) calc(17px*var(--e))/1.2 Inter,system-ui,sans-serif; background:var(--v-brillo),var(--v-cuerpo); }
+.cv-amatl.om-hoja .om-v[data-armado]{ color:var(--tinta-reves); box-shadow:none; } .cv-amatl.om-hoja [data-armado]::before{ opacity:0; } .cv-amatl.om-hoja [data-seguro] > i{ background:var(--am-peligro); } .cv-amatl.om-hoja [data-armado] > i{ opacity:1; }
+.cv-amatl.om-hoja .cv-amatl-coleccion li{ border:0; background:var(--am-hoja); } .cv-amatl.om-hoja .cv-amatl-coleccion li[data-hallado]{ background:var(--bien-suave); }
+
 .cv-amatl-hoja{ display:none; }
 @media print{
   html[data-cv-imprime="cuaderno"], html[data-cv-imprime="cuaderno"] body{ position:static!important; width:auto!important; height:auto!important; overflow:visible!important; background:white!important; }

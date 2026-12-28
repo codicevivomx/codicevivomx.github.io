@@ -25,7 +25,7 @@
 import { vestir } from "./interfaz.js";
 import { contexto2d } from "./lienzo-seguro.js";
 
-export const VERSION = "1.5.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
+export const VERSION = "1.6.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
 const VIEJO = "cv-cuaderno", TIENDA = "paginas";
 export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", clasificacion: "Clasificación", red: "Red", hallazgo: "Descubrimiento", palabras: "Con mis palabras" };
 /** @typedef {{ id: string, pieza: string, nombre: string, tipo: string, titulo: string, fecha: number, imagen: Blob|string|null, alt: string, datos: string[][], hallazgo?: string }} Pagina */
@@ -128,7 +128,7 @@ const fechaDe = (p) => (p.fecha ? new Date(p.fecha).toLocaleString("es-MX", { da
 export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre ?? "", coleccion = datos?.coleccion ?? [], boton, aviso = () => {} } = /** @type {Record<string, any>} */ ({})) {
   if (!pieza) throw new Error("cuaderno: falta «pieza» (o «id» en su archivo de datos)");
   const faltan = coleccion.flatMap((c, i) => [...["id", "nombre", "pista"].filter((k) => !c[k]).map((k) => `colección ${c.id || i + 1}: falta ${k}`), ...(coleccion.findIndex((x) => x.id === c.id) < i ? [`colección ${c.id}: repetido`] : [])]);
-  let dlg = null, urls = [], armado = null, quitarHoja = () => {}, trazos = [], tituloDibujo = "", ocupado = false;
+  let dlg = null, om = null, urls = [], armado = null, quitarHoja = () => {}, trazos = [], tituloDibujo = "", ocupado = false;
   /** @type {ReturnType<typeof import("./cuaderno-red.js").crearRed>|null} */ let RED = null;
   const enRed = () => dlg.dataset.vista === "red";
 
@@ -159,7 +159,7 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
   }
   function decir(t) {
     aviso(t);
-    if (dlg) dlg.querySelector(".cv-amatl-aviso").textContent = t;
+    if (dlg) { const a = dlg.querySelector(".cv-amatl-aviso"); a.textContent = t; if (om) a.animate({ opacity: [0, 1] }, 250); }
   }
 
   // ---------- pantalla
@@ -183,34 +183,45 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
         <button type="button" data-a="volver">Volver</button><button type="button" class="principal" data-a="guardar-dibujo">Guardar</button></footer>
       <footer data-v="fin"><button type="button" data-a="volver">Volver</button></footer>`;
     dlg.addEventListener("click", clic);
-    dlg.addEventListener("close", () => { desarmar(); soltarUrls(); quitarHoja(); });
+    dlg.addEventListener("close", () => { desarmar(); soltarUrls(); quitarHoja(); if (om) delete om.dataset.hoja; });
     prepararLienzo(dlg.querySelector("canvas"));
-    document.body.append(dlg);
+    om = /** @type {HTMLElement|null} */ (document.querySelector("[data-om]"));      // solo si la pieza usa «Ojos y manos» (kit/ojos-y-manos.js) se viste como Menú y Ajustes
+    if (om) { dlg.classList.add("om-hoja"); dlg.querySelectorAll("button").forEach(deVidrio); }
+    (om || document.body).append(dlg);
   }
-  const mostrarHoja = () => { if (!dlg.open) { vestir(dlg); dlg.showModal(); } };
+  /** El azul de «Guardar» y el rojo de borrar son una capa que se difumina sobre el vidrio. @param {HTMLButtonElement} b */
+  function deVidrio(b) {
+    b.classList.add("om-v"); if (!b.dataset.seguro && !b.classList.contains("principal")) return;
+    b.classList.add("om-decide"); b.replaceChildren(el("i"), el("span", "", b.textContent));
+  }
+  const mostrarHoja = () => { if (!dlg.open) { vestir(dlg, om || undefined); dlg.showModal(); if (om) om.dataset.hoja = "cuaderno"; } };
   const ver = (v) => { desarmar(); dlg.dataset.vista = v; dlg.querySelector(".cv-amatl-aviso").textContent = ""; };
+  /** Lo que se va se difumina antes de quitarse; sin «Ojos y manos» no espera nada. */
+  const apagar = (xs = [...dlg.querySelectorAll("[data-v], .cv-amatl-aviso")].filter((x) => x.offsetParent)) => Promise.all(om ? xs.map((x) => x.animate({ opacity: 0 }, 140).finished.catch(() => {})) : []);
   const soltarUrls = () => { for (const u of urls.splice(0)) URL.revokeObjectURL(u); };
-  function desarmar() { if (armado) { armado.b.textContent = armado.texto; armado = null; } }
+  /** Al pedir el segundo toque el botón no se encoge: si se encogiera, otro quedaría bajo el dedo. */
+  function letrero(b, t, si) { const s = b.querySelector("span"); if (om) b.style.minWidth = si ? `${b.offsetWidth}px` : ""; (s || b).textContent = t; s?.animate({ opacity: [0, 1] }, 250); b.toggleAttribute("data-armado", si); }
+  function desarmar() { if (armado) { letrero(armado.b, armado.texto, false); armado = null; } }
 
   async function clic(e) {
     const b = /** @type {HTMLElement} */ (e.target).closest("button");
     if (armado && armado.b !== b) desarmar();                          // tocar otra cosa cancela
     if (!b || ocupado) return;
     if (!b.dataset.a) { dlg.querySelector(".cv-amatl-aviso").textContent = ""; return; }   // los toques sobre la red los atiende cuaderno-red.js
-    if (b.dataset.seguro && !armado) { armado = { b, texto: b.textContent }; b.textContent = b.dataset.seguro; return; }   // borrar pide dos toques
-    desarmar(); ocupado = true;
+    if (b.dataset.seguro && !armado) { armado = { b, texto: b.textContent }; letrero(b, b.dataset.seguro, true); return; }   // borrar pide dos toques
+    if (!om) desarmar(); ocupado = true;                               // vestido, se desarma al terminar: antes se encogía mientras la página se iba
     try { await ACCIONES[b.dataset.a](b); }
     catch (err) { console.warn("cuaderno:", err); decir("No se pudo hacer. Inténtalo otra vez."); }
-    finally { ocupado = false; }
+    finally { ocupado = false; desarmar(); }
   }
   const ACCIONES = {
     cerrar: () => dlg.close(),
     volver: () => mostrar(),
     imprimir: () => imprimir(),
-    dibujar: () => dibujar(),
-    fin: () => { ver("fin"); dlg.querySelector(".cv-amatl-fin button").focus(); },
+    dibujar: async () => { await apagar(); dibujar(); },
+    fin: async () => { await apagar(); ver("fin"); dlg.querySelector(".cv-amatl-fin button").focus(); },
     vaciar: async () => { await vaciar(); trazos = []; RED?.limpiar(); await mostrar(); decir("El cuaderno quedó limpio."); },
-    borrar: async (b) => { await borrarPagina(b.dataset.id); await mostrar(); decir("Página borrada."); },
+    borrar: async (b) => { await borrarPagina(b.dataset.id); const t = b.closest("article"); await apagar([t]); if (om) t.style.opacity = "0"; await mostrar(); decir("Página borrada."); },
     deshacer: () => { if (enRed()) return RED?.deshacer(); trazos.pop(); pintarDibujo(); },
     limpiar: () => { if (enRed()) return RED?.limpiar(); trazos = []; pintarDibujo(); },
     "guardar-dibujo": async () => {
@@ -233,7 +244,7 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
     }
     const t = el("div"); t.append(el("h4", "", p.titulo), el("p", "cv-amatl-pie", [TIPOS[p.tipo], p.nombre, fechaDe(p)].filter(Boolean).join(" · ")));
     if (p.datos.length) { const dl = el("dl"); for (const [k, v] of p.datos) { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); dl.append(d); } t.append(dl); }
-    if (borrable) { const b = el("button", "peligro", "Borrar"); b.type = "button"; b.dataset.a = "borrar"; b.dataset.id = p.id; b.dataset.seguro = "¿Borrar? Toca otra vez"; b.setAttribute("aria-description", p.titulo); t.append(b); }
+    if (borrable) { const b = el("button", "peligro", "Borrar"); b.type = "button"; b.dataset.a = "borrar"; b.dataset.id = p.id; b.dataset.seguro = "¿Borrar? Toca otra vez"; b.setAttribute("aria-description", p.titulo); if (om) deVidrio(b); t.append(b); }
     a.append(t);
     return a;
   }
@@ -246,14 +257,16 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
   }
   async function mostrar() {
     if (!dlg) crear();
+    if (dlg.open && dlg.dataset.vista !== "paginas") await apagar();
     ver("paginas");
     mostrarHoja();
-    const cuerpo = dlg.querySelector(".cv-amatl-cuerpo");
+    const cuerpo = dlg.querySelector(".cv-amatl-cuerpo"), primera = !cuerpo.childElementCount;
     let ps;
     try { ps = await leerPaginas(); } catch (err) { console.warn("cuaderno:", err); decir("No se pudo leer el cuaderno. Cierra y vuelve a abrirlo."); return; }
     soltarUrls();
     cuerpo.replaceChildren(...descubrimientos(ps, true), el("h3", "", "Páginas"),
       ...(ps.length ? ps.map((p) => tarjeta(p, urls, true)) : [el("p", "", "Todavía no guardas ninguna página.")]));
+    if (om && primera) cuerpo.animate({ opacity: [0, 1] }, 250);      // las páginas llegan cuando la hoja ya viene subiendo
     if (memoria) decir("Este navegador no deja guardar: lo nuevo se borra al cerrar la página.");
     dlg.querySelector("h2").focus({ preventScroll: true });
   }

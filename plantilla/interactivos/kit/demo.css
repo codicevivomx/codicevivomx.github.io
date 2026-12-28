@@ -14,7 +14,8 @@ body:not(.pagina-larga) { overflow: hidden; }
 h1, h2 { font-family: var(--ui); font-weight: 700; margin: 0; letter-spacing: -.015em; }
 button { font-family: var(--ui); }
 button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* «Ojos y manos» trae su propio «Menos movimiento», con difuminados (kit/ojos-y-manos.css): aquí no se le corta */
+@media (prefers-reduced-motion: reduce) { :not(:where(.om, .om *, .om-velo)), :not(:where(.om, .om *, .om-velo))::before, :not(:where(.om, .om *, .om-velo))::after { animation: none !important; transition: none !important; } }
 
 /* botones */
 .boton {
