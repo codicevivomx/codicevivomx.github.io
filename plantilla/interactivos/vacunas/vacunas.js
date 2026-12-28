@@ -233,8 +233,10 @@ function terminar() {
   sesion.anotar("corridas", { vac: E.vacunados_pct, pct: c.pct, bebes: c.bebes_enfermos, acerto });
   SON.suena("brote.termina"); vibrar(10);
   pintarCorridas(); pintarPatio(); ultimoPatio = copiaPatio();
-  const que = c.pct <= DETENIDO_PCT ? "El brote se apagó" : `Se enfermó ${c.pct} %`;
-  aviso(`${que}${c.bebes_enfermos ? `, con ${c.bebes_enfermos} de ${MODELO.bebes} bebés` : " y ningún bebé"}.${predTla ? "" : acerto ? " ¡Acertaste!" : ` Dijiste «${PRED[pred].toLowerCase()}».`}`, 4500);
+  const apagado = c.pct <= DETENIDO_PCT, n = c.bebes_enfermos;
+  const que = apagado ? `El brote se apagó${n ? `, pero ${n === 1 ? "se enfermó" : "se enfermaron"} ${n} de ${MODELO.bebes} bebés` : " y ningún bebé se enfermó"}`
+    : `Se enfermó ${c.pct} %${n ? `, con ${n} de ${MODELO.bebes} bebés` : ", pero ningún bebé"}`;
+  aviso(`${que}.${predTla ? "" : acerto ? " ¡Acertaste!" : ` Dijiste «${PRED[pred].toLowerCase()}».`}`, 4500);
   predTla = false;
   cambio();
 }
