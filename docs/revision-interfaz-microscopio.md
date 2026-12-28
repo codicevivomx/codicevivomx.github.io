@@ -5,7 +5,7 @@
 **Capturas:** carpeta `amoxtli-reunion`, `ojos-y-manos/revision-microscopio/`. El número de la primera columna es el del archivo; la tabla va de lo más grave a lo menor.
 **Avance:** vistas una por una 221 fotos: 360, 433, 1366 y 1920 completos; 433 en zurdo y con letra grande; a 433, también el foco del teclado, las hojas, Conocer y Ponte a prueba. Con el kit corregido se vieron además 433 con botones, con «Más contraste» y con «Menos movimiento»: de ahí sale la fila 31. Falta repetir hojas y foco en los otros anchos.
 
-**Lo del kit, corregido el 28 dic:** filas 4 (mi parte), 8, 12, 13, 22, 24, 26 y 27. Con el microscopio de A y el kit nuevo se vieron la 4, 8, 12, 13, 22 y 27: a 433 en zurdo y con letra grande, y a 1280×720 y 1024×768 con «Modo clase». La 24 y la 26 se vieron solo en el ejemplo del kit. La fila 4 no se cierra hasta que A apunte la línea a la muestra (`ojos.js:159`).
+**Lo del kit, corregido el 28 dic:** filas 4 (mi parte), 8, 12, 13, 22, 24, 26 y 27. Con el microscopio de A y el kit nuevo se vieron la 4, 8, 12, 13, 22 y 27: a 433 en zurdo y con letra grande, y a 1280×720 y 1024×768 con «Modo clase». Después se vieron también 360, 1280×720, 1366 y 1920 normales. La 24 y la 26 se vieron solo en el ejemplo del kit. La fila 4 no se cierra hasta que A apunte la línea a la muestra (`ojos.js:159`).
 
 **Grave** = enseña algo equivocado o no se puede leer. **Media** = se nota y estorba. **Menor** = detalle.
 
@@ -35,9 +35,9 @@
 | 19 | 8 · Enfocas | Todos | Dice «Gira el tornillo chico», pero ese tornillo no se ve y el índice queda suelto junto a las perillas del carro. | Menor | Que el dedo toque algo visible, como en Diseño. | A (postura: C) |
 | 20 | 8 · Lo logras y guardas | Todos | El logro se apaga y vuelve igual, ya sin palomita. «Guardado en tu cuaderno» sale sin palomita y con flecha. Los logros van con palomita y sin flecha. | Menor | Un solo cambio, y «Guardado» como logro. | A |
 | 21 | 5 · Giras | 1366, 1920 | La mano queda detrás de la cabeza y no toca el revólver. En zurdo sí lo toca. Mientras gira, el rayo sigue prendido sin objetivo encima. | Menor | Acercar la mano al disco y apagar el rayo mientras gira. | A |
-| 22 | 6 · Subes la platina | 433 en zurdo y con letra grande, 1366, 1920 | El rótulo del círculo pisa la esquina de la platina; en zurdo y con letra grande tapa media palabra «Amoxtli». | Menor | Correr el círculo un poco hacia afuera. | F (kit) · **Corregido** |
+| 22 | 6 · Subes la platina | 433 en zurdo y con letra grande, 1366, 1920 | El rótulo del círculo pisa la esquina de la platina; en zurdo y con letra grande tapa media palabra «Amoxtli». | Menor | Correr el círculo un poco hacia afuera. | F (kit) · **Corregido.** A 1920 seguía tapando la punta: se subió en un segundo cambio |
 | 23 | 7 · Acercas el ojo | 1366, 1920 | Los tres botones siguen claros cuando ya todo está oscuro y cambian después. | Menor | Cambiar botones y fondo al mismo tiempo. | F (kit) y A |
-| 24 | 8 · Lo logras | 1366, 1920 | «¡Ya se ven las células!» sale en dos renglones aunque cabe en uno. | Menor | Quitar el salto en pantalla ancha. | F (kit) · **Corregido** |
+| 24 | 8 · Lo logras | 1366, 1920 | «¡Ya se ven las células!» sale en dos renglones aunque cabe en uno. | Menor | Quitar el salto en pantalla ancha. | F (kit) · **Corregido a 1280 y 1366.** A 1920 sigue en dos renglones: en uno entraría a la zona de las manos |
 | 27 | Ajustes | 433 | Al bajar la lista, la ✕ pisa «Deluxe». Con teclado, «Menos movimiento» queda medio borrado aunque tenga el foco. | Menor | Más aire arriba y abajo al bajar con el foco. | F (kit) · **Corregido** |
 | 29 | Conocer y Ponte a prueba · Objetivo 4× | 433 | La línea ámbar rodea la parte del objetivo que está escondida: parece marcar el disco. | Menor | Marcar solo lo que se ve, o girar un poco la vista. | A |
 | 30 | 6 · Ya está cerca, y Ponte a prueba | 360, 433 | Los botones de abajo tapan el pie del microscopio y cortan «Amoxtli». | Menor | Subir un poco la vista cuando hay botón. | A |
