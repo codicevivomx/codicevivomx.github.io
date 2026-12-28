@@ -3,7 +3,7 @@
 **Qué se revisó:** `motores/ojos-y-manos`, commit `5c7525e5`, abierto en una carpeta aparte. F solo mira y apunta; no se cambió nada de A.
 **Contra qué:** las imágenes aprobadas de Diseño, el muestrario de F y las reglas de `docs/interfaz.md`.
 **Capturas:** carpeta `amoxtli-reunion`, `ojos-y-manos/revision-microscopio/`. El número de la primera columna es el del archivo; la tabla va de lo más grave a lo menor.
-**Avance:** vistas una por una 203 fotos: 360, 433, 1366 y 1920 completos, y 433 en zurdo y con letra grande. También el foco del teclado a 433. Faltan 433 con botones y con «Más contraste», y las hojas.
+**Avance:** vistas una por una 221 fotos: 360, 433, 1366 y 1920 completos; 433 en zurdo y con letra grande; a 433, también el foco del teclado, las hojas, Conocer y Ponte a prueba. Faltan 433 con botones y con «Más contraste», y repetir hojas y foco en los otros anchos.
 
 **Grave** = enseña algo equivocado o no se puede leer. **Media** = se nota y estorba. **Menor** = detalle.
 
@@ -11,6 +11,7 @@
 |---|---|---|---|---|---|---|
 | 1 | 4 · La pones | Todos | Dice «Justo en la luz», pero la muestra y el aro están adelante del hueco, fuera del rayo; el aro se sale de la platina. Al soltar, la laminilla se desliza sola hasta el hueco. | Grave | Mover la meta al hueco (`OJ_FRENTE`), para que la muestra ya quede en el rayo cuando el botón se pone azul. | A |
 | 2 | 3 → 4 | 360, 433 | Al acercarse la cámara, el ocular negro pasa detrás de la frase: letra negra sobre negro. | Grave | Apagar la frase durante el viaje y encender la nueva al llegar. | A |
+| 28 | 3 · La tomas, cerca de la caja | 433 | Con la laminilla en la mano junto a la caja, la vista se acerca a la caja: la platina negra queda detrás de la frase (1.2 a 1) y el ocular y los objetivos salen de la pantalla. Al soltar, sigue así más de segundo y medio. | Grave | No acercarse a la caja; o que el velo de arriba pase delante de la platina, como en el cuadro 4. | A |
 | 3 | 3 y 4 | Todos | Aro ámbar, aro azul, sombra gris, hilo y punto, todos de orilla dura. El ámbar es el color de «Cuidado». No están en el diseño. | Media | Dejar una sola señal, con orilla difuminada y en azul. | A |
 | 4 | 6 · Subes la platina | Todos; peor en zurdo | La línea gruesa y su punto tapan la punta del objetivo: justo la distancia que hay que cuidar. En Diseño es una línea fina que llega a la muestra, sin punto. En zurdo cruza toda la platina. | Media | Línea fina sin punto, dirigida a la muestra. | F (kit) y A (a dónde apunta) |
 | 5 | 7 · Acercas el ojo | Todos | La lente se ve apagada, no hay manos y siguen los tres botones. Antes del campo cruza una medialuna gris. En Diseño la luz ya se asoma en la lente, con las dos manos en los tornillos y sin botones. | Media | Encender la lente al acercarse, centrar el campo en ella desde el primer instante, y seguir el diseño en manos y botones. | A |
@@ -36,3 +37,5 @@
 | 23 | 7 · Acercas el ojo | 1366, 1920 | Los tres botones siguen claros cuando ya todo está oscuro y cambian después. | Menor | Cambiar botones y fondo al mismo tiempo. | F (kit) y A |
 | 24 | 8 · Lo logras | 1366, 1920 | «¡Ya se ven las células!» sale en dos renglones aunque cabe en uno. | Menor | Quitar el salto en pantalla ancha. | F (kit) |
 | 27 | Ajustes | 433 | Al bajar la lista, la ✕ pisa «Deluxe». Con teclado, «Menos movimiento» queda medio borrado aunque tenga el foco. | Menor | Más aire arriba y abajo al bajar con el foco. | F (kit) |
+| 29 | Conocer y Ponte a prueba · Objetivo 4× | 433 | La línea ámbar rodea la parte del objetivo que está escondida: parece marcar el disco. | Menor | Marcar solo lo que se ve, o girar un poco la vista. | A |
+| 30 | 6 · Ya está cerca, y Ponte a prueba | 360, 433 | Los botones de abajo tapan el pie del microscopio y cortan «Amoxtli». | Menor | Subir un poco la vista cuando hay botón. | A |
