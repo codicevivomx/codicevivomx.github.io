@@ -29,8 +29,7 @@ const ABAJO = -0.00005, ARRIBA = 0.0003, MICRO_LLEGA = -0.0003, NITIDO = 0.25;
 // lo de las manos se elige en Ajustes y se guarda en el aparato. En las pruebas, ?zurdo=1, ?botones=1 y ?manos=0 mandan mientras no se toque en Ajustes
 const Q = new URLSearchParams(location.search), enlace = (/** @type {string} */ c) => (Q.has(c) ? Q.get(c) !== "0" : null), tocado = new Set();
 const lee = (/** @type {"zurdo" | "botones" | "verManos"} */ k, /** @type {string} */ c) => (tocado.has(k) ? null : enlace(c)) ?? misManos()[k];
-export const zurdo = () => lee("zurdo", "zurdo"), conBotones = () => conTeclas || lee("botones", "botones");
-let conTeclas = false;      // quien usa Tab ve los botones para mover, aunque no los haya prendido en Ajustes
+export const zurdo = () => lee("zurdo", "zurdo"), conBotones = () => lee("botones", "botones");
 const hayManos = () => manoVisible() && lee("verManos", "manos");
 // lo que la pieza avisa por su cuenta, en 10 palabras o menos: F le pone «Todavía no». Lo que no está aquí, no se dice
 const ERRORES = /** @type {[RegExp, string][]} */ ([
@@ -52,8 +51,6 @@ html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, .maitl-flecha, .mai
 html.con-ojos #escena[hidden] { display: block !important; } html.con-ojos .escena::after { display: none; }
 #mesa { display: none; } html.con-ojos #mesa { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 html.con-ojos #lienzo { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
-/* con el botón de abajo, el círculo sube: su rótulo quedaba debajo */
-@media (max-width: 899.9px) { .om .om-cerca { transition: opacity .25s, visibility .25s, transform .35s ease-out; } .om[data-lista] .om-cerca { transform: translateY(-40px); } }
 #lienzo { transition: opacity .45s ease-out; } html.ojos-espera :is(#lienzo, .om) { opacity: 0; }
 /* el campo de la pieza, adentro del de F: ahí manda su tamaño */
 .om-campo > .campo { position: relative !important; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; border: 0; border-radius: 50%; box-shadow: none; pointer-events: none; }
@@ -122,7 +119,6 @@ export function crearPractica(X) {
     alCambiar: (clave) => { if (["zurdo", "botones", "verManos"].includes(clave)) tocado.add(clave); D.quitarTodas(); reflejaManos(); pintar(); X.cambio(); } });
   const reflejaManos = () => { U.nodo.dataset.botones = conBotones() ? "si" : "no"; U.nodo.dataset.zurdo = zurdo() ? "si" : "no"; };
   H.conecta(U); reflejaManos();
-  addEventListener("keydown", (e) => { if (e.key === "Tab" && P.activa && !conBotones()) { conTeclas = true; reflejaManos(); pintar(); X.cambio(); } }, true);
   function seguir() { if (P.guardada) otraVez(); else if (P.modo !== "pasos") { modo("libre"); siguiente(0); } else if (!P.paso) siguiente(); }
   async function otraVez() { if (E.modo === "ocular") await X.cerrarOcular(); modo("libre"); X.reinicia(); entrar(); siguiente(); }
   function modo(/** @type {string} */ m) {
@@ -168,9 +164,9 @@ export function crearPractica(X) {
   // cuadro 6: la punta del objetivo, de cerca (lupa.js). Se queda hasta tocar «Mirar por el ocular»: ahí se ve a qué distancia quedó
   /** @type {any} */ let lupa = null; let marco = /** @type {any} */ (null);
   function deCerca() {
-    const p = P.activa && P.modo === "pasos" && E.modo === "normal" && !hoja && !O.viajando() && pasoDe().id === "platina";
-    U.nodo.toggleAttribute("data-lista", p && listaPlatina()); if (!p) { marco?.quitar(); marco = null; return; }
-    lupa ||= X.lupa(() => Object.values(D.H).map((h) => h.MANO.raiz)); v.copy(lupa.punta()).project(camara); const r = lienzo.getBoundingClientRect(), en = { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    const p = P.activa && P.modo === "pasos" && E.modo === "normal" && !hoja && !O.viajando() && pasoDe().id === "platina" && !X.girando();      // con «Menos movimiento» la vista llega antes de que pare el revólver
+    if (!p) { marco?.quitar(); marco = null; return; }
+    lupa ||= X.lupa(() => Object.values(D.H).map((h) => h.MANO.raiz)); v.copy(laminillaEn()).project(camara); const r = lienzo.getBoundingClientRect(), en = { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     if (!marco) marco = U.cerca("El objetivo, de cerca", lupa.nodo, en); else marco.mueve(en);
   }
   /** justo antes de dibujar la escena */
