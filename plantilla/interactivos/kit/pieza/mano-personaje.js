@@ -9,8 +9,9 @@ export { MANO_PERSONAJE };
 const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
 const DEDOS = ["pulgar", "indice", "medio", "anular", "menique"];
 
-/** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean }} o camara: la que dibuja (la de Tlahcuilo) */
-export function crearManoPersonaje({ lienzo, camara, zonas = true }) {
+/** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
+export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der", escala = 1 }) {
+  const HACIA = lado === "izq" ? -1 : 1, MANGA = MANGA_M * escala;
   const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas });
   const Z = crearZonas(), hombro = new THREE.Vector3(), punto = new THREE.Vector3(), desde = new THREE.Vector3(), eje = new THREE.Vector3(), derecha = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
   let kit = /** @type {any} */ (null), cadaT = 0, tapas = /** @type {Record<string, number>} */ ({}), ultimas = /** @type {any[]} */ ([]), va = false;
@@ -19,18 +20,18 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true }) {
 
   /** el hombro: fuera de la pantalla, abajo y más cerca de quien mira. Así el brazo entra siempre de su lado */
   function ponerHombro(/** @type {any} */ de) {
-    const c = camara(), lejos = p1.copy(de).applyMatrix4(c.matrixWorldInverse).z; p1.copy(de).project(c); const x = p1.x * 0.6 + 0.3;
+    const c = camara(), lejos = p1.copy(de).applyMatrix4(c.matrixWorldInverse).z; p1.copy(de).project(c); const x = p1.x * 0.6 + 0.3 * HACIA;
     p2.set(0, 0, lejos * 0.62).applyMatrix4(c.projectionMatrix); hombro.set(x, -1.7, p2.z).unproject(c);
   }
   /** la manga llega hasta la orilla de abajo aunque la mano esté muy arriba */
   function alargar() {
     const a = YO.huesos.antebrazo; if (!a) return; a.getWorldPosition(p1); const c = camara(), largo = p1.distanceTo(hombro); let t = 1;
     for (let k = 1; k <= 24; k++) if (p2.copy(p1).lerp(hombro, k / 24).project(c).y < -1.06) { t = k / 24; break; }
-    a.scale.y = Math.min(ESTIRA, Math.max(1, t * largo / MANGA_M));
+    a.scale.y = Math.min(ESTIRA, Math.max(1, t * largo / MANGA));
   }
   /** los dedos, la palma y la manga como cápsulas, para saber qué tapan */
   function partes() {
-    const H = YO.huesos, en = (/** @type {any} */ b) => b.getWorldPosition(new THREE.Vector3()), l = /** @type {any[]} */ ([]); if (!H.antebrazo) return l; const m = en(H.antebrazo), mete = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ r) => l.push({ a: a.toArray(), b: b.toArray(), r });
+    const H = YO.huesos, en = (/** @type {any} */ b) => b.getWorldPosition(new THREE.Vector3()), l = /** @type {any[]} */ ([]); if (!H.antebrazo) return l; const m = en(H.antebrazo), mete = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ r) => l.push({ a: a.toArray(), b: b.toArray(), r: r * escala });
     for (const d of DEDOS) { const [a, b, c] = [1, 2, 3].map((k) => H[d + k] && en(H[d + k])); if (!a || !b || !c) continue; mete(m, a, 0.013); mete(a, b, 0.0105); mete(b, c, 0.0095); mete(c, c.clone().addScaledVector(c.clone().sub(b).normalize(), 0.02), 0.0085); }
     if (H.brazo) mete(m, en(H.brazo), 0.036); return l;
   }
@@ -42,7 +43,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true }) {
   }
 
   return {
-    YO, Z, partes, vestir: (/** @type {any} */ m, /** @type {any} */ U) => { kit = U; return YO.vestir(m, U); }, get ultimas() { return ultimas; }, get hombro() { return hombro; }, get toda() { return YO.uniformes.uToda.value; },
+    YO, Z, partes, vestir: (/** @type {any} */ m, /** @type {any} */ U) => { kit = U; return YO.vestir(m, U); }, ponerHombro, get ultimas() { return ultimas; }, get hombro() { return hombro; }, get toda() { return YO.uniformes.uToda.value; },
     /** la mano, en lo que toma. Lo redondo y parado se toma por su eje; la muñeca, hacia quien mira @param {any} MANO @param {any} M @param {any} ojos @param {any} forma */
     seguir(MANO, M, ojos, forma) {
       const p = M.puntoMano(); if (!p) { if (va) { va = false; MANO.soltar(); } return; } va = true;
@@ -59,6 +60,69 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true }) {
       ultimas = cosas.map((q) => ({ id: q.id, fuera: !!q.fuera, tapa: tapas[q.id] || 0, ...silueta(q) }));
       const d = kit?.uDedo.value; if (d && d.x > -1e3 && !ultimas.some((q) => q.tapa > 0.15 && Math.hypot((q.a[0] + q.b[0]) / 2 - d.x, (q.a[1] + q.b[1]) / 2 - d.y) < q.r)) ultimas.push({ id: "dedo", fuera: true, tapa: 1, a: [d.x, d.y], b: [d.x, d.y], r: kit.uHueco.value });
       const { zonas: l, toda } = Z.paso(dt, ultimas, { leer }); YO.zonas(l, zonas ? toda : Math.max(toda, ...l.map((q) => (q.id === "dedo" ? 0 : q.w))));
+    },
+  };
+}
+
+// ---- las dos manos del personaje (27 dic, Gato: «usar sus manos»). Entran y salen por abajo, del lado del alumno, y miden 17.6 cm en todas las piezas.
+//   const D = crearDosManos({ escena, lienzo, camara, cargador, calidad, zurdo: () => false });   D.cargar()
+//   en cada cuadro:  D.poner("grande", { postura: "girar", punto, … })   la mano que toca eso; al dejar de ponerla, se va
+//                    D.paso(dt) → true si hay que dibujar
+//   Los oficios («grande», «chico» y lo demás) no saben de izquierda o derecha: la izquierda hace lo «grande» y la derecha todo lo demás; «Soy zurdo» las cambia.
+//   punto: lo que tocan las yemas (mundo) · eje + cara: una perilla (la palma mira a su cara; `gira`, en rad, la tuerce con ella) · palo: algo delgado (el cerillo)
+//   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
+export const LARGO_M = 0.176;
+const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
+// Valores de Diseño, por confirmar en movimiento: el azul se pinta en tres tonos (sombra, medio y luz), sin rayas de escáner
+const AZUL_DE = /** @type {Record<string, string>} */ ({ mano: "#3f9df5", unas: "#a9d6ff", puno: "#2f86df", manga_ropa: "#3c97ee", manga_bata: "#7cbcfa", boton: "#cfe6ff" });
+const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, CONTORNO = "#0a3f88";
+
+/** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean }} o */
+export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, calidad = "alta", zonas = true, zurdo = () => false, reducido = () => false }) {
+  const escala = LARGO_M / MIDE_M, v = new THREE.Vector3(), w = new THREE.Vector3(), eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = new THREE.Vector3(), m4 = new THREE.Matrix4();
+  const una = (/** @type {string} */ lado) => {
+    const P = crearManoPersonaje({ lienzo, camara, zonas, lado, escala });
+    const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); if (AZUL_DE[n]) mat.uniforms.uBase.value.set(AZUL_DE[n]); return mat; };
+    const MANO = crearManos({ escena, renderer: { domElement: lienzo }, cargador, calidad, modelo: "personaje", lado, escala, particulas: 1, vestir }), U = P.YO.uniformes;
+    for (const [k, x] of Object.entries(PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
+    return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };
+  };
+  const H = { izq: una("izq"), der: una("der") }, todas = [H.izq, H.der]; let cargando = /** @type {Promise<any> | null} */ (null);
+  const deOficio = (/** @type {string} */ oficio) => ((oficio === "grande") !== zurdo() ? H.izq : H.der);
+
+  /** la palma mira la cara de la perilla y los dedos la rodean; la muñeca, lo más hacia el hombro. `cara`: hacia dónde sale esa cara */
+  function dePerilla(/** @type {any} */ h, /** @type {any} */ cara, /** @type {any} */ desde) {
+    eZ.copy(cara).normalize(); eY.copy(desde).negate(); eY.addScaledVector(eZ, -eY.dot(eZ)); if (eY.lengthSq() < 1e-6) eY.set(0, 1, 0).addScaledVector(eZ, -eZ.y); eY.normalize();
+    return h.q.setFromRotationMatrix(m4.makeBasis(eX.crossVectors(eY, eZ), eY, eZ));
+  }
+  function acomodar(/** @type {any} */ h) {
+    const D = h.D, c = camara(), desde = v; h.donde.copy(D.punto); h.P.ponerHombro(h.donde); desde.copy(h.P.hombro).sub(h.donde).normalize(); if (D.desde) desde.lerp(w.fromArray(D.desde).normalize(), 0.6).normalize();
+    let q; if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
+    if (q !== h.q) h.q.copy(q); if (D.gira && D.eje) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
+    // entra y sale por abajo: del hombro a su lugar, frenando
+    const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
+  }
+  return {
+    H, deOficio, cargar: () => (cargando ||= Promise.all(todas.map((h) => h.MANO.cargar()))), get lista() { return todas.every((h) => h.MANO.lista); },
+    /** @param {string} oficio @param {any} d */
+    poner(oficio, d) { const h = deOficio(oficio); h.pide = { ...d, oficio }; h.resta = d.queda_s ?? 0.3; },
+    quitarTodas() { for (const h of todas) { h.pide = null; h.resta = 0; } },
+    /** ya sin espera ni camino (al cambiar de pantalla) */
+    esconder() { for (const h of todas) { h.pide = h.D = null; h.k = 0; h.resta = 0; h.MANO.raiz.visible = false; if (h.MANO.visible) h.MANO.soltar(); } },
+    visibles: () => todas.filter((h) => h.MANO.visible).map((h) => h.lado),
+    paso(/** @type {number} */ dt) {
+      let vivo = false;
+      for (const h of todas) {
+        if (h.pide) { if (!h.D) h.k = 0; h.D = h.pide; h.pide = null; h.k = Math.min(1, h.k + dt / ENTRA_S); } else if (h.D) { if ((h.resta -= dt) > 0) h.k = Math.min(1, h.k + dt / ENTRA_S); else { h.k -= dt / SALE_S; if (h.k <= 0) { h.D = null; h.k = 0; } } }
+        if (h.D && h.MANO.lista) {
+          acomodar(h); if (h.k > 0.45 || h.resta > 0) h.MANO.mostrar(h.D.postura); else if (h.MANO.visible) h.MANO.soltar(); h.MANO.colocar(h.donde, h.q);
+        } else if (h.MANO.visible) h.MANO.soltar();
+        if (h.MANO.paso(dt)) vivo = true;
+        // las yemas van pegadas a lo que tocan: el kit suaviza la mano 40 ms, y con eso los dedos se atrasaban y lo atravesaban
+        if (h.D && h.MANO.visible) { h.MANO.raiz.position.copy(h.donde).sub(w.copy(h.MANO.agarre()).multiply(h.MANO.raiz.scale).applyQuaternion(h.MANO.raiz.quaternion)); h.MANO.raiz.updateMatrixWorld(true); vivo = true; }
+        if (h.MANO.visible || h.D) h.P.paso(dt, h.MANO, h.D?.ve || [], !!h.D?.leer);
+      }
+      return vivo;
     },
   };
 }

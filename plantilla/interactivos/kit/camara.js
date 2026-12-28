@@ -505,3 +505,97 @@ export function encuadrar(camara, objetos, dir, margen = 0.9) {
   for (let k = 0; k < 32; k++) { const m = (a + b) / 2; if (cabe(m)) b = m; else a = m; }
   return { p: t.clone().addScaledVector(u, b), t, d: b };
 }
+
+// ---- los ojos del personaje (27 dic, Gato: «mirar desde los ojos del personaje y usar sus manos»). La cabeza se mueve; el ángulo no cambia: acercarse
+// es acercar la cabeza, nunca un zoom, y el horizonte queda derecho. Cada cuadro es una pose escrita como dato:
+//   crearOjos({ camara, controles, lienzo, cuadros: { luz: { p: [x, y, z], t: [x, y, z], corre: [0, 0] } }, dePie: "llegas",
+//     ocupado(): hay un dedo abajo en un objeto · reducido(): «menos movimiento» · girable(): el dedo en vacío gira la vista,
+//     cerca: { gotero: [{ id: "gota", punto: [x, y, z] o función, direccion: [x, y, z], distancia: 0.2, … }] }, cambio })
+//   corre: cuánto se recorre la imagen, en partes de la pantalla (0.08: 8 % a la derecha; el segundo, hacia abajo)
+//   O.ir("luz", { dur, al }) → la cabeza va (0.5 s). NUNCA con el dedo abajo en un objeto: espera a que se levante; si el dedo baja a medio camino, se detiene ahí
+//   O.paso(t) en cada cuadro → true si se movió · O.dibujado() después de dibujar (con «menos movimiento» funde un cuadro en el otro en 0.25 s)
+//   O.proyectar(ladoPx) pone el ángulo y lo recorrido · O.verTodo() lo pone de pie · O.girado: el alumno giró la vista (ahí sale «Ver todo»)
+// «De cerca», para lo delicado de cualquier pieza: solo se declara a dónde se va (`punto`), desde dónde se mira (`direccion`) y a qué distancia.
+//   O.llevar(t, { id, x, z } o null, dedo) en cada cuadro: al levantar el dedo donde se usa, los ojos se acercan y la cosa SIGUE en la mano;
+//   O.enCerca() → "gota" cuando ya se ve de cerca (Soltar se pone azul). Lo importante pasa después, y la vista regresa sola a los 1.5 s.
+//   Opcionales de cada lugar: `lugar` (dónde se usa, si no es el punto que se mira), `corre`, `entra`/`sale` (m), `hecho()` (si no se suelta: el gotero).
+export const OJOS = { grados: 46, viaje_ms: 500, funde_ms: 250, cerca_ms: 700, resultado_ms: 1500, entra_m: 0.045, sale_m: 0.085 };
+
+/** @param {Record<string, any>} o */
+export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Object.keys(cuadros)[0], ocupado = () => false, reducido = () => false, cerca = {}, cambio = () => {} }) {
+  const vec = (/** @type {any} */ q) => { const r = typeof q === "function" ? q() : q; return Array.isArray(r) ? new THREE.Vector3(...r) : r.clone(); };
+  const pose = (/** @type {any} */ que) => { const c = typeof que === "string" ? cuadros[que] : que; if (!c) throw new Error(`ojos: no hay cuadro «${que}»`); return { id: typeof que === "string" ? que : c.id || "", p: vec(c.p), t: vec(c.t), corre: [...(c.corre || [0, 0])] }; };
+  let viaje = /** @type {any} */ (null), espera = /** @type {any} */ (null), funde = /** @type {any} */ (null), velo = /** @type {HTMLCanvasElement | null} */ (null), lado = 0;
+  const corre = [0, 0], CE = { en: "", ya: "", id: "", antes: "", hecho: 0 };
+  const O = { actual: "", girado: false, viajes: 0, detenidos: 0, corre, ir, paso, dibujado, proyectar, poner, verTodo, llevar, viajando: () => !!viaje || !!espera || !!funde, pendiente: () => espera?.P.id ?? null,
+    enCerca: () => (CE.en && !viaje && !espera && !funde ? CE.en : ""), cerca: CE, alejarse };
+
+  function poner(/** @type {any} */ que) { const P = pose(que); aplicar(P.p, P.t, P.corre); O.actual = P.id; O.girado = false; viaje = espera = funde = null; quitarInercia(controles); camara.position.copy(P.p); controles.target.copy(P.t); camara.lookAt(P.t); cambio(); }
+  function aplicar(/** @type {any} */ p, /** @type {any} */ t, /** @type {number[]} */ c) { camara.position.copy(p); controles.target.copy(t); camara.up.set(0, 1, 0); camara.lookAt(t); if (c[0] !== corre[0] || c[1] !== corre[1]) { corre[0] = c[0]; corre[1] = c[1]; proyectar(); } }
+  /** el ángulo es siempre el mismo, a lo alto de la pantalla. `px`: lo que ocupa a la izquierda la columna que se lee, en PC */
+  function proyectar(px = lado) {
+    lado = px; const W = lienzo.clientWidth, H = lienzo.clientHeight; if (!W || !H) return;
+    camara.fov = OJOS.grados; camara.aspect = W / H; const x = -corre[0] * W - lado / 2, y = -corre[1] * H;
+    if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) camara.clearViewOffset(); else camara.setViewOffset(W, H, x, y, W, H);
+    camara.updateProjectionMatrix(); cambio();
+  }
+  /** @param {any} que @param {{ dur?: number, al?: () => void }} [o] */
+  function ir(que, { dur = OJOS.viaje_ms, al } = {}) {
+    const P = pose(que), viejo = viaje?.al || espera?.al || funde?.al; viaje = espera = funde = null; viejo?.();      // un viaje nuevo no deja colgado al anterior
+    if (ocupado()) { espera = { P, dur, al }; return false; }
+    empezar(P, dur, al); return true;
+  }
+  function empezar(/** @type {any} */ P, /** @type {number} */ dur, /** @type {any} */ al) {
+    O.viajes++; O.actual = P.id; O.girado = false; cambio();
+    if (dur && reducido()) { funde = { P, al }; return; }
+    if (!dur) { poner(P); al?.(); return; }
+    viaje = { P, dur, al, p0: camara.position.clone(), t0: controles.target.clone(), c0: [...corre], inicio: null };
+  }
+  const vp = new THREE.Vector3(), vt = new THREE.Vector3();
+  function paso(/** @type {number} */ t) {
+    if (espera && !ocupado()) { const e = espera; espera = null; empezar(e.P, e.dur, e.al); }
+    if (!viaje) return false;
+    if (ocupado()) { espera = { P: viaje.P, dur: viaje.dur, al: viaje.al }; viaje = null; O.detenidos++; return false; }      // el dedo bajó en un objeto: la cabeza se queda quieta y sigue al levantarlo
+    if (viaje.inicio === null) viaje.inicio = t;
+    const V = viaje, k = Math.min(1, (t - V.inicio) / V.dur), e = k * k * k * (k * (6 * k - 15) + 10);
+    aplicar(vp.lerpVectors(V.p0, V.P.p, e), vt.lerpVectors(V.t0, V.P.t, e), [V.c0[0] + (V.P.corre[0] - V.c0[0]) * e, V.c0[1] + (V.P.corre[1] - V.c0[1]) * e]);
+    if (k >= 1) { viaje = null; quitarInercia(controles); camara.position.copy(V.P.p); controles.target.copy(V.P.t); camara.lookAt(V.P.t); V.al?.(); }
+    cambio(); return true;
+  }
+  /** «menos movimiento»: lo que se veía se queda encima y se va en 0.25 s; la cámara ya está en su lugar. Va justo después de dibujar, cuando el lienzo todavía tiene la imagen */
+  function dibujado() {
+    if (!funde) return; const F = funde; if (ocupado()) { espera = { P: F.P, dur: OJOS.viaje_ms, al: F.al }; funde = null; return; }
+    if (!velo) { velo = document.createElement("canvas"); velo.className = "ojos-velo"; velo.setAttribute("aria-hidden", "true"); velo.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"; }
+    if (lienzo.parentElement && velo.parentElement !== lienzo.parentElement) lienzo.after(velo);
+    velo.width = lienzo.width; velo.height = lienzo.height; velo.getContext("2d")?.drawImage(lienzo, 0, 0);
+    velo.getAnimations?.().forEach((a) => a.cancel()); velo.style.opacity = "0"; velo.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: OJOS.funde_ms, easing: "ease-out" });
+    funde = null; const P = F.P; poner(P); F.al?.();
+  }
+  function verTodo() { alejarse(); return ir(dePie); }
+  function alejarse() { CE.en = CE.ya = CE.id = CE.antes = ""; CE.hecho = 0; }
+  // girar en un lugar vacío: la vista es del alumno y sale «Ver todo». Un gesto corta el viaje que hubiera
+  controles.addEventListener?.("start", () => { const f = viaje?.al || espera?.al || funde?.al; viaje = espera = funde = null; O.girado = true; O.actual = ""; f?.(); });
+
+  const listaDe = (/** @type {string} */ id) => /** @type {any[]} */ (cerca[id] || []), donde = (/** @type {any} */ z) => vec(z.lugar || z.punto);
+  const lejos = (/** @type {any} */ z, /** @type {any} */ o) => { const q = donde(z); return Math.hypot(o.x - q.x, o.z - q.z); };
+  const regresa = () => { const a = CE.antes; CE.ya = CE.en; CE.en = ""; CE.hecho = 0; ir(a && cuadros[a] ? a : dePie); };
+  /** @param {number} t @param {{ id: string, x: number, z: number } | null} o lo que se lleva @param {boolean} dedo hay un dedo abajo */
+  function llevar(t, o, dedo) {
+    if (o && o.id !== CE.id) { if (CE.en) regresa(); CE.id = o.id; CE.ya = ""; }
+    if (dedo) return CE.en;
+    if (CE.en) {
+      const z = listaDe(CE.id).find((q) => q.id === CE.en), ya = !o || !!z?.hecho?.();
+      if (O.actual !== `cerca_${CE.en}`) { CE.ya = CE.en; CE.en = ""; CE.hecho = 0; return ""; }      // la página u otro botón movió la vista: ya no es de aquí
+      if (ya) { CE.hecho ||= t; if (t - CE.hecho > OJOS.resultado_ms) { const fue = !o; regresa(); if (fue) CE.id = CE.ya = ""; } }
+      else { CE.hecho = 0; if (z && lejos(z, o) > (z.sale ?? OJOS.sale_m)) regresa(); }
+      return CE.en;
+    }
+    if (!o) { CE.id = CE.ya = ""; return ""; }
+    if (CE.ya && !listaDe(o.id).some((q) => q.id === CE.ya && lejos(q, o) < (q.sale ?? OJOS.sale_m))) CE.ya = "";
+    const z = listaDe(o.id).find((q) => q.id !== CE.ya && lejos(q, o) < (q.entra ?? OJOS.entra_m) && !q.hecho?.()); if (!z) return "";
+    const p = vec(z.punto), d = new THREE.Vector3(...z.direccion).normalize();
+    if (!CE.antes || O.actual) CE.antes = O.actual || dePie; CE.en = z.id; CE.hecho = 0; ir({ id: `cerca_${z.id}`, p: p.clone().addScaledVector(d, z.distancia), t: p, corre: z.corre }, { dur: OJOS.cerca_ms });
+    return CE.en;
+  }
+  return O;
+}
