@@ -1,0 +1,49 @@
+{
+  "nota": "El oficio de cada mano (C, 28 dic 2026): de qué tipo es un control → qué mano lo toma, con qué postura medida, por dónde llega y qué no tapa. Lo lee kit/oficio-mano.js. La pieza solo dice el tipo; aquí nunca va una pieza en particular. Las posturas viven en manos/posturas.json y se miden con modelos/manos/fuentes/medir-oficios.mjs.",
+  "mano": {
+    "regla": "La mano que está de ese lado del instrumento: ninguna lo cruza. Lo que está al centro o de los dos lados, con la mano de costumbre.",
+    "zurdos": "Cambia de mano solo lo que está al centro o de los dos lados. Lo que existe de un solo lado se toma siempre con la mano de ese lado."
+  },
+  "radio_tolera_mm": 3,
+  "tipos": {
+    "tornillo_grande": {
+      "nombre": "Tornillo grande", "costumbre": "izq", "no_tapa": ["el tornillo", "lo que se acerca"],
+      "posturas": [
+        { "id": "girar_grande", "mano": "izq", "eje": "de_lado", "radio_mm": 22.4, "hondo_mm": 3 },
+        { "id": "girar_grande_der", "mano": "der", "eje": "de_lado", "radio_mm": 22.4, "hondo_mm": 2.5 }
+      ]
+    },
+    "tornillo_chico": {
+      "nombre": "Tornillo chico", "costumbre": "der", "no_tapa": ["el tornillo", "lo que se enfoca"],
+      "posturas": [{ "id": "girar_chico", "eje": "de_lado", "radio_mm": 13, "hondo_mm": 4.4 }]
+    },
+    "perilla": {
+      "nombre": "Perilla", "costumbre": "der", "no_tapa": ["la perilla y su marca"],
+      "posturas": [
+        { "id": "girar_perilla", "eje": "de_lado", "radio_mm": 10.9, "hondo_mm": 3.5 },
+        { "id": "girar_chico", "eje": "de_lado", "radio_mm": 13, "hondo_mm": 4.4 },
+        { "id": "girar_grande", "mano": "izq", "eje": "de_lado", "radio_mm": 22.4, "hondo_mm": 3 },
+        { "id": "girar_grande_der", "mano": "der", "eje": "de_lado", "radio_mm": 22.4, "hondo_mm": 2.5 },
+        { "id": "girar_carro_y", "eje": "abajo", "radio_mm": 10.9, "hondo_mm": 4 },
+        { "id": "girar_carro_x", "eje": "abajo", "radio_mm": 8.9, "hondo_mm": 4 },
+        { "id": "girar_arriba", "eje": "arriba", "radio_mm": 24, "hondo_mm": 7 }
+      ]
+    },
+    "palanca": {
+      "nombre": "Palanca", "costumbre": "der", "no_tapa": ["la punta de la palanca", "lo que cambia al moverla"],
+      "posturas": [{ "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [-0.35, 0.45, 0.82], "separa_mm": 1 }]
+    },
+    "boton": {
+      "nombre": "Botón", "costumbre": "der", "no_tapa": ["el botón"],
+      "posturas": [{ "id": "senalar", "eje": "de_lado", "hondo_mm": 0.5 }]
+    },
+    "corona": {
+      "nombre": "Corona", "costumbre": "der", "no_tapa": ["el número que queda al frente"],
+      "posturas": [{ "id": "girar_orilla", "eje": "arriba" }]
+    },
+    "se_lleva": {
+      "nombre": "Algo que se lleva", "costumbre": "der", "no_tapa": ["lo que lleva", "a dónde va"],
+      "posturas": [{ "id": "laminilla", "eje": "de_lado", "hondo_mm": 0 }]
+    }
+  }
+}

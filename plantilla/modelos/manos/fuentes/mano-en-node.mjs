@@ -9,8 +9,8 @@ export const THREE = await import("three");
 const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"), { MeshoptDecoder } = await import("three/addons/libs/meshopt_decoder.module.js");
 export const DEDOS = ["indice", "medio", "anular", "menique", "pulgar"];
 
-export async function cargar(/** @type {string} */ ruta) {
-  const b = readFileSync(new URL(ruta, PLANTILLA)), g = await new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), "", ok, mal));
+export async function cargar(/** @type {string | Buffer} */ ruta) {      // una ruta desde plantilla/, o el .glb ya leído
+  const b = typeof ruta === "string" ? readFileSync(new URL(ruta, PLANTILLA)) : ruta, g = await new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), "", ok, mal));
   g.scene.updateMatrixWorld(true); return g.scene;
 }
 
