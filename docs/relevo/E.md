@@ -14,6 +14,8 @@
 | `arreglo/medir-noche` | `15365000` | `.wt-guardando` | Probeta: al guardar, los textos y tiempos del molde. Jugada completa a 360 y 1920 |
 | `arreglo/reunion-e` | `aed0e947` | `.wt-guardando` | Probeta: la portada y la pestaña dicen «Amoxtli». Desde ronda-4, sin unir y SIN VER EN CHROME |
 
+**Textos del microscopio (28 dic):** revisados con fuentes en `docs/revision-textos-microscopio.md`, rama `arreglo/reunion-e`, commit `135168fc`. Nada se cambia hasta que Gato diga qué números aprueba; lo aplica A.
+
 **Reunión del 28 dic:** mi archivo es `amoxtli-reunion/reunion-28dic/E.md`. Desde ahora, 433 px va en todas mis pruebas.
 
 ### La caja común
