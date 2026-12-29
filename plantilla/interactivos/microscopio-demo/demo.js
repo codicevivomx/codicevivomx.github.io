@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
 import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
+import { leeTope } from "../kit/frases.js";
 import { crearDedo, crearUnDedo, leerDedo } from "../kit/maitl-dedo.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
@@ -1034,14 +1035,14 @@ function guia(celulasVistas = 1) {
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
   }
-  const MICRO_DICE = COMODIDAD.controles.micro;                          // las frases de tope son de E
+  const noAlcanza = () => leeTope(COMODIDAD.controles.micro, { alcanza: false, lente: `${s.o.aum}×` });      // las frases son de E
   // el micro tiene poco recorrido: si ya está en su tope y la imagen sigue borrosa, la pista no lo sigue pidiendo
   const mHi = Math.min(MICRO, s.o.max - E.platina), va = corre() - E.platina, falta = Math.max(-MICRO - va, va - mHi, 0);   // lo que le faltaría al micro en su tope
   const enTope = E.micro <= -MICRO + 1e-9 || E.micro >= mHi - 1e-9;       // ya lo giró hasta donde da
   if (s.blur > 0.6 && enTope && falta / s.o.tol * s.dof > 0.55) {
     return objActual() < 2
-      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: MICRO_DICE.tope }
-      : { control: "revolver", sentido: -1, texto: /** @type {Record<string, string>} */ (MICRO_DICE.tope_con)[`${s.o.aum}×`] || MICRO_DICE.tope };
+      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: noAlcanza() }
+      : { control: "revolver", sentido: -1, texto: noAlcanza() };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el tornillo chico, al centro del grande." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };

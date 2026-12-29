@@ -10,7 +10,7 @@ import { manoVisible, movimientoReducido } from "../kit/ajustes.js";
 import { ojosYManos, manos as misManos } from "../kit/ojos-y-manos.js";
 import { crearHojas } from "./interfaz.js";
 import { crearFino } from "../kit/maitl-fino.js";
-import { leeMeta, crearRitmo, leePaso, RITMO } from "../kit/frases.js";
+import { leeMeta, crearRitmo, leePaso, leeTope, RITMO } from "../kit/frases.js";
 import { crearOficios } from "../kit/oficio-mano.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };      // pasos, controles, segunda parte y avisos: lo que se lee, se señala y toma cada mano
 
@@ -116,13 +116,13 @@ export function crearPractica(X) {
     { id: "enfocar_40", n: 5, cuadro: "enfocas", ocular: true, es: () => (P.otra ? "guardado_40" : nitida() ? "nucleo" : conQue("enfocar_40")), decide: () => (P.otra ? [DATO.guardado_40.boton.dice, salirDelOcular] : nitida() ? [DATO.nucleo.boton.dice, guardar] : null), pista: "micro" },
   ]);
   for (const p of PASOS) p.texto = () => toca().accion;      // lo leen las pruebas
-  const SEGUNDA = ENF + 1, enLente = (/** @type {number} */ k) => X.objetivo() === k && !X.girando(), conQue = (/** @type {string} */ id) => (acerca() ? "enfocar_lejos" : alcanza() ? id : "enfocar_lejos_40");      // si el chico no alcanza, la frase de E dice con qué se arregla
+  const SEGUNDA = ENF + 1, enLente = (/** @type {number} */ k) => X.objetivo() === k && !X.girando(), conQue = (/** @type {string} */ id) => (alcanza() && !acerca() ? id : X.objetivo() < 2 ? "enfocar_lejos" : "enfocar_lejos_40");      // si el chico no alcanza, la frase de E dice con qué se arregla
   function mira(/** @type {number} */ k) { irAPaso(k); X.abrirOcular(); }
   /** lo del paso, con lo que cambia si la muestra no es la cebolla */
   const dato = (/** @type {string} */ id) => { const m = X.muestraElegida(), o = OTRA[id]; return !o || m === "cebolla" ? DATO[id] : { ...DATO[id], ...o.otras, ...o[m] }; };
   const haySegunda = () => DOS.muestras.includes(X.muestraElegida()) && !P.otra, enSegunda = () => P.modo === "pasos" && P.paso > ENF;
   /** el paso de comodidad.json que toca ahora, ya leído: { id, tipo, accion, donde, para, senala, mira } */
-  function toca() { const p = pasoDe(), id = p.es?.() || p.id, d = dato(id), t = leePaso(d, { zurdo: zurdo() }); return { id, tipo: d.tipo, senala: d.senala, mira: d.mira || [], ...t }; }
+  function toca() { const p = pasoDe(), id = p.es?.() || p.id, d = dato(id), t = leePaso(d, { zurdo: zurdo(), hacia: d.accion_hacia ? (E.platina < FINO.alto ? "arriba" : "abajo") : "" }); return { id, tipo: d.tipo, senala: d.senala, mira: d.mira || [], ...t }; }
   /** del ocular a la mesa, a cambiar de lente */
   async function masDeCerca(/** @type {number} */ k) { P.micro = 0; if (E.modo === "ocular") await X.cerrarOcular(); irAPaso(k); }
   // «cerca» se mide solo con el grande: así, esté donde esté el chico, siempre le alcanza para enfocar (28 dic; antes el paso podía quedar sin salida)
@@ -321,11 +321,12 @@ export function crearPractica(X) {
   const alOjo = () => E.modo === "ocular" || asoma, delCarro = () => (X.controlEnGesto() === "carroY" ? "carroY" : "carroX");
   // qué mano, con qué postura y por dónde la dice la tabla de oficios (C). Se mide la pieza que se ve, sin zonas de toque ni contornos. Mirando por el ocular el chico va con la izquierda, para todos
   const nodoDe = (/** @type {string} */ n) => partes[n] && Object.create(partes[n], { traverse: { value: (/** @type {(o: any) => void} */ f) => partes[n].traverse((/** @type {any} */ o) => { if (!o.userData.control && !o.userData.cvContorno && !o.userData.cvContornoJunto) f(o); }) } });
-  const OF = crearOficios({ controles: CTRL, nodo: nodoDe, zurdo }), OF_OJO = crearOficios({ controles: CTRL, nodo: nodoDe, zurdo: () => true });
-  const deC = (/** @type {string} */ id, /** @type {any} */ o, oficio = id) => ({ ...(alOjo() ? OF_OJO : OF).de(id, o), oficio });
+  const OF = crearOficios({ controles: CTRL, nodo: nodoDe, zurdo });
+  const deC = (/** @type {string} */ id, /** @type {any} */ o, oficio = id) => ({ ...OF.sigue(id, performance.now() / 1000, { ...o, ocular: alOjo() }), oficio });      // sigue: del chico al grande sale, cambia de postura afuera y entra (C, 28 dic)
   const DE = /** @type {Record<string, () => any>} */ ({
     // la platina no es igual de los dos lados: cada mano lleva su postura (C, dd4c19df)
-    macro: () => ({ oficio: "grande", mide: true, postura: zurdo() ? "girar_grande_der" : "girar_grande", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.0265, 0, 0]), eje: [zurdo() ? 1 : -1, 0, 0], gira: (zurdo() ? 1 : -1) * tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), tornillos(zurdo() ? 1 : -1), hueco()] }),
+    // por el ocular la toma la izquierda, con la postura que C midió ahí
+    macro: () => alOjo() ? deC("macro", { gira: -tuerce("macro"), queda_s: 1e6, ve: [vidrio(), tornillos(-1), hueco()] }, "grande") : ({ oficio: "grande", mide: true, postura: zurdo() ? "girar_grande_der" : "girar_grande", punto: X.punto("micro_tornillo_macro", [(zurdo() ? 1 : -1) * 0.0265, 0, 0]), eje: [zurdo() ? 1 : -1, 0, 0], gira: (zurdo() ? 1 : -1) * tuerce("macro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), tornillos(zurdo() ? 1 : -1), hueco()] }),
     micro: () => deC("micro", { gira: tuerce("micro"), queda_s: E.modo === "ocular" ? 1e6 : 0.6, ve: [vidrio(), tornillos(alOjo() || zurdo() ? -1 : 1), hueco()] }, "chico"),
     // la mano se queda quieta en la orilla y el disco gira entre los dedos, como se midió
     revolver: () => { const e = w.set(0, 1, 0).applyQuaternion(partes.revolver0), o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", mide: true, postura: "girar_orilla", punto: partes.micro_revolver.getWorldPosition(new THREE.Vector3()).addScaledVector(e, 0.006), eje: e.toArray(), queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
@@ -395,7 +396,7 @@ export function crearPractica(X) {
   }
   /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
-      if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso((P.modo === "pasos" && CTRL[c].tope_en?.[pasoDe().id]) || CTRL[c].tope_con?.[X.lente()] || CTRL[c].tope); },      // tope_con: con 40× y 100× no se manda al grande
+      if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso(leeTope(CTRL[c], { alcanza: c !== "micro" || E.modo !== "ocular" || alcanza(), lente: X.lente() })); },      // si el chico ya no alcanza, dice con qué seguir; con 40× y 100× no se manda al grande
     paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (P.modo === "pasos" || enDentro()),
     mitades: () => P.activa && (enDentro() ? VISTAS[vistaD].id === "pinon" : P.modo === "pasos" ? E.modo === "ocular" || X.dedo.mitades(pasoDe().id) : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
