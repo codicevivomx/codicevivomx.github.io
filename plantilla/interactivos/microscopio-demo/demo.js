@@ -434,7 +434,9 @@ const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
 // de frente, el resplandor se cortaba en línea recta contra la base: mirando desde los ojos va acostado sobre ella
 /** @type {(sinFrasco: boolean) => void} */ let pisadas = () => {};
-const COMO_BRILLA = { map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+// Sobre la base blanca queda poco margen antes del blanco puro: con el de siempre se veía un disco de orilla dura. Este es blanco como el LED, tenue y se acaba poco a poco.
+function haloSuave() { const c = document.createElement("canvas"); c.width = c.height = 128; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) r.addColorStop(i / 12, `rgba(255,255,255,${(0.26 * Math.cos(Math.PI / 2 * i / 12) ** 3).toFixed(4)})`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+const COMO_BRILLA = { map: CON_OJOS ? haloSuave() : halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 const brillo = CON_OJOS ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(COMO_BRILLA)) : new THREE.Sprite(new THREE.SpriteMaterial(COMO_BRILLA));
 brillo.scale.set(0.07, 0.07, 1);
 
@@ -619,7 +621,7 @@ function actualizarModelo() {
   if (CON_OJOS) for (const n of ["micro_aceite", "micro_aceite_gotero", "micro_aceite_tapa"]) if (partes[n]) partes[n].visible = E.modo !== "ocular";      // mirando por el ocular, el frasco se veía a través del guante
   TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
-  brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
+  brillo.scale.setScalar((0.045 + 0.04 * E.intensidad) * (CON_OJOS ? 1.5 : 1));
 }
 
 // ---------------------------------------------------------------- reglas

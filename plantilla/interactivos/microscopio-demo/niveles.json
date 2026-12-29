@@ -1,6 +1,6 @@
 {
   "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel del microscopio. El contrato es el esqueleto del deluxe: la página y el motor trabajan con estos nodos y pivotes. Cambiar un paquete por otro es cambiar su «archivo». Los paquetes son los de C (plantilla/modelos/microscopio/, copiados aquí): un nodo faltante hace fallar revisar-manifiesto.mjs y probar-tlahcuilo.mjs. El esqueleto lo escribe «node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir microscopio-demo».",
-  "pintura": {"suave": true, "mesa": "observar", "en": [4.95,0.8035,6.02], "exposicion": 0.8},
+  "pintura": {"suave": true, "mesa": "observar", "en": [4.95,0.8035,6.02], "exposicion": 0.8, "cede": 1.4},
   "niveles": {
     "ligera": {
       "archivo": "microscopio-ligera.glb",
