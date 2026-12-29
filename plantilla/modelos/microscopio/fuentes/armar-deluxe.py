@@ -1011,7 +1011,7 @@ reporte.append(f"anillo de tensión del macro: {tris(ob)} tri")
 
 
 # 11) frasco gotero de aceite de inmersión (30 mL, vidrio ámbar) con su tapa de rosca y su gotero de goma, para la
-# mesa: nodo micro_aceite atrás a la izquierda (−0.115, 0, −0.12 en el glTF; 28 dic, donde lo puso A en niveles.json), fuera del microscopio en frente, lado y
+# mesa: nodo micro_aceite atrás a la izquierda (−0.115, 0, −0.165 en el glTF; 28 dic, donde lo puso A en niveles.json), fuera del microscopio en frente, lado y
 # 3/4 (a la derecha tapaba la base, el interruptor y el brazo en la vista de lado; ACEITE_POS de demo.js era 0.14, 0, −0.07 en el
 # glTF). Por dentro se ve la pipeta de vidrio. La gota no viene aquí: la pone el gotero en la práctica (aviso a A).
 def frasco_aceite():
@@ -1020,7 +1020,7 @@ def frasco_aceite():
     bpy.context.scene.collection.objects.link(nodo)
     nodo.parent = raiz
     nodo.matrix_parent_inverse = Matrix.Identity(4)
-    nodo.location = (-0.115, 0.12, MESA * MM)
+    nodo.location = (-0.115, 0.165, MESA * MM)
     ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
     etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
     franja = material("coral_aceite", "coral", "E8613C", cv_parejo=1)   # rojo parejo, como el anillo del 4×
