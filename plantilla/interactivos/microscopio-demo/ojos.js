@@ -243,11 +243,10 @@ export function crearPractica(X) {
     if (r !== rotulado) { rotulado = r; for (const x of rotulos) x.quitar(); rotulos = enOcular ? alMirar() : r ? [U.rotulo(letrero(LETRERO.platina[0]), (h) => { P.micro = 1; X.arrastrar("macro", 0, -20 * h); }), ...(r === "ambos" ? [U.rotulo(letrero({ ...LETRERO.enfocas[0], lado: "derecha", espeja: true }), chico)] : [])] : []; }
   }
   const letrero = (/** @type {any} */ l) => /** @type {{ control: string, lado: "izquierda" | "derecha", espeja?: boolean, hace: string, que: string }} */ (l), chico = (/** @type {number} */ h) => { P.micro = 1; X.arrastrar("micro", 0, -18 * h); };
-  /** en el ocular, qué hace cada mano, igual para zurdos. Con botones, el carro lleva dos: a los lados y arriba y abajo */
+  /** en el ocular, qué hace cada mano, igual para zurdos. Con botones, «Recorre» trae sus cuatro flechas (F, 28 dic) */
   function alMirar() {
     const paso = 24, [e, r] = acerca() ? LETRERO.enfocar_lejos : LETRERO.enfocas;
-    const L = [acerca() ? U.rotulo(letrero(e), (h) => X.arrastrar("macro", 0, -4 * h)) : U.rotulo(letrero(e), chico), U.rotulo(letrero(conBotones() ? { ...r, que: "a los lados" } : r), (h) => X.correMuestra(-paso * h, 0))];
-    if (conBotones()) { const y = U.rotulo(letrero({ ...r, control: "carroY", que: "arriba y abajo" }), (h) => X.correMuestra(0, -paso * h)); y.nodo.dataset.arriba = "si"; L.push(y); }
+    const L = [acerca() ? U.rotulo(letrero(e), (h) => X.arrastrar("macro", 0, -4 * h)) : U.rotulo(letrero(e), chico), U.rotulo(letrero(r), (h, c) => (c === "carroY" ? X.correMuestra(0, -paso * h) : X.correMuestra(-paso * h, 0)))];
     return L;
   }
   // cuadro 6: la punta del objetivo, de cerca (lupa.js). Se queda hasta tocar «Mirar por el ocular»: ahí se ve a qué distancia quedó

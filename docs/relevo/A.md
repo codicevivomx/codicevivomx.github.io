@@ -17,11 +17,13 @@
 - Regla del dedo (`09954e7c`, `kit/toques.js`): manda lo tocado; la pieza del paso gana solo si hay empate. Antes y después en microscopio, balanza, estereoscopio, mechero y separación. En separación, tres medidas de cantidad (cuchara, probeta, piseta) salen a veces bien y a veces mal. Probeta y piseta, con las dos reglas; la cuchara falló 2 de 5 con la nueva y 0 de 4 con la vieja: conviene que quien lleve la pieza la mire. `probar-maitl-intencion` en el mechero ya traía sus fallas.
 - Tonos crema de `ojos.js`: ya no queda ninguno. El rayo de abajo (`rayo.js`, `HAZ`) sigue cálido aunque el LED es blanco: decide Gato.
 
-**Jugado con el dedo:** las dos partes completas a 433 y 360 (`probar-ocho-cuadros`, que ahora enfoca también a 10×); equivocándose a propósito, con `probar-dedo-toca` a 433, diestro y zurdo. A 360 se jugó antes de arreglar la ayuda del 40×; después de ese arreglo no se repitió. Caminos de enfoque a 433, cambio de lente a 360 y «por dentro» a 433: bien.
+**Jugado con el dedo:** las dos partes completas a 433 y 360 (`probar-ocho-cuadros`, que ahora enfoca también a 10×); equivocándose a propósito, con `probar-dedo-toca` a 433 (diestro y zurdo) y 360. Con «Mover con botones», a 433 y 360: había dos cruces «Recorre» encimadas y ya es una. A 1920 se juega completo. Salidas desde cualquier posición a 360. Caminos de enfoque a 433, cambio de lente a 360 y «por dentro» a 433: bien.
 
 **Falta:** el cable enchufado de C («Quinta entrega», `amoxtli-reunion/comodidad/C.md`): espera el sí de Gato en este chat. Las preguntas al mover la laminilla siguen en `git stash` y en `amoxtli-reunion/comodidad/A-preguntas-en-pausa.patch`.
 
-**Sin comprobar:** celular real, Safari, proyector, PC sencilla, deluxe y cómo se oye.
+**Comodidad (433):** quedan en rojo la portada crema (Diseño) y `revolver.gira`; los demás rojos son de la prueba y ya los sabe D.
+
+**Sin comprobar:** `probar-dedo-toca` a 1920 (se cortó por tiempo; lo que alcanzó, bien), comodidad a 360 y 1920, celular real, Safari, proyector, PC sencilla, deluxe y cómo se oye.
 ## Ojos y manos (27 dic) · rama `motores/ojos-y-manos`, carpeta `biblioteca-a-ojos`
 - Encargo de Gato: mirar desde los ojos del personaje y usar sus manos; empieza por el microscopio. Reglas: `amoxtli-reunion/ojos-y-manos/LEEME.md`.
 - Hecho: los ocho cuadros se juegan de principio a fin con mano, sin mano, con botones, zurdo y menos movimiento, a 360, 433 y 1920. **Sin aprobar por Gato.**
