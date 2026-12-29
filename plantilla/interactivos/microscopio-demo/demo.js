@@ -1830,10 +1830,12 @@ function rayo(ev) {
 const DEDO = crearDedo(leerDedo(COMODIDAD.dedo, TACTO, COMODIDAD.pasos));          // de quién es el dedo: lo decide Maitl (kit/maitl-dedo.js) con lo que declara comodidad.json
 const CONTROL_DE_NODO = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const controlEn = (ev) => toqueEn(ev)?.id ?? null;
+/** lo escondido no se toca (28 dic): con el ojo en el ocular, el frasco del aceite no se ve y le quitaba el dedo al tornillo chico */
+const seVe = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 /** @returns {{ id: string, directo: boolean, distPx?: number } | null} */
 function toqueEn(ev) {
   rayo(ev);
-  const m = ray.intersectObjects(tocables, false)[0];
+  const m = ray.intersectObjects(tocables, false).find((h) => seVe(h.object));
   const p = m && parteDe(m.object);
   if (m?.object.userData.cvObjeto) return { id: m.object.userData.cvObjeto, directo: true };       // la hoja de papel
   if (p === "micro_laminilla" && E.lamEn === "caja") return { id: "laminilla", directo: true };    // de canto en su ranura solo asoma la orilla
@@ -1849,7 +1851,7 @@ function toqueEn(ev) {
   const tocadas = new Set(ray.intersectObjects(zonas, false).map((x) => x.object));
   for (const z of zonas) {
     const c = z.userData.control;
-    if (c === directo || (c === "laminilla" && !laminillaMovible())) continue;
+    if (c === directo || !seVe(partes[CONTROLES[c].nodo]) || (c === "laminilla" && !laminillaMovible())) continue;
     const q = aPantalla(camara, el, z.getWorldPosition(vz)); if (!q) continue;
     const distPx = Math.hypot(ev.clientX - q.x, ev.clientY - q.y);
     if (tocadas.has(z) || (!directo && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: c, directo: false, distPx });
@@ -1869,7 +1871,7 @@ function objetoEn(ev) {
 }
 function parteEn(ev) {
   rayo(ev);
-  const h = ray.intersectObjects(tocables, false)[0];
+  const h = ray.intersectObjects(tocables, false).find((x) => seVe(x.object));
   return h ? parteDe(h.object) : null;
 }
 
