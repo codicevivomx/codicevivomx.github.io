@@ -1,6 +1,6 @@
 // El enfoque, con cada lente y con la platina en los dos extremos que acepta la guía (28 dic). Con turno, cerca de un minuto:
-//   ANCHO=360|433|1920 · CALIDAD · MODO=mano|zurdo · FUENTE=1 · FOTOS=carpeta · PARTE=lentes|caminos
-// lentes: con 4×, 10× y 40× enfoca, se puede pasar y regresar, y no sale «Topó» viéndose nítida. caminos: si el chico no alcanza; el círculo; la laminilla no pasa por debajo.
+//   ANCHO=360|433|1920 · CALIDAD · MODO=mano|zurdo · FUENTE=1 · FOTOS=carpeta · PARTE=lentes|cambio|caminos (una por turno)
+// cambio: al poner 10× o 40× llega un poco borrosa y se arregla con un giro corto. lentes: con 4×, 10× y 40× enfoca, se puede pasar y regresar, y no sale «Topó» viéndose nítida. caminos: si el chico no alcanza; el círculo; la laminilla no pasa por debajo.
 import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? " 
 const J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null")), foto = (n) => A.foto(`enfoque-${MODO}-${ANCHO}-${n}.png`), hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(60); } return false; };
 let xC = 0, y0 = 0;      // en lo vacío de la izquierda: dentro del círculo, el dedo recorre la laminilla
 const vacio = async () => { [xC, y0] = await J("(() => { const l = __demo.tres().renderer.domElement, P = []; for (let y = 90; y < innerHeight - 30; y += 18) for (let x = 10; x < innerWidth * 0.42; x += 12) if ([-70, 0, 70].every((d) => document.elementFromPoint(x, y + d) === l) && !__demo.controlEn(x, y) && !__demo.parteEn(x, y)) P.push([x, y]); return P[P.length >> 1] || [0, 0]; })()"); if (!y0) throw new Error("no queda lugar vacío a la izquierda"); };
-const VE = "({ blur: __demo.blur(), mi: __demo.E.micro, pl: __demo.E.platina, id: __demo.ojos().toca().id, dice: document.querySelector('.om-frase').textContent, rot: [...document.querySelectorAll('.om-rotulo:not([data-fuera])')].map((r) => r.textContent).join('|') })";
+const VE = "({ blur: __demo.blur(), mi: __demo.E.micro, pl: __demo.E.platina, co: __demo.corre(), id: __demo.ojos().toca().id, dice: document.querySelector('.om-frase').textContent, rot: [...document.querySelectorAll('.om-rotulo:not([data-fuera])')].map((r) => r.textContent).join('|') })";
 const pon = async (rev, pl, mi, paso) => {
   if (await A.evalua("__demo.modo() === 'ocular'")) { await A.evalua("(__demo.cerrarOcular(), 1)"); await hasta("__demo.modo() === 'normal' && !__demo.viajando()"); }
   await A.evalua(`(() => { const D = __demo, E = D.E; E.luz = true; D.objetos().aLaPlatina(); E.laminilla = true; E.lam = 0; E.pinza = 0; E.rev = E.revVis = ${rev}; E.platina = ${pl}; E.micro = ${mi}; E.intensidad = 0.85; E.diafragma = 0.5; E.carroX = E.carroY = 0.0005; const P = D.ojos().P; P.guardada = ${rev > 0}; P.otra = false; D.cambio(); D.ojos().irAPaso(${paso}); D.abrirOcular(); return 1; })()`);
@@ -19,11 +19,11 @@ const pon = async (rev, pl, mi, paso) => {
 };
 const dedo = async (dy, eventos = 6) => { await A.arrastrar(xC, y0, 0, dy, eventos, 16); await A.w(110); return J(VE); };
 /** como un pulgar: hacia donde se aclara, y más corto cada vez que se pasa */
-const enfoca = async () => { let v = await J(VE), px = 0, largo = 60, s = Math.sign(v.pl + v.mi) || 1, n = 0; for (; n < 24 && v.blur > 0.25; n++) { const s2 = Math.sign(v.pl + v.mi); if (s2 !== s) { largo = Math.max(9, largo * 0.55); s = s2; } v = await dedo(s * largo); px += largo; } return { v, px: Math.round(px), n }; };
+const enfoca = async () => { let v = await J(VE), px = 0, largo = 60, s = Math.sign(v.pl + v.mi - v.co) || 1, n = 0; for (; n < 24 && v.blur > 0.25; n++) { const s2 = Math.sign(v.pl + v.mi - v.co); if (s2 !== s) { largo = Math.max(9, largo * 0.55); s = s2; } v = await dedo(s * largo); px += largo; } return { v, px: Math.round(px), n }; };
 try {
   await A.abrir(`microscopio-demo/index.html?captura=1&ojos=1&calidad=${process.env.CALIDAD || "ligera"}${process.env.FUENTE ? "&fuente" : ""}${MODO === "zurdo" ? "&zurdo=1" : ""}`, { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ojos?.()?.P.activa" }); await hasta("__demo.ojos().D.lista", 15000); await A.w(400); console.log(`— ${MODO} · ${ANCHO}×${ALTO}`);
   await A.evalua("__demo.ojos().irAPaso(5)"); ok(!(await J("__demo.fino()")).length, "la regla de Maitl se cumple con las cuatro lentes", await J("__demo.fino()"));
-  if (PARTE !== "lentes") {
+  if (!PARTE || PARTE === "caminos") {
     // la laminilla, por tres caminos del dedo y de regreso a su caja: nunca por debajo de la platina
     await A.evalua(`(() => { const D = __demo, p = D.tres().partes, L = window.__lam = []; const v = p.micro_laminilla.position.clone(); const mira = () => { const y = D.E && p.micro_platina.position.y, q = p.micro_laminilla.getWorldPosition(v); if (D.E.lamEn !== 'platina' || D.cambiando()) L.push([q.x, q.y - y, q.z]); requestAnimationFrame(mira); }; mira(); return 1; })()`);
     for (const [k, ruta] of [[[0, 0]], [[-60, 40], [-120, 30]], [[-30, -140], [-130, -60]]].entries()) {
@@ -32,13 +32,16 @@ try {
     }
     const L = await J("window.__lam"), abajo = L.filter(([x, y, z]) => y < -0.002 && Math.abs(x) < 0.065 + 0.0375 && Math.abs(z) < 0.072 + 0.0125); ok(L.length > 60 && !abajo.length, "la laminilla nunca pasa por debajo de la platina", { cuadros: L.length, abajo: abajo.slice(0, 3) });
   }
-  if (PARTE !== "caminos") for (const [nombre, rev, paso, listo] of [["4×", 0, 5, "enfocar_nitida|recorre"], ["10×", 1, 8, "centra"], ["40×", 2, 10, "nucleo"]]) for (const pl of [-0.00015, 0.00015]) {
+  if (!PARTE || PARTE === "lentes") for (const [nombre, rev, paso, listo] of [["4×", 0, 5, "enfocar_nitida|recorre"], ["10×", 1, 8, "centra"], ["40×", 2, 10, "nucleo"]]) for (const pl of [-0.00015, 0.00015]) {
     const de = `${nombre}, platina ${pl < 0 ? "abajo" : "arriba"}`; await pon(rev, pl, -0.0003, paso);
     const a = await J(VE); ok(a.blur > 0.4, `${de}: al llegar se ve borrosa`, +a.blur.toFixed(2)); if (pl > 0) await foto(`${rev}-llega`);
     const r = await enfoca(); ok(r.v.blur <= 0.25 && !/topó/i.test(r.v.dice), `${de}: enfoca`, { px: r.px, arrastres: r.n, micro_mm: +(r.v.mi * 1000).toFixed(3) }); ok(await hasta(`/^(${listo})$/.test(__demo.ojos().toca().id)`, 1500), `${de}: y la guía lo sabe`, await A.evalua("__demo.ojos().toca().id")); if (pl > 0) await foto(`${rev}-nitida`);
-    const arriba = await dedo(-60), antes = await dedo(60), abajo = await dedo(60), b2 = abajo.pl + abajo.mi, b1 = arriba.pl + arriba.mi; ok(b1 > 0 && b2 < 0 && arriba.blur > 0.4 && abajo.blur > 0.4, `${de}: se pasa de los dos lados`, [b1, antes.pl + antes.mi, b2].map((x) => +(x * 1e6).toFixed(1))); const q = await enfoca(); ok(q.v.blur <= 0.25, `${de}: y se regresa`, { px: q.px });
+    const arriba = await dedo(-60), antes = await dedo(60), abajo = await dedo(60), b2 = abajo.pl + abajo.mi - abajo.co, b1 = arriba.pl + arriba.mi - arriba.co; ok(b1 > 0 && b2 < 0 && arriba.blur > 0.4 && abajo.blur > 0.4, `${de}: se pasa de los dos lados`, [b1, antes.pl + antes.mi - antes.co, b2].map((x) => +(x * 1e6).toFixed(1))); const q = await enfoca(); ok(q.v.blur <= 0.25, `${de}: y se regresa`, { px: q.px });
   }
-  if (PARTE !== "lentes") {
+  if (!PARTE || PARTE === "cambio") for (const pl of [-0.00015, 0, 0.00015]) {      // al cambiar de lente, sin tocar nada: un poco borrosa, y se arregla con un giro corto
+    await pon(0, pl, -0.0003, 5); await enfoca(); for (const [nombre, rev, paso] of [["10×", 1, 8], ["40×", 2, 10]]) { const mi = (await J(VE)).mi; await pon(rev, pl, mi, paso); const a = await J(VE); if (!pl) await foto(`${rev}-cambia`); const r = await enfoca(); ok(a.blur > 0.5 && a.blur < 5 && r.v.blur <= 0.25 && r.px <= 200, `${nombre}, recién puesta, platina ${pl * 1000}: un poco borrosa y con un giro corto queda`, { llega: +a.blur.toFixed(2), px: r.px, arrastres: r.n }); if (!pl) await foto(`${rev}-arreglada`); }
+  }
+  if (!PARTE || PARTE === "caminos") {
     for (const [nombre, rev, paso] of [["4×", 0, 5], ["10×", 1, 8]]) {      // el chico no alcanza: «Acerca» en el lugar de «Enfoca», sin salir
       await pon(rev, -0.0012, -0.0003, paso); let v = await J(VE); ok(/Acerca/.test(v.rot) && !/Enfoca/.test(v.rot) && v.id === "enfocar_lejos", `${nombre}: si el chico no alcanza, «Acerca» toma su lugar`, v); await foto(`acerca-${rev}`);
       for (let n = 0; n < 6 && v.id === "enfocar_lejos"; n++) v = await dedo(-40); await A.w(300); v = await J(VE); ok(/Enfoca/.test(v.rot) && await A.evalua("__demo.modo()") === "ocular", `${nombre}: al acercarla regresa «Enfoca», sin salir del ocular`, { pl: v.pl, rot: v.rot }); const r = await enfoca(); ok(r.v.blur <= 0.25, `${nombre}: y enfoca`, r.px);

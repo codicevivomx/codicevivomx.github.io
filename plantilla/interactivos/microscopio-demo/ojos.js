@@ -128,7 +128,7 @@ export function crearPractica(X) {
   // «cerca» se mide solo con el grande: así, esté donde esté el chico, siempre le alcanza para enfocar (28 dic; antes el paso podía quedar sin salida)
   // y si aun así no alcanza, con 4× y 10× el grande toma el lugar del chico sin salir del ocular; con 40× y 100× el grande rompe el vidrio: se regresa al 4× (Gato, 28 dic)
   let acercando = false; const acerca = () => { if (!X.dedoAbajo()) acercando = E.modo === "ocular" && X.objetivo() < 2 && !alcanza(); return acercando; };
-  const cercaDelFoco = () => X.objetivo() === 0 && FINO.cerca(E.platina), alcanza = () => FINO.alcanza(E.platina, X.justo()), listaPlatina = () => cercaDelFoco() && !X.dedoEnObjeto();
+  const cercaDelFoco = () => X.objetivo() === 0 && FINO.cerca(E.platina), alcanza = () => FINO.alcanza(E.platina - X.corre(), X.justo()), listaPlatina = () => cercaDelFoco() && !X.dedoEnObjeto();
   let yaNitida = false; const nitida = () => yaNitida && !aOscuras(), aOscuras = () => E.modo === "ocular" && X.claridad() < OSCURO && !P.guardada;      // enfocada pero sin luz no cuenta como vista
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {
