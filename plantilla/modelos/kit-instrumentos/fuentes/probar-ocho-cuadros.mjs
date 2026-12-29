@@ -96,7 +96,7 @@ try {
     ok(await foco6() === -0.3, "y al bajar hace alto en el mismo lugar", await foco6());
   }
   ok((await lupa())?.lleno > 0.2, "el círculo se queda: se ve a qué distancia quedó"); avanza((await boton()).includes("Mirar por el ocular"), "al quedar cerca sale «Mirar por el ocular»", { boton: await boton(), foco: await A.evalua("(__demo.E.platina + __demo.E.micro) * 1000") }); ok((await frase()).startsWith("Ya está cerca"), "y la frase ya no pide subirla", await frase()); await A.w(500); await foto("6-lista");
-  { const q = await J("(() => { const a = __demo.pantallaDe([-0.115, 0.03, -0.12]), b = document.querySelector('.om-decide').getBoundingClientRect(); return { x: Math.round(a.x), y: Math.round(a.y), sobre: a.x > b.left - 40 && a.x < b.right + 40 && a.y > b.top - 60 }; })()"); ok(!q.sobre, "el frasco no estorba al botón", q); }
+  { const q = await J("(() => { const a = __demo.pantallaDe([-0.115, 0.03, -0.165]), b = document.querySelector('.om-decide').getBoundingClientRect(); return { x: Math.round(a.x), y: Math.round(a.y), sobre: a.x > b.left - 40 && a.x < b.right + 40 && a.y > b.top - 60 }; })()"); ok(!q.sobre, "el frasco no estorba al botón", q); }
 
   // 7 · asomarse
   await pulsa("Mirar por el ocular"); for (const n of ["7-a", "7-b", "7-c", "7-crece", "7-e"]) { await A.w(110); await A.foto(`${MODO}-${ANCHO}-${n}.png`); } avanza(await hasta("__demo.modo() === 'ocular'", 3000), "entra al ocular"); await A.w(900);

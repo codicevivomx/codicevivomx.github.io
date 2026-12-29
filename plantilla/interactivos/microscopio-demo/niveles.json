@@ -34,7 +34,7 @@
     "prefijo": "micro_",
     "nodos": [
       { "n": "microscopio", "p": null },
-      { "n": "micro_aceite", "p": "microscopio", "t": [ -0.115, -0.0035, -0.12 ] },
+      { "n": "micro_aceite", "p": "microscopio", "t": [ -0.115, -0.0035, -0.165 ] },
       { "n": "micro_aceite_gotero", "p": "micro_aceite", "t": [ 0, 0.055, 0 ] },
       { "n": "micro_aceite_tapa", "p": "micro_aceite", "t": [ 0, 0.0435, 0 ] },
       { "n": "micro_base", "p": "microscopio" },
