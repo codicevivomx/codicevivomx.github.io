@@ -132,7 +132,7 @@ export function crearPractica(X) {
   let yaNitida = false; const nitida = () => yaNitida && !aOscuras(), aOscuras = () => E.modo === "ocular" && X.claridad() < OSCURO && !P.guardada;      // enfocada pero sin luz no cuenta como vista
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {
-    P.modo = "pasos"; P.paso = k; P.desde = performance.now(); P.hechoDesde = 0; P.demo = P.faltaDesde = 0; if (k <= ENF) P.otra = false; P.vista = 0; if (pasoDe().ocular) { yaNitida = false; P.micro = 0; } O.alejarse(); D.quitarTodas();
+    P.modo = "pasos"; P.cierre = false; P.paso = k; P.desde = performance.now(); P.hechoDesde = 0; P.demo = P.faltaDesde = 0; if (k <= ENF) P.otra = false; P.vista = 0; if (pasoDe().ocular) { yaNitida = false; P.micro = 0; } O.alejarse(); D.quitarTodas();
     if (E.modo === "normal" && !pasoDe().ocular) O.ir(pasoDe().cuadro, dur === undefined ? {} : { dur }); pintar(); X.cambio();
   }
   /** al siguiente que falte: lo que ya está hecho no se pide */
@@ -216,7 +216,7 @@ export function crearPractica(X) {
     const todo = O.girado && !O.viajando() && E.modo === "normal" ? ["Ver todo", () => { O.ir(donde()); }, true] : null;
     if (P.modo === "pasos") return pasoDe().decide?.() || todo || (conBotones() && pasoDe().boton?.() ? [...pasoDe().boton(), true, true] : null);
     if (E.modo === "ocular") return nitida() ? ["Guardar lo que veo", async () => { if (await X.guardar()) U.logro("Guardado en tu cuaderno"); }] : null;
-    if (todo) return todo; if (P.cierre && haySegunda()) return [DATO.cierre.boton.dice, () => irAPaso(SEGUNDA)]; if (P.cierre && !conBotones()) return [DATO.cierre_40.boton.dice, otraMas]; if (E.luz && E.laminilla && !X.asentando()) return ["Mirar por el ocular", () => { X.abrirOcular(); }];
+    if (todo) return todo; if (P.cierre && (haySegunda() || !conBotones())) { const { boton: b, otro } = dato(P.otra ? "cierre_40" : "cierre"); return [b.dice, b.a === "segunda" ? () => irAPaso(SEGUNDA) : otraMas, false, false, otro ? { dice: otro.dice, hace: otraMas } : undefined]; }      // el segundo camino, de vidrio (Gato, 28 dic) if (E.luz && E.laminilla && !X.asentando()) return ["Mirar por el ocular", () => { X.abrirOcular(); }];
     return !conBotones() || X.regresa() || X.asentando() ? null : !E.luz ? ["Prender la luz", () => X.luz(true)] : ["Tomar la laminilla", () => X.llevarSola()];
   }
   /** al dejar de mirar: contesta la pregunta con la que se empezó */
@@ -236,7 +236,7 @@ export function crearPractica(X) {
     const n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, i < 0 ? { frase: mano.replace(/\.$/, "") } : { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
     // «La tienes»: mientras la lleva, lo que se señala es a dónde va. La mano ya se ve: el ayudante no sale
     const lleva = !libre && !viaje && !cruza && p.id === "laminilla" && X.lleva() === "laminilla" && !enLaLuz() ? JSON.stringify(que) : ""; if (lleva !== tenida) { tenida = lleva; U.tienes(lleva ? { frase: que.frase, donde: que.donde, largo: que.largo, senala: "destino", ayuda: { junto: "nada" } } : null); }
-    const o = opcion(), t = o ? o[0] : ""; if (t !== decidido) { decidido = t; lista = !o?.[2]; U.decide(t || null, () => { const hoy = opcion(); if (hoy?.[0] === t) hoy[1](); pintar(); X.cambio(); }, { lista, alterno: !!o?.[3] }); } else if (o && lista !== !o[2]) { lista = !o[2]; U.lista(lista); }
+    const o = opcion(), t = o ? o[0] + (o[4] ? ` | ${o[4].dice}` : "") : ""; if (t !== decidido) { decidido = t; lista = !o?.[2]; U.decide(o ? o[0] : null, () => { const hoy = opcion(); if (hoy?.[0] === o?.[0]) hoy[1](); pintar(); X.cambio(); }, { lista, alterno: !!o?.[3], ...(o?.[4] ? { otro: o[4] } : {}) }); } else if (o && lista !== !o[2]) { lista = !o[2]; U.lista(lista); }
     const d = enOcular ? "ocular" : ""; if (d !== dentro) { dentro = d; U.adentro(d ? salirDelOcular : null); }
     // el letrero del oficio: en el ocular, el de cada mano; en la platina, el del grande. Por mi cuenta, solo con «Mover con botones»
     const aMano = conBotones() && !viaje && !X.lleva(), r = enOcular ? `ocular ${conBotones()} ${acerca()}` : libre && aMano && E.laminilla ? "ambos" : !viaje && !X.lleva() && !libre && p.id === "platina" && !listaPlatina() && !O.viajando() ? "grande" : "";
@@ -396,7 +396,7 @@ export function crearPractica(X) {
   /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
       if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso((P.modo === "pasos" && CTRL[c].tope_en?.[pasoDe().id]) || CTRL[c].tope_con?.[X.lente()] || CTRL[c].tope); },      // tope_con: con 40× y 100× no se manda al grande
-    paso: () => (enDentro() ? "dentro" : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (P.modo === "pasos" || enDentro()),
+    paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (P.modo === "pasos" || enDentro()),
     mitades: () => P.activa && (enDentro() ? VISTAS[vistaD].id === "pinon" : P.modo === "pasos" ? E.modo === "ocular" || X.dedo.mitades(pasoDe().id) : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
     otraMuestra: () => { P.guardada = false; if (P.modo === "pasos" && P.paso > 2) irAPaso(2); else if (P.modo !== "pasos") modo("libre"); pintar(); },
