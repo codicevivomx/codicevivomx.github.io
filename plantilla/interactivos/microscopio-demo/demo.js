@@ -1844,7 +1844,7 @@ function toqueEn(ev) {
     const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
     return { id: Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla", directo: true };
   }
-  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad, la más chica y la más
+  // 12 dic (kit/toques.js): donde hay varias gana la que se toca de verdad, la más chica (la del paso, solo si empatan) y la más
   // cercana; y todo control chico tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
   const el = renderer.domElement, cands = [], vz = new THREE.Vector3();
   const directo = p && p !== "micro_laminilla" && CONTROL_DE_NODO[p] ? CONTROL_DE_NODO[p] : p && p.startsWith("micro_objetivo") ? "revolver" : null;

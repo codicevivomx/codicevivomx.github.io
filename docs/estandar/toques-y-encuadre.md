@@ -10,8 +10,9 @@ y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato
 
 ### 17.1 Toques (`kit/toques.js`)
 
-- **Quién gana cuando hay varias piezas bajo el dedo:** primero la del paso actual, luego la más chica en pantalla,
-  luego la más cercana al dedo. Una pieza tocada de verdad le gana a una zona de toque.
+- **Quién gana cuando hay varias piezas bajo el dedo:** manda el dedo (Gato, 28 dic). Una pieza tocada de verdad le gana a
+  una zona de toque; entre las tocadas, la más chica en pantalla; entre zonas, la de centro más cercano al dedo. La del
+  paso actual gana solo si hay empate: el dedo cayó también sobre ella, o son zonas con centros a menos de 6 px de diferencia.
 - **Zona mínima de 40 px** (`MIN_PX`) para las piezas chicas: si la pieza mide menos de 40 px en pantalla, se agarra
   hasta a 20 px de su centro. La zona nunca le quita el toque a una vecina que el dedo sí tocó.
 - **Ninguna pieza queda irrecuperable:** una pieza tapada por otra sigue siendo agarrable (cuenta como zona), y la

@@ -2,6 +2,9 @@
 import { readFileSync } from "node:fs";
 import { ARRASTRE_MAX_PX, crearDedo, crearEspera, crearUnDedo, leerDedo } from "../../../interactivos/kit/maitl-dedo.js";
 import { leerTacto } from "../../../interactivos/kit/tacto.js";
+import { registerHooks } from "node:module";
+registerHooks({ resolve: (q, c, sigue) => (q === "three" ? { url: new URL("../../../interactivos/microscopio-demo/vendor/three.module.min.js", import.meta.url).href, shortCircuit: true } : sigue(q, c)) });
+const { ordenarToques } = await import("../../../interactivos/kit/toques.js");
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); };
 const json = (n) => JSON.parse(readFileSync(new URL(`../../../interactivos/microscopio-demo/${n}.json`, import.meta.url), "utf8")), T = leerTacto(json("tacto")), datos = () => json("comodidad"), falla = (cambia) => { const d = datos(); cambia(d); try { leerDedo(d.dedo, T, d.pasos); return ""; } catch (e) { return e.message; } };
 const D = crearDedo(leerDedo(datos().dedo, T, datos().pasos)), q = (o) => D.quien(o);
@@ -17,6 +20,13 @@ for (const c of T.controles ? Object.keys(T.controles) : []) for (const p of ["l
 ok(/falta «dice»/.test(falla((d) => { d.dedo.todavia_no.push({ control: "macro" }); })), "detener un control sin decir por qué es una falla");
 ok(/en_la_mano\.gotero/.test(falla((d) => { delete d.dedo.en_la_mano.gotero; })), "algo que se lleva y no avisa es una falla");
 ok(/no es un control/.test(falla((d) => { d.dedo.imagen.mueve = ["nada"]; })), "la imagen solo mueve controles que existen");
+// quién gana cuando hay varias bajo el dedo (Gato, 28 dic): manda lo tocado; la del paso solo desempata
+{ const gana = (/** @type {any[]} */ c, /** @type {any} */ paso = null) => ordenarToques(c, paso)?.id, T1 = (/** @type {string} */ id, tamPx = 30, dist = 1) => ({ id, directo: true, tamPx, dist, distPx: 5 }), Z = (/** @type {string} */ id, /** @type {number} */ distPx) => ({ id, directo: false, distPx });
+  ok(gana([T1("otra"), Z("paso", 4)], "paso") === "otra", "la zona del paso no le quita el dedo a la pieza tocada de lleno");
+  ok(gana([T1("palanca", 10), T1("manguera", 60)], "manguera") === "manguera" && gana([T1("palanca", 10), T1("manguera", 60)]) === "palanca", "si el dedo cae sobre las dos, es empate: la del paso, y sin paso la más chica");
+  ok(gana([T1("otra", 30, 0.5), T1("paso", 32, 0.6)], "paso") === "paso" && gana([T1("otra", 30, 0.5), T1("paso", 32, 0.6)]) === "otra", "de casi el mismo tamaño: la del paso, y sin paso la más cercana");
+  ok(gana([Z("otra", 4), Z("paso", 18)], "paso") === "otra" && gana([Z("otra", 12), Z("paso", 16)], "paso") === "paso", "entre zonas, el centro más cercano; la del paso solo si van casi igual");
+  ok(gana([Z("a", 4), Z("b", 9), Z("c", 14)], ["b", "c"]) === "b" && gana([], "paso") === undefined, "con varias del paso, solo cuentan las que empatan"); }
 ok(D.parece("micro_platina", "platina")?.control === "macro" && !D.parece("micro_platina", "luz") && !D.parece("micro_base", "platina"), "tocar la platina dice con qué se sube, solo en su paso");
 ok(Math.abs(250 / D.rapidez("macro", 250) - 130) < 1e-9 && 300 / D.rapidez("micro", 300) <= ARRASTRE_MAX_PX && D.rapidez("carroX", 100) === 1, "el recorrido del paso cabe en un movimiento del pulgar");
 ok(/arrastre_px\.macro/.test(falla((d) => { d.dedo.arrastre_px.macro = 400; })), "pedir 400 px de arrastre es una falla");

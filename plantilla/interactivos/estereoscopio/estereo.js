@@ -733,7 +733,7 @@ function nodoEn(ev) {
   const h = rc.intersectObjects(tocables, false)[0], n = h && nodoDe(h.object);
   // el anillo de dioptrías es delgado: el dedo que cae en el ocular izquierdo junto a él, lo agarra
   if (n && CONTROL_DE_NODO[n] === "tubos" && partes.estereo_anillo_dioptrias && cajaAnillo.setFromObject(partes.estereo_anillo_dioptrias).expandByScalar(0.006).containsPoint(h.point)) return "estereo_anillo_dioptrias";
-  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad y la zona de centro más
+  // 12 dic (kit/toques.js): donde hay varias gana la que se toca de verdad y la zona de centro más (la del paso, solo si empatan)
   // cercano; toda pieza chica tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
   const el = renderer.domElement, cands = [], vz = new THREE.Vector3(), x = ev.clientX, y = ev.clientY;
   const esControl = n && CONTROL_DE_NODO[n];

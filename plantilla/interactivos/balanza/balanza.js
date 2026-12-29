@@ -974,8 +974,8 @@ function rayo(ev) {
 }
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false)[0]; return h ? parteDe(h.object) : null; }
 function muestraDe(o) { while (o) { if (o.userData.muestra) return o.userData.muestra; o = o.parent; } return null; }
-// lo que hay bajo el dedo: { muestra } o { nodo }. Entre las piezas decide el kit (kit/toques.js: la del paso, la tocada de
-// verdad, la más chica; zona mínima de 40 px). El brazo y la base solo tapan: las pesas y la perilla se agarran aunque el
+// lo que hay bajo el dedo: { muestra } o { nodo }. Entre las piezas decide el kit (kit/toques.js: la tocada de
+// verdad, la más chica y, si empatan, la del paso; zona mínima de 40 px). El brazo y la base solo tapan: las pesas y la perilla se agarran aunque el
 // dedo caiga en el brazo; si no hay otra pieza, cuentan ellos (abrir la lectura de cerca, cargarla).
 const FONDO = new Set(["balanza_brazo", "balanza_base"]);
 function bajoElDedo(ev) {

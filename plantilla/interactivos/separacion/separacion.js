@@ -1275,7 +1275,7 @@ function bajoElDedo(ev) {
   const nombre = h.object.userData.nombre || nombreDe(h.object), control = controlDeNombre(nombre);
   return control ? { control, nombre, punto: h.point } : cercaDelDedo(ev);
 }
-// donde el dedo no cayó en ninguna pieza, el kit (kit/toques.js) le da a cada pieza chica su zona de 40 px y prefiere la del
+// donde el dedo no cayó en ninguna pieza, el kit (kit/toques.js) le da a cada pieza chica su zona de 40 px y, si dos empatan, prefiere la del
 // paso; lo que sí se toca sigue las reglas de arriba (el vidrio deja pasar el dedo, el papel gana al anillo)
 // las piezas que en pantalla miden menos que la yema (su zona es de 40 px), una vez por cuadro: el kit pregunta por 48 puntos en cada toque
 let CHICAS = [], cuadroChicas = -1;

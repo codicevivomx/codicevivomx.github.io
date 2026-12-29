@@ -894,7 +894,7 @@ function zonaLibre() {
 const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
 function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false)[0]; return h ? parteDe(h.object) : null; }
-// qué pieza agarra el dedo (kit/toques.js): la del paso, luego la tocada de verdad y la más chica; zona mínima de 40 px.
+// qué pieza agarra el dedo (kit/toques.js): la tocada de verdad y la más chica (la del paso, solo si empatan); zona mínima de 40 px.
 // El cuerpo del mechero tapa: lo que queda detrás de él cuenta como zona.
 // lo que se puede tocar ahora: en las prácticas 2 y 3 el alambre y su soporte se guardan y entran sus objetos
 const esDeSonda = (o) => { while (o) { if (o === sonda || o === soporteSonda) return true; o = o.parent; } return false; };
