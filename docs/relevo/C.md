@@ -4,6 +4,7 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 
 ## Al día (27 dic)
 
+- **CABLE ENCHUFADO Y POSTURAS EN FOTO (28 dic, noche), ENTREGADO:** rama `piezas/oficio-manos` = `b4a81fba`. Gato eligió la b, caja gris claro. Los tres `.glb` están en `plantilla/modelos/microscopio/` (188.4, 269.8 y 504.4 KB, dentro del tope); la práctica no cambió. Detalle, estimados y los tres pasos de A (copiar, sombra, `esCable`): «Quinta entrega» en `amoxtli-reunion\comodidad\C.md`; fotos en `c\quinta\`. Con esto se cierra lo que faltaba de la cuarta. **Falta:** que A lo pase a la práctica, que D una y que Gato lo vea.
 - **OFICIO, CUARTA ENTREGA (28 dic, noche), detenida por Gato:** rama `piezas/oficio-manos` = `f41390f2`, carpeta `biblioteca-C-pin`, todo subido. Detalle, tabla y avisos para A, D y E: `amoxtli-reunion\comodidad\C.md`.
   - **Hecho:** pinza, gotero y papel medidos en todo su recorrido con las dos manos (peor, 0.47 mm). En el ocular, la izquierda lleva los dos tornillos, también para zurdos (0.73), y pasa de uno a otro con `OF.sigue` (0.42). Medidor nuevo: `medir-recorrido.mjs`. Pasaron en `6aa18060`: `medir-oficios`, `medir-posturas`, `oficios.mjs`, tipos, eslint y `armar:revisar`.
   - **Falta:** ver en foto las posturas nuevas; medir en malla alta el cambio de tornillo con la platina abajo y el carro a la izquierda (en ligera, 0.12). `f41390f2` solo cambia la página de muestra, las fotos y el medidor; no se le pasó eslint ni se abrió la página.
