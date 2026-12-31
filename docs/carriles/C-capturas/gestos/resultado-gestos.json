@@ -1,171 +1,23 @@
 {
-  "fecha": "2026-12-14T20:14:19.366Z",
+  "fecha": "2026-12-17T03:18:44.899Z",
   "pantalla": "360 × 800 @3",
-  "ok": 48,
+  "ok": 19,
   "fallas": 0,
   "res": [
     {
-      "prueba": "cuchara · el dedo quieto sobre el frasco ya no echa nada (adiós al dedo sostenido)",
+      "prueba": "cerillo · un toque ya no lo prende: pide sacarlo de la caja",
       "ok": true,
-      "g": 0,
-      "aviso": "Arrastra la cuchara desde el frasco de la sal hasta el papel del platillo."
-    },
-    {
-      "prueba": "cuchara · arrastrar del frasco al papel: la cuchara llega cargada y se asienta (vibra)",
-      "ok": true,
-      "cuchara": "sobre_papel",
-      "g": 4
-    },
-    {
-      "prueba": "cuchara · inclinada cae sal según el ángulo (poco < mucho) y al enderezar deja de caer",
-      "ok": true,
-      "poco": 0.29,
-      "mucho": 1.43,
-      "derecha": 0
-    },
-    {
-      "prueba": "cuchara · al soltarla regresa al frasco",
-      "ok": true
-    },
-    {
-      "prueba": "cuchara · inclinarla de golpe la vacía toda de una vez (4 g)",
-      "ok": true,
-      "antes": 4,
-      "despues": 8
-    },
-    {
-      "prueba": "cuchara · con cuidado se llega a 10 g (entre 9.9 y 10.1) y el fiel queda en la raya",
-      "ok": true,
-      "g": 9.97
-    },
-    {
-      "prueba": "piseta · el dedo quieto ya no llena la probeta",
-      "ok": true,
-      "aviso": "Arrastra la piseta hasta la probeta y, ahí, desliza el dedo hacia abajo para apretarla."
-    },
-    {
-      "prueba": "piseta · arrastrarla a la probeta: la punta queda sobre la boca",
-      "ok": true,
-      "piseta": "en_probeta"
-    },
-    {
-      "prueba": "piseta · sale más agua mientras más se aprieta",
-      "ok": true,
-      "poco": 2.1,
-      "mucho": 6.76
-    },
-    {
-      "prueba": "probeta · modo fino: cerca de 50 mL sale la lupa sobre la escala, dentro de la pantalla y sin tapar la marca",
-      "ok": true,
-      "f": {
-        "visible": true,
-        "cerca": true,
-        "factor": 0.12,
-        "caja": {
-          "x": 23,
-          "y": 315,
-          "width": 108,
-          "height": 108
-        }
-      },
-      "m": {
-        "x": 155.37260147098877,
-        "y": 393.2740485194153
-      }
-    },
-    {
-      "prueba": "probeta · modo fino: con el mismo apretón el agua sube mucho más lento",
-      "ok": true,
-      "factor": 0.12,
-      "lento": 0.84,
-      "antes": 6.76
-    },
-    {
-      "prueba": "probeta · se llega a 50 mL (entre 49.5 y 50.5) apretando apenas al final",
-      "ok": true,
-      "mL": 50.42
-    },
-    {
-      "prueba": "piseta · apretarla de golpe echa un chorro de más (6 mL) y avisa",
-      "ok": true,
-      "mL": 38.47872549019606,
-      "aviso": "La apretaste de golpe: salió un chorro de más."
-    },
-    {
-      "prueba": "probeta · un toque ya no la vacía: dice cómo (arrastrar e inclinar)",
-      "ok": true,
-      "aviso": "Arrastra la probeta hasta el vaso de la mezcla y, ahí, desliza el dedo de lado para inclinarla."
-    },
-    {
-      "prueba": "probeta · arrastrarla hasta el vaso de la mezcla",
-      "ok": true,
-      "probeta": "en_vaso"
-    },
-    {
-      "prueba": "probeta · poco inclinada no sale; más inclinada el agua pasa al vaso (50 mL)",
-      "ok": true,
-      "sinSalir": true,
-      "vaso": 50.00000000000003
-    },
-    {
-      "prueba": "probeta · al soltarla regresa sola a su lugar",
-      "ok": true
-    },
-    {
-      "prueba": "probeta · de golpe salpica: al vaso llega menos (se pierden 4 mL) y avisa",
-      "ok": true,
-      "vaso": 46,
-      "aviso": "La inclinaste de golpe: salpicó agua fuera del vaso."
-    },
-    {
-      "prueba": "vaso · el dedo quieto ya no lo inclina",
-      "ok": true,
-      "mezcla": 50
-    },
-    {
-      "prueba": "vaso · arrastrarlo al embudo: el pico queda en el agitador de guía",
-      "ok": true
-    },
-    {
-      "prueba": "vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)",
-      "ok": true,
-      "nada": true,
-      "a42": 16.5,
-      "quieto": 0,
-      "a60": 41.4
-    },
-    {
-      "prueba": "vaso · con cuidado no rebasa el papel ni salpica",
-      "ok": true,
-      "nivel": 33.260643968814506
-    },
-    {
-      "prueba": "vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta",
-      "ok": true,
-      "aviso": "La mezcla pasó por encima del papel, entre el papel y el vidrio: el filtrado salió turbio. Hay que volver a filtrar."
-    },
-    {
-      "prueba": "filtrado · arrastrar el vaso hasta la cápsula",
-      "ok": true
-    },
-    {
-      "prueba": "filtrado · inclinando pasa todo a la cápsula por el pico, sin pasar de dos tercios",
-      "ok": true,
-      "filtrado": 0,
-      "capsula": 46.00000000000002
-    },
-    {
-      "prueba": "cerillo · un toque ya no lo prende: pide rasparlo",
-      "ok": true,
-      "aviso": "Raspa el cerillo: desliza el dedo rápido sobre la caja."
+      "aviso": "Saca un cerillo: jálalo con el dedo hacia afuera de la caja."
     },
     {
       "prueba": "cerillo · raspar lento no funciona (y avisa)",
       "ok": true,
-      "aviso": "Muy despacio: así no prende. Raspa el cerillo de un jalón rápido.",
+      "aviso": "Muy despacio: así no prende. Raspa el cerillo de un jalón rápido sobre la lija.",
       "r": {
         "hecho": false,
-        "vMax": 0
+        "vMax": 0,
+        "vLija": 0,
+        "fase": "afuera"
       }
     },
     {
@@ -174,7 +26,9 @@
       "cerillo": "encendido_lejos",
       "r": {
         "hecho": true,
-        "vMax": 0.58
+        "vMax": 0.48,
+        "vLija": 0.48,
+        "fase": null
       }
     },
     {
@@ -208,9 +62,9 @@
       "llave": 0
     },
     {
-      "prueba": "collarín · girar el dedo alrededor del tubo lo abre (100° de dedo ≈ 50°) y la flama pasa a azul",
+      "prueba": "collarín · girar el dedo alrededor del tubo lo abre (50° de dedo = 50°) y la flama pasa a azul",
       "ok": true,
-      "collarin": 50.00000099438063,
+      "collarin": 50.00000214834108,
       "flama": "azul"
     },
     {
@@ -255,6 +109,18 @@
       "pinzas": "mesa"
     },
     {
+      "prueba": "pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)",
+      "ok": true,
+      "enMano": {
+        "capsula": "pinzas",
+        "platillo": "nada"
+      },
+      "alSoltar": {
+        "capsula": "platillo",
+        "platillo": "la_capsula"
+      }
+    },
+    {
       "prueba": "pinzas · con poca presión el agarre queda flojo (y avisa)",
       "ok": true,
       "pz": {
@@ -272,7 +138,7 @@
       "aviso": "No apretaste bien las pinzas: la cápsula resbaló y se rompió. Empieza otra vez con Guíame.",
       "errores": {
         "no_disolvio": 0,
-        "rebasar_el_papel": 1,
+        "rebasar_el_papel": 0,
         "papel_roto": 0,
         "salpicar": 0,
         "evaporar_turbio": 0,
@@ -283,37 +149,11 @@
         "llena_de_mas": 0,
         "pesar_caliente": 0,
         "dejar_solo": 0,
+        "cuchara_de_golpe": 0,
         "arena_al_lavabo": 0,
         "gas_antes": 0,
         "tocar_caliente": 0
       }
-    },
-    {
-      "prueba": "alternativos · «Echar una cucharada» pesa la sal",
-      "ok": true,
-      "g": 9.999999999999993
-    },
-    {
-      "prueba": "alternativos · «Piseta» y «Probeta al vaso» miden y vacían el agua (la probeta va, se inclina y regresa sola)",
-      "ok": true,
-      "vaso": 50,
-      "probeta": 0
-    },
-    {
-      "prueba": "alternativos · «Verter 10 mL» lleva el vaso, vierte unos 10 mL y lo regresa",
-      "ok": true,
-      "vertio": 11.2
-    },
-    {
-      "prueba": "alternativos · cerillo y gas encienden el mechero",
-      "ok": true,
-      "llave": 90,
-      "cerillo": "guardado"
-    },
-    {
-      "prueba": "alternativos · «Tomar con las pinzas» y «Mover la cápsula» la llevan al azulejo",
-      "ok": true,
-      "capsula": "azulejo"
     },
     {
       "prueba": "sin errores en la consola",
