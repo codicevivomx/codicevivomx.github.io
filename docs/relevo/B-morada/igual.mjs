@@ -1,0 +1,5 @@
+import {createCanvas,Path2D,DOMMatrix} from "@napi-rs/canvas";import {createHash} from "crypto";
+globalThis.document=Object.assign(new EventTarget(),{createElement:()=>createCanvas(16,16)});globalThis.window=globalThis;globalThis.location={search:""};globalThis.Path2D=Path2D;globalThis.DOMMatrix=DOMMatrix;globalThis.Image=class{};
+const B="file:///"+process.argv[2]+"/plantilla/interactivos/microscopio-demo/",h=[];
+for(const f of ["_antes.js","celulas.js"]){const C=await import(B+f),r=[];for(const id of ["cebolla","mejilla","hoja"])for(const estilo of ["dibujo","realista"])for(const fov of [4500,1800,450,180])for(const [x,y] of [[0,0],[900,-700]]){const c=createCanvas(500,500);C.dibujarCampo(c.getContext("2d"),500,C.muestra(id),fov,x,y,{estilo});r.push(createHash("md5").update(c.getContext("2d").getImageData(0,0,500,500).data).digest("hex"))}h.push(r);console.log(f,Object.keys(C.MUESTRAS).join())}
+console.log("distintas:",h[0].filter((v,i)=>v!==h[1][i]).length,"de",h[0].length);process.exit()
