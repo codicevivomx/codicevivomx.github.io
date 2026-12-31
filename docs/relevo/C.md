@@ -2,9 +2,9 @@
 
 Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en español de México, corto. El siguiente encargo llega del coordinador nuevo: **no empezar nada hasta recibirlo.** Lo viejo está en `archivo/C.md` (no leer al empezar).
 
-## Al día (27 dic)
+## Al día (31 dic)
 
-- **CABLE ENCHUFADO Y POSTURAS EN FOTO (28 dic, noche), ENTREGADO:** rama `piezas/oficio-manos` = `b4a81fba`. Gato eligió la b, caja gris claro. Los tres `.glb` están en `plantilla/modelos/microscopio/` (188.4, 269.8 y 504.4 KB, dentro del tope); la práctica no cambió. Detalle, estimados y los tres pasos de A (correr `cable-enchufado.mjs` en su rama, sombra, `esCable`; **no copiar mis `.glb`**: traen el frasco del aceite en z −0.120 y A lo movió a −0.165): «Quinta entrega» en `amoxtli-reunion\comodidad\C.md`; fotos en `c\quinta\`. Con esto se cierra lo que faltaba de la cuarta. **Falta:** que A lo pase a la práctica, que D una y que Gato lo vea.
+- **CABLE ENCHUFADO Y POSTURAS EN FOTO (28 dic, noche), ENTREGADO:** rama `piezas/oficio-manos` = `b4a81fba`. Gato eligió la b, caja gris claro. Los tres `.glb` están en `plantilla/modelos/microscopio/` (188.4, 269.8 y 504.4 KB, dentro del tope); la práctica no cambió. Detalle, estimados y los tres pasos de A (correr `cable-enchufado.mjs` en su rama, sombra, `esCable`; **no copiar mis `.glb`**: traen el frasco del aceite en z −0.120 y A lo movió a −0.165): «Quinta entrega» en `amoxtli-reunion\comodidad\C.md`; fotos en `c\quinta\`. Con esto se cierra lo que faltaba de la cuarta. **Falta:** que Gato le diga a A que lo ponga (A lo leyó y espera su sí), que D una y que Gato lo vea junto al frasco en su lugar nuevo. **Siguiente paso de C:** ninguno pendiente; esperar encargo.
 - **OFICIO, CUARTA ENTREGA (28 dic, noche), detenida por Gato:** rama `piezas/oficio-manos` = `f41390f2`, carpeta `biblioteca-C-pin`, todo subido. Detalle, tabla y avisos para A, D y E: `amoxtli-reunion\comodidad\C.md`.
   - **Hecho:** pinza, gotero y papel medidos en todo su recorrido con las dos manos (peor, 0.47 mm). En el ocular, la izquierda lleva los dos tornillos, también para zurdos (0.73), y pasa de uno a otro con `OF.sigue` (0.42). Medidor nuevo: `medir-recorrido.mjs`. Pasaron en `6aa18060`: `medir-oficios`, `medir-posturas`, `oficios.mjs`, tipos, eslint y `armar:revisar`.
   - **Falta:** ver en foto las posturas nuevas; medir en malla alta el cambio de tornillo con la platina abajo y el carro a la izquierda (en ligera, 0.12). `f41390f2` solo cambia la página de muestra, las fotos y el medidor; no se le pasó eslint ni se abrió la página.
@@ -37,7 +37,7 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 | Sal (trae la balanza) | `conectar/sal` = `db95a41f` (rama activa ahí) | `biblioteca-C-bal` |
 | Agitador de separación, SIN VER | `conectar/mechero-separacion-manos` = `47020749` | `biblioteca-C-sep` |
 
-**Solo en `biblioteca-C`, sin subir a propósito:** 23 capturas regeneradas (`docs/carriles/C-capturas/gestos`, `docs/pulido`); `interactivos/sub-flama/` (está en `prototipos/C-flama`; solo cambia `sub-flama.css`, respaldado en `docs/carriles/C-pendiente/sub-flama-volver.patch`); `kit/minijuego.css` y `.js` (copias de D, `ef492154`). Nunca `git commit -a` ahí.
+**Ya respaldado en `respaldo/c-locales` (31 dic; no se une), sin commit en esta rama a propósito:** 23 capturas regeneradas (`docs/carriles/C-capturas/gestos`, `docs/pulido`); `interactivos/sub-flama/` (está en `prototipos/C-flama`; solo cambia `sub-flama.css`, respaldado en `docs/carriles/C-pendiente/sub-flama-volver.patch`); `kit/minijuego.css` y `.js` (copias de D, `ef492154`). Nunca `git commit -a` ahí.
 
 ## Terminado (falta la aprobación de Gato)
 
