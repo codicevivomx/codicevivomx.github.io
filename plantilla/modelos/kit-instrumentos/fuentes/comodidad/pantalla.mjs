@@ -5,13 +5,14 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CON_TOPE } from "../../../../interactivos/kit/contrato.js";
+import { leePaso } from "../../../../interactivos/kit/frases.js";
 import { leerPNG } from "../blindaje.mjs";
 import { esTierra } from "../revisar-reglas.mjs";
 import { vigila } from "./choque.js";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), DENTRO = `window.__choque = ${vigila}; window.__esTierra = ${esTierra};` + readFileSync(join(AQUI, "en-pagina.js"), "utf8"), LUGAR = readFileSync(join(AQUI, "../../../../interfaz/pruebas/revisar-lugar.js"), "utf8");
 /** límites. SENAL_MS y ESPERA_MS salen de COMODIDAD.md (reglas 1 y 6); BLANCO es provisional: lo sustituye el medidor visual del Motor */
-export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25, TOPE_MS: 2300, CREMA: 0.05 /* 28 dic: las portadas limpias traen menos de 2 %; las crema, más de 7 % */ };
+export const LIMITES = { SENAL_MS: 1500, ESPERA_MS: 2000, BLANCO: 0.2, PIXEL_BLANCO: 250, ASOMA_MS: 2500, VISTA_MS: 300, OTRA_VISTA: 0.25, TOPE_MS: 2300, AVISO_MS: 7000 /* lo que se espera a que se borre un aviso anterior */, CREMA: 0.05 /* 28 dic: las portadas limpias traen menos de 2 %; las crema, más de 7 % */ };
 /** una imagen en cuadritos de gris, para saber cuánto se parecen dos momentos @param {{ w: number, h: number, n: number, d: any }} p */
 const grises = (p) => { const X = 24, Y = Math.max(12, Math.round((24 * p.h) / p.w)), r = new Float64Array(X * Y), c = new Float64Array(X * Y); for (let y = 0; y < p.h; y += 2) for (let x = 0; x < p.w; x += 2) { const i = (y * p.w + x) * p.n, k = Math.floor((y * Y) / p.h) * X + Math.floor((x * X) / p.w); r[k] += (p.d[i] + p.d[i + 1] + p.d[i + 2]) / 3; c[k]++; } return r.map((v, k) => v / (c[k] || 1)); };
 const distinto = (/** @type {Float64Array} */ a, /** @type {Float64Array} */ b) => { if (a.length !== b.length) return 1; let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 14) n++; return n / a.length; };
@@ -64,6 +65,10 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     await A.evalua("(async () => { const q = __comodo.L; if (q.quieta) for (let k = 0; k < 60 && !q.quieta(); k++) await new Promise((r) => setTimeout(r, 50)); })()"); await A.w(500);
     const nombres = await L("nombre"), valores = await L("valores"), acciones = await L("acciones()"), nom = (/** @type {string} */ c) => C?.controles?.[c]?.nombre?.toLowerCase() || nombres[c] || c, dec = (/** @type {string} */ p) => (C?.pasos || []).find((/** @type {any} */ x) => x.id === p);
     const quieta = async () => { await hasta("__comodo.L.quieta()", 5000); await A.w(350); }, ir = async (/** @type {string} */ p) => { await A.evalua(`__comodo.L.irA(${JSON.stringify(p)})`); await quieta(); };
+    /** ¿se lee dónde? Con su lado ya puesto («{lado}» → «izquierda»), como lo lee el alumno; vale el texto del paso o el de una variante suya («de») */
+    const dondes = async (/** @type {string} */ p, /** @type {any} */ d) => { const t = (await J("__comodo.leido()")).join(" "); return [d, ...(C?.pasos || []).filter((/** @type {any} */ x) => x.de === p)].some((x) => { const q = leePaso(x).donde; return q && t.includes(q); }); };
+    /** espera a que se vaya un aviso de la prueba anterior: si sigue ahí, no se sabe si se dijo ahora @param {string[]} L */
+    const seVaya = async (L) => { const t = Date.now(); while (L.length && Date.now() - t < LIMITES.AVISO_MS) { const v = await J("__comodo.leido()"); if (!v.some((/** @type {string} */ x) => L.some((q) => x.includes(q)))) return; await A.w(120); } };
     /** qué valores cambiaron de verdad */
     const cambio = (/** @type {any} */ a, /** @type {any} */ b) => Object.keys(b).filter((k) => (typeof b[k] === "number" ? Math.abs(b[k] - (a[k] ?? 0)) > 1e-7 : a[k] !== b[k]));
     const generica0 = () => acciones[0] === "libre" || !C;
@@ -72,11 +77,11 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
     const sinMover = /** @type {Record<string, Set<string>>} */ ({}), otraCosa = /** @type {Record<string, Set<string>>} */ ({}), malDonde = /** @type {string[]} */ ([]), tapan = /** @type {string[]} */ ([]), hace = /** @type {string[]} */ ([]); const atras = /** @type {Record<string, number>} */ ({}); let probados = 0, movidos = 0, vistos = 0, sigue = 0;
     for (const p of acciones) {
       await ir(p); const generica = p === "libre";
-      if (!generica) { const frase = await L("frase()"), d = dec(p); if (d ? !d.donde || !(await J("__comodo.leido()")).join(" ").includes(d.donde) : !DICE_DONDE.test(frase)) malDonde.push(`«${frase}»`);
+      if (!generica) { const frase = await L("frase()"), d = dec(p); if (d ? !(await dondes(p, d)) : !DICE_DONDE.test(frase)) malDonde.push(`«${frase}»`);
         const b = await J("(() => { const b = __comodo.L.principal(); return b ? { dice: b.textContent.trim(), apagado: b.disabled } : null; })()"); if (b && !b.apagado) { const a = await L("estado()"); await A.evalua("(__comodo.L.principal().click(), 1)"); await A.w(700); const c = cambio(a, await L("estado()")).filter((k) => deQuien(k)); if (c.length) hace.push(`«${b.dice}» en «${frase}»`); await ir(p); } }
       const K = await L("controles()"), usa = await L("usa()"), cajas = usa.filter((/** @type {string} */ c) => K[c]?.ve).map((/** @type {string} */ c) => ({ left: K[c].x - 20, right: K[c].x + 20, top: K[c].y - 20, bottom: K[c].y + 20, que: nom(c) })); for (const t of await tapa(cajas)) tapan.push(t);
       for (const c of Object.keys(K)) {
-        if (!K[c].ve) continue; vistos++; await ir(p); const q = (await L("controles()"))[c]; if (!q.ve) continue; const espera = (C?.dedo?.todavia_no || []).find((/** @type {any} */ x) => x.control === c && x.pasos.includes(p)), antes = await L("estado()"), leido = new Set(await J("__comodo.leido()"));
+        if (!K[c].ve) continue; vistos++; await ir(p); const q = (await L("controles()"))[c]; if (!q.ve) continue; const espera = (C?.dedo?.todavia_no || []).find((/** @type {any} */ x) => x.control === c && x.pasos.includes(p)), antes = await L("estado()"); if (espera) await seVaya([espera.dice]); const leido = new Set(await J("__comodo.leido()"));
         const toca = (await L("toca")).includes(c); await A.puntero("abajo", q.x, q.y); await A.w(60);
         if (!toca) for (let k = 1; k <= 8; k++) { await A.puntero("mover", q.x + (q.va ? q.va[0] * 6 : q.x > ancho * 0.7 ? -5 : 5) * k, q.y + (q.va ? q.va[1] * 6 : -6) * k); await A.w(18); }
         const durante = await L("estado()"), lleva = await L("lleva()"); if (C?.controles?.[c]?.tipo === "desliza" && q.va && cambio(antes, durante).some((k) => valores[c]?.includes(k))) { const z = (await L("controles()"))[c], va = ((z.x - q.x) * q.va[0] + (z.y - q.y) * q.va[1]) / 48; sigue++; if (va < 0.6 || va > 1.5) atras[nom(c)] = va; }
@@ -129,12 +134,12 @@ export async function medir({ A, id, ancho, C, controles = [], foto = true, sali
           if (o) { otras++; await jala(o); await A.toque(ancho / 2, 6, 60); await quieta(); const ahora = await L("paso()"), pide = await L("usa()"); if (ahora !== p && !pide.includes(o)) pasoSolo.push(`${frase}: mueves ${nom(o)} y la práctica se va a otro paso`); else if (ahora === p) { const a = await valor(c); await jala(c); await jala(c, -1, 40); if (igual(a, await valor(c))) otraMata.push(`${nom(c)}, después de mover ${nom(o)}`); } }
           if (tipo === "se_lleva" || (tipo && !CON_TOPE.includes(tipo) && tipo !== "desliza")) continue;      // lo que se lleva y se queda en la mano ya lo mide la regla 6; una corona no tiene «mitad»
           // 2 · empieza, se detiene a la mitad y suelta: no se regresa ni se sigue moviendo solo, y se puede continuar
-          await ir(p); { const a = await valor(c); await jala(c, 1, 34); const b = await valor(c); if (!igual(a, b)) { mitades++; await A.w(1300); const d = await valor(c), k = cambio(a, b)[0], hizo = b[k] - a[k], solo = d[k] - b[k]; if ((await L("paso()")) === p) { if (Math.abs(solo) > Math.abs(hizo) * 0.6) regresa.push(`${nom(c)} (${p})`); await jala(c, 1, 50); if (igual(d, await valor(c)) && (await L("paso()")) === p) noSigue.push(`${nom(c)} (${p})`); } } }
+          await ir(p); { const a = await valor(c); await jala(c, 1, 34); const b = await valor(c); if (!igual(a, b)) { mitades++; await A.w(1300); const d = await valor(c), k = cambio(a, b)[0], hizo = b[k] - a[k], solo = d[k] - b[k]; if ((await L("paso()")) === p) { if (Math.abs(solo) > Math.abs(hizo) * 0.6) regresa.push(`${nom(c)} (${p})`); await jala(c, 1, 50); if (igual(d, await valor(c))) await jala(c, -1, 50); /* pudo quedar en su tope: hacia el otro lado tiene que responder */ if (igual(d, await valor(c)) && (await L("paso()")) === p) noSigue.push(`${nom(c)} (${p})`); } } }
           // 3 · se pasa: jala hasta que ya no da más, y otra vez. Se lo dicen, y de regreso responde
-          if (!CON_TOPE.includes(tipo) && tipo !== "desliza") continue; for (const lado of [1, -1]) { await ir(p); const leido = new Set(await J("__comodo.leido()")); let quieto = 0, n = 0; for (; n < 18 && quieto < 2 && (await L("paso()")) === p; n++) { const a = await valor(c); if (!(await jala(c, lado, 130))) break; quieto = igual(a, await valor(c)) ? quieto + 1 : 0; }
+          if (!CON_TOPE.includes(tipo) && tipo !== "desliza") continue; const x = C?.controles?.[c], dices = [x?.tope, ...Object.values(x?.no_alcanza || {})].filter((/** @type {any} */ t) => typeof t === "string"); for (const lado of [1, -1]) { await ir(p); await seVaya(dices); const nuevos = new Set(), oye = async () => { for (const t of await J("__comodo.leido()")) nuevos.add(t); }; let quieto = 0, n = 0; for (; n < 18 && quieto < 2 && (await L("paso()")) === p; n++) { const a = await valor(c); if (!(await jala(c, lado, 130))) break; quieto = igual(a, await valor(c)) ? quieto + 1 : 0; await oye(); }
           if ((await L("paso()")) !== p) continue; if (quieto < 2) { lejos.push(`${nom(c)} (${p})`); continue; }      // cumplió el paso antes de llegar, o no llegó en 18 jalones
-          topes++; const nuevos = new Set(), t0 = Date.now(); while (Date.now() - t0 < LIMITES.TOPE_MS) { for (const x of await J("__comodo.leido()")) if (!leido.has(x)) nuevos.add(x); await A.w(150); }
-          const x = C?.controles?.[c], dice = x?.tope_en?.[p] || x?.tope; if (!CON_TOPE.includes(tipo) && !dice) { /* deslizar no está obligado a decir su tope */ } else if (typeof dice === "string" ? ![...nuevos].join(" ").includes(dice) : !dice?.no_aplica) topeMudo.push(`${nom(c)} (${p})`);
+          topes++; const t0 = Date.now(); while (Date.now() - t0 < LIMITES.TOPE_MS) { await oye(); await A.w(150); }
+          const dice = x?.tope; if (!CON_TOPE.includes(tipo) && !dice) { /* deslizar no está obligado a decir su tope */ } else if (typeof dice === "string" ? !dices.some((/** @type {string} */ t) => [...nuevos].join(" ").includes(t)) : !dice?.no_aplica) topeMudo.push(`${nom(c)} (${p})`);
           const a = await valor(c); await jala(c, -lado, 130); await jala(c, -lado, 130); if (igual(a, await valor(c))) atora.push(`${nom(c)} (${p})`); }
         }
         const u = (/** @type {string[]} */ l) => [...new Set(l)].join(", ");
