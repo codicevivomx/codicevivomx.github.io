@@ -121,6 +121,110 @@ function detalleCebolla(ctx, s, vis) {
   ctx.fillStyle = "rgba(70, 40, 14, .55)"; ctx.fill(cromatina);
 }
 
+// ---------------------------------------------------------------- epidermis de cebolla morada, sin teñir (Dibujo)
+// El mismo tejido que la de lugol, con su color propio. El color va solo en la vacuola y sale de la misma ley que la célula
+// abierta (entrar-celula/datos.js: ABSORBE y PROFUNDO_UM), para que la que se toca y la que se abre sean del mismo morado.
+// El núcleo, como en la foto real (entrar-celula/fotos): casi no cambia el color de su lugar (ΔE de 1.2 a 5.5 en 8 células);
+// se reconoce por sus granitos, claros y oscuros, y un aro tenue que no cierra. Sin relleno y sin nucléolo marcado.
+const MORADA = { absorbe: [0.0040, 0.0135, 0.0030], um: 46, luz: [238, 238, 243] };
+export function cuantoMorado(c) {        // 1 = una célula morada común; casi 0 = sin color. Por zonas, como en el tejido real
+  if (c.morado === undefined) {
+    const zona = 0.5 + 0.25 * Math.sin(c.wx / 310 + 1.1 * Math.sin(c.wy / 270)) + 0.25 * Math.sin(c.wy / 190 + 0.9 * Math.sin(c.wx / 420) + 2);
+    const h = 0.6 * azarDe(c, 0) + 0.4 * zona;
+    c.morado = h < 0.36 ? 0.06 + h * 0.2 : 0.5 + (h - 0.36) * 1.35;
+  }
+  return c.morado;
+}
+function crearMorada(r) {               // mismo acomodo que la de lugol, pero las vecinas comparten la misma pared: aquí se ven sus
+  const base = crearCebolla(r), hileras = [];           // dos orillas y, con las esquinas sueltas de la de lugol, se encimarían
+  for (const c of base.celulas) {                       // vienen por hilera, de izquierda a derecha
+    const h = hileras.at(-1);
+    if (!h || c.pts[0][0] < h.at(-1).pts[0][0]) hileras.push([c]); else h.push(c);
+  }
+  const media = (l) => l.reduce((q, v) => q + v, 0) / l.length;
+  const arriba = hileras.map((h) => media(h.flatMap((c) => [c.pts[0][1], c.pts[1][1]]))), abajo = hileras.map((h) => media(h.flatMap((c) => [c.pts[2][1], c.pts[3][1]])));
+  for (let i = 1; i < hileras.length; i++) if (Math.abs(arriba[i] - abajo[i - 1]) < 12) arriba[i] = abajo[i - 1] = (arriba[i] + abajo[i - 1]) / 2;
+  const onda = (x, y) => y + 3 * Math.sin(x / 260 + y / 410) + 1.6 * Math.sin(x / 117 + y / 230);   // las hileras no van a regla
+  hileras.forEach((h, i) => {
+    h.forEach((c, j) => {
+      const v = h[j + 1], P = c.pts;
+      if (v && Math.abs(v.pts[0][0] - P[1][0]) < 12) for (const [m, n] of [[1, 0], [2, 3]]) P[m][0] = v.pts[n][0] = (P[m][0] + v.pts[n][0]) / 2;
+    });
+    for (const c of h) c.pts = c.pts.map(([x], k) => [x, onda(x, k < 2 ? arriba[i] : abajo[i])]);
+  });
+  return base;
+}
+function tinteMorado(k) { return `rgb(${MORADA.absorbe.map((a, i) => Math.round(MORADA.luz[i] * Math.exp(-a * MORADA.um * k))).join()})`; }
+function caminoRedondo(ctx, c, d) {      // la célula, metida d µm y con las esquinas redondas
+  const P = c.pts, x = (P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, y = (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4;
+  const R = Math.min(13, (P[3][1] - P[0][1]) * 0.24), Q = P.map(([a, b]) => [a + Math.sign(x - a) * d, b + Math.sign(y - b) * d]);
+  ctx.moveTo((Q[3][0] + Q[0][0]) / 2, (Q[3][1] + Q[0][1]) / 2);
+  Q.forEach((p, i) => ctx.arcTo(p[0], p[1], Q[(i + 1) % 4][0], Q[(i + 1) % 4][1], R));
+  ctx.closePath();
+}
+function pintarMorada(ctx, s, vis, extra, lim) {
+  const cerca = lim < 520, medio = lim < 1300;         // 40× y 100× · 10×
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();                                     // la pared: el fondo de todo, para que no queden huecos en las esquinas
+  for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+  ctx.fillStyle = ctx.strokeStyle = medio ? "#dcd9e4" : "#a9a2b6"; ctx.lineWidth = 4; ctx.fill(); ctx.stroke();
+  const orilla = medio ? 1.7 : 1.2;                    // µm de pared de cada célula
+  for (const c of vis) {
+    ctx.beginPath(); caminoRedondo(ctx, c, orilla); ctx.fillStyle = "#ebeaf0"; ctx.fill();                     // citoplasma, claro, junto a la pared
+    ctx.beginPath(); caminoRedondo(ctx, c, medio ? 4 : 1.8); ctx.fillStyle = tinteMorado(cuantoMorado(c)); ctx.fill();   // vacuola
+  }
+  ctx.beginPath();                                     // las dos orillas oscuras de la pared, con la pared clara en medio (a 4×, una sola raya)
+  for (const c of vis) caminoRedondo(ctx, c, medio ? orilla : 0);
+  ctx.strokeStyle = medio ? "#6f687e" : "#978fa6"; ctx.lineWidth = Math.max(1.2, 0.7 / s); ctx.stroke();
+  if (!medio) return;                                  // a 4× el núcleo sin teñir no se distingue
+  if (cerca) detalleMorada(ctx, vis);
+  nucleosMorada(ctx, s, vis, cerca);
+}
+function detalleMorada(ctx, vis) {                     // 40×: cordones de citoplasma y granitos, casi todos junto a la pared
+  const cordones = new Path2D(), grano = new Path2D();
+  for (const c of vis) {
+    const x0 = Math.min(c.pts[0][0], c.pts[3][0]) + 4, x1 = Math.max(c.pts[1][0], c.pts[2][0]) - 4, y0 = Math.min(c.pts[0][1], c.pts[1][1]) + 4, y1 = Math.max(c.pts[2][1], c.pts[3][1]) - 4;
+    for (let k = 0; k < 3; k++) {                      // del núcleo a la pared, casi rectos
+      const lado = k === 2 ? 1 : k ? -1 : (azarDe(c, 20) < 0.5 ? -1 : 1), hy = lado > 0 ? y1 : y0;
+      const hx = Math.max(x0 + 6, Math.min(x1 - 6, c.nx + (azarDe(c, 24 + k) - 0.5) * 220)), l = Math.hypot(hx - c.nx, hy - c.ny) || 1;
+      const px = c.nx + (hx - c.nx) / l * c.nr * 1.15, py = c.ny + (hy - c.ny) / l * c.nr * 1.05;
+      cordones.moveTo(px, py); cordones.quadraticCurveTo((px + hx) / 2, (py + hy) / 2 + (azarDe(c, 28 + k) - 0.5) * 9, hx, hy);
+    }
+    for (let k = 0; k < 44; k++) {
+      const u = azarDe(c, 40 + k); let v = azarDe(c, 90 + k);
+      if (k % 4 === 0) v *= 0.1; else if (k % 4 < 3) v = 1 - v * 0.1;
+      const gx = x0 + (x1 - x0) * u, gy = y0 + (y1 - y0) * v, gr = 0.35 + azarDe(c, 140 + k) * 0.5;
+      if (Math.hypot(gx - c.nx, gy - c.ny) < c.nr * 1.8) continue;
+      grano.moveTo(gx + gr, gy); grano.arc(gx, gy, gr, 0, Math.PI * 2);
+    }
+  }
+  ctx.strokeStyle = "rgba(250, 247, 252, .3)"; ctx.lineWidth = 0.8; ctx.stroke(cordones);
+  ctx.fillStyle = "rgba(78, 62, 96, .34)"; ctx.fill(grano);
+}
+function nucleosMorada(ctx, s, vis, cerca) {
+  const oscuros = new Path2D(), claros = new Path2D(), aro = new Path2D(), brillo = new Path2D(), n = cerca ? 130 : 16;
+  for (const c of vis) {
+    const rx = c.nr * 1.12, ry = c.nr, giro = azarDe(c, 200) * Math.PI;
+    for (let k = 0; k < n; k++) {                      // granitos: tantos claros como oscuros, así el color de su lugar casi no cambia
+      const a = azarDe(c, 210 + k) * Math.PI * 2, d = Math.sqrt(azarDe(c, 310 + k)) * 0.9, gr = cerca ? 0.3 + azarDe(c, 410 + k) * 0.42 : 0.9 + azarDe(c, 410 + k) * 0.7;
+      const gx = c.nx + Math.cos(a) * d * rx, gy = c.ny + Math.sin(a) * d * ry, l = k % 2 ? claros : oscuros;
+      l.moveTo(gx + gr, gy); l.ellipse(gx, gy, gr * (k % 3 ? 1 : 1.9), gr, a, 0, Math.PI * 2);
+    }
+    let a = giro;                                      // aro: tres tramos con huecos distintos en cada célula
+    for (let k = 0; k < 3; k++) {
+      const largo = 0.75 + azarDe(c, 510 + k) * 0.75, b = a + largo;
+      aro.moveTo(c.nx + Math.cos(a) * rx, c.ny + Math.sin(a) * ry); aro.ellipse(c.nx, c.ny, rx, ry, 0, a, b);
+      const m = 0.9; brillo.moveTo(c.nx + Math.cos(a) * (rx + m), c.ny + Math.sin(a) * (ry + m)); brillo.ellipse(c.nx, c.ny, rx + m, ry + m, 0, a, b);
+      a = b + 0.45 + azarDe(c, 520 + k) * 0.4;
+    }
+  }
+  ctx.lineWidth = Math.max(0.8, 0.7 / s);
+  ctx.strokeStyle = "rgba(252, 248, 254, .34)"; ctx.stroke(brillo);
+  ctx.strokeStyle = `rgba(74, 54, 94, ${cerca ? 0.36 : 0.24})`; ctx.stroke(aro);
+  ctx.fillStyle = `rgba(92, 38, 122, ${cerca ? 0.27 : 0.2})`; ctx.fill(oscuros);
+  ctx.fillStyle = `rgba(250, 232, 255, ${cerca ? 0.34 : 0.24})`; ctx.fill(claros);
+}
+
 // realista: colores de una foto con lugol (pared ámbar, citoplasma amarillo), sin contorno de dibujo, núcleo difuso
 function nucleoSuave(ctx, x, y, rx, ry, giro, color, alfa, s) {
   if (rx * s < 2.2) { ctx.globalAlpha = alfa * 0.8; ctx.fillStyle = `rgb(${color})`; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, giro, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; return; }
@@ -844,10 +948,16 @@ export const MUESTRAS = {
     fichaFotos: true,
   },
 };
+// Cebolla morada: solo está hecho su Dibujo. Va fuera de la lista (no enumerable), así que no sale en el cajón ni la ve el
+// alumno; entra a MUESTRAS cuando tenga Realista, laminillas/morada.js, su mapa de qué encontrar y los textos de E.
+// «limpia»: una sola capa de células y sin el grano parejo encima (la vacuola es agua con color).
+Object.defineProperty(MUESTRAS, "morada", { enumerable: false, value: {
+  nombre: "Cebolla morada", corto: "Cebolla morada", tincion: "", fondo: ["#f2f2f6", "#dcdde6"], crear: crearMorada, pintar: pintarMorada, limpia: true, ve: [],
+} });
 // ---------------------------------------------------------------- lo que tiene toda preparación real
 // Burbujas, basura y pliegues (coordenadas del mundo, ya giradas; los pliegues también en el marco de la muestra).
-const FASE = { cebolla: 1.3, mejilla: 0.6, hoja: 2.1 };
-const GRANO = { cebolla: "110, 70, 30", mejilla: "40, 70, 130", hoja: "80, 100, 50" };
+const FASE = { cebolla: 1.3, morada: 1.3, mejilla: 0.6, hoja: 2.1 };
+const GRANO = { cebolla: "110, 70, 30", morada: "96, 66, 120", mejilla: "40, 70, 130", hoja: "80, 100, 50" };
 function orilla(ang, fase) { return 1 + 0.10 * Math.sin(ang * 5 + fase) + 0.06 * Math.sin(ang * 11 + 0.4); }
 function crearComunes(r, id, giro) {
   const fase = FASE[id], aMundo = (x, y) => girado(x, y, giro);
@@ -989,8 +1099,8 @@ export function muestra(id) {             // se genera una sola vez (misma semil
   if (!hechas[id]) {
     const M = MUESTRAS[id];
     if (M.dibujo2 && !M.crear) { cargarDibujo(id); return { id, ...M, giro: 0, celulas: [], pintar: () => 0, pintarR: () => 0 }; }
-    const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
-    hechas[id] = { id, ...M, ...base, ...(M.comunes ? comunes2(id, M.comunes) : {}), ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
+    const base = M.crear(azar({ cebolla: 7, morada: 7, mejilla: 21, hoja: 33 }[id] || 1));
+    hechas[id] = { id, ...M, ...base, ...(M.comunes ? comunes2(id, M.comunes) : {}), ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, morada: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
   }
   return hechas[id];
 }
@@ -1236,8 +1346,8 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   pinta(ctx, s, vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
   // con planos (plano 0), la capa de abajo y los granos van en su propio plano si la laminilla los pone ahí
-  if (cerca10 && !m.sinComunes && !(plano === 0 && m.planos)) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);   // otra capa abajo, fuera de foco
-  if (cerca10 && FASE[m.id] !== undefined && !(plano === 0 && m.capas?.[1] === granosArriba)) {   // citoplasma granulado (solo sobre el tejido)
+  if (cerca10 && !m.sinComunes && !m.limpia && !(plano === 0 && m.planos)) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);   // otra capa abajo, fuera de foco
+  if (cerca10 && FASE[m.id] !== undefined && !m.limpia && !(plano === 0 && m.capas?.[1] === granosArriba)) {   // citoplasma granulado (solo sobre el tejido)
     ctx.save();
     caminoTejido(ctx, FASE[m.id]);
     ctx.clip();
