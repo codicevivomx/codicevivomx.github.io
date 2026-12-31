@@ -4,25 +4,28 @@
 - Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
 - **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
   enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
-## Microscopio, ocho puntos (28 dic, tarde) · rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos` · DETENIDO por orden de Gato
-**Hecho y subido**
-- Antes (`61a64c70`): el foco queda cerca de la mitad del recorrido del chico; 4×, 10× y 40× enfocan; círculo «de cerca» fijo; «Acerca»; tope de fotos. Coordinación lo jugó a 433: 80 de 80.
-- Punto 1 (`2a4264a7`): entrada «Lente y manos», sonido por dientes y carga sin la interfaz vieja. Pasa las revisiones sin Chrome. **Sin ver en Chrome.**
+## Microscopio, ocho puntos (28 dic, tarde y noche) · rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos` · sobre el commit definitivo de D (`5126c818`)
+**Hecho y subido, un commit por punto. Nada aprobado por Gato todavía.**
+- 1 (`2a4264a7`), visto en Chrome a 433: entrada y salida «Lente y manos», dientes y carga limpia.
+- 2 (`e95ec169`), laminilla: endereza antes de la orilla y va por arriba; el dedo rápido ya no manda la mano 8 cm a la izquierda.
+- 3 (`e7e7015b`), cierre con «Ver otra muestra», de vidrio. 4 (`bba32dfd`), «Faltan 2 mm» en el letrero.
+- 5 (`47d40609`), 10× y 40× llegan un poco borrosas: `CORRE` en `demo.js`. Es un modelo, sin cifra con fuente.
+- 6 (`09d773a9`), base: `cede` en `niveles.json` del microscopio. Las demás piezas no llevan `CEDE` (comprobado en la balanza).
+- 7 (`d8fbc2ac`, `854c98b5`), frasco a z −0.165: la mano izquierda ya no lo toca (0.00 mm; antes 6.7). Por el ocular el frasco no se ve y tampoco se toca (`dd4995f9`).
+- Sonidos (`cf4150db`): solo el microscopio usa sus grabaciones (`PROPIOS`, Caquiztli 2.1.0). Las otras piezas quedan igual, comparado sonido por sonido. `revolver.gira` no tiene grabación de giro y sigue prestado.
+- Datos de D, E y C (`a566f1bd`): `leeTope`, `accion_hacia` y `OF.sigue`. Arregla la ayuda con 40× y el chico en su tope, que fallaba desde la lista única (`tope_con` ya no existe).
+- Regla del dedo (`09954e7c`, `kit/toques.js`): manda lo tocado; la pieza del paso gana solo si hay empate. Antes y después en microscopio, balanza, estereoscopio, mechero y separación. En separación, tres medidas de cantidad (cuchara, probeta, piseta) salen a veces bien y a veces mal. Probeta y piseta, con las dos reglas; la cuchara falló 2 de 5 con la nueva y 0 de 4 con la vieja: conviene que quien lleve la pieza la mire. `probar-maitl-intencion` en el mechero ya traía sus fallas.
+- Tonos crema de `ojos.js`: ya no queda ninguno. El rayo de abajo (`rayo.js`, `HAZ`) sigue cálido aunque el LED es blanco: decide Gato.
 
-**Falta (puntos 2 a 8: sin código todavía, solo leído y localizado)**
-- 2, laminilla por arriba: `objetos.js`, `porArriba` y el arco entre caja y platina. Mi prueba solo mide el centro; hay que pasar R6 de D (`comodidad/choque.js`, en `integracion/comodidad`), que mira esquinas y cada cuadro, llevándola en línea recta y rápido.
-- 3, base quemada: `kit/pintura-suave.js`, `finalSuave`, después de `alto` y `vivo`; `uCede` 1.4. Primero sacar el «antes», en la misma vista. Afecta también a la balanza.
-- 4, 10× y 40× llegan nítidas porque todas las lentes comparten el mismo foco. Idea: un corrimiento pequeño por lente, anotado como modelo (sin cifra con fuente). Revisar `tolera`, `FINO.alcanza` y `yaNitida`.
-- 5, círculo: `lupa.js`, `mide()`; quitar el número de la raya y pasar «Faltan 2 mm» al letrero (`U.cerca`, en `deCerca()` de `ojos.js`). Falta ver si el marco de F deja cambiar el letrero.
-- 6, sonidos: macro.gira, micro.gira, revolver.gira, revolver.encaja, pinza.cierra, interruptor.cambia, luz.gira y diafragma.desliza. `elegir` (`kit/caquiztli-nucleo.js`) no mira el `origen` del banco. Si se cambia ahí, cambian también balanza, mechero, estereoscopio y separación. revolver.gira no tiene grabación propia de «girar».
-- 7, `kit/toques.js`, `ordenarToques`: `delPaso` va primero; debe contar solo en empate. Correr las pruebas de toque de las cinco piezas antes y después.
-- 8, tonos crema de `ojos.js`: revisar los que queden; no se ha hecho.
+**Jugado con el dedo:** las dos partes completas a 433 y 360 (`probar-ocho-cuadros`, que ahora enfoca también a 10×); equivocándose a propósito, con `probar-dedo-toca` a 433 (diestro y zurdo) y 360. Con «Mover con botones», a 433 y 360: había dos cruces «Recorre» encimadas y ya es una. A 1920 se juega completo. Salidas desde cualquier posición a 360. Caminos de enfoque a 433, cambio de lente a 360 y «por dentro» a 433: bien.
 
-**En pausa:** `comodidad.json`, hasta que Gato pase el commit definitivo de D. Las preguntas al mover la laminilla están sin probar y NO están en GitHub: `git stash` de esta carpeta y copia en `amoxtli-reunion/comodidad/A-preguntas-en-pausa.patch`.
+**Falta:** el cable enchufado de C («Quinta entrega», `amoxtli-reunion/comodidad/C.md`): espera el sí de Gato en este chat. Las preguntas al mover la laminilla ya están en GitHub, completas y con su prueba, como parche sin aplicar ni probar: `docs/relevo/A-preguntas-en-pausa.patch` (sale de `404d7610`).
 
-**Sin comprobar:** el punto 1 en Chrome; enfoque a 1920; ocho cuadros completos a 433, 360, 1920 y con botones; dedo a 433, 360 y 1920; salidas a 360 y carro Y al máximo; por dentro; `revisar:comodidad`. Tampoco celular real, Safari, proyector, PC sencilla, deluxe ni cómo se oye.
+**Comodidad (433):** quedan en rojo la portada crema (Diseño) y `revolver.gira`; los demás rojos son de la prueba y ya los sabe D.
 
-**Siguiente paso:** punto 6 sin Chrome, y luego un turno de Chrome para ver el punto 1 y sacar el «antes» de los puntos 3 y 7. Un commit por punto.
+**Decide Gato:** rayo de luz a blanco, cable enchufado y grabación del giro del revólver (recomendaciones: sí; sí, después de usar esta versión; con los sonidos, del 4 al 10 ene).
+
+**Sin comprobar:** `probar-dedo-toca` a 1920 (se cortó por tiempo; lo que alcanzó, bien), comodidad a 360 y 1920, celular real, Safari, proyector, PC sencilla, deluxe y cómo se oye.
 ## Ojos y manos (27 dic) · rama `motores/ojos-y-manos`, carpeta `biblioteca-a-ojos`
 - Encargo de Gato: mirar desde los ojos del personaje y usar sus manos; empieza por el microscopio. Reglas: `amoxtli-reunion/ojos-y-manos/LEEME.md`.
 - Hecho: los ocho cuadros se juegan de principio a fin con mano, sin mano, con botones, zurdo y menos movimiento, a 360, 433 y 1920. **Sin aprobar por Gato.**

@@ -10,6 +10,8 @@
 //        o quitar OTROS sonidos no mueve la elección salvo que el nuevo le gane;
 //      · la elección depende SOLO de las etiquetas (Gato, 17 dic: se retira la regla del 12 dic «cada objeto su sonido,
 //        sin reciclar»): «vidrio · golpe suave» suena igual en todos los instrumentos;
+//      · en las piezas de PROPIOS (Gato, 28 dic: por ahora solo el microscopio), si el objeto ya tiene su grabación con esa acción, suena la suya y no la de otro.
+//        Las demás piezas no cambian. Para sumar una, se avisa antes: cambia cómo suena;
 //      · un archivo vetado no se elige nunca (vetos del repo, kit/sonidos/vetos.js, y los del aparato en ajustes).
 //
 // 2. MEZCLAR (docs/sonido.md §3.4): decide si un sonido suena o no, y lo anota en el registro (anillo de 500).
@@ -78,6 +80,15 @@ export function hash(s) {
   return h >>> 0;
 }
 
+export const PROPIOS = new Set(["microscopio"]);
+/** la grabación de ese mismo objeto («microscopio/macro.gira» → origen «microscopio/macro»), de la misma acción. Golpes y clics: primero la original del kit; si está vetada, sus candidatas.
+ *  Lo que gira o desliza suena en bucle y necesita una grabación larga (kit/sonido.js, bucleDe: 0.6 s): las originales del kit son un solo clic, así que van sus candidatas */
+function laSuya(nombre, t, lista) {
+  const [pieza, cosa] = nombre.split("/"); if (!cosa || !PROPIOS.has(pieza)) return null;
+  const suyas = lista.filter((s) => s.origen === `${pieza}/${cosa.split(".")[0]}` && s.accion === t.accion), kit = suyas.filter((s) => s.archivo.startsWith("kit/")), larga = claseDe(t.accion) === "continuo";
+  return mejorPara(t, larga ? suyas.filter((s) => !kit.includes(s)) : kit.length ? kit : suyas);
+}
+
 /** Puntuación de un sonido para unas etiquetas (−1 = no sirve). */
 export function puntos(ev, s) {
   if (s.accion !== ev.accion) return -1;
@@ -103,7 +114,7 @@ export function mejorPara(t, lista) {
 /**
  * Elige un sonido para cada evento: el de sus etiquetas (eventos con las mismas etiquetas suenan igual).
  * @param {Record<string, string | {material: string, accion: string}>} eventos  evento → etiqueta
- * @param {Array<{archivo: string, material: string, accion: string}>} banco
+ * @param {Array<{archivo: string, material: string, accion: string, origen?: string}>} banco
  * @param {Iterable<string>} [vetos]  archivos que no se eligen
  * @returns {Record<string, {archivo: string, material: string, accion: string, clase: string, puntos: number, comparte: boolean} | null>}
  */
@@ -113,7 +124,7 @@ export function elegir(eventos, banco, vetos = []) {
   /** @type {Record<string, any>} */
   const out = {}, cuenta = {};
   for (const nombre of Object.keys(eventos).sort()) {
-    const t = etiqueta(eventos[nombre]), m = mejorPara(t, lista);
+    const t = etiqueta(eventos[nombre]), gana = mejorPara(t, lista), suya = laSuya(nombre, t, lista), m = suya && gana?.s.origen !== suya.s.origen ? suya : gana;
     out[nombre] = m ? { archivo: m.s.archivo, material: t.material, accion: t.accion, clase: claseDe(t.accion), puntos: m.p, comparte: false } : null;
     if (m) cuenta[m.s.archivo] = (cuenta[m.s.archivo] || 0) + 1;
   }

@@ -1,10 +1,12 @@
 // El grueso y el fino (kit/maitl-fino.js), sin Chrome: node plantilla/modelos/kit-instrumentos/fuentes/probar-maitl-fino.mjs
 import { crearFino } from "../../../interactivos/kit/maitl-fino.js";
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); };
-const F = crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0.00015 }), L = [{ de: "4×", justo: 0.000034, primera: true }, { de: "10×", justo: 0.000018 }, { de: "40×", justo: 0.000004 }, { de: "100×", justo: 0.000002 }];
+const F = crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0.00015 }), L = [{ de: "4×", justo: 0.000034, primera: true }, { de: "10×", justo: 0.000018, corre: 0.0001 }, { de: "40×", justo: 0.000004, corre: 0.000055 }, { de: "100×", justo: 0.000002, corre: 0.00007 }];
 ok(!F.revisa(L).length, "el microscopio de hoy cumple", F.revisa(L));
+ok(F.revisa(L.map((l) => ({ ...l, corre: 0 }))).length === 3, "si todas las lentes enfocan en el mismo punto, avisa que no queda nada que hacer");
+ok(F.revisa([L[0], { ...L[1], corre: 0.00016 }]).length === 1, "y si una se corre de más, avisa que el fino topa");
 ok(crearFino({ recorre: 0.0003, llega: -0.0003, acepta: 0, alto: -0.0003 }).revisa(L).length >= 4, "con el alto de antes (a 0.3 mm), falla en todas las lentes");
-for (const { de, justo } of L) for (const g of [F.abajo, F.arriba]) {
+for (const { de, justo, corre = 0 } of L) for (const g of [F.abajo - corre, F.arriba - corre]) {
   // un pulgar que no ve números: arrastra de 60 en 60 hacia el foco y se corrige al pasarse; eventos de 1 a 30 px
   for (const paso of [1, 7, 30]) {
     let m = F.llega, px = 0, brinco = false, dentro = 0; const rec = (x) => Math.max(-F.recorre, Math.min(F.recorre, x));

@@ -53,7 +53,7 @@ const TRANSICION_MS = 300, TECHO_DIAS = 7, CLAVE_TECHO = "cv-tlahcuilo-techo", T
 /** @typedef {{ n: string, p: string | null, t?: number[], r?: number[], s?: number[] }} NodoEsqueleto */
 /** @typedef {{ archivo: string, pintura?: string, faltan?: string[], provisional?: boolean }} Paquete */
 /** @typedef {{ nodo: string, y?: number, radio: number }} PuntoLuz */
-/** @typedef {{ esqueleto: { de: string, nodos: NodoEsqueleto[] }, niveles: Record<string, Paquete>, pintura?: { suave?: boolean, mesa?: string, en?: number[], exposicion?: number }, luz?: { de: PuntoLuz, a: PuntoLuz } }} Manifiesto */
+/** @typedef {{ esqueleto: { de: string, nodos: NodoEsqueleto[] }, niveles: Record<string, Paquete>, pintura?: { suave?: boolean, mesa?: string, en?: number[], exposicion?: number, cede?: number }, luz?: { de: PuntoLuz, a: PuntoLuz } }} Manifiesto */
 
 /** Arma el esqueleto del manifiesto: un nodo vacío por cada nombre, con su pivote y su padre. */
 export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {

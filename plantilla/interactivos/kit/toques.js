@@ -1,8 +1,9 @@
 // Kit · toques: qué pieza agarra el dedo cuando hay varias, zona mínima de 40 px y piezas que nunca se pierden
 // (pulido del 12 dic, el cel de Gato: en la prensa la jeringa chica se zafó y ya no se pudo tomar; el cerillo del
 // mechero no se agarraba). Reglas (docs/estandar-instrumentos.md §12, «Toques»):
-//   a) donde hay varias piezas gana la del PASO actual; luego la que se toca de verdad (su malla, sin nada delante)
-//      antes que una zona; entre las tocadas, la MÁS CHICA en pantalla; y a igual tamaño, la MÁS CERCANA;
+//   a) manda el dedo (Gato, 28 dic): gana la que se toca de verdad (su malla, sin nada delante) antes que una zona;
+//      entre las tocadas, la MÁS CHICA en pantalla; a igual tamaño (±15 %), la MÁS CERCANA. La del PASO actual gana solo si hay
+//      empate: el dedo también cayó sobre ella, o son dos zonas con el centro casi a la misma distancia del dedo;
 //   b) toda pieza chica tiene una zona de toque de al menos 40 px en pantalla, pero esa zona no le quita el dedo a una
 //      vecina que se tocó de verdad (solo cuenta si el dedo no cayó sobre otra pieza) y, entre dos zonas, gana el
 //      centro más cercano al dedo;
@@ -40,20 +41,18 @@ export function aPantalla(camara, lienzo, punto) {
 }
 
 // candidatos: [{ id, directo: bool, tamPx: radio en pantalla, dist: m a la cámara, distPx: del dedo a su centro }]
-// → el que gana (o null). `paso`: id de la pieza del paso actual (o lista de ids).
+// → el que gana (o null). `paso`: id de la pieza del paso actual (o lista de ids): solo desempata.
+// empate: el dedo cae a la vez sobre las dos piezas (la manguera y la palanca del mechero), o sus zonas quedan a lo mismo
+const EMPATE_TAM = 0.15, EMPATE_PX = 6;
 export function ordenarToques(candidatos, paso = null) {
   if (!candidatos.length) return null;
   const delPaso = (c) => (paso != null && (Array.isArray(paso) ? paso.includes(c.id) : c.id === paso) ? 0 : 1);
-  return [...candidatos].sort((a, b) => {
-    if (delPaso(a) !== delPaso(b)) return delPaso(a) - delPaso(b);
-    if (!!a.directo !== !!b.directo) return a.directo ? -1 : 1;
-    if (a.directo) {                                  // tocadas de verdad: la más chica; casi iguales (±15 %), la más cercana
-      const ta = a.tamPx || 0, tb = b.tamPx || 0;
-      if (Math.abs(ta - tb) > 0.15 * Math.max(ta, tb)) return ta - tb;
-      return (a.dist ?? 0) - (b.dist ?? 0);
-    }
-    return (a.distPx ?? 0) - (b.distPx ?? 0);         // zonas: el centro más cercano al dedo
-  })[0];
+  const directos = candidatos.filter((c) => c.directo), suya = directos.filter((c) => !delPaso(c)), L = suya.length ? suya : directos.length ? directos : candidatos;
+  // tocadas de verdad: la más chica y las casi iguales; zonas: la de centro más cercano al dedo y las que están casi a lo mismo
+  const mide = (c) => (directos.length ? c.tamPx : c.distPx) ?? 0, menor = Math.min(...L.map(mide));
+  const empatan = L.filter((c) => (directos.length ? mide(c) * (1 - EMPATE_TAM) <= menor : mide(c) <= menor + EMPATE_PX));
+  const cerca = (c) => (directos.length ? c.dist : c.distPx) ?? 0;
+  return empatan.sort((a, b) => delPaso(a) - delPaso(b) || cerca(a) - cerca(b))[0];
 }
 
 // los candidatos bajo el dedo. piezas: [{ id, nodos: [Object3D], zonas?: [Mesh], activa?: false para saltarla }]

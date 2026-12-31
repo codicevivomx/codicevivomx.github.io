@@ -14,7 +14,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS, ACCIONES } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { PROPIOS, elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS, ACCIONES } from "../../../interactivos/kit/caquiztli-nucleo.js";
 import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
 import { EVENTOS as DEL_KIT } from "../../../interactivos/kit/sonidos/eventos.js";
 import { BANCO } from "../../../interactivos/kit/sonidos/banco.js";
@@ -50,6 +50,8 @@ revisa(cruces({ "p/a.x": { archivo: "f", accion: "golpe" }, "p/b.y": { archivo: 
 for (const [ev, e] of Object.entries(E)) if (e) revisa(etiqueta(EVENTOS[ev]).accion === BANCO.find((s) => s.archivo === e.archivo)?.accion, `«${ev}» suena con un archivo de otra acción`);
 // 4. fija: otra vez, y con el banco barajado (orden fijo por hash)
 revisa(JSON.stringify(elegir(EVENTOS, BANCO, VETOS)) === JSON.stringify(E), "la elección cambia al correrla dos veces");
+// las piezas de PROPIOS: cada objeto con su grabación, y lo que suena en bucle con una larga (con un clic suelto, kit/sonido.js pondría ruido fabricado)
+for (const [n, e] of Object.entries(E)) { const [pieza, cosa] = n.split("/"); if (!e || !PROPIOS.has(pieza)) continue; const de = `${pieza}/${cosa.split(".")[0]}`, suyas = BANCO.filter((s) => s.origen === de && s.accion === e.accion && !VETOS.includes(s.archivo)); revisa(!suyas.length || suyas.some((s) => s.archivo === e.archivo), `«${n}» tiene su grabación y suena la de otro objeto: ${e.archivo}`); revisa(e.clase !== "continuo" || !e.archivo.startsWith("kit/"), `«${n}» suena en bucle con un clic suelto: ${e.archivo}`); }
 const barajado = BANCO.slice().sort((a, b) => hash(a.archivo + "x") - hash(b.archivo + "x"));
 revisa(JSON.stringify(elegir(EVENTOS, barajado, VETOS)) === JSON.stringify(E), "la elección depende del orden del banco");
 // un veto cambia solo ese evento (o los que lo compartían) y nunca deja uno sin sonido ni cruza

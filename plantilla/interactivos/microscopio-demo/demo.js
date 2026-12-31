@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
 import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
+import { leeTope } from "../kit/frases.js";
 import { crearDedo, crearUnDedo, leerDedo } from "../kit/maitl-dedo.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
@@ -242,7 +243,7 @@ const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], m
 const rapidez = (c, px) => (OJ?.conPasos() && objActual() === 0 ? DEDO.rapidez(c, px) : 1);
 const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004 * rapidez("macro", 250),      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
   // fino: 100 px ≈ 0.2 mm (una vuelta). En la práctica, despacio cerca del foco y rápido lejos: lo nítido nunca se brinca, tampoco a 40× (kit/maitl-fino.js)
-  micro: (dx, dy) => (OJ?.conPasos() ? FINO.avanza(E.platina + E.micro, -dy, justo()) : -dy * 0.000002),
+  micro: (dx, dy) => (OJ?.conPasos() ? FINO.avanza(E.platina + E.micro - corre(), -dy, justo()) : -dy * 0.000002),
   revolver: (dx) => sentidoRevolver() * dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
 // los objetivos van hacia donde va el dedo (28 dic, G): se mira hacia qué lado de la pantalla corre el que está más cerca de la cámara
 function sentidoRevolver() {
@@ -255,7 +256,7 @@ const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[
   alCambiar(c, v) {
     if (poniendoAlDia) return;                           // la página ya tiene ese valor: solo se lo está diciendo al control
     if (c === "macro" && OJ?.conPasos()) { E.macroCrudo = altoCerca(v); moverPlatina(E.macroCrudo); }      // el grande lo deja cerca: el chico termina
-    else if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()]; moverPlatina(z && Math.abs(v + E.micro) < z ? -E.micro : v); }
+    else if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()]; moverPlatina(z && Math.abs(v + E.micro - corre()) < z ? corre() - E.micro : v); }
     else if (c === "micro") moverMicro(v);
     else if (c === "revolver") { E.rev = v; E.revVis = v; E.revVel = 0; }
     else if (c === "carroX" || c === "carroY") { E[c] = v; limitarCarro(); }
@@ -434,7 +435,9 @@ const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
 // de frente, el resplandor se cortaba en línea recta contra la base: mirando desde los ojos va acostado sobre ella
 /** @type {(sinFrasco: boolean) => void} */ let pisadas = () => {};
-const COMO_BRILLA = { map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+// Sobre la base blanca queda poco margen antes del blanco puro: con el de siempre se veía un disco de orilla dura. Este es blanco como el LED, tenue y se acaba poco a poco.
+function haloSuave() { const c = document.createElement("canvas"); c.width = c.height = 128; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) r.addColorStop(i / 12, `rgba(255,255,255,${(0.26 * Math.cos(Math.PI / 2 * i / 12) ** 3).toFixed(4)})`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+const COMO_BRILLA = { map: CON_OJOS ? haloSuave() : halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 const brillo = CON_OJOS ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(COMO_BRILLA)) : new THREE.Sprite(new THREE.SpriteMaterial(COMO_BRILLA));
 brillo.scale.set(0.07, 0.07, 1);
 
@@ -619,7 +622,7 @@ function actualizarModelo() {
   if (CON_OJOS) for (const n of ["micro_aceite", "micro_aceite_gotero", "micro_aceite_tapa"]) if (partes[n]) partes[n].visible = E.modo !== "ocular";      // mirando por el ocular, el frasco se veía a través del guante
   TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
-  brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
+  brillo.scale.setScalar((0.045 + 0.04 * E.intensidad) * (CON_OJOS ? 1.5 : 1));
 }
 
 // ---------------------------------------------------------------- reglas
@@ -989,12 +992,15 @@ const OCULARES = [{ lienzo: $("mini-campo"), velo: $("mini-velo") }, { lienzo: $
 
 // en la práctica el desenfoque se dibuja más fuerte: se tiene que notar para que el tornillo chico sirva de algo
 const tolera = (o) => (OJ?.conPasos() ? o.tol * (o.aum === 4 ? 0.15 : 0.4) : o.tol);
+// en la práctica cada lente enfoca un poquito más arriba o más abajo que la anterior: al cambiarla, la imagen llega algo borrosa y se arregla con un giro corto del chico (Gato, 28 dic).
+// Es un modelo: así pasa en los microscopios de verdad, pero estos micrómetros se escogieron para que se note y se alcance, no son una medida
+const CORRE = [0, 0.0001, 0.000055, 0.00007], corre = (k = objActual()) => (OJ?.P.activa ? CORRE[k] : 0);
 /** a cuántos metros del foco ya se ve nítida con esta lente */
 function justo(k = objActual()) { return NITIDO * tolera(OBJ[k]) / (0.55 + 0.9 * E.diafragma); }
 function estadoOptico() {
   const o = OBJ[objActual()];
   const desalineado = E.arrastrandoRev ? Math.min(1, Math.abs(E.revVis - Math.round(E.revVis)) * 7) : 0;
-  const foco = E.platina + E.micro;                    // distancia con signo al plano de foco (parfocales: 0)
+  const foco = E.platina + E.micro - corre();          // distancia con signo al plano de foco de esta lente
   const d = Math.abs(foco);
   const b = E.luz ? (0.25 + 1.3 * E.intensidad) * (0.35 + 0.9 * E.diafragma) : 0;
   const c = 0.6 + 0.9 * (1 - E.diafragma);
@@ -1029,14 +1035,14 @@ function guia(celulasVistas = 1) {
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
   }
-  const MICRO_DICE = COMODIDAD.controles.micro;                          // las frases de tope son de E
+  const noAlcanza = () => leeTope(COMODIDAD.controles.micro, { alcanza: false, lente: `${s.o.aum}×` });      // las frases son de E
   // el micro tiene poco recorrido: si ya está en su tope y la imagen sigue borrosa, la pista no lo sigue pidiendo
-  const mHi = Math.min(MICRO, s.o.max - E.platina), falta = Math.max(-MICRO - -E.platina, -E.platina - mHi, 0);   // lo que le faltaría al micro en su tope
+  const mHi = Math.min(MICRO, s.o.max - E.platina), va = corre() - E.platina, falta = Math.max(-MICRO - va, va - mHi, 0);   // lo que le faltaría al micro en su tope
   const enTope = E.micro <= -MICRO + 1e-9 || E.micro >= mHi - 1e-9;       // ya lo giró hasta donde da
   if (s.blur > 0.6 && enTope && falta / s.o.tol * s.dof > 0.55) {
     return objActual() < 2
-      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: MICRO_DICE.tope }
-      : { control: "revolver", sentido: -1, texto: /** @type {Record<string, string>} */ (MICRO_DICE.tope_con)[`${s.o.aum}×`] || MICRO_DICE.tope };
+      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: noAlcanza() }
+      : { control: "revolver", sentido: -1, texto: noAlcanza() };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el tornillo chico, al centro del grande." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };
@@ -1825,10 +1831,12 @@ function rayo(ev) {
 const DEDO = crearDedo(leerDedo(COMODIDAD.dedo, TACTO, COMODIDAD.pasos));          // de quién es el dedo: lo decide Maitl (kit/maitl-dedo.js) con lo que declara comodidad.json
 const CONTROL_DE_NODO = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const controlEn = (ev) => toqueEn(ev)?.id ?? null;
+/** lo escondido no se toca (28 dic): con el ojo en el ocular, el frasco del aceite no se ve y le quitaba el dedo al tornillo chico */
+const seVe = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 /** @returns {{ id: string, directo: boolean, distPx?: number } | null} */
 function toqueEn(ev) {
   rayo(ev);
-  const m = ray.intersectObjects(tocables, false)[0];
+  const m = ray.intersectObjects(tocables, false).find((h) => seVe(h.object));
   const p = m && parteDe(m.object);
   if (m?.object.userData.cvObjeto) return { id: m.object.userData.cvObjeto, directo: true };       // la hoja de papel
   if (p === "micro_laminilla" && E.lamEn === "caja") return { id: "laminilla", directo: true };    // de canto en su ranura solo asoma la orilla
@@ -1836,7 +1844,7 @@ function toqueEn(ev) {
     const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
     return { id: Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla", directo: true };
   }
-  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad, la más chica y la más
+  // 12 dic (kit/toques.js): donde hay varias gana la que se toca de verdad, la más chica (la del paso, solo si empatan) y la más
   // cercana; y todo control chico tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
   const el = renderer.domElement, cands = [], vz = new THREE.Vector3();
   const directo = p && p !== "micro_laminilla" && CONTROL_DE_NODO[p] ? CONTROL_DE_NODO[p] : p && p.startsWith("micro_objetivo") ? "revolver" : null;
@@ -1844,7 +1852,7 @@ function toqueEn(ev) {
   const tocadas = new Set(ray.intersectObjects(zonas, false).map((x) => x.object));
   for (const z of zonas) {
     const c = z.userData.control;
-    if (c === directo || (c === "laminilla" && !laminillaMovible())) continue;
+    if (c === directo || !seVe(partes[CONTROLES[c].nodo]) || (c === "laminilla" && !laminillaMovible())) continue;
     const q = aPantalla(camara, el, z.getWorldPosition(vz)); if (!q) continue;
     const distPx = Math.hypot(ev.clientX - q.x, ev.clientY - q.y);
     if (tocadas.has(z) || (!directo && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: c, directo: false, distPx });
@@ -1864,7 +1872,7 @@ function objetoEn(ev) {
 }
 function parteEn(ev) {
   rayo(ev);
-  const h = ray.intersectObjects(tocables, false)[0];
+  const h = ray.intersectObjects(tocables, false).find((x) => seVe(x.object));
   return h ? parteDe(h.object) : null;
 }
 
@@ -2264,7 +2272,7 @@ function conectarOjos() {
     arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
-    claridad: () => estadoOptico().b, justo,
+    claridad: () => estadoOptico().b, justo, corre,
     // el botón de sol pone el valor directo; la perilla y la palanca de la mesa giran con él
     regula: (/** @type {"intensidad" | "diafragma"} */ c, /** @type {number} */ v) => { E[c] = limitar(v, 0, 1); alDia(c); ajustar(); cambio(); },
     // hacia qué lado de la pantalla se arrastra el disco para llegar a esa lente, por el camino corto
@@ -2564,7 +2572,7 @@ if (captura) {
     cargarLaminilla, laminilla: (id = E.muestra) => LAM_DATOS[id] || null,
     senales: () => ({ on: SEN.on, n: SEN.n ?? 0, textos: [...$("senales").querySelectorAll(".senal")].map((e) => e.textContent),
       plano: $("senales").querySelector(".senales-plano")?.textContent || null }),
-    blur: () => estadoOptico().blur, justo, fino: () => FINO.revisa(OBJ.map((o, k) => ({ de: o.clave, justo: justo(k), primera: !k }))),
+    blur: () => estadoOptico().blur, justo, fino: () => FINO.revisa(OBJ.map((o, k) => ({ de: o.clave, justo: justo(k), primera: !k, corre: corre(k) }))), corre: () => corre(),
     estadoFoco: () => { const s = estadoOptico(); return { focoT: s.foco / s.o.tol, tol: s.o.tol, dof: s.dof }; },
     irPaso(k) { GUIA.paso = k; GUIA.marcados = k; cambio(); },        // pruebas: ir a un paso de Guíame
     tarjeta: () => ({ ...TARJETA, mini: $("pasos").classList.contains("minimizada") }),
