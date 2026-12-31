@@ -10,6 +10,16 @@ Prototipo aislado. No cambia `kit/`, los motores ni la balanza real. Parte de `c
 - `visual/`: el medidor visual (regla 8 de comodidad) y sus ejemplos. Ver «Novena vuelta».
 - `pruebas/`: `fisica.mjs` (contra Ollin y contra las masas de balanza.json), `juego.mjs` (juega la práctica completa con el dedo o el mouse, gira la vista y revisa lugar y luz en 24 pantallas), `tarda.mjs` (ms por cuadro), `estampa.mjs`, `publicar.mjs`. Usan Chrome sin tarjeta gráfica, así que sus cuadros por segundo solo sirven para comparar.
 
+## Para retomar en otro chat
+Este código se apoya en el resto del repositorio: sobre `prototipos/motor-balanza` 2839dcee (pesar-10), no sobre `main`, que ya cambió y rompe los cambios de texto del empaque.
+```
+git clone --filter=blob:none -b prototipos/motor-balanza https://github.com/codicevivomx/codicevivomx.github.io repo && cd repo
+git checkout 2839dcee && unzip -o /ruta/motor-balanza.zip && npm i --no-save --no-package-lock --ignore-scripts=false esbuild@0.28
+bash plantilla/prototipos/motor-balanza/ayudas/armar.sh /tmp/pesar
+(cd /tmp/pesar && sha256sum -c --quiet "$OLDPWD"/plantilla/prototipos/motor-balanza/ayudas/huellas-pesar-11.txt)
+```
+Las ayudas para armar, jugar y fotografiar están en `ayudas/`.
+
 Aviso: al unir las dos ramas, `balanza/armado/balanza.js` quedó como estaba en `motores/blanco-frio` y no se rehízo. No tomar ese archivo de aquí.
 
 ## La balanza completa con los dos motores (`completa/`)
@@ -421,6 +431,61 @@ Con `revisar:comodidad` de `integracion/comodidad` 10c4cbeb, sin cambiarla, a 36
 - **Igual de rápido** (girando, sin tarjeta gráfica): «Fuerte» 65 a 66 ms contra 66 a 67 en alta, y 38 contra 38 en ligera.
 - **Prácticas jugadas con el dedo:** las cinco en ligera a 433; moneda y sólido a 1366; la moneda en alta a 433 y 360. Sin fallas.
 - **Sin comprobar:** el Moto, cuánto cuesta ahí el ojo prendido (aquí, de 1 a 4 ms cada .45 s), calor, batería y un proyector de verdad. La medida de atención es un cálculo de contraste, no la mirada de una persona.
+
+## Décima vuelta (28 dic): un círculo que sigue a la pesa (pesar-11, `completa/pesar/pesar-pesas.js`)
+Decisión de Gato: un solo círculo «de cerca» para las pesas, el de la que tocas, más el chico de la aguja. La luz que se ajusta sola sigue apagada y la pintura no cambió.
+
+- **El círculo** empieza en la pesa que pide el paso, se recorre en .2 s a la que toques y enseña su flecha con su número. Al dejar una pesa en su lugar espera .7 s, para ver dónde quedó, y pasa a la que sigue. Se arrastra desde cualquier punto del círculo; un toque no mueve nada.
+- **Las dos pesas grandes se miran desde más arriba** (35°). De frente, la pesa roja tapaba el número de la de 500 cuando estaban juntas. La roja se ve como siempre.
+- **Su letrero dice para qué es:** «Suma centenas», «Suma decenas», «Suma gramos y décimas», con un dibujo de los tres brazos que marca cuál es.
+- **La línea** del círculo a su pesa se corta donde pasaría encima de otra pesa.
+- **La frase lleva abajo su lugar,** siempre a la vista: «En el brazo de atrás.» La explicación sigue saliendo al tocarla.
+- **«Sigue en tu mano.»** sale a los 1.9 s de levantar el dedo, con la mano que señala hacia dónde falta. También al traer la balanza: «Sigue en tus manos.» Nada se suelta solo.
+- **`completa/pesar/comodidad.json` ya no es solo para la prueba:** la página toma de ahí el lugar de cada paso, los oficios, el aviso y el tope. Se empaca como `pesar-datos.js`.
+
+### Lo que se cambia al empacar, sin tocar el kit
+- **`kit/toques.js`, `ordenarToques`:** gana la pieza que el dedo tocó de lleno. La del paso solo gana donde no se tocó ninguna.
+- **La perilla del cero** (`rueda`, en `pesar-pesas.js`): mide unos 14 px en un celular y el giro alrededor no cuenta a menos de 14 px del centro, así que deslizar el dedo encima no hacía nada. Ahora rueda al subir o bajar el dedo, y darle la vuelta la gira igual que siempre. En su tope dice «La perilla ya no gira más · Gírala hacia el otro lado.»
+
+### También se corrigió, de paso
+- **La lupa del kit salía encima de los brazos** al arrastrar una pesa, en color crema: era otro círculo. `cara.css` escondía `.fino` y la clase es `.kit-fino`.
+- Con el celular acostado, los círculos se quedaban en el lugar de antes, encima de la balanza. Ahora va uno a cada lado.
+- Al ajustar el cero, la mano que señala la moneda seguía prendida fuera de la pantalla.
+- La mano que señala una pesa ya no se le encima a las otras: se comía el toque.
+
+### La prueba nueva: `pruebas/dedo.mjs`
+Con dedos del navegador, toca cada pesa en cada paso, al centro y 3 px arriba y abajo, y mira qué se movió, qué enseña el círculo, si su número se lee y si algo tapa. Corre igual en una versión anterior: a 433, pesar-10 saca 8 fallas y pesar-11 ninguna.
+
+| Regla | | 360 | 433 | 1920 |
+|---|---|---|---|---|
+| 3 · toques en que la pesa se mueve, de 21 | antes | 14 | 15 | 20 |
+| | ahora | 21 | 21 | 21 |
+| 3 · la perilla, tocada de lleno, de 8 | antes | 0 | 0 | 0 |
+| | ahora | 8 | 8 | 8 |
+| 4 · toques que mueven otra pesa | antes | 6 | 6 | 1 |
+| | ahora | 0 | 0 | 0 |
+| 8 · número de las pesas de 100 y 500, como letra | antes | 3.0 a 3.1 px | 3.4 a 3.5 px | 6.3 a 6.5 px |
+| | ahora | 17.2 a 18.1 px | 20.9 a 21.9 px | 24.2 a 25.4 px |
+
+Con `revisar:comodidad` de `integracion/comodidad` b6751464, sin cambiarla, a 360, 433 y 1920: de la 1 a la 8, bien. Quedan dos huecos: `vista` (las cámaras de Pesar viven en `pesar.js`, en otro formato) y la regla 9, `encontrar`, que proponen E y B.
+**La prueba arrastra ahora cada pesa a lo largo de su brazo** (`va`), y antes en diagonal: por eso las dos versiones se comparan con `dedo.mjs`, que hace lo mismo en las dos.
+
+`visual/regla8.mjs` no medía los letreros que dejan pasar el dedo. Ya los mide, y encontró uno: en proyector, el segundo renglón del letrero de oficio salía de 21 px; quedó de 24.8.
+
+### Qué habría que agregar, y a quién
+- **`kit/toques.js` (A):** el mismo cambio de orden. Afecta a todas las piezas; aquí se jugaron las cinco prácticas de la balanza con él.
+- **`kit/gestos.js`, `crearGiro` (A):** que una perilla chica también ruede bajo el dedo. `rueda` sirve tal cual en su opción `angulo`.
+- **`kit/pieza/detalle.js` (D):** el círculo que sigue a lo que tocas: a dónde mira cada control, cuánto se ve y su letrero.
+- **`docs/aprobadas-por-gato.json` (D):** el círculo único de las pesas, con las palabras de Gato del 28 dic.
+
+### Pruebas de esta versión (pesar-11)
+- **Jugadas con el dedo, sin fallas:** las cinco prácticas en ligera a 433; la moneda en ligera a 360, 1366 y 1920, y en alta a 433 y 360; la visita completa al laboratorio en ligera a 433.
+- **Regla 8:** en ligera y en alta, a 360, 433 y 1920. La cámara, cuadro por cuadro, en ligera.
+- **Después de jugarlas** solo se escondió la lupa del kit (un renglón de `cara.css`). Con eso se repitieron `dedo.mjs` a 433 y las capturas.
+- **«¿Y si…?» y la práctica sin estación** abren y ponen sus dos círculos de siempre, sin errores.
+- **En la orilla del límite:** al tocar «Seguir», a 360, la cámara a veces arranca con un jalón de .66 (límite: .60). Pasa igual en pesar-10; no se cambió.
+- **«El de hoy», en Ajustes, se ve muy blanco en la estación.** También en pesar-10.
+- **Sin comprobar:** el Moto y la yema de un dedo de verdad; si un alumno entiende «centenas» y «decenas»; letra grande y Modo clase con el renglón nuevo; un proyector de verdad.
 
 ## ¿Y si…? (beta, `completa/y-si/`)
 La misma moneda en la Tierra y en la Luna, en la balanza real. El alumno la pesa, predice, cambia solo la gravedad, compara y explica. La etiqueta «Es hipotético» está siempre a la vista.

@@ -1,0 +1,13 @@
+// costo de un cuadro (dibujar + esperar a que termine), girando de pie, en la página de antes y en la nueva
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs"; import http from "node:http"; import { readFile } from "node:fs/promises"; import { join, extname } from "node:path";
+const T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".glb": "model/gltf-binary" };
+for (let v = 0; v < 2; v++) for (const raiz of ["/tmp/w/pviejo", "/tmp/w/p4"]) for (const cal of ["ligera", "alta"]) {
+  const s = http.createServer(async (r, o) => { const p = decodeURIComponent(r.url.split("?")[0]).slice(4); try { const b = await readFile(join(raiz, p)); o.writeHead(200, { "content-type": T[extname(p)] || "application/octet-stream" }); o.end(b); } catch { o.writeHead(404); o.end(); } }).listen(0);
+  const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] }), m = await (await b.newContext({ viewport: { width: 433, height: 831 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })).newPage(); m.setDefaultTimeout(120000);
+  await m.goto(`http://localhost:${s.address().port}/a/b/index.html?nivel=${cal}&calidad=${cal}&motor=nuevo&limpia`); await m.waitForFunction(() => !document.body.classList.contains("abriendo") && document.getElementById("portada")?.hidden && [...(globalThis.__motor?.piezas ?? [])].at(-1)?.U && (!globalThis.__lab || __lab.esc)); await m.waitForTimeout(1500);
+  const R = await m.evaluate(async () => {
+    globalThis.__lab ? await __lab.rapido() : __pesar.rapido(); await new Promise((r) => setTimeout(r, 5000)); const { T, op } = [...__motor.piezas].at(-1), cam = op.camara, p0 = cam.position.clone(), gl = op.renderer.getContext(), x = new Uint8Array(4), D = [], d = T.dibujar; T.dibujar = () => { __motor.recien = false; }; let k = 0;
+    for (let v = 0; v < 5; v++) { await new Promise(requestAnimationFrame); for (let i = 0; i < 8; i++) { const t = performance.now(), g = .5 * Math.sin((k += 1 / 60) * 1.9); cam.position.set(p0.x * Math.cos(g) + p0.z * Math.sin(g), p0.y, p0.z * Math.cos(g) - p0.x * Math.sin(g)); cam.lookAt(0, .05, 0); cam.updateMatrixWorld(); d.call(T); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, x); if (v) D.push(performance.now() - t); } }
+    D.sort((a, b) => a - b); return [D[D.length >> 1].toFixed(1), T.nivel, p0.toArray().map((x) => +x.toFixed(2)).join(), __cara.version];
+  }); console.log(raiz.slice(7), cal, ...R); await b.close(); s.close();
+}

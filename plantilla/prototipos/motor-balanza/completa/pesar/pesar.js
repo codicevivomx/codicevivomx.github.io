@@ -4,13 +4,17 @@
 //   · Soltar manda: levantar el dedo nunca suelta. Sobre el platillo, los ojos se acercan y Soltar se pone azul; al tocarlo baja, se ve 1.5 s de cerca y la vista sigue
 //   · el instrumento manda: al trabajar, el laboratorio se desenfoca, pierde la mitad de su color y se detiene; el móvil queda fuera de la vista
 //   · el momento del móvil (laboratorio-que-sorprende.md, 0b): la aguja se queda en la raya 0.4 s, los ojos suben, el móvil se nivela 1.5 s y los ojos bajan a la altura de la aguja, con «Seguir». Una vez en cada pesada; un toque lo salta
+import DATOS from "./pesar-datos.js";
+import { crearPesas, LUGAR, rueda } from "./pesar-pesas.js";
 const $ = (x) => document.getElementById(x), quieto = matchMedia("(prefers-reduced-motion: reduce)"), suave = (k) => k * k * (3 - 2 * k), alto = () => innerWidth < innerHeight;
 const VISTAS = [["llegada", "Al llegar"], ["completa", "De pie"], ["altura", "Altura"], ["brazos", "De cerca"], ["movil", "El móvil"]], AFUERA = ["llegada"];
 /** cuánto abren los ojos, en grados: [celular, PC]. Al llegar, lo de laboratorio-que-sorprende.md; al trabajar, uno solo para toda la práctica: para ver más grande se acerca la cabeza, no se usa zoom */
 const ANGULO = { llegada: [60, 52], altura: [62, 62] }, TUS_OJOS = [62, 46], VERDE = 400, SUBEN = 1500;
-let pedida = "", P = null, meta = 0, raf = 0, de = 0, t0 = 0, pendiente = null, sigue = null, espera = 0, premiada = false, momento = null, dio = null, angulo = 0, abre = null, cayo = 0; const dedos = new Set();
+let pedida = "", P = null, meta = 0, raf = 0, de = 0, t0 = 0, pendiente = null, sigue = null, espera = 0, premiada = false, momento = null, dio = null, angulo = 0, abre = null, cayo = 0, alzado = 0, avisa = 0; const dedos = new Set();
 const yo = () => [...globalThis.__motor.piezas].at(-1), url = (f) => new URL(f, import.meta.url).href, PS = globalThis.__pesar = {
   /** el cuarto de Diseño en imagen: desde donde se trabaja (se usa borroso) y, en seis caras, desde donde se llega */ trabajo: (n) => url(`cuarto/trabajo-${n}.webp`), cara: (k, n) => url(`cuarto/llegada-${k}-${n}.webp`),
+  /** lo que declara la práctica (comodidad.json) y el círculo de las pesas */ datos: DATOS, crearPesas, LUGAR, /** cómo se gira la perilla del cero */ rueda,
+  /** ¿hace cuánto que no hay un dedo en la pantalla? */ sola: (ms) => !dedos.size && performance.now() - alzado >= ms,
   falla: "", vista: "llegada", /** 0: el cuarto se ve · 1: se trabaja */ calma: 0, /** ms entre una vista y otra */ dura: 500,
   /** el móvil solo se nivela cuando se le está viendo: durante su momento, y desde ahí mientras la aguja siga en la raya */ get nivela() { return momento ? momento.fase >= 2 : premiada; },
   /** qué tan vivo está el móvil en la entrada: se mece un rato y se detiene, para que la pantalla quieta no dibuje */ get vivo() { return dio == null || quieto.matches ? 0 : 1 - suave(Math.min(1, Math.max(0, (performance.now() - dio - 9000) / 5000))); },
@@ -84,7 +88,8 @@ function calma(m) { if (m === meta && !raf) return; if (m !== meta) { meta = m; 
 const sobre = () => { const M = P?.M(), q = M?.sostiene(), o = q && P.objetos[q.id ?? q]?.position, c = P?.centroPlatillo(); return !!o && Math.hypot(o.x - c.x, o.z - c.z) < .056 && o.y > c.y - .004; };      // con la misma vara que la pieza: más a la orilla se cae a la mesa
 addEventListener("pointerdown", (e) => { dedos.add(e.pointerId); if (momento?.fase) { e.stopPropagation(); e.preventDefault(); termina(350); } }, true);
 const alza = (e) => {
-  dedos.delete(e.pointerId); if (!P) return;
+  dedos.delete(e.pointerId); if (!dedos.size) alzado = performance.now(); if (!P) return;
+  if (!dedos.size && (P.M()?.sostiene() || PS.base || P.gesto()?.base)) { clearTimeout(avisa); avisa = setTimeout(() => P.cambio(), 1870); }      // si algo se quedó en la mano, a los 2 s la frase lo dice
   // se levanta el dedo con la muestra encima del platillo: sigue en la mano (falta «Soltar») y los ojos se acercan a ver cómo baja
   if (e.type === "pointerup" && P.enMesa() && P.E.muestra === "ninguna" && PS.vista === "completa" && sobre()) PS.ve("puesta");
   if (pendiente) { const n = pendiente; pendiente = null; setTimeout(() => { if (!dedos.size && PS.vista !== "puesta") PS.ve(n); }, 0); }

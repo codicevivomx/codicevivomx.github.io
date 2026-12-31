@@ -1,0 +1,3 @@
+import {nav,ctx,abre} from "./lib.mjs"; const b=await nav();
+for(const p of ["separacion","balanza","termometro","mechero"]){ const c=await ctx(b); const g=await abre(c,p,{q:"&calidad=ligera",limpia:false}); console.log(p,await g.evaluate(async()=>{const THREE=await import("three"); const out=[]; for(const T of (window.__todas||[__tlahcuilo])) for(const [n,o] of Object.entries(T.nodos)){ const B=new THREE.Box3().setFromObject(o); if(B.isEmpty()) continue; const s=B.getSize(new THREE.Vector3()); if(s.x*s.z>0.03||/mesa|tapete|azulejo|piso/.test(n)) out.push(n+" y "+B.min.y.toFixed(4)+".."+B.max.y.toFixed(4)+" x"+s.x.toFixed(2)+" z"+s.z.toFixed(2)+" hijos:"+o.children.map(h=>h.name).slice(0,5));} return out.slice(0,14).join("\n  ")})); await c.close();}
+await b.close();

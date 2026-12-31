@@ -23,9 +23,9 @@ const L = globalThis.__lab = {
       case "entra": return ["", "", []];
       case "llegada": return ["La balanza está lista", "", [["principal", "Pesar algo", trae]]];
       case "trae": case "guarda": { const va = L.fase === "trae", B = PS().base, cerca = enLugar(); if (P().carga3d()) return [va ? "Se regresó a su lugar" : "Se regresó al frente", va ? "Tráela hasta el frente antes de soltarla." : "Llévala hasta el fondo antes de soltarla.", []];
-        if (cerca && (B || P().gesto()?.base)) return [B ? "Toca Soltar" : va ? "Ahí está bien" : "Ese es su lugar", "Al soltarla, se asienta en la mesa.", []];
-        if (B) return [va ? "Tráela un poco más" : "Llévala un poco más atrás", "Vuelve a tomarla de la base y sigue.", []];
-        return [va ? "Trae la balanza hacia ti" : "Regresa la balanza a su lugar", va ? "Tómala de la base, con las dos manos, y arrástrala hacia ti. Se asienta hasta que tocas Soltar." : "Tómala de la base, con las dos manos, y llévala al fondo de la mesa.", []]; }
+        if (cerca && (B || P().gesto()?.base)) return [B ? "Toca Soltar" : va ? "Ahí está bien" : "Ese es su lugar", "Al soltarla, se asienta en la mesa.", [], B ? (PS().sola(1850) ? "Sigue en tus manos." : "Ya está en su lugar.") : ""];
+        if (B) return [va ? "Tráela un poco más" : "Llévala un poco más atrás", "Vuelve a tomarla de la base y sigue.", [], PS().sola(1850) ? "Sigue en tus manos." : va ? "Hacia ti." : "Hacia el fondo."];
+        return [va ? "Trae la balanza hacia ti" : "Regresa la balanza a su lugar", va ? "Tómala de la base, con las dos manos, y arrástrala hacia ti. Se asienta hasta que tocas Soltar." : "Tómala de la base, con las dos manos, y llévala al fondo de la mesa.", [], va ? "Está al fondo de la mesa." : "Al fondo de la mesa."]; }
       case "fin": return [masa ? `${corta} tiene ${masa}` : "Todo quedó en su lugar", "La balanza ya está en su lugar.", [["sobre", "Pesar otra cosa", () => L.otra?.()], ["principal", "Volver al laboratorio", vuelve]]];
       default: if (logrado != null && L.fase === "trabaja") return [`${logrado.toFixed(1)} g: así se pesa`, null, [["sobre", "¿Por qué?", porQue], ["principal", "Guardar la balanza", () => guarda(logrado, corta)]]]; return null;
     }

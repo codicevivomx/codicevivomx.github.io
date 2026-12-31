@@ -1,0 +1,10 @@
+// node cuadros.mjs raiz W H cal paso desde hasta salida · los cuadros de un paso, uno por uno
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs"; import http from "node:http"; import { readFile, writeFile } from "node:fs/promises"; import { extname, join } from "node:path"; import { RELOJ } from "/home/claude/mb/plantilla/prototipos/motor-balanza/visual/regla8.mjs";
+const [raiz, W, H, cal, paso, a, z, sal, antes] = process.argv.slice(2), T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".glb": "model/gltf-binary" };
+const s = http.createServer(async (r, o) => { const p = decodeURIComponent(r.url.split("?")[0]).slice(1); try { const b = await readFile(join(raiz, p)); o.writeHead(200, { "content-type": T[extname(p)] || "application/octet-stream" }); o.end(b); } catch { o.writeHead(404); o.end(); } }).listen(0);
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] }), c = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1, isMobile: +W < 900, hasTouch: +W < 900 }), m = await c.newPage(); m.setDefaultTimeout(200000); await m.addInitScript(RELOJ);
+await m.goto(`http://localhost:${s.address().port}/index.html?nivel=${cal}&calidad=${cal}`); await m.waitForFunction(() => !!globalThis.__comodidad && document.getElementById("portada")?.hidden && !document.body.classList.contains("abriendo")); await m.waitForTimeout(1200);
+if (antes) await m.evaluate(async (x) => { await __comodidad.irA(x); }, antes);
+await m.evaluate(async () => { __reloj.para(); for (let i = 0; i < 6; i++) await __reloj.cuadro(1000 / 60); }); await m.evaluate((p) => __comodidad.haz(p), paso);
+for (let i = 1; i <= +z; i++) { await m.evaluate(() => __reloj.cuadro(1000 / 60)); if (i >= +a) await m.screenshot({ path: `${sal}-${String(i).padStart(3, "0")}.png` }); }
+await b.close(); s.close();

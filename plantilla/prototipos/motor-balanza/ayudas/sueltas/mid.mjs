@@ -1,0 +1,1 @@
+import { readFileSync, writeFileSync } from "node:fs"; let s = readFileSync("/tmp/w/ysir.mjs", "utf8"); const i = s.indexOf('await ev(() => __balanza.ponerMuestra'), j = s.indexOf('await m.locator("#c-ajustes").click()'); s = s.slice(0, i) + `await ev(() => __guion.lleva("luna")); await ya(6000); ` + s.slice(j); writeFileSync("/tmp/w/mid2.mjs", s);

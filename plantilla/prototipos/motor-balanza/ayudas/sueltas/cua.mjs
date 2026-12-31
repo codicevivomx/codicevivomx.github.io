@@ -1,0 +1,3 @@
+import { spawnSync } from "node:child_process";
+const js = `(()=>{const r=[];for(const e of document.elementsFromPoint(300,20).concat(document.elementsFromPoint(300,12))){const c=getComputedStyle(e);r.push([e.tagName,e.id,e.className?.baseVal??e.className,c.backgroundColor,c.boxShadow.slice(0,120),c.backgroundImage.slice(0,80),c.outline.slice(0,60)])}return JSON.stringify(r,null,0)})()`;
+const o = spawnSync("node", ["lab1.mjs", "p9/cu", "433", "831", "2", "ligera", "__lab.rapido()@@3500", "document.querySelector('#c-cuaderno').click()@@900@@0", js + "@@10"], { encoding: "utf8" }); console.log(o.stdout.replace(/\],\[/g, "],\n["));

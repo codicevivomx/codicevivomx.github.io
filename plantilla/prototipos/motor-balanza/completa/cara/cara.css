@@ -8,6 +8,7 @@ body.con-cara:not(.conociendo) #escena > .zona-conocer { display: none !importan
 .con-cara #escena > :is(.barra, .acciones) { display: block !important; visibility: hidden !important; position: absolute !important; left: 0 !important; right: 0 !important; width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; transform: none !important; overflow: hidden; pointer-events: none !important; }
 .con-cara #escena > .barra { top: 0 !important; bottom: auto !important; height: var(--c-arriba, 1px) !important; } .con-cara #escena > .acciones { top: auto !important; bottom: 0 !important; height: var(--c-abajo, 1px) !important; }
 .con-cara #escena > :is(.barra, .acciones) * { display: none !important; }
+/* la lupa del kit salía encima de los brazos al arrastrar una pesa: su clase es .kit-fino y aquí decía .fino. Un solo círculo a la vez: el nuestro */ .con-cara .kit-fino { display: none !important; }
 .con-cara #lienzo { inset: 0 !important; } .con-cara #escena::before, .con-cara #escena::after { display: none !important; }
 
 .cara { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; --tema-sombra: #24405f; --tema-velo: #eef3f9; }

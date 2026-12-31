@@ -1,0 +1,2 @@
+import { build } from "/home/claude/mb/node_modules/esbuild/lib/main.js"; const T = process.argv[2];
+await build({ entryPoints: ["/tmp/w/lab-prueba.js"], bundle: true, format: "esm", outfile: "/tmp/w/labp/lab.js", logLevel: "warning", plugins: [{ name: "t", setup(b) { b.onResolve({ filter: /^three(\/addons\/.*)?$/ }, (a) => ({ path: a.path === "three" ? T + "/three.module.min.js" : T + "/addons" + a.path.slice(12) })); } }] });

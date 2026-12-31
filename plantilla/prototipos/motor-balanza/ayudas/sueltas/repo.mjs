@@ -1,0 +1,14 @@
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs"; import http from "node:http"; import { readFile } from "node:fs/promises"; import { join, extname } from "node:path";
+const raiz = process.argv[2], T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json" };
+const s = http.createServer(async (r, o) => { const p = decodeURIComponent(r.url.split("?")[0]).slice(4); try { const b = await readFile(join(raiz, p)); o.writeHead(200, { "content-type": T[extname(p)] || "application/octet-stream" }); o.end(b); } catch { o.writeHead(404); o.end(); } }).listen(0);
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] }), c = await b.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }), m = await c.newPage(); m.setDefaultTimeout(120000);
+m.on("pageerror", (e) => console.log("ERROR", e.message));
+await m.goto(`http://localhost:${s.address().port}/a/b/index.html?captura=1&calidad=ligera&motor=nuevo`); await m.waitForFunction(() => globalThis.__balanza?.listo ?? globalThis.__balanza?.tla?.()?.nivel, null, { timeout: 90000 }); await m.waitForTimeout(3000);
+const w = (t) => m.waitForTimeout(t), cuenta = () => m.evaluate(() => new Promise((ok) => { const T = __balanza.tla(), d = T.dibujar; let k = 0, U = [...__motor.piezas][0].U, p0 = U?.E.cuenta().pintadas, quien = {}; T.dibujar = (...a) => { k++; const r = d(...a); const e = new Error().stack.split("\n").slice(2, 5).map((x) => x.trim().slice(0, 60)).join(" < "); quien[e] = (quien[e] || 0) + 1; return r; }; setTimeout(() => { T.dibujar = d; ok({ k, pint: U?.E.cuenta().pintadas - p0, c: U?.cuenta && { ...U.cuenta }, vivos: U?.enVivo?.(), tiembla: __balanza.temblor(), quien }); }, 2500); }));
+const pon = (o) => m.evaluate((o) => { Object.assign(__balanza.E, o); __balanza.cambio(); }, o);
+await m.evaluate(() => __balanza.ponerMuestra("piedra")); await w(3000); console.log("con piedra", JSON.stringify(await cuenta()));
+await pon({ crisol_c: 600, crisol_enfria: false }); await w(1500); console.log("caliente ligera", JSON.stringify(await cuenta()));
+await pon({ crisol_c: 23 }); await w(3000); console.log("frío ligera", JSON.stringify(await cuenta()));
+await pon({ crisol_c: 600 }); for (const n of ["alta", "deluxe"]) { await m.evaluate((n) => { __balanza.tla().elegir(n); }, n); await m.waitForFunction((n) => __balanza.tla().nivel === n && !__balanza.tla().cambiando, n); await w(3000); }
+await pon({ crisol_c: 23 }); await w(5000); console.log("frío deluxe", JSON.stringify(await cuenta())); await w(4000); console.log("frío deluxe luego", JSON.stringify(await cuenta()));
+await b.close(); s.close();

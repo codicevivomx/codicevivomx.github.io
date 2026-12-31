@@ -1,0 +1,1 @@
+cd /tmp/w; for s in "433 831 2" "360 740 2" "1366 768 1" "1920 1080 1"; do set -- $s; timeout 200 node lab1.mjs p9/pd-$1 $1 $2 $3 ligera "document.querySelector('#c-regresar').click()@@500" "document.querySelector('[data-m=\"practicas\"]').click()@@400" "document.querySelector('[data-m=\"p:${P:-monedas}\"]').click()@@6500@@pred" 2>&1 | grep -i "error\|falla\|consola"; done

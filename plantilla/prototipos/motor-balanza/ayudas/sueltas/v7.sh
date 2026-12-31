@@ -1,0 +1,2 @@
+# uso: v7.sh salida calidad W H [D]
+cd /tmp/w; timeout 590 node f.mjs p4 /tmp/w/$1 "motor=nuevo&calidad=$2&espera&limpia" $3 $4 ${5:-1} "0@@3000@@a;;__pesar.rapido()@@2500@@b;;__pesar.ve('brazos')@@2500@@c;;__pesar.ve('movil')@@2500@@d;;__pesar.ve('mesa')@@3500@@e;;[__motor.falla,__pesar.falla,__pz.camara.fov,__pesar.movil()]@@10" 2>&1 | grep -v "proxy\|google\|^If\|^All\|^Use\|404"; python3 /tmp/j.py /tmp/w/$1.png 5 $1-a.png $1-b.png $1-c.png $1-d.png $1-e.png

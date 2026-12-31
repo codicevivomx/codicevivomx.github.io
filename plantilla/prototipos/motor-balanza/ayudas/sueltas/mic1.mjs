@@ -1,0 +1,9 @@
+// node mic1.mjs salida W H D calidad "js@@espera@@foto"… (solo para medir el microscopio)
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs"; import http from "node:http"; import { readFile } from "node:fs/promises"; import { join, extname } from "node:path";
+const [sal, W, H, D, cal, ...PS] = process.argv.slice(2), raiz = "/tmp/w/micro", T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp" };
+const s = http.createServer(async (r, o) => { const p = decodeURIComponent(r.url.split("?")[0]); try { const b = await readFile(join(raiz, p)); o.writeHead(200, { "content-type": T[extname(p)] || "application/octet-stream" }); o.end(b); } catch { if (!/favicon|icon.ico/.test(p)) console.log("404", p); o.writeHead(404); o.end(); } }).listen(0);
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] }), c = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: +D, isMobile: +W < 800, hasTouch: +W < 800 }), m = await c.newPage(); m.setDefaultTimeout(120000);
+m.on("pageerror", (e) => console.log("ERROR", e.message.slice(0, 300)));
+await m.goto(`http://localhost:${s.address().port}/plantilla/interactivos/microscopio-demo/index.html?nivel=${cal}`); await m.waitForTimeout(9000);
+for (const j of PS) { const [js, ms, foto] = j.split("@@"); if (js.trim()) { const r = await m.evaluate(js).catch((e) => "FALLA " + e.message.slice(0, 300)); if (r != null) console.log(typeof r === "string" ? r : JSON.stringify(r)); } await m.waitForTimeout(+(ms || 300)); if (foto) await m.screenshot({ path: `${sal}-${foto}.png` }); }
+await b.close(); s.close();

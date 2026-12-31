@@ -1,0 +1,1 @@
+cd /tmp/w; RAIZ=/tmp/w/p4 timeout 280 node lab1.mjs n7/q 433 831 2 ${1:-alta} "__lab.rapido()@@4500@@mesa" "(async()=>{ await __pz.ponerMuestra?.('moneda_10'); })()@@200" "__pesar.va?.('puesta')@@2500@@puesta" "'x' + Object.keys(__pz).join()@@100" 2>&1 | grep -v "agent-proxy\|accounts\|If a host\|Allowed\|Use the Read"

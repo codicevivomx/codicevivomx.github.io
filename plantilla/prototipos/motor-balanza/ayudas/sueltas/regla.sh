@@ -1,0 +1,2 @@
+# regla.sh nombre pinturas: recorte de las reglas a 433 (2.81) y 1366 (1)
+cd /tmp/w; for p in $2; do timeout 300 node lab1.mjs p9/$1-4-$p 433 831 2.81 alta "__motor.pon({pintura:'$p'})@@200" "__lab.rapido()@@6500@@pie" 2>&1 | grep -i "error\|falla\|consola"; timeout 300 node lab1.mjs p9/$1-13-$p 1366 768 1 alta "__motor.pon({pintura:'$p'})@@200" "__lab.rapido()@@6500@@pie" 2>&1 | grep -i "error\|falla\|consola"; done

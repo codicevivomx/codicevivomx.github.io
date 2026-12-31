@@ -1,0 +1,6 @@
+import G from "/home/claude/mb/plantilla/prototipos/motor-balanza/formas/grabados.js";
+const de = (t, C) => { const b = Buffer.from(t, "base64"); return new C(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+for (const g of G) { const q = de(g.p, Int16Array), I = de(g.i, Uint16Array), n = q.length / 3, P = []; for (let i = 0; i < n; i++) P.push([0,1,2].map((k) => (g.c[k] + q[i*3+k]/32767*g.e)*1000));
+  const pa = Array.from({length:n},(_, i)=>i), f = (i) => pa[i]===i?i:(pa[i]=f(pa[i])); for (let i=0;i<I.length;i+=3){pa[f(I[i])]=f(I[i+1]);pa[f(I[i+1])]=f(I[i+2]);} const C={}; for(let i=0;i<n;i++)(C[f(i)]??=[]).push(i);
+  const K=Object.values(C).map((L)=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of L)for(let k=0;k<3;k++){a[k]=Math.min(a[k],P[i][k]);b[k]=Math.max(b[k],P[i][k]);}return{n:L.length,x:+((a[0]+b[0])/2).toFixed(2),y:+((a[1]+b[1])/2).toFixed(2),z:+((a[2]+b[2])/2).toFixed(2),w:+(b[0]-a[0]).toFixed(2),h:+Math.hypot(b[1]-a[1],b[2]-a[2]).toFixed(2)}}).sort((a,b)=>a.y-b.y||a.x-b.x);
+  console.log(g.nodo,g.que,"tarjeta",g.tarjeta,"piezas",K.length); const por={}; for(const k of K){const key=`${k.y.toFixed(1)}/${k.z.toFixed(1)} n${k.n===4?4:"g"} w${k.n===4?k.w:""} h${k.h}`;(por[key]??=[]).push(k.x);} for(const [k,v] of Object.entries(por).slice(0,26))console.log("  ",k,v.length,v.slice(0,14).join(" ")); }

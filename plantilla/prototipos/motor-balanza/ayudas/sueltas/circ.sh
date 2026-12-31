@@ -1,0 +1,1 @@
+cd /tmp/w; W=${1:-433}; H=${2:-831}; D=${3:-2}; cd /home/claude/mb/plantilla/prototipos/motor-balanza; timeout 900 node pruebas/estacion.mjs /tmp/w/p4 /tmp/w/p9/cc-$W "motor=nuevo&calidad=ligera&nivel=ligera" $W $H $D 2>&1 | grep -v "agent-proxy\|accounts\|If a host\|Allowed\|Use the" | cut -c1-300

@@ -1,0 +1,4 @@
+import {nav,ctx,abre} from "./lib.mjs"; const b=await nav(); const O="/home/claude/obra/p/"; const [lista,pant="pc"]=process.argv.slice(2);
+for(const x of lista.split(";")){ const [p,n,nom,q]=x.split("|"); const c=await ctx(b,{pant}); if(/doble/.test(nom)) await c.addInitScript(()=>Object.defineProperty(window,"devicePixelRatio",{get:()=>2})); await c.addInitScript(()=>{const t=setInterval(()=>{if(window.__calidad){__calidad.fija=true;clearInterval(t)}},5)});
+ const g=await abre(c,p,{q:(q||"")+(n!=="deluxe"?"&calidad="+n:""),nivel:n==="deluxe"?n:null}); await g.waitForTimeout(3000); await g.screenshot({path:`${O}${p}-${n}-${nom}.png`}); console.log(p,n,nom,JSON.stringify(await g.evaluate(()=>[__tlahcuilo.nivel,__tlahcuilo.msOcl,document.querySelector("canvas").width])),g.err.slice(0,2).join("|")); await c.close(); }
+await b.close();
