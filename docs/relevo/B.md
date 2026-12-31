@@ -25,6 +25,11 @@ Modelo: Opus. Nada corriendo. Detenido a petición de Gato. Lo viejo está en `d
 
 **Siguiente paso:** el punto 1, en `wt-cel`, empezando por el Dibujo y probándolo con `seco.mjs` antes de pedir turno.
 
+## Cambios sueltos rescatados, 31 dic
+Estaban sin commit en copias temporales. Quedan como parches en `docs/relevo/B-pendientes/`; sin revisar ni aprobar, no aplicarlos sin comparar antes con lo ya unido.
+- `mesa-letreros-y-penumbra.patch`: sobre `bff3040f` (`conectar/sub-paramecio`, 25 dic). Letreros que se apartan del punto azul y orilla negra del ocular que se difumina.
+- `ensayo-tlahcuilo-entrada.patch`: sobre `1f8d8787` (24 dic). Ensayo de Tlahcuilo en la entrada de la célula, solo para comparar.
+
 ## Dónde trabajo
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`, rama `unidades/entrar-celula`: solo lleva este relevo al día.
 - **Copias de trabajo:** en `C:\Users\Gato\AppData\Local\Temp\claude\s\676457683738\scratchpad\`. Todas sus ramas están subidas. Si ya no existen, crea otra con `git worktree add <carpeta> <rama>`.

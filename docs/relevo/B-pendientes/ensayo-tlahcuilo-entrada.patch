@@ -1,0 +1,41 @@
+diff --git a/plantilla/interactivos/entrar-celula/entrar.js b/plantilla/interactivos/entrar-celula/entrar.js
+index c56a764f..306032d9 100644
+--- a/plantilla/interactivos/entrar-celula/entrar.js
++++ b/plantilla/interactivos/entrar-celula/entrar.js
+@@ -75,7 +75,7 @@ export async function empezar() {
+   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", alpha: true, powerPreference: "high-performance" });
+   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1; R.autoClear = true;
+   const foto = await new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href);
+-  U = crearCampo(foto); S1 = await crearAparato(R, U, { nivel });
++  U = crearCampo(foto); S1 = await crearAparato(R, U, { nivel }); if (Q_URL.has("tlahcuilo")) /** @type {any} */ (S1).tla = await (await import("./tlahcuilo-prueba.js")).vestir(R, S1, cam1, nivel);
+   S2 = new THREE.Scene(); plano = crearPlano(U); S2.add(plano.malla);
+   levantar("A"); ajustar(); calentar();
+   poner("viaje"); requestAnimationFrame(ciclo);
+@@ -255,7 +255,7 @@ function paso(dt, mudo = false) {
+   if (!mudo) { pintar(); if (retrato) apuntar(); }                           // la foto, en el mismo cuadro en que se pintó
+ }
+ function pintar() {
+-  if (p < 1) { camaraMicro(reloj); R.setClearColor(0x000000, 0); R.render(S1.escena, cam1); }
++  if (p < 1) { camaraMicro(reloj); /** @type {any} */ (S1).tla?.cuadro(performance.now()); R.setClearColor(0x000000, 0); R.render(S1.escena, cam1); }
+   else {
+     const c = celula; if (e > 0) {
+       c.grupo.visible = e > 0.01; plano.uAbre.value = suave(0.1, 0.42, e); plano.uLejos.value = suave(0.2, 0.6, e); banar();
+diff --git a/plantilla/interactivos/entrar-celula/tlahcuilo-prueba.js b/plantilla/interactivos/entrar-celula/tlahcuilo-prueba.js
+new file mode 100644
+index 00000000..ea2174a8
+--- /dev/null
++++ b/plantilla/interactivos/entrar-celula/tlahcuilo-prueba.js
+@@ -0,0 +1,13 @@
++// Ensayo: el microscopio de la entrada vestido por Tlahcuilo. Solo para comparar; no va en la pieza.
++import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
++import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
++import { crearTlahcuilo } from "../kit/tlahcuilo.js";
++import manifiesto from "../microscopio-demo/niveles.json" with { type: "json" };
++const FUERA = /ocular|funda|aceite|papel_seda|caja_laminillas|laminilla_mejilla/;
++export async function vestir(renderer, S1, camara, nivel) {
++  S1.escena.children[0].visible = false;
++  const T = crearTlahcuilo({ manifiesto, renderer, escena: S1.escena, camara, calidad: { nivel: nivel === "ligera" ? "ligera" : "alta", forzada: true }, base: new URL("../microscopio-demo/", import.meta.url).href,
++    leer: (d) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(d, "", (g) => ok(g.scene), mal)), grosor: (o) => (o.material.userData?.tipo === "vidrio" ? 0 : 0.0008), calca: () => false, cuerpoDe: () => null, sinJuntar: () => false,
++    alArmar: (V) => { for (const [n, o] of Object.entries(T.nodos)) if (FUERA.test(n)) o.visible = false; for (const p of V.perchas.values()) p.traverse((o) => { if (FUERA.test(o.name)) o.visible = false; }); } });
++  await T.empezar(); await T.poner(nivel, "ensayo", { inmediato: true }); for (let i = 0; i < 4; i++) T.cuadro(performance.now() + i * 400); return T;
++}
