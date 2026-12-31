@@ -29,6 +29,11 @@ Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice 
     - Empiezan suave, siguen la física del tema y terminan con calma. El sonido y la luz los acompañan.
     - Si la ciencia es lenta o invisible, se puede acelerar o dibujar, y se dice que es un modelo.
     - Se revisan cuadro por cuadro y en movimiento, a 433 px. Un efecto que solo «funciona» no está terminado.
+16. **Gasto** (aprobado por Gato, 31 dic):
+    - Un encargo, un chat limpio. Empieza por tu relevo y docs/lecciones.md; de los demás documentos, busca y lee solo la parte que pida tu encargo.
+    - La salida completa de las pruebas va a un archivo. En el chat: cuántas corrieron, cuántas fallaron, cada falla y las últimas 20 líneas. Si una prueba no terminó, no cuenta como aprobada.
+    - Lo que decida algo visual se mira a tamaño completo.
+    - Al terminar, o cerca de 200 mil tokens: sube, actualiza tu relevo (máximo 1 página) y di «listo para limpiar». No cortes a la mitad de un cambio.
 
 Tu encargo vigente está en `docs/relevo/<tu letra>.md` y en el último mensaje de Gato. Si se contradicen, gana el mensaje.
 
@@ -39,8 +44,8 @@ examen de admisión (EXANI-II, UNAM, IPN) de `contenido/` son anteriores y sigue
 
 ## Antes de trabajar
 
-- Lee [docs/lecciones.md](docs/lecciones.md) y, si haces o cambias una pieza, [docs/estandar-instrumentos.md](docs/estandar-instrumentos.md),
-  [docs/receta-conectar-pieza.md](docs/receta-conectar-pieza.md) y [docs/adoptar-interfaz.md](docs/adoptar-interfaz.md). Lo demás de `docs/`, solo si la tarea lo pide.
+- Lee completo [docs/lecciones.md](docs/lecciones.md). Si haces o cambias una pieza, de [docs/estandar-instrumentos.md](docs/estandar-instrumentos.md),
+  [docs/receta-conectar-pieza.md](docs/receta-conectar-pieza.md) y [docs/adoptar-interfaz.md](docs/adoptar-interfaz.md) lee solo las secciones de tu pieza. Lo demás de `docs/`, solo si la tarea lo pide.
 - Responde en español de México, corto. Antes de un cambio grande: plan breve y espera el visto bueno.
 - Si tocas código de una pieza o del kit: `npm run armar`. `armado/` no se edita a mano.
 - Antes de subir: `npm run lint`, `npm run tipos`, `npm run armar:revisar` y `npm run revisar:reglas`. Tablero de piezas: `npm run revisar:motores`.
