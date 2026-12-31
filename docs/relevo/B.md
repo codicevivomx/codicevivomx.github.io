@@ -30,6 +30,8 @@ Estaban sin commit en copias temporales. Quedan como parches en `docs/relevo/B-p
 - `mesa-letreros-y-penumbra.patch`: sobre `bff3040f` (`conectar/sub-paramecio`, 25 dic). Letreros que se apartan del punto azul y orilla negra del ocular que se difumina.
 - `ensayo-tlahcuilo-entrada.patch`: sobre `1f8d8787` (24 dic). Ensayo de Tlahcuilo en la entrada de la célula, solo para comparar.
 
+**Capturas `piloto-*` (12, del 15 dic, no son de B):** el 31 dic se movieron, con permiso de Gato, de `plantilla/biblioteca/capturas/` a `C:\Users\Gato\Documents\amoxtli-reunion\capturas-piloto\`. No se suben ni se borran.
+
 ## Dónde trabajo
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`, rama `unidades/entrar-celula`: solo lleva este relevo al día.
 - **Copias de trabajo:** en `C:\Users\Gato\AppData\Local\Temp\claude\s\676457683738\scratchpad\`. Todas sus ramas están subidas. Si ya no existen, crea otra con `git worktree add <carpeta> <rama>`.
