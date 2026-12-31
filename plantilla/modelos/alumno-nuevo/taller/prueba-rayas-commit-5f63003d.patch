@@ -1,0 +1,255 @@
+From 5f63003d5d5092a9405b0eb92820b5c148bb4b46 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?C=C3=B3dice=20Vivo?=
+ <347555798+codicevivomx@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 19:11:26 -0600
+Subject: [PATCH] =?UTF-8?q?Candado=20de=20turno=20en=20abrirChrome:=20en?=
+ =?UTF-8?q?=20la=20PC=20compartida,=20sin=20turno=20vivo=20no=20abre=20Chr?=
+ =?UTF-8?q?ome=20y=20dice=20c=C3=B3mo=20formarse;=20en=20GitHub=20y=20en?=
+ =?UTF-8?q?=20la=20nube=20abre=20igual.=20Los=20dos=20guiones=20del=20tall?=
+ =?UTF-8?q?er=20pasan=20por=20=C3=A9l=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ docs/lecciones.md                             |  4 ++
+ .../fuentes/chrome-temporal.mjs               | 45 ++++++++++++++++++-
+ .../kit-instrumentos/fuentes/foto-chrome.mjs  |  7 +++
+ .../fuentes/probar-candado-chrome.mjs         | 44 ++++++++++++++++++
+ .../fuentes/probar-perfiles.mjs               |  8 ++--
+ plantilla/modelos/taller/fuentes/captura.sh   |  8 ++--
+ .../taller/fuentes/herramientas-heroe.sh      |  8 ++--
+ 7 files changed, 111 insertions(+), 13 deletions(-)
+ create mode 100644 plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs
+ create mode 100644 plantilla/modelos/kit-instrumentos/fuentes/probar-candado-chrome.mjs
+
+diff --git a/docs/lecciones.md b/docs/lecciones.md
+index c1251821..35d6b27a 100644
+--- a/docs/lecciones.md
++++ b/docs/lecciones.md
+@@ -111,6 +111,10 @@ Primero van las [reglas de Gato](../CLAUDE.md); si algo de aquí las contradice,
+     Toda suite o medición abre Chrome con `abrirChrome` de `kit-instrumentos/fuentes/chrome-temporal.mjs`, nunca con
+     `spawn(chrome.exe)` y su propio `--user-data-dir`. El ayudante borra el perfil siempre (fin normal, falla, Ctrl+C
+     o taskkill), borra los `cdp-*` de más de 2 h y no corre con menos de 20 GB libres. `probar-perfiles.mjs` lo vigila.
++    **Con candado de turno** (orden de Gato, 24 dic 2026): en la PC compartida `abrirChrome` no abre si la prueba no corre
++    dentro de `turno.mjs` con el turno vivo; dice con qué comando formarse. En GitHub y en la nube abre sin turno. No hay
++    variable para saltárselo ni se agrega sin permiso de Gato; tampoco se copia ni se cambia en cada rama. Un guion de sh
++    toma su foto con `foto-chrome.mjs`. Lo vigila `probar-candado-chrome.mjs`, que no abre Chrome.
+ 
+ ## Pruebas en GitHub
+ 
+diff --git a/plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs b/plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs
+index aa3d957c..2dcdba3c 100644
+--- a/plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs
++++ b/plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs
+@@ -11,10 +11,14 @@
+ //     avisa con su nombre. 23 dic 2026: con la regla anterior (2 h, solo cdp-*, sin avisar) se juntaron 126 carpetas y
+ //     el disco bajó de 20 GB: ninguna suite corría en la PC.
+ // Antes de abrir Chrome revisa el disco: con menos de 20 GB libres la suite no corre y dice por qué.
++// Candado de turno (orden de Gato, 24 dic 2026): en la PC compartida solo abre Chrome quien está formado con turno.mjs y tiene el
++//   turno vivo; si no, dice con qué comando formarse y sale con 3. En GitHub y en la nube abre sin turno. No hay variable para
++//   saltárselo, y no se agrega ninguna sin permiso de Gato. Un guion de sh toma su foto con foto-chrome.mjs, que pasa por aquí.
+ import { execFileSync, spawn } from "node:child_process";
+-import { mkdtempSync, readdirSync, rmSync, statSync, statfsSync } from "node:fs";
++import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, statfsSync } from "node:fs";
+ import { tmpdir } from "node:os";
+-import { join } from "node:path";
++import { basename, dirname, join, relative, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
+ 
+ export const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+ const VIEJO_MS = 30 * 60e3, MUY_VIEJO_MS = 2 * 3600e3, MIN_LIBRE_GB = +(process.env.MIN_LIBRE_GB || 20);   // variable: la prueba del aviso y la integración continua
+@@ -58,8 +62,45 @@ function cerrarTodo() {
+   }
+ }
+ 
++// ---- candado de turno. La PC compartida se reconoce por la carpeta donde turno.mjs lleva la fila, no por una variable
++const PC_COMPARTIDA = "C:/Users/Gato/Documents", TURNOS = PC_COMPARTIDA + "/semaforo-pruebas-turnos", LATIDO_MS = 120e3;
++const duerme = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
++/** "" si puede abrir Chrome; si no, por qué. Los parámetros son para probar-candado-chrome.mjs; abrirChrome siempre la llama sin ellos.
++ * @param {Record<string, string | undefined>} [env] @param {string} [turnos] @param {boolean} [compartida] @param {number} [vueltas] */
++export function faltaTurno(env = process.env, turnos = TURNOS, compartida = existsSync(PC_COMPARTIDA), vueltas = 20) {
++  if (!compartida) return "";
++  if (env.TURNO_RANURA === undefined) return "se corrió directo, sin formarse";
++  const carril = env.CARRIL || "A"; let visto = "";                        // turno.mjs hereda su CARRIL a la prueba
++  for (let i = 0; i < vueltas; i++) {                                      // el registro se reescribe cada 2 s: si no se alcanza a leer, se vuelve a mirar
++    if (i) duerme(250);
++    try {
++      for (const n of readdirSync(turnos)) {
++        if (!n.endsWith(".json")) continue;
++        let t = null; try { t = JSON.parse(readFileSync(join(turnos, n), "utf8")); } catch { visto = "no pude leer el registro de turnos"; continue; }
++        if (String(t.ranura) !== env.TURNO_RANURA || t.carril !== carril) continue;
++        if (!vive(t.pid)) { visto = `el turno del carril ${carril} ya terminó (su proceso, ${t.pid}, no existe)`; continue; }
++        if (Date.now() - t.latido > LATIDO_MS) { visto = `el turno del carril ${carril} dejó de dar señales`; continue; }
++        return "";
++      }
++    } catch { /* sin carpeta: nadie tiene turno */ }
++  }
++  return visto || `el carril ${carril} no tiene un turno vivo`;
++}
++/** El comando exacto para formarse con lo mismo que se quiso correr. @param {string[]} [argv] @param {string} [cwd] @param {string} [carril] */
++export function comoFormarse(argv = process.argv, cwd = process.cwd(), carril = process.env.CARRIL || "TU_LETRA") {
++  const corta = (/** @type {string} */ p) => { const r = relative(cwd, p).replace(/\\/g, "/"); return r.startsWith("..") || /^[A-Za-z]:/.test(r) ? resolve(p).replace(/\\/g, "/") : r; };
++  const cita = (/** @type {string} */ a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/\\/g, "/")}'`);
++  const turno = corta(join(dirname(fileURLToPath(import.meta.url)), "turno.mjs")), guion = argv[1] || "TU_PRUEBA.mjs";
++  return `CARRIL=${carril} node ${turno} "${basename(guion).replace(/\.[cm]?js$/, "")}" "${["node", cita(argv[1] ? corta(guion) : guion), ...argv.slice(2).map(cita)].join(" ")}"`;
++}
++
+ let primera = true;
+ export function abrirChrome(args, opciones = {}) {
++  const falta = faltaTurno();
++  if (falta) {
++    console.error(`chrome-temporal: no abro Chrome: ${falta}. En esta PC toda prueba con Chrome se forma en la fila.\nCórrela así (en Git Bash, desde ${process.cwd().replace(/\\/g, "/")}):\n\n  ${comoFormarse()}\n\nSi llevaba variables (SOLO=…, SALIDA=…), van dentro de las comillas, antes de «node». La fila se ve con: node turno.mjs --estado`);
++    process.exit(3);
++  }
+   if (primera) {
+     primera = false;
+     const avisos = [], borrados = limpiarViejos(tmpdir(), VIEJO_MS, avisos);
+diff --git a/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs b/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs
+new file mode 100644
+index 00000000..18c9ec33
+--- /dev/null
++++ b/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs
+@@ -0,0 +1,7 @@
++// foto-chrome.mjs <banderas de Chrome…> <dirección> — una foto con Chrome sin ventana (--headless=new --screenshot=…), para los guiones
++// de sh. Abre con abrirChrome: pide turno, va callado y borra su perfil. Sale con lo que salga Chrome.
++//   node foto-chrome.mjs --headless=new --window-size=1600,1000 --screenshot=C:/…/foto.png http://localhost:8765/…
++import { abrirChrome } from "./chrome-temporal.mjs";
++const args = process.argv.slice(2);
++if (!args.some((a) => a.startsWith("--screenshot="))) { console.error("foto-chrome.mjs: falta --screenshot=<archivo>"); process.exit(2); }
++abrirChrome(args).on("exit", (c) => process.exit(c ?? 1));
+diff --git a/plantilla/modelos/kit-instrumentos/fuentes/probar-candado-chrome.mjs b/plantilla/modelos/kit-instrumentos/fuentes/probar-candado-chrome.mjs
+new file mode 100644
+index 00000000..3d529477
+--- /dev/null
++++ b/plantilla/modelos/kit-instrumentos/fuentes/probar-candado-chrome.mjs
+@@ -0,0 +1,44 @@
++// probar-candado-chrome.mjs — el candado de turno de abrirChrome (chrome-temporal.mjs). Nunca abre Chrome: la parte de verdad usa un
++// Chrome que no existe, así que si el candado fallara la prueba truena en vez de estorbarle a quien tiene el turno.
++// uso: node probar-candado-chrome.mjs
++import { spawnSync } from "node:child_process";
++import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { comoFormarse, faltaTurno } from "./chrome-temporal.mjs";
++const K = dirname(fileURLToPath(import.meta.url)), REPO = join(K, "..", "..", "..", ".."), DIR = mkdtempSync(join(tmpdir(), "candado-"));
++let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
++const pon = (/** @type {any} */ t) => { for (const n of readdirSync(DIR)) rmSync(join(DIR, n)); if (t) writeFileSync(join(DIR, "x.json"), typeof t === "string" ? t : JSON.stringify(t)); };
++const turno = (o = {}) => ({ carril: "D", pid: process.pid, latido: Date.now(), ranura: 0, ...o }), con = { TURNO_RANURA: "0", CARRIL: "D" };
++const ve = (env, dir = DIR, compartida = true) => faltaTurno(env, dir, compartida, 2);
++const muerto = spawnSync(process.execPath, ["-e", "0"]).pid;
++
++console.log("1. Quién pasa");
++pon(turno()); ok(ve(con) === "", "formado y con el turno vivo: abre");
++pon(turno({ ranura: 1 })); ok(ve({ ...con, TURNO_RANURA: "1" }) === "", "segundo turno: abre");
++pon(turno({ carril: "A" })); ok(ve({ TURNO_RANURA: "0" }) === "", "sin CARRIL, turno.mjs lo cuenta como A: abre");
++ok(ve({}, DIR, false) === "" && ve(con, join(DIR, "no-hay"), false) === "", "fuera de la PC compartida abre sin turno");
++console.log("2. Quién no pasa");
++pon(turno()); ok(/sin formarse/.test(ve({ CARRIL: "D" })), "directo, aunque su chat tenga otro turno corriendo: " + ve({ CARRIL: "D" }));
++pon(turno({ pid: muerto })); ok(/ya terminó/.test(ve(con)), "su turno murió: " + ve(con));
++pon(turno({ latido: Date.now() - 600e3 })); ok(/señales/.test(ve(con)), "turno sin latido: " + ve(con));
++pon(turno({ carril: "C" })); ok(/no tiene un turno vivo/.test(ve(con)), "el turno es de otro chat: " + ve(con));
++pon(null); ok(ve(con) !== "" && ve(con, join(DIR, "no-hay")) !== "", "nadie tiene turno");
++pon("{a medias"); ok(/no pude leer/.test(ve(con)), "registro ilegible: no abre");
++console.log("3. El comando que propone");
++{
++  const c = comoFormarse(["node", join(REPO, "plantilla", "modelos", "x", "captura-x.mjs"), "C:\\salida con espacio", "360"], REPO, "D");
++  ok(c === `CARRIL=D node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "captura-x" "node plantilla/modelos/x/captura-x.mjs 'C:/salida con espacio' 360"`, c);
++}
++console.log("4. De verdad, sin turno");
++if (existsSync("C:/Users/Gato/Documents")) {
++  const g = join(DIR, "probar-directa.mjs"), env = { ...process.env, CHROME: join(DIR, "no-hay-chrome.exe"), SEMAFORO: join(DIR, "otra-fila.txt"), CI: "true" }; delete env.TURNO_RANURA;
++  writeFileSync(g, `import { abrirChrome } from ${JSON.stringify(pathToFileURL(join(K, "chrome-temporal.mjs")).href)}; abrirChrome(["about:blank"]); console.log("ABRIÓ");`);
++  const r = spawnSync(process.execPath, [g, "360"], { encoding: "utf8", env, cwd: REPO }), t = r.stdout + r.stderr;
++  ok(r.status === 3 && !/ABRIÓ|ENOENT/.test(t) && /turno\.mjs "probar-directa" "node .*probar-directa\.mjs 360"/.test(t), "directa: no abre, sale con 3 y da el comando; CI=true y otra fila no lo saltan");
++  console.log(t.trim().replace(/^/gm, "      "));
++} else console.log("  (aquí no aplica: no es la PC compartida)");
++const fuente = readFileSync(join(K, "chrome-temporal.mjs"), "utf8");
++ok(!/process\.env\.(?!CHROME\b|MIN_LIBRE_GB\b|CARRIL\b)\w+/.test(fuente) && /const falta = faltaTurno\(\);/.test(fuente), "sin variable para saltárselo");
++rmSync(DIR, { recursive: true, force: true }); console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);
+diff --git a/plantilla/modelos/kit-instrumentos/fuentes/probar-perfiles.mjs b/plantilla/modelos/kit-instrumentos/fuentes/probar-perfiles.mjs
+index 6955c87c..7f9fe46f 100644
+--- a/plantilla/modelos/kit-instrumentos/fuentes/probar-perfiles.mjs
++++ b/plantilla/modelos/kit-instrumentos/fuentes/probar-perfiles.mjs
+@@ -1,4 +1,5 @@
+ // node probar-perfiles.mjs — regresión del perfil temporal de Chrome (chrome-temporal.mjs, lecciones 15).
++// Abre Chrome: en la PC compartida se corre con turno.mjs (el candado lo revisa probar-candado-chrome.mjs, sin Chrome).
+ // Corre mini suites que abren Chrome con el ayudante: una termina bien, una truena con una excepción, una se corta a la
+ // mitad (taskkill /F al node, sin aviso) y una que no debe correr por falta de disco. Comprueba que no queda ningún
+ // cdp-* de ellas ni su Chrome vivo, que un cdp-* de hace 3 h se borra al empezar y que ningún script abre Chrome por
+@@ -43,16 +44,17 @@ async function limpio(nombre, r, espera = 20000) {   // el guardián revisa cada
+ 
+ // 1. ningún script abre Chrome por su cuenta (un solo dueño)
+ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+-const sueltos = [];
++// empaquetar-usb.mjs no es una prueba: escribe el lanzador que abre la pieza en la PC del maestro
++const sueltos = [], DUENOS = ["chrome-temporal.mjs", "probar-perfiles.mjs", "probar-candado-chrome.mjs", "empaquetar-usb.mjs"];
+ (function rec(d) {
+   for (const n of readdirSync(d)) {
+     const p = join(d, n);
+     if (n === "node_modules" || n === "vendor" || n === "armado") continue;
+     if (statSync(p).isDirectory()) rec(p);
+-    else if (/\.(mjs|cjs|js)$/.test(n) && !["chrome-temporal.mjs", "probar-perfiles.mjs"].includes(n) && /--user-data-dir/.test(readFileSync(p, "utf8"))) sueltos.push(p);
++    else if (/\.(mjs|cjs|js|sh)$/.test(n) && !DUENOS.includes(n) && /--user-data-dir|chrome\.exe|\$\{?CHROME\b/.test(readFileSync(p, "utf8"))) sueltos.push(p);
+   }
+ })(RAIZ);
+-revisa(!sueltos.length, "nadie abre Chrome con su propio --user-data-dir" + (sueltos.length ? ": " + sueltos.join(", ") : ""));
++revisa(!sueltos.length, "nadie abre Chrome por su cuenta" + (sueltos.length ? ": " + sueltos.join(", ") : ""));
+ 
+ // 2. un cdp-* de hace 3 h se borra al empezar; la suite que termina bien no deja nada
+ const viejo = join(tmpdir(), "cdp-prueba-viejo"); mkdirSync(join(viejo, "Default"), { recursive: true });
+diff --git a/plantilla/modelos/taller/fuentes/captura.sh b/plantilla/modelos/taller/fuentes/captura.sh
+index 842ed21a..5c86b963 100644
+--- a/plantilla/modelos/taller/fuentes/captura.sh
++++ b/plantilla/modelos/taller/fuentes/captura.sh
+@@ -8,7 +8,7 @@ set -e
+ cd "$(dirname "$0")/../../../.."          # raíz del repo
+ RAIZ="$(pwd)"
+ TALLER="$RAIZ/plantilla/modelos/taller"
+-CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
++FOTO="$RAIZ/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs"   # Chrome solo se abre con abrirChrome: este guion se corre con turno.mjs
+ node -e '
+ const http = require("http"), fs = require("fs"), path = require("path");
+ const tipos = { ".html": "text/html", ".js": "text/javascript", ".glb": "model/gltf-binary", ".webp": "image/webp", ".png": "image/png" };
+@@ -22,9 +22,9 @@ trap 'kill $SERVIDOR 2>/dev/null' EXIT
+ sleep 1
+ 
+ capturar() {   # $1 consulta extra, $2 archivo de salida
+-  "$CHROME" --headless=new --mute-audio --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
+-    --user-data-dir="$(mktemp -d)" --screenshot="$(cygpath -w "$2" 2>/dev/null || echo "$2")" \
+-    "http://localhost:8765/plantilla/modelos/taller/ver.html?captura$1" 2>/dev/null
++  node "$FOTO" --headless=new --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
++    --screenshot="$(cygpath -w "$2" 2>/dev/null || echo "$2")" \
++    "http://localhost:8765/plantilla/modelos/taller/ver.html?captura$1"
+   echo "$(basename "$2"): $(wc -c < "$2") B"
+ }
+ 
+diff --git a/plantilla/modelos/taller/fuentes/herramientas-heroe.sh b/plantilla/modelos/taller/fuentes/herramientas-heroe.sh
+index b59a0fc0..ac94910a 100644
+--- a/plantilla/modelos/taller/fuentes/herramientas-heroe.sh
++++ b/plantilla/modelos/taller/fuentes/herramientas-heroe.sh
+@@ -8,15 +8,15 @@ set -e
+ cd "$(dirname "$0")/../../../.."          # raíz del repo
+ FUENTES="$(pwd)/plantilla/modelos/taller/fuentes"
+ SALIDA="$HOME/Documents/codice-blender/taller"
+-CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
++FOTO="$(pwd)/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs"   # Chrome solo se abre con abrirChrome: este guion se corre con turno.mjs
+ BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
+ mkdir -p "$SALIDA"
+ URL="file:///$(cygpath -m "$FUENTES/texturas-heroe.html" 2>/dev/null || echo "$FUENTES/texturas-heroe.html")"
+ for modo in color mr; do
+   q=""; [ "$modo" = mr ] && q="?mr"
+-  "$CHROME" --headless=new --mute-audio --hide-scrollbars --window-size=1024,1024 --force-device-scale-factor=1 \
+-    --virtual-time-budget=3000 --user-data-dir="$(mktemp -d)" \
+-    --screenshot="$(cygpath -w "$SALIDA/heroe-$modo-1024.png" 2>/dev/null || echo "$SALIDA/heroe-$modo-1024.png")" "$URL$q" 2>/dev/null
++  node "$FOTO" --headless=new --hide-scrollbars --window-size=1024,1024 --force-device-scale-factor=1 \
++    --virtual-time-budget=3000 \
++    --screenshot="$(cygpath -w "$SALIDA/heroe-$modo-1024.png" 2>/dev/null || echo "$SALIDA/heroe-$modo-1024.png")" "$URL$q"
+ done
+ cp "$SALIDA/heroe-color-1024.png" "$SALIDA/heroe-color.png"
+ ffmpeg -y -loglevel error -i "$SALIDA/heroe-mr-1024.png" -vf scale=256:256:flags=area "$SALIDA/heroe-mr.png"
+-- 
+2.56.0.windows.3
+

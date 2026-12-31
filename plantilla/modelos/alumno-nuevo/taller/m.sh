@@ -1,0 +1,5 @@
+# m.sh <carpeta> '<orden>' ['<orden>' …]   manda órdenes, espera y junta las fotos en ver.png (una fila por orden)
+C=$1; shift; n=$(grep -c . $C/mandos.jsonl); filas=(); 
+for o in "$@"; do echo "$o" >> $C/mandos.jsonl; n=$((n+1)); for k in $(seq 1 300); do [ -f $C/$n.json ] && break; [ -f $C/cerrado.txt ] && { echo "CERRADO en $(cat $C/cerrado.txt); la orden $n queda pendiente"; break 2; }; sleep 0.1; done; [ -f $C/$n.json ] && { cat $C/$n.json; echo; filas+=($n); }; done
+in=(); f=""; j=0; for q in "${filas[@]}"; do for x in a b c; do in+=(-i $C/$q-$x.png); done; f+="[$((j*3))]scale=433:-2[a$j];[$((j*3+1))]scale=433:-2[b$j];[$((j*3+2))]scale=433:-2[c$j];[a$j][b$j][c$j]hstack=3[f$j];"; j=$((j+1)); done
+[ $j = 0 ] && exit; if [ $j = 1 ]; then f="${f%;}"; ffmpeg -y -loglevel error "${in[@]}" -filter_complex "$f" -map "[f0]" -frames:v 1 $C/ver.png </dev/null; else l=""; for ((k=0;k<j;k++)); do l+="[f$k]"; done; ffmpeg -y -loglevel error "${in[@]}" -filter_complex "$f${l}hstack=$j[z]" -map "[z]" -frames:v 1 $C/ver.png </dev/null; fi

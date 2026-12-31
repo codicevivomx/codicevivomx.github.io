@@ -1,0 +1,3 @@
+# ev.sh <salida.jpg> <foto[:toqueX,toqueY]> …   junta fotos a 433 de ancho, con un aro donde cayó el dedo
+o=$1; shift; in=(); f=""; l=""; j=0; for q in "$@"; do a=${q%%:*}; t=""; [ "$a" != "$q" ] && { p=${q#*:}; x=${p%,*}; y=${p#*,}; t=",drawbox=x=$((x-22)):y=$((y-22)):w=44:h=44:color=0xff2d78@1:t=4"; }; in+=(-i "$a"); f+="[$j]scale=433:-2$t,pad=iw+8:ih:0:0:color=0x0d1424[v$j];"; l+="[v$j]"; j=$((j+1)); done
+[ $j = 1 ] && f="${f%;}" && ffmpeg -y -loglevel error "${in[@]}" -filter_complex "$f" -map "[v0]" -frames:v 1 -q:v 4 "$o" </dev/null || ffmpeg -y -loglevel error "${in[@]}" -filter_complex "$f${l}hstack=$j[z]" -map "[z]" -frames:v 1 -q:v 4 "$o" </dev/null

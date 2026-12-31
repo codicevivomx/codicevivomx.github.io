@@ -1,0 +1,2 @@
+const fs = require("fs"), T = "D:/respaldo-amoxtli-G/taller/alumno/", L = fs.readFileSync(T + "fab-3/hechas.jsonl", "utf8").trim().split("\n").map((x) => JSON.parse(x));
+fs.writeFileSync(T + "fab-4/camino.jsonl", L.filter((x) => (x.toque || x.traza) && !/tubo|cuaderno/.test(x.di)).map((x) => JSON.stringify(x)).join("\n") + "\n"); fs.writeFileSync(T + "fab-4/mandos.jsonl", ['{"di":"Guardar en mi cuaderno","toque":[216,893],"espera":2.4}', '{"di":"abro el cuaderno","toque":[396,36],"espera":2}'].join("\n") + "\n"); console.log(L.length);
