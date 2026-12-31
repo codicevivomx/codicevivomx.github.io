@@ -19,9 +19,11 @@
 
 **Jugado con el dedo:** las dos partes completas a 433 y 360 (`probar-ocho-cuadros`, que ahora enfoca también a 10×); equivocándose a propósito, con `probar-dedo-toca` a 433 (diestro y zurdo) y 360. Con «Mover con botones», a 433 y 360: había dos cruces «Recorre» encimadas y ya es una. A 1920 se juega completo. Salidas desde cualquier posición a 360. Caminos de enfoque a 433, cambio de lente a 360 y «por dentro» a 433: bien.
 
-**Falta:** el cable enchufado de C («Quinta entrega», `amoxtli-reunion/comodidad/C.md`): espera el sí de Gato en este chat. Las preguntas al mover la laminilla siguen en `git stash` y en `amoxtli-reunion/comodidad/A-preguntas-en-pausa.patch`.
+**Falta:** el cable enchufado de C («Quinta entrega», `amoxtli-reunion/comodidad/C.md`): espera el sí de Gato en este chat. Las preguntas al mover la laminilla ya están en GitHub, completas y con su prueba, como parche sin aplicar ni probar: `docs/relevo/A-preguntas-en-pausa.patch` (sale de `404d7610`).
 
 **Comodidad (433):** quedan en rojo la portada crema (Diseño) y `revolver.gira`; los demás rojos son de la prueba y ya los sabe D.
+
+**Decide Gato:** rayo de luz a blanco, cable enchufado y grabación del giro del revólver (recomendaciones: sí; sí, después de usar esta versión; con los sonidos, del 4 al 10 ene).
 
 **Sin comprobar:** `probar-dedo-toca` a 1920 (se cortó por tiempo; lo que alcanzó, bien), comodidad a 360 y 1920, celular real, Safari, proyector, PC sencilla, deluxe y cómo se oye.
 ## Ojos y manos (27 dic) · rama `motores/ojos-y-manos`, carpeta `biblioteca-a-ojos`
