@@ -256,11 +256,11 @@ function crearPintor(cargador) {
 /** lo que se toca y lo que se realza, con las mallas del nivel que se ve */
 function rearmar() {
   if (!TLA?.nivel) return;
-  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)), conCasco = TLA.nivel !== "deluxe";
+  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)), conCasco = !TLA.tintaEnPantalla;
   tocables.length = 0; tocables.push(...d.tocables);
   for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = d.realces[c] || []; }
   const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
-  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
+  // si la tinta va en pantalla (hoy, en ningún nivel), lo que hace la página guarda su contorno
   escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
   if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
   if (resto && resto.userData.de !== TLA.nivel) { resto.userData.de = TLA.nivel; resto.userData.nivel(TLA.nivel); objetos.sal.userData.sal.nivel(TLA.nivel); }

@@ -250,9 +250,9 @@ function ponerRealces(o, en) {
     const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.malla = o; r.userData.nodo = nodo; (en[c] ||= []).push(r);
   }
 }
-// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que no es del modelo (alambre, cápsula, tubo) guarda su contorno
+// si la tinta va en pantalla (hoy, en ningún nivel), lo que no es del modelo (alambre, cápsula, tubo) guarda su contorno
 function tintaPropia() {
-  if (TLA?.nivel !== "deluxe") { contornosChicos(escena, CAL.p.contornoMin); return; }
+  if (!TLA?.tintaEnPantalla) { contornosChicos(escena, CAL.p.contornoMin); return; }
   escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o)) o.visible = false; });
 }
 // el selector de «Controles alternativos»: Auto · Ligera · Alta · Deluxe
@@ -366,8 +366,8 @@ function dibujarSonda() {
   brilloAlambre.material.opacity = 0.95 * k; brilloAlambre.visible = k > 0.005;
   brilloAlambre.scale.set(1, 0.6 + 0.6 * k, 1);
   alambre.material = E.hollin ? (matHollin ||= materialNPR({ name: "hollin", userData: { cv_tipo: "toon", cv_hex: "2A2A2A" } })) : matAlambre;
-  // en deluxe la línea de tinta es más gruesa que el alambre y tapaba el rojo: mientras brilla no deja profundidad, así que no se entinta
-  const sinTinta = brilloAlambre.visible && TLA.nivel === "deluxe"; alambre.material.depthWrite = !sinTinta; alambre.renderOrder = sinTinta ? 1 : 0;
+  // con la tinta en pantalla la línea es más gruesa que el alambre y tapaba el rojo: mientras brilla no deja profundidad, así que no se entinta
+  const sinTinta = brilloAlambre.visible && TLA.tintaEnPantalla; alambre.material.depthWrite = !sinTinta; alambre.renderOrder = sinTinta ? 1 : 0;
 }
 
 // ---------------------------------------------------------------- física visible: todo sale del estado (temperaturas, el cerillo)

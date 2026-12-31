@@ -407,7 +407,7 @@ try {
 
   // -------------------------------------------------------------- 12 · deluxe
   if (M.niveles.deluxe) {
-    console.log("== 12 · deluxe: tinta en pantalla, cono de luz y bajada sola");
+    console.log("== 12 · deluxe: la tinta de alta, cono de luz y bajada sola");
     await abrir();
     await practicar();                                       // luz prendida, platina subida, revólver girado
     await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await quieto();
@@ -419,8 +419,8 @@ try {
     ok((await j("__tla.aLaVista()")).join() === "deluxe", "un solo nivel a la vista");
     await revisarPaquete("deluxe");
     const d = await j("__tla.deluxe()");
-    ok(d.cascos === 0, `deluxe no lleva cascos de contorno (${d.cascos}): la tinta va en pantalla`);
-    ok(d.tinta > 400, `la pasada de tinta pinta en el color de la tinta (${d.tinta} pixeles de ${d.total})`);
+    ok(d.cascos > 0 && !(await j("__tlahcuilo.tintaEnPantalla")), `deluxe lleva los cascos de contorno de alta (${d.cascos}), sin tinta en pantalla`);
+    ok(d.tinta > 400, `y se ven en el color de la tinta (${d.tinta} pixeles de ${d.total})`);
     ok(d.cono > 0, `con la luz prendida el cono de luz se ve (fuerza ${d.cono})`);
     // en deluxe con la PC cargada (cientos de ms por cuadro) el toque tarda en llegar: se espera a que la luz cambie, no un tiempo fijo
     let p = await control("interruptor"); await A.toque(p.x, p.y, 500); const apago = await hasta("!__demo.E.luz", 6000); await A.w(300);

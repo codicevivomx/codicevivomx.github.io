@@ -399,7 +399,7 @@ function juegoDeBandas(pos, gris) {
   return i;
 }
 /** Un perfil de Tlahcuilo: cómo pinta un nivel. tinta y vela son uniforms compartidos (los cambia Tlahcuilo en vivo).
- * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tintaPantalla?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
+ * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tintaPantalla?: boolean, cono?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
 const conSuave = () => (suave() ? { SUAVE: 1 } : {});
 const definesDe = (/** @type {Perfil} */ p) => ({ TLA: 1, ...(p.bandas ? { BANDAS: 1 } : {}), ...(p.facetado ? { FACETADO: 1 } : {}), ...(p.grano ? { GRANO: 1 } : {}) });
 const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F2024": 0.5 };   // lo mate; lo demás, 0.2 (como material_toon sin ajuste sería 1: aquí va discreto)

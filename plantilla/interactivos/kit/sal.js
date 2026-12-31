@@ -201,8 +201,7 @@ export function crearSal({ nivel = "ligera", gramos = 8 } = {}) {
   const granos = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VS_GRANO, fragmentShader: FS_GRANO, uniforms: { uSol: uSolVista, uMojada, uAtenuar }, transparent: true })); granos.name = "sal_granos"; granos.renderOrder = 2; granos.raycast = () => {};
   const b = new THREE.BufferGeometry(), P = new THREE.BufferAttribute(new Float32Array(VERTICES * 3), 3), T = new THREE.BufferAttribute(new Float32Array(VERTICES * 2), 2); b.setAttribute("position", P); b.setAttribute("tono", T); b.setIndex(carasDelBulto());
   const bulto = new THREE.Mesh(b, new THREE.ShaderMaterial({ vertexShader: VS_BULTO, fragmentShader: FS_BULTO, uniforms: { uSol: uSolVista, uMojada, uAtenuar }, transparent: true })); bulto.name = "sal_bulto"; bulto.renderOrder = 1; bulto.visible = false;
-  // en deluxe la tinta sale de la profundidad (tinta.js): sin escribirla, la sal queda sin contorno
-  for (const x of [granos, bulto]) { x.material.depthWrite = n !== "deluxe"; x.geometry.boundingBox = new THREE.Box3(); x.geometry.boundingSphere = new THREE.Sphere(); grupo.add(x); }
+  for (const x of [granos, bulto]) { x.geometry.boundingBox = new THREE.Box3(); x.geometry.boundingSphere = new THREE.Sphere(); grupo.add(x); }
   return {
     grupo,
     /** @param {Float32Array} datos @param {number} cuantos @param {Monton | null} [monton] @param {(x: number, z: number) => number} [suelo] */
