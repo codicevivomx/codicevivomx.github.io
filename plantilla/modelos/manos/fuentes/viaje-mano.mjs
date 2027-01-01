@@ -23,17 +23,17 @@ function enLaPagina() {
   const corre = () => { const c = cola; cola = new Map(); for (const f of c.values()) try { f(performance.now()); } catch (e) { console.error(e); } };
   const libre = () => { if (!quieto) corre(); cuadroDe(libre); }; cuadroDe(libre);
   const mallas = new Map(), listas = [], b64 = (a) => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
-  const nombre = (o) => { for (let q = o; q; q = q.parent) if (q.name && !/^(mesh|group|object|cv_)[_\d]*|^cv_/i.test(q.name)) return q.name; return o.material.name || "sin nombre"; };
+  const nombre = (o) => { for (let q = o; q; q = q.parent) if (q.name && !/^(mesh|group|object|cv_)[_\d]*|^cv_/i.test(q.name)) return q.name; return o.material.name || `sin nombre ${o.id}`; }, repetidas = new Set();
   const camino = (o) => { const l = []; for (let q = o; q; q = q.parent) if (q.name) l.push(q.name); return l; };
   const deMano = (o) => { for (let q = o; q; q = q.parent) if (q.name === "mano_holograma") return q; return null; };
-  const cuenta = (o) => o.isMesh && !o.userData.cvContorno && !o.userData.cvContornoJunto && o.material && !Array.isArray(o.material) && o.material.visible && !(o.material.transparent && !o.material.depthWrite && /^(Plane|Circle|Ring)Geometry$/.test(o.geometry.type)) /* luces, sombras y señales: no son cuerpos */ && o.material.side !== 1 && o.material.colorWrite !== false;
+  const cuenta = (o) => o.isMesh && !o.userData.cvContorno && !o.userData.cvContornoJunto && o.material && !Array.isArray(o.material) && o.material.visible && !(o.material.transparent && !o.material.depthWrite && /^(Plane|Circle|Ring)Geometry$/.test(o.geometry.type)) /* luces, sombras y señales: no son cuerpos */ && !(o.material.isShaderMaterial && o.geometry.parameters?.width === 2 && o.geometry.parameters?.height === 2) /* el cuadro de toda la pantalla */ && o.material.side !== 1 && o.material.colorWrite !== false;
   window.__viaje = {
     escenas, congela() { ahora = reloj(); quieto = true; }, /** el reloj avanza y la página dibuja un cuadro */ paso(ms) { ahora += ms; corre(); },
     /** dónde está todo: la piel y la manga, vértice por vértice; lo demás, su matriz (solo si cambió) */
     cuadro() {
       const r = { piel: [], mueve: [], ve: [] }; let v = null; for (const s of escenas) s.updateMatrixWorld();      // la página las pone al día al dibujar; aquí, todas a la vez
       for (const s of escenas) s.traverseVisible((o) => {
-        if (!cuenta(o)) return; const m = deMano(o);
+        if (!cuenta(o)) return; if (o.isInstancedMesh || o.geometry.isInstancedBufferGeometry) { repetidas.add(nombre(o)); return; } const m = deMano(o);      // shortcut: lo repetido (granos, gotas) no se mide, se avisa al grabar; hace falta cuando algo grande venga así
         if (m && !o.isSkinnedMesh) return;
         if (o.isSkinnedMesh) {
           const u = o.material.uniforms, ve = m && u?.uVida ? u.uVida.value * (u.uAparece?.value ?? 1) : 1; if (ve < 0.1) return;      // casi no se ve todavía
@@ -48,6 +48,7 @@ function enLaPagina() {
       });
       return JSON.stringify(r);
     },
+    repetidas: () => [...repetidas].join(", "),
     mallas: () => JSON.stringify(listas.map(({ antes, ...l }) => l)),
   };
 }
@@ -73,7 +74,7 @@ async function graba(pieza, pide) {
       await G.hace(V, F);
       if (!cuadros.some((c) => c.piel.length)) throw new Error("no salió ninguna mano: no habría nada que medir");
       writeFileSync(join(dir, `${id}.json`), JSON.stringify({ pieza, guion: id, mallas: JSON.parse(await A.evalua("__viaje.mallas()")), cuadros }));
-      console.log(`grabado ${id}: ${cuadros.length} cuadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+      const sinMedir = await A.evalua("__viaje.repetidas()"); console.log(`grabado ${id}: ${cuadros.length} cuadros, ${((Date.now() - t0) / 1000).toFixed(0)} s${sinMedir ? ` · NO se miden, por ser copias repetidas: ${sinMedir}` : ""}`);
     } catch (e) { mal++; console.log(`FALLA al grabar ${id} (${fase || "antes de empezar"}): ${e.message}`); await A.foto(`${id}-se-atoro.png`).catch(() => {}); }
   }
   for (const c of new Set(A.consola)) if (/^ERROR|^error/.test(c)) { mal++; console.log("FALLA: la página se quejó y lo grabado puede no valer:", c.slice(0, 200)); }
