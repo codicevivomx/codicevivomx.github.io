@@ -197,7 +197,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     if (o.va) {
       const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
       if (k >= 1) o.va = null; else if (o.va.por) {
-        const fin = giro.clone(); o.va.por.getPointAt(s, pos); if (id === "papel") { giro.copy(o.va.q).slerp(fin.multiply(giroX(ladeaPapel(pos))), limitar(4 * s, 0, 1)); o.va.deja = s > 0.5 && pos.y < 0.02; }      // la mano la suelta y la hoja termina de acostarse
+        const fin = giro.clone(); o.va.por.getPointAt(s, pos); if (id === "papel") { giro.copy(o.va.q).slerp(fin.multiply(giroX(ladeaPapel(pos))), limitar(4 * s, 0, 1)); o.va.deja = s > 0.5 && pos.y < 0.06; }      // la mano la suelta a 6 cm, que es lo que cabe entre ella y la mesa, y la hoja cae sola y se acuesta (1 ene; a 2 cm, la mano entraba 4 en la mesa)
         else { giro.copy(o.va.q).slerp(new THREE.Quaternion().setFromAxisAngle(RECARGA, recarga(pos.x, pos.z)), limitar(4 * s, 0, 1)); pos.add(v.set(0, PUNTA, 0).applyQuaternion(giro)); }
       } else {
         pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
