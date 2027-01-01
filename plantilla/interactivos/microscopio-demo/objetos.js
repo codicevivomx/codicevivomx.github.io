@@ -213,7 +213,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   let pide = /** @type {string | null} */ (null);
   function zonas() {
     const id = enMano() ?? pide; if (!id) return [];
-    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, senal: 0.03, tol: conOjos ? 0.009 : 0.003, cerca: conOjos ? alzada() : 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: conOjos ? false : 0.007 }]; }      // desde los ojos se guarda con el botón: si la caja bajaba la mano al salir de ella, el dedo rápido la mandaba 8 cm a la izquierda
+    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, ...(conOjos ? { forma: { ancho: 0.075, fondo: 0.025 } } : {}), tol: conOjos ? 0.009 : 0.003, cerca: conOjos ? alzada() : 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: conOjos ? false : 0.007 }]; }      // desde los ojos se guarda con el botón: si la caja bajaba la mano al salir de ella, el dedo rápido la mandaba 8 cm a la izquierda
     const casa = id === "gotero" ? { id: "frasco", ...FRASCO, radio: 0.018, tol: 0.003, cerca: 0.007 } : { id: "librito", ...LIBRITO, radio: 0.034, tol: 0.003, cerca: 0.007 };
     if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002 }, casa];
     lm.getWorldPosition(w);

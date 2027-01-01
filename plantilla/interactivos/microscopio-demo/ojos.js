@@ -235,14 +235,18 @@ export function crearPractica(X) {
   function enPantalla(/** @type {string} */ id) {
     if (E.modo === "ocular") return id === "imagen" ? campo : id === "sol" ? U.nodo.querySelector(".om-sol") : null;      // de los tornillos se señala su letrero: lo hace el kit
     if (id === "destino") return destino();
+    if (id === "mano" && X.lleva() === "laminilla") return laLlevada();
     if (id === "imagen" || id === "mano" || !P.activa || E.modo !== "normal" || O.viajando() || X.girando() || X.lleva() || X.asentando() || X.regresa()) return null;
     if (!vistaQuieta()) return null; const k = vez + pose(); if (k !== poseVista) { poseVista = k; return null; }      // todavía se mueve
     if (k !== poseSil) { poseSil = k; for (const x in SILUETAS) delete SILUETAS[x]; }
     return (SILUETAS[id] ??= H.silueta(CTRL[id]?.nodo || id) || "") || null;
   }
-  /** a dónde va la laminilla que ya trae en la mano: la platina, con la vista quieta. Solo depende de la cámara */
+  /** a dónde va la laminilla que ya trae en la mano. La luz la pone Maitl en la platina (`forma`): aquí solo se dice dónde queda, sin trazo, y la silueta de la platina no se enciende */
   let poseDestino = -1, trazoDestino = "";
-  function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla") return null; if (!vistaQuieta()) return null; if (vez !== poseDestino) { poseDestino = vez; trazoDestino = ""; } return (trazoDestino ||= H.silueta("micro_platina") || "") || null; }
+  const aPantalla = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const r = lienzo.getBoundingClientRect(); v.set(x, y, z).project(camara); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+  function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla" || !vistaQuieta()) return null; if (vez !== poseDestino) { poseDestino = vez; const l = laminillaEn(), p = aPantalla(l.x, l.y, l.z); trazoDestino = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; } return trazoDestino; }
+  /** las cuatro esquinas de la laminilla que trae: junto a ella sale la mano que señala */
+  function laLlevada() { const l = X.llevado(); return l && E.modo === "normal" && !O.viajando() ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, k]) => aPantalla(l.x + i * 0.0375, l.y, l.z + k * 0.0125)) : null; }
   const MIRA = "Mirar por el ocular", GUARDA = "Guardar lo que veo", guardaLibre = async () => { if (await X.guardar()) U.logro("Guardado en tu cuaderno"); };
   /** lo único que se puede decidir ahora: [texto, qué hace, si va de vidrio]. Con algo en la mano, siempre se puede soltar @returns {any[] | null} */
   function opcion() {
@@ -270,8 +274,8 @@ export function crearPractica(X) {
     if (!P.activa || P.modo === "partes" || P.modo === "prueba") return; if (enDentro()) { pintaDentro(); return; } const enOcular = E.modo === "ocular", viaje = E.modo === "viaje", p = pasoDe(), libre = suelto(); venia = P.modo; U.nodo.toggleAttribute("data-libre", libre); U.nodo.toggleAttribute("data-cerca", !libre && p.id === "laminilla" && enLaLuz());
     const cruza = O.viajando() && (p.id === "laminilla" || p.id === "objetivo");      // mientras la cabeza va y viene de la platina, el ocular pasa por atrás de la frase: se apaga y al llegar sale la nueva
     const n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, i < 0 ? { frase: mano.replace(/\.$/, "") } : { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
-    // «La tienes»: mientras la lleva, lo que se señala es a dónde va. La mano ya se ve: el ayudante no sale
-    const lleva = !libre && !viaje && !cruza && p.id === "laminilla" && X.lleva() === "laminilla" && !enLaLuz() ? JSON.stringify(que) : ""; if (lleva !== tenida) { tenida = lleva; U.tienes(lleva ? { frase: que.frase, donde: que.donde, largo: que.largo, senala: "destino", ayuda: { junto: "nada" } } : null); }
+    // «La tienes»: mientras la lleva, lo que se señala es a dónde va, y la mano que señala sale junto a ella
+    const lleva = !libre && !viaje && !cruza && p.id === "laminilla" && X.lleva() === "laminilla" && !enLaLuz() ? JSON.stringify(que) : ""; if (lleva !== tenida) { tenida = lleva; U.tienes(lleva ? { frase: que.frase, donde: que.donde, largo: que.largo, senala: "destino", ayuda: { junto: "mano", hacia: "izquierda" } } : null); }
     const o = opcion(), t = o ? o[0] + (o[4] ? ` | ${o[4].dice}` : "") : ""; if (t !== decidido) { decidido = t; lista = !o?.[2]; U.decide(o ? o[0] : null, () => { const hoy = opcion(); if (hoy?.[0] === o?.[0]) hoy[1](); pintar(); X.cambio(); }, { lista, alterno: !!o?.[3], ...(o?.[4] ? { otro: o[4] } : {}) }); } else if (o && lista !== !o[2]) { lista = !o[2]; U.lista(lista); }
     const d = enOcular ? "ocular" : ""; if (d !== dentro) { dentro = d; U.adentro(d ? salirDelOcular : null); }
     // el letrero del oficio: en el ocular, el de cada mano; en la platina, el del grande. Por mi cuenta, solo con «Mover con botones»
