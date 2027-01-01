@@ -1398,6 +1398,18 @@ function ponerEstilo(v, anim = false) {
   actualizarTexturas();
   cambio();
 }
+// En los ocho cuadros: lo que dice «Foto» al llegar a otra lente o a otra laminilla (textos de E). Sin foto en ese aumento se ve Realista, y así lo dice también el botón
+const DE_FOTO = /** @type {Record<string, string>} */ ({ "cebolla 1": "foto_10x", "cebolla 2": "foto_40x", "maguey 2": "foto_maguey_40x", "sangre 2": "foto_sangre", "sangre 3": "foto_sangre" }), deFotoDichas = new Set(); let campoDicho = "";
+function avisoDeFoto() {
+  if (!ESTILO.foto || !E.laminilla || MUESTRAS[E.muestra]?.soloFoto) return ""; const A = /** @type {Record<string, any>} */ (COMODIDAD.avisos);
+  if (!esFoto()) return A.sin_foto.dice.replace("{lente}", `${OBJ[objActual()].aum}×`);
+  const k = DE_FOTO[`${E.muestra} ${objActual()}`]; if (!k || deFotoDichas.has(k)) return ""; deFotoDichas.add(k); return [A[k].dice, A[k].sigue].filter(Boolean).join(" ");
+}
+/** en cada cuadro: si cambió la lente, la laminilla o se llegó al ocular, el botón se pone al día y se avisa una vez */
+function campoAlDia() {
+  if (!enPractica() || animandoRev() || E.arrastrandoRev) return; const ve = E.modo === "ocular" && E.laminilla, k = `${E.muestra} ${objActual()} ${ve}`; if (k === campoDicho) return; campoDicho = k;
+  ponerEstilo(ESTILO.v, true); const t = ve ? avisoDeFoto() : ""; if (t) OJ?.espera(t);
+}
 // la foto del campo puede ser de otra planta o de otra tinción que el dibujo: se dice al entrar a «Foto» (una vez por foto)
 const notasDichas = new Set();
 function notaFoto() {
@@ -2301,7 +2313,7 @@ function conectarOjos() {
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
     muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
-    ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? (esFoto() ? "" : COMODIDAD.avisos.sin_foto.dice.replace("{lente}", `${OBJ[objActual()].aum}×`)) : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
+    ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? avisoDeFoto() : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
     conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
     salir: () => { if (history.length > 1 && document.referrer.startsWith(location.origin + "/")) history.back(); else location.href = "../../pagina/index.html"; } });
 }
@@ -2452,6 +2464,7 @@ function iniciar() {
       // en cuanto se levanta el dedo: con el dedo puesto, mover la cámara movería lo que se lleva
       if (verMesa && !OBJETOS.M.gesto() && !viaje) { verMesa = ""; if (!enPractica() && OBJETOS.M.sostiene() && vistaNormal !== "mesa") irA("mesa"); }
     }
+    campoAlDia();
     if (OJ?.cuadro(t, dt)) sucio3d = true;
     if (viaje) sucio3d = true;
     if (TLA.cuadro(t)) { sucio3d = true; actualizarModelo(); if (!TLA.cambiando) marcarNivel(); }      // (a media transición Tlahcuilo vuelve a prender las calcas del nivel que entra: se apagan las etiquetas de las laminillas que no tocan)

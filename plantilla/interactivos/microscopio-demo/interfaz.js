@@ -156,7 +156,7 @@ export function crearHojas(X, ojos) {
     partes, toca, prueba, cuadro, poseAjustes, mallasDe, silueta, poseDe, quita: () => { quita(); parte = ""; U.nodo.removeAttribute("data-junto"); U.conocer(null); U.respuestas(null); },
     parte: () => parte, conecta: (/** @type {any} */ u) => { U = u; },
     /** lo que se eligió dentro de una hoja y se dice al cerrarla, cuando la frase ya se ve */
-    alCerrar() { if (pendiente) { U.error(pendiente); pendiente = ""; } },
+    alCerrar() { if (pendiente) { U.aviso(pendiente); pendiente = ""; } },
     menu: { partes: () => partes(0), dentro: () => ojos().verDentro(), prueba, trata, salir: X.salir },
     muestras: () => ({ lista: Object.entries(NOMBRES).map(([clave, nombre]) => ({ clave, nombre, foto: `${FOTOS}${clave}.webp` })), puesta: X.muestraElegida(), elegir: (/** @type {string} */ id) => { X.ponMuestra(id); ojos().otraMuestra(); },
       modo: X.modoDeVer(), ponModo: (/** @type {string} */ m) => { pendiente = X.ponModoDeVer(m); }, nombres: X.conNombres(), ponNombres: X.ponNombres, creditos }),
