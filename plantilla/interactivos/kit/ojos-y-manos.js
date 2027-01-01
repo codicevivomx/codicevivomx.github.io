@@ -458,7 +458,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     if (si === conLuz) return; if (si && abajo === "respuesta") abreRespuesta(false); conLuz = si; sol.setAttribute("aria-expanded", String(si)); if (si) { cierraFrase(); for (const i of luz.querySelectorAll("input")) { i.value = String(Math.round((luces?.[/** @type {"luz"} */ (i.dataset.de)]?.lee() ?? 0) * 100)); pintaLuz(i); } U.dataset.hoja = "luz"; } else delete U.dataset.hoja; ponAbajo(abajo);
   }
   sol.onclick = (/** @type {MouseEvent} */ e) => { abreLuz(!conLuz); if (conLuz && !e.detail) luz.querySelector("input")?.focus(); };      // con teclado, directo a la primera
-  addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target); if (conLuz && !luz.contains(t) && !sol.contains(t)) abreLuz(false); }, true);      // tocar fuera la cierra
+  addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target); if (conLuz && !luz.contains(t) && !sol.contains(t) && !(t instanceof Element && t.closest(".om-rotulo"))) abreLuz(false); }, true);      // tocar fuera la cierra; en los letreros, que siguen a la vista, no
   addEventListener("keydown", (e) => { if (conLuz && e.key === "Escape") { abreLuz(false); sol.focus(); } });
   // pegado a la orilla de la pantalla si el campo casi la llena; si no, en diagonal
   new ResizeObserver(() => { const r = campo.offsetWidth / 2 + sol.offsetWidth * 34 / 48, tope = U.clientWidth - campo.offsetLeft - campo.offsetWidth / 2 - sol.offsetWidth / 2 - $(".om-lado").offsetTop, x = tope < r ? tope : r * Math.SQRT1_2; U.style.setProperty("--om-sol-x", `${x}px`); U.style.setProperty("--om-sol-y", `${Math.sqrt(r * r - x * x)}px`); }).observe(campo);

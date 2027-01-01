@@ -1891,7 +1891,9 @@ function conectarToques() {
     if (gesto?.control) { soltarPorDosDedos(el); return; }
     if (gesto || DEDOS.otros(ev)) return;
     // 28 dic: primero la parte tocada; la mitad de la pantalla, solo en lo vacío. Y nada se queda quieto sin decir por qué
-    const toque = E.conocer && E.modo === "normal" ? null : toqueEn(ev);      // «Conocer»: arrastrar solo gira la cámara
+    // por el ocular, el dedo sobre un letrero mueve lo que dice el letrero: a 360, el interruptor, tapado por la platina, se lo quitaba a «Recorre»
+    const enLetrero = mitades && [...document.querySelectorAll(".om-rotulo:not([data-fuera])")].some((x) => { const r = x.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+    const toque = enLetrero || (E.conocer && E.modo === "normal") ? null : toqueEn(ev);      // «Conocer»: arrastrar solo gira la cámara
     const paso = OJ?.conPasos() ? (OJ.paso() === "dentro" ? "platina" : OJ.paso()) : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
     const control = q.control, parece = paso && !q.dice && toque?.id !== control ? DEDO.parece(parteEn(ev), paso) : null; if (q.dice) OJ?.espera(q.dice); else if (parece && parece.control !== control) OJ?.espera(parece.dice);
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
