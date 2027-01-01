@@ -17,7 +17,7 @@ import COMODIDAD from "./comodidad.json" with { type: "json" };      // pasos, c
 /** Metros desde el centro del microscopio; el alumno está en +z. Todas a 46°. `corre`: imagen recorrida, en partes de la pantalla */
 export const CUADROS = {
   llegas: { p: [0, 0.43, 0.53], t: [0, 0.165, 0.02] },      // 31 dic: más cerca, el microscopio llena la vista (antes 0.66 y se veía chico)
-  limpia: { p: [0, 0.5, 0.68], t: [0, 0.165, 0.03] },      // con la lente sucia, por mi cuenta: se ve el librito del papel. De cerca quedaba fuera de la pantalla (31 dic)
+  limpia: { p: [0, 0.56, 0.74], t: [0, 0.13, 0.06] },      // con la lente sucia, por mi cuenta: el librito del papel, completo y arriba del botón. Con 0.5 y 0.68 asomaba 20 px y el toque se lo llevaba «Mirar por el ocular» (1 ene)
   luz: { p: [0.335, 0.355, 0.505], t: [0.028, 0.165, 0] },
   laminilla: { p: [0.141, 0.421, 0.578], t: [0.067, 0.163, 0.05] },      // la caja, completa, y el ocular sin tocar la frase a 360
   pones: { p: [0, 0.25, 0.36], t: [0, 0.12, 0], corre: [0.08, 0] },

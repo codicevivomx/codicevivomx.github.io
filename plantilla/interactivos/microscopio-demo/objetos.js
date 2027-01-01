@@ -25,7 +25,7 @@ const FRASCO = { x: -0.115, y: 0.0405, z: -0.165 }, PUNTA = 0.05, TAPA = -0.0115
 const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
 const LENTE = { x: 0, y: 0.3258, z: 0.1022 }, EN_LENTE = new THREE.Vector3(0, 0.3258, 0.1022);             // la lente del ocular, donde se apoya el papel
 const GOTA_Z = 0.012;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
-const GOTEA_S = 0.5, GOTEA_OJOS_S = 0.8, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar (viéndola de cerca, con el dedo puesto: 0.8 s) · camino o tiempo de frotar la lente
+const GOTEA_S = 0.5, GOTEA_OJOS_S = 0.8, GOTA_M = 0.014, QUIETA_M = 0.005, LENTE_M = 0.03, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar (viéndola de cerca, con el dedo puesto: 0.8 s) · camino o tiempo de frotar la lente
 const VA_MS = 260;
 
 const NOMBRE = /** @type {Record<string, string>} */ ({ laminilla: "la laminilla", gotero: "el gotero", papel: "el papel para lentes" });
@@ -246,6 +246,9 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + (conOjos ? LLEVA : 0.012));      // desde los ojos, más bajo parecía ir por debajo de la platina
 
   // ---- lo que pasa al dejarlo
+  // Desde los ojos cuenta la punta que se ve, no la guía de Maitl (1 ene, Gato en su celular): la punta se detiene sobre la muestra y la guía seguía de largo con el dedo, así que nunca caía la gota
+  const loQueSeVe = (/** @type {string} */ id) => (conOjos && O[id].lugar === "mano" && van[id] ? van[id].p : G[id].position), quieta = new THREE.Vector3(), antesVe = new THREE.Vector3();
+  const sobreGota = () => { if (O.laminilla.lugar !== "platina" || !E.laminilla) return false; lm.getWorldPosition(w); const p = loQueSeVe("gotero"); return Math.hypot(p.x - w.x, p.z - w.z - GOTA_Z) < GOTA_M && Math.abs(p.y - gotaY()) < 0.02; };
   let gota = 0, goteo = false, frota = 0, tFrota = 0, limpio = false;
   const sobreDonde = (/** @type {any} */ s) => (s ? s.id : "mesa");
   function llego(id, donde, d) {
@@ -272,7 +275,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     alza, unaSenal: conOjos, superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
     alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
     alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
-    alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },
+    alSalir: (o, z) => { if (z === "gota" && !conOjos) { gota = 0; goteo = false; } },
     alTocar: (/** @type {any} */ ev) => !!alTocar?.(ev),
     alEsperar: (/** @type {string | null} */ id) => { espera = id; cambio(); },
     alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
@@ -299,22 +302,25 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     /** ¿Está encima de la platina? */
     sobrePlatina: () => enMano() === "laminilla" && M.nucleo.mano?.zona === "platina",
     esGotero: (/** @type {any} */ n) => { for (; n; n = n.parent) if (n === gotero || n === tapa) return true; return false; },
-    /** dónde está lo que se lleva (la guía de Maitl), o null */
-    llevado() { const id = enMano(); if (!id) return null; const p = G[id].position; return { id, x: p.x, y: p.y, z: p.z }; },
+    /** dónde está lo que se lleva, o null: la laminilla, su guía de Maitl; el gotero y el papel, la punta y la hoja que se ven */
+    llevado() { const id = enMano(); if (!id) return null; const p = loQueSeVe(id); return { id, x: p.x, y: p.y, z: p.z }; },
     /** La página necesita la laminilla en la platina (cajón, reinicio, controles alternativos). */
     aLaPlatina() { if (O.laminilla.lugar === "platina") return; pasar("laminilla", "platina"); M.encajar("laminilla"); },
     /** Todo a su casa (reinicio, reto). */
     reiniciar(laminilla = "platina") { for (const [id, l] of [["laminilla", laminilla], ["gotero", "frasco"], ["papel", "librito"]]) { M.encajar(id); pasar(id, l); O[id].va = null; } },
     /** Cada cuadro; dt en segundos. Regresa true si algo se movió. */
     cuadro(dt, t) {
-      const id = enMano(); if (id) antes.copy(G[id].position); if (conOjos && M.nucleo.mano) M.nucleo.mano.pone = false;
+      const id = enMano(); if (id) { antes.copy(G[id].position); antesVe.copy(loQueSeVe(id)); } if (conOjos && M.nucleo.mano) M.nucleo.mano.pone = false;
       const vivo = M.cuadro(dt);
       const z = M.nucleo.mano?.zona ?? null;
-      if (id === "gotero" && z === "gota" && !goteo && listoGota()) { gota += dt; if (gota >= (conOjos ? GOTEA_OJOS_S : GOTEA_S)) { goteo = true; gotear(); } }
-      if (id === "papel" && z === "ocular" && !limpio) { frota += antes.distanceTo(G.papel.position); tFrota += dt; if (frota > 0.002) S.mueve("papel.frota", antes.distanceTo(G.papel.position), 0.1); if (frota >= FROTA_M || tFrota >= FROTA_S) { limpio = true; limpiar(); } }
+      // con el dedo puesto o sin él: la punta quieta sobre la muestra suelta su gota. No hay que levantar el dedo ni esperar a que se acerque la vista
+      if (conOjos && id === "gotero") {
+        const p = loQueSeVe("gotero"); if (!sobreGota()) { gota = 0; goteo = false; quieta.copy(p); } else if (p.distanceTo(quieta) > QUIETA_M) { gota = 0; quieta.copy(p); } else if (!goteo && listoGota()) { gota += dt; if (gota >= GOTEA_OJOS_S) { goteo = true; gotear(); } }
+      } else if (id === "gotero" && z === "gota" && !goteo && listoGota()) { gota += dt; if (gota >= GOTEA_S) { goteo = true; gotear(); } }
+      if (id === "papel" && !limpio && (conOjos ? loQueSeVe("papel").distanceTo(EN_LENTE) < LENTE_M : z === "ocular")) { const d = conOjos ? antesVe.distanceTo(loQueSeVe("papel")) : antes.distanceTo(G.papel.position); frota += d; tFrota += dt; if (frota > 0.002) S.mueve("papel.frota", d, 0.1); if (frota >= FROTA_M || tFrota >= FROTA_S) { limpio = true; limpiar(); } }
       let anima = false;
       for (const k of Object.keys(O)) { colocar(k, t); if (O[k].va || (k === "laminilla" && O[k].lugar === "mano" && O[k].falta)) anima = true; }
-      if (O.gotero.giro > 0 && O.gotero.giro < 1) anima = true;
+      if ((O.gotero.giro > 0 && O.gotero.giro < 1) || (conOjos && (id === "gotero" || id === "papel"))) anima = true;
       return vivo || anima;
     },
   };

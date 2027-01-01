@@ -2297,7 +2297,7 @@ function conectarObjetos() {
   OBJETOS = crearObjetos({ escena, camara, lienzo: renderer.domElement, controles, camaraKit: CAM, contenedor: $("escena"), boton: $("b-soltar"), tacto: TACTO, nodos: TLA.nodos, E, S, afuera,
     altoPlatina: () => partes.micro_platina.position.y + 0.0002, aviso, cambio,
     activo: () => E.modo === "normal" && !E.conocer && !OJ?.enDentro() && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
-    conOjos: CON_OJOS, alza: CON_OJOS ? 72 : 0, listoGota: () => !OJ || (OJ.O.enCerca() === "gota" && dedosAbajo > 0),
+    conOjos: CON_OJOS, alza: CON_OJOS ? 72 : 0, listoGota: () => !OJ || !OJ.O.viajando(),      // si la vista se está acercando, cae cuando llega: así se ve
     alTocar: (/** @type {any} */ ev) => { if (!enPractica() || !cajaEn(ev)) return false; OJ?.abreCaja(ev); return true; },      // con una en la mano, tocar la caja también abre la lista; arrastrar la sigue llevando
     puedeTomar: () => true, gotear: ponerAceite, limpiar: limpiarOcular,
     alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
