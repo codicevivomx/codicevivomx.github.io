@@ -15,6 +15,7 @@ const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const RECARGA = new THREE.Vector3(0.45, 0, 1).normalize();     // eje: la goma queda a la izquierda y un poco al frente
 const giroX = (/** @type {number} */ a) => new THREE.Quaternion().setFromAxisAngle(X, a);
 const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
+const suaviza = (/** @type {number} */ x) => { x = limitar(x, 0, 1); return x * x * (3 - 2 * x); };
 
 // medidas del modelo (m; mesa en y = −0.0035), tomadas de los .glb: son del dibujo, no del fenómeno
 const MESA = -0.0035;
@@ -22,8 +23,8 @@ const VIDRIO = 0.0002;                                     // la cara de abajo d
 const CAJA = { x: 0.12, y: 0.0265, z: 0.17 }, RANURA = [0.12, 0.011, 0.1692];      // boca de la caja · centro de la ranura libre
 const FRASCO = { x: -0.115, y: 0.0405, z: -0.165 }, PUNTA = 0.05, TAPA = -0.0115;     // boca del frasco · de la punta de la pipeta al origen del gotero · y de ahí a la tapa
 const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
-const LENTE = { x: 0, y: 0.3258, z: 0.1022 };             // la lente del ocular, donde se apoya el papel
-const GOTA_Z = 0.008;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
+const LENTE = { x: 0, y: 0.3258, z: 0.1022 }, EN_LENTE = new THREE.Vector3(0, 0.3258, 0.1022);             // la lente del ocular, donde se apoya el papel
+const GOTA_Z = 0.012;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
 const GOTEA_S = 0.5, GOTEA_OJOS_S = 0.8, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar (viéndola de cerca, con el dedo puesto: 0.8 s) · camino o tiempo de frotar la lente
 const VA_MS = 260;
 
@@ -75,6 +76,32 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     }
     return Math.hypot(p.x - gx, p.z - gz) < 3e-4 && Math.abs(p.y - limitar(g.y, ...rango(p.x, p.z, d, llega))) < 3e-4;
   }
+  // El regreso del gotero (31 dic). En línea recta cruzaba la platina, el carro y el frasco. Ahora, como lo haría una mano: se jala hacia su goma, arriba y a la
+  // izquierda, hasta salir de la platina; pasa por fuera y baja derecho a su frasco. Lo que viaja es la punta.
+  const FUERA_X = -0.095, DELANTE_Z = 0.12, LIBRA = 0.014, DOBLA_M = 0.022, PASO_M_S = 0.5;      // ya sin platina (llega a −0.085 con el carro) · por delante del microscopio · de la boca del frasco a la punta · lo redondo de cada vuelta · a paso de mano
+  function caminoGotero(/** @type {any} */ de) {
+    const P = [de.clone()], sobre = FRASCO.y + LIBRA, mete = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => P.push(new THREE.Vector3(x, y, z));
+    if (de.x > FUERA_X) {
+      if (!encima(de.x, de.z) && de.z < DELANTE_Z && de.x > 0) { mete(de.x, Math.max(de.y, sobre), DELANTE_Z); mete(FUERA_X, Math.max(de.y, sobre), DELANTE_Z); }      // del lado derecho: rodea por delante
+      else mete(FUERA_X, Math.max(de.y + 0.55 * (de.x - FUERA_X), sobre), de.z);
+    } else if (Math.hypot(de.x - FRASCO.x, de.z - FRASCO.z) > 0.004 && de.y < sobre) mete(de.x, sobre, de.z);
+    if (Math.hypot(de.x - FRASCO.x, de.z - FRASCO.z) > 0.004) mete(FRASCO.x, sobre, FRASCO.z);
+    mete(FRASCO.x, MESA + 0.055 - PUNTA, FRASCO.z); return redondo(P);
+  }
+  // El papel: se aparta de la lente, baja por enfrente y llega por arriba a su librito. Cerca de la mesa va levantado de la orilla de enfrente, como se toma una hoja: así la mano cabe (acostado, entraba por debajo de la mesa)
+  const caminoPapel = (/** @type {any} */ de) => redondo([de.clone(), ...(de.y > 0.1 ? [new THREE.Vector3(de.x, de.y + 0.012, Math.max(de.z + 0.045, 0.15))] : []), new THREE.Vector3(LIBRITO.x + 0.008, Math.min(0.075, Math.max(de.y, 0.03)), LIBRITO.z + 0.01), new THREE.Vector3(LIBRITO.x + 0.008, LIBRITO.y, LIBRITO.z + 0.002)]);
+  const ladeaPapel = (/** @type {any} */ p) => { const k = limitar(1 - (p.distanceTo(EN_LENTE) - 0.012) / 0.05, 0, 1), b = limitar((0.27 - p.y) / 0.17, 0, 1); return k * Math.PI / 4 - Math.min(1.35 * b * b * (3 - 2 * b), Math.asin(limitar((p.y - LIBRITO.y) / 0.023, 0, 1))); };
+  /** tramos rectos con la vuelta redonda @param {any[]} P */
+  function redondo(P) {
+    const C = new THREE.CurvePath(); let a = P[0];
+    for (let i = 1; i < P.length; i++) {
+      const b = P[i], c = P[i + 1]; if (!c) { C.add(new THREE.LineCurve3(a, b)); break; }
+      const r = Math.min(DOBLA_M, a.distanceTo(b) / 2, b.distanceTo(c) / 2), r2 = i + 2 === P.length ? Math.min(r, 0.006) : r, e = b.clone().lerp(a, r / (a.distanceTo(b) || 1)), s = b.clone().lerp(c, r2 / (b.distanceTo(c) || 1));
+      C.add(new THREE.LineCurve3(a, e)); C.add(new THREE.QuadraticBezierCurve3(e, b.clone(), s)); a = s;
+    }
+    return C;
+  }
+  const recarga = (/** @type {number} */ x, /** @type {number} */ z) => 0.95 * suaviza((0.16 - Math.hypot(x, z - GOTA_Z)) / 0.11);      // derecho en todo el camino; se recuesta solo al llegar junto al objetivo. Recostado desde el frasco, la muñeca se torcía y el brazo entraba por abajo de la mesa (31 dic)
   const lleva = new THREE.Vector3(); let tCamino = 0;      // dónde se ve la laminilla mientras va de un lugar a otro o en la mano
   const pos = new THREE.Vector3(), giro = new THREE.Quaternion(), ladeo = new THREE.Quaternion();
   const G = /** @type {Record<string, THREE.Object3D>} */ ({});                                     // las guías: lo que mueve Maitl
@@ -88,16 +115,15 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
         const g = G.gotero.position;
         if (this.lugar === "frasco") { pos.set(FRASCO.x, MESA + 0.055, FRASCO.z); giro.identity(); return; }
         if (this.lugar === "mesa") { giro.copy(giroX(Math.PI / 2)); pos.set(g.x, g.y + 0.0098, g.z + PUNTA); return; }     // acostado, con la punta hacia el microscopio
-        // en la mano: derecho junto al frasco (sale y entra derecho) y recargado hacia ese lado al alejarse: así cabe bajo
+        // en la mano: derecho (sale y entra derecho a su frasco) y recargado hacia ese lado al llegar junto al objetivo: así cabe bajo
         // el objetivo y se ve completo
-        giro.setFromAxisAngle(RECARGA, 0.95 * limitar((Math.hypot(g.x - FRASCO.x, g.z - FRASCO.z) - 0.02) / 0.05, 0, 1)).premultiply(ladeo.copy(G.gotero.quaternion));
+        giro.setFromAxisAngle(RECARGA, recarga(g.x, g.z)).premultiply(ladeo.copy(G.gotero.quaternion));
         pos.set(0, PUNTA, 0).applyQuaternion(giro).add(g);
       } },
     papel: { lugar: "librito", nodo: papel,
       meta() {
         if (this.lugar === "librito") { pos.set(LIBRITO.x + 0.008, LIBRITO.y, LIBRITO.z + 0.002); giro.setFromAxisAngle(Y, 0.16); return; }
-        const g = G.papel.position, k = this.lugar === "mano" ? limitar(1 - (Math.hypot(g.x - LENTE.x, g.z - LENTE.z, g.y - LENTE.y) - 0.012) / 0.05, 0, 1) : 0;
-        giro.copy(giroX(k * Math.PI / 4)).premultiply(ladeo.copy(G.papel.quaternion)); pos.copy(g);
+        const g = G.papel.position; giro.copy(giroX(this.lugar === "mano" ? ladeaPapel(g) : 0)).premultiply(ladeo.copy(G.papel.quaternion)); pos.copy(g);
       } },
   });
   // las guías nacen en la casa que dice tacto.json; su «base» es una caja sin dibujar del tamaño declarado
@@ -116,6 +142,8 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     const o = O[id]; if (o.lugar === lugar) return;
     o.nodo.getWorldPosition(w); o.nodo.getWorldQuaternion(q);
     o.va = { p: w.clone(), q: q.clone(), t: performance.now(), ms: VA_MS }; if (conOjos) { o.meta(); o.va.ms = Math.min(620, VA_MS + 1100 * w.distanceTo(pos)); }      // de lejos tarda más: no se dispara
+    if (id === "gotero" && conOjos && lugar === "frasco") { o.va.por = caminoGotero(w.clone().sub(v.set(0, PUNTA, 0).applyQuaternion(q))); o.va.ms = Math.max(160, 1000 * o.va.por.getLength() / PASO_M_S); }
+    if (id === "papel" && conOjos && lugar === "librito") { o.va.por = caminoPapel(w); o.va.ms = Math.max(160, 1000 * o.va.por.getLength() / PASO_M_S); }
     if (id === "laminilla" && !(conOjos && o.lugar === "mano")) lleva.copy(w); o.lugar = lugar; if (id === "laminilla") E.lamEn = lugar;
     cambio();
   }
@@ -138,7 +166,10 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     }
     if (o.va) {
       const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
-      if (k >= 1) o.va = null; else {
+      if (k >= 1) o.va = null; else if (o.va.por) {
+        const fin = giro.clone(); o.va.por.getPointAt(s, pos); if (id === "papel") { giro.copy(o.va.q).slerp(fin.multiply(giroX(ladeaPapel(pos))), limitar(4 * s, 0, 1)); o.va.deja = s > 0.5 && pos.y < 0.02; }      // la mano la suelta y la hoja termina de acostarse
+        else { giro.copy(o.va.q).slerp(new THREE.Quaternion().setFromAxisAngle(RECARGA, recarga(pos.x, pos.z)), limitar(4 * s, 0, 1)); pos.add(v.set(0, PUNTA, 0).applyQuaternion(giro)); }
+      } else {
         pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
     }
     enMundo(o.nodo, pos, giro);
@@ -227,7 +258,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     /** Una cosa a su casa, esté donde esté. */
     regresar(/** @type {string} */ id) { llego(id, CASA[id]); },
     /** Lo que va de regreso a su casa, o null. */
-    regresa: () => Object.keys(CASA).find((id) => O[id].va && O[id].lugar === CASA[id]) ?? null,
+    regresa: () => Object.keys(CASA).find((id) => O[id].va && !O[id].va.deja && O[id].lugar === CASA[id]) ?? null,
     /** Lo que sigue en la mano sin un dedo encima, desde hace 2 s, o null (Maitl). */
     espera: () => (espera && enMano() === espera ? espera : null),
     /** ¿Está encima de la platina? */

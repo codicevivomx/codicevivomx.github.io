@@ -7,11 +7,11 @@ import { AZUL_SUAVE, LUZ_SUAVE, crearPersonaje, giroEn, MANO_PERSONAJE } from ".
 import { suave } from "../pintura-suave.js";
 
 export { MANO_PERSONAJE };
-const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
+const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05, SOBRE_MESA_M = 0.05, CRUZA_M = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
 const DEDOS = ["pulgar", "indice", "medio", "anular", "menique"];
 
-/** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
-export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der", escala = 1 }) {
+/** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number, piso?: number | null }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
+export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der", escala = 1, piso = null }) {
   const HACIA = lado === "izq" ? -1 : 1, MANGA = MANGA_M * escala;
   const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas }); if (suave()) YO.uniformes.uSol = { value: LUZ_SUAVE };
   const Z = crearZonas(), hombro = new THREE.Vector3(), punto = new THREE.Vector3(), desde = new THREE.Vector3(), eje = new THREE.Vector3(), derecha = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
@@ -23,6 +23,14 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
   function ponerHombro(/** @type {any} */ de, adentro = 0) {
     const c = camara(), lejos = p1.copy(de).applyMatrix4(c.matrixWorldInverse).z; p1.copy(de).project(c); const x = p1.x * 0.6 + (0.3 - adentro) * HACIA;
     p2.set(0, 0, lejos * 0.62).applyMatrix4(c.projectionMatrix); hombro.set(x, -1.7, p2.z).unproject(c);
+    // nunca debajo de la mesa: se recorre hacia quien mira sobre el mismo rayo, así que en la pantalla queda en el mismo punto (31 dic)
+    if (piso !== null) {
+      // de muy cerca y con la mano fuera del cuadro, el hombro caía del otro lado y el brazo cruzaba el instrumento: se queda del lado de su mano
+      hombro.x = HACIA < 0 ? Math.min(hombro.x, de.x + CRUZA_M) : Math.max(hombro.x, de.x - CRUZA_M); p2.setFromMatrixPosition(c.matrixWorld); const alto = piso + SOBRE_MESA_M; if (hombro.y < alto && p2.y > alto + 0.01) hombro.sub(p2).multiplyScalar((alto - p2.y) / hombro.y).add(p2);
+      // de cerca ese punto queda pegado a la mano y la manga seguía de largo, por abajo de la mesa: ahí manda el hombro de la persona, de su lado y hacia el frente
+      const u = Math.min(1, Math.max(0, (0.5 + lejos) / 0.2)); if (u) hombro.lerp(p2.set(de.x + 0.06 * HACIA, piso + 0.16, de.z + 0.38), u * u * (3 - 2 * u));
+      const d = Math.hypot(hombro.x - de.x, hombro.z - de.z); if (d < MANGA) hombro.y = Math.max(hombro.y, de.y - (de.y - alto - 0.03) * d / MANGA);      // la punta de la manga tampoco baja de la mesa
+    }
   }
   /** la manga llega hasta la orilla de abajo aunque la mano esté muy arriba */
   function alargar() {
@@ -73,11 +81,12 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 //   punto: lo que tocan las yemas (mundo) · eje + cara: una perilla (la palma mira a su cara; `gira`, en rad, la tuerce con ella) · palo: algo delgado (el cerillo)
 //   mide: true si la postura se midió en su control (manos/posturas.json): punto es el centro del control, eje sale hacia afuera y `gira` va sobre ese eje
 //   lado: "izq" o "der" si eso siempre va con esa mano, también para zurdos
+//   saca: con «mide», al llegar y al soltar los dedos primero corren sobre el eje (true) o hacia donde diga ([x, y, z], mundo), para no atravesar lo que toman ni lo de junto
 //   llega: con «mide», por dónde llega la muñeca, si el control no mira hacia donde se midió
 //   Lo más fácil: que la pieza diga qué es cada control y kit/oficio-mano.js escriba todo esto:  D.poner("luz", OF.de("luz", { gira }))
 //   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
 export const LARGO_M = 0.176;
-const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
+const MIDE_M = 0.1545, ENTRA_S = 0.3, SALE_S = 0.32, VIENE_M = 0.2, SACA_M = 0.045;      // la malla, de la muñeca a la punta del medio, extendida (medido en las dos) · lo que tarda en entrar y en salir · desde qué tan lejos
 // Valores de Diseño, por confirmar en movimiento: el azul se pinta en tres tonos (sombra, medio y luz), sin rayas de escáner
 const AZUL_DE = /** @type {Record<string, string>} */ ({ mano: "#3f9df5", unas: "#a9d6ff", puno: "#2f86df", manga_ropa: "#3c97ee", manga_bata: "#7cbcfa", boton: "#cfe6ff" });
 const AZUL_DE_SUAVE = /** @type {typeof AZUL_DE} */ ({ mano: "#5795f3", unas: "#b9d3ff", puno: "#5b97f0", manga_ropa: "#6ba2f4", manga_bata: "#8fb8fa", boton: "#cfe6ff" });      // con la pintura suave
@@ -85,11 +94,11 @@ const LUZ = new THREE.Vector3(-0.78, 0.5, 0.12).normalize();      // en la panta
 const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, PINTA_SUAVE = { ...PINTA, uMezcla: AZUL_SUAVE.tinte[1], uForma: 0 }, CONTORNO = "#0a3f88";
 const DIAGONAL = 1.2;      // en el tornillo grande el brazo entra a 57° y no a 86°, como lo dibujó Diseño: libra el microscopio por 26 mm (modelos/manos/fuentes/medir-brazo.mjs)
 
-/** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean }} o */
-export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, calidad = "alta", zonas = true, zurdo = () => false, reducido = () => false }) {
+/** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean, piso?: number | null }} o piso: la altura de la mesa (m); con ella, ni la mano ni el brazo pasan por debajo */
+export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, calidad = "alta", zonas = true, zurdo = () => false, reducido = () => false, piso = null }) {
   const escala = LARGO_M / MIDE_M, v = new THREE.Vector3(), w = new THREE.Vector3(), eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = new THREE.Vector3(), m4 = new THREE.Matrix4();
   const una = (/** @type {string} */ lado) => {
-    const P = crearManoPersonaje({ lienzo, camara, zonas, lado, escala });
+    const P = crearManoPersonaje({ lienzo, camara, zonas, lado, escala, piso });
     const pintadas = /** @type {[string, any][]} */ ([]);
     // personaje.js vuelve a poner el color de piel en todas cada vez que viste una malla: el azul se pone otra vez en todas
     const vestir = (/** @type {any} */ m, /** @type {any} */ U) => { const n = m.material.name || m.name, mat = P.vestir(m, U); pintadas.push([n, mat]); for (const [k, x] of pintadas) { const AZUL = suave() ? AZUL_DE_SUAVE : AZUL_DE; if (AZUL[k]) x.uniforms.uBase.value.set(AZUL[k]); } return mat; };
@@ -111,7 +120,10 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     let q; if (D.mide) q = giroEn(D.postura, { eje: D.eje, lado: h.lado, vuelta: D.gira || 0, ...(D.llega ? { desde: D.llega } : {}) }); else if (D.cara) q = dePerilla(h, w.fromArray(D.cara), desde); else if (D.palo) q = h.MANO.orientarEje(c, w.fromArray(D.palo), desde, eX.setFromMatrixColumn(c.matrixWorld, 0)); else q = h.MANO.orientarDesde(c, desde, (D.ladea || 0) * (h.lado === "izq" ? 1 : -1));
     if (q !== h.q) h.q.copy(q); if (D.gira && D.eje && !D.mide) h.q.premultiply(h.tuerce.setFromAxisAngle(eY.fromArray(D.eje).normalize(), D.gira));
     // entra y sale por abajo: del hombro a su lugar, frenando
-    const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
+    const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido() && D.saca) {      // lo que se lleva: los dedos llegan y se separan a lo largo de él, y lo demás del camino va por afuera
+      const u = (/** @type {number} */ x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, f = 1 - h.k;
+      h.donde.addScaledVector(eY.fromArray(D.saca === true ? D.eje : D.saca).normalize(), SACA_M * u(f / 0.45)).addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * u((f - 0.3) / 0.7)); h.P.hombro.add(eY.copy(h.donde).sub(D.punto).setY(0));      // el hombro acompaña a la mano: si no, al irse la manga se hundía
+    } else if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
   }
   return {
     H, deOficio, cargar: () => (cargando ||= Promise.all(todas.map((h) => h.MANO.cargar()))), get lista() { return todas.every((h) => h.MANO.lista); },

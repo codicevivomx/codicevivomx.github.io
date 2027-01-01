@@ -154,7 +154,7 @@ const EN_PAGINA = `(() => {
             for (const p of centros) { rayo.set(q.copy(p).addScaledVector(d, 1e-5), d); if (!rayo.intersectObjects(solidos, false).length) libre++; }
             if (libre < centros.length * 0.6) continue;
             libres++;
-            cam.left = cam.bottom = -radio; cam.right = cam.top = radio; cam.near = 0.0002; cam.far = radio * 2 + LIBRE * 2; cam.updateProjectionMatrix();
+            cam.left = cam.bottom = -radio; cam.right = cam.top = radio; { const m = caja.getSize(new THREE.Vector3()).multiplyScalar(0.5); cam.near = Math.max(0.0002, radio - Math.abs(m.x * d.x) - Math.abs(m.y * d.y) - Math.abs(m.z * d.z)); } cam.far = radio * 2 + LIBRE * 2;      /* lo que está a más de 4 mm enfrente no cuenta: desde arriba, los objetivos tapaban media regla del carro */ cam.updateProjectionMatrix();
             cam.position.copy(centro).addScaledVector(d, radio + LIBRE); cam.up.set(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0); cam.lookAt(centro); cam.updateMatrixWorld(true);
             uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
             // la silueta: solo esta malla, en blanco
@@ -367,12 +367,13 @@ try {
 
   // -------------------------------------------------------------- 10 · la tinta
   console.log("== 10 · la tinta es un parámetro");
-  const fuente = readFileSync(join(RAIZ, "kit", "tlahcuilo.js"), "utf8");
-  const lineas = fuente.split(/\r?\n/).filter((l) => /^export const TINTA = "#[0-9A-Fa-f]{6}";/.test(l));
-  const TINTA = (lineas[0]?.match(/#[0-9A-Fa-f]{6}/) || [""])[0].toLowerCase();
-  ok(lineas.length === 1, `kit/tlahcuilo.js: una sola línea la define (${TINTA})`);
+  // con la pintura suave la tinta es TINTA_SUAVE (kit/pintura-suave.js); sin ella, TINTA_FRIA (kit/pintura.js). Se busca en todo el kit: una sola línea la define
+  const CUAL = M.pintura?.suave ? "TINTA_SUAVE" : "TINTA_FRIA", defs = [];
+  for (const f of readdirSync(join(RAIZ, "kit")).filter((x) => x.endsWith(".js"))) for (const l of readFileSync(join(RAIZ, "kit", f), "utf8").split(/\r?\n/)) { const m = l.match(new RegExp(`^export const ${CUAL} = "(#[0-9A-Fa-f]{6})";`)); if (m) defs.push({ f, hex: m[1].toLowerCase() }); }
+  const TINTA = defs[0]?.hex || "", DUENO = defs[0]?.f || "";
+  ok(defs.length === 1, `${CUAL}: una sola línea del kit la define (${defs.map((d) => d.f + " " + d.hex).join(", ") || "ninguna"})`);
   const otros = [];
-  for (const f of readdirSync(join(RAIZ, "kit")).filter((x) => x.endsWith(".js"))) if (f !== "tlahcuilo.js" && TINTA && readFileSync(join(RAIZ, "kit", f), "utf8").toLowerCase().includes(TINTA + '"')) otros.push(f);
+  for (const f of readdirSync(join(RAIZ, "kit")).filter((x) => x.endsWith(".js"))) if (f !== DUENO && TINTA && readFileSync(join(RAIZ, "kit", f), "utf8").toLowerCase().includes(TINTA + '"')) otros.push(f);
   for (const f of ["demo.js"]) if (TINTA && readFileSync(join(RAIZ, PIEZA, f), "utf8").toLowerCase().includes(TINTA)) otros.push(PIEZA + "/" + f);
   ok(!otros.length, `ningún otro módulo repite el color (${otros.join(", ") || "ninguno"})`);
   let ts = await j("__tla.tintas()");
@@ -411,7 +412,7 @@ try {
     await abrir();
     await practicar();                                       // luz prendida, platina subida, revólver girado
     await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await quieto();
-    const ea = await estado();
+    const ea = await estado(), tintaAlta = (await j("__tla.deluxe()")).tinta;
     await A.evalua(`__tlahcuilo.eleccion = "deluxe"; __tlahcuilo.poner("deluxe", "prueba").then(() => true)`);
     await hasta(`__tlahcuilo.nivel === "deluxe" && !__tlahcuilo.cambiando`, 60000); await quieto(); await A.w(300);
     ok((await nivel()).nivel === "deluxe", "sube a deluxe sin recargar");
@@ -420,7 +421,7 @@ try {
     await revisarPaquete("deluxe");
     const d = await j("__tla.deluxe()");
     ok(d.cascos > 0 && !(await j("__tlahcuilo.tintaEnPantalla")), `deluxe lleva los cascos de contorno de alta (${d.cascos}), sin tinta en pantalla`);
-    ok(d.tinta > 400, `y se ven en el color de la tinta (${d.tinta} pixeles de ${d.total})`);
+    ok(tintaAlta > 50 && d.tinta > tintaAlta * 0.8 && d.tinta < tintaAlta * 1.25, `y se ven igual que en alta, en el color de la tinta (${d.tinta} pixeles; alta, ${tintaAlta})`);
     ok(d.cono > 0, `con la luz prendida el cono de luz se ve (fuerza ${d.cono})`);
     // en deluxe con la PC cargada (cientos de ms por cuadro) el toque tarda en llegar: se espera a que la luz cambie, no un tiempo fijo
     let p = await control("interruptor"); await A.toque(p.x, p.y, 500); const apago = await hasta("!__demo.E.luz", 6000); await A.w(300);

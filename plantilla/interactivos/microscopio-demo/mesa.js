@@ -4,7 +4,8 @@
 import * as THREE from "three";
 
 const SALA = { a: [-4.6, -0.8, -5], b: [5.05, 2.35, 2.6] }, CENTRO = [0, 0.35, 0.45];      // las mismas de cuarto.mjs
-const PIES = 5, MESA = { x: 1.9, atras: -0.33, frente: 1.1 };
+// la mesa aprobada: 2.00 × 0.70 m (Gato, 31 dic; antes 3.80 × 1.43 y el microscopio se veía chico). Tiene canto y un mueble que llega al piso: al alejarse no flota
+const PIES = 5, MESA = { x: 1.0, atras: -0.33, frente: 0.37 }, CANTO = 0.034, METE = 0.07;
 const VS = `attribute vec2 p; varying vec2 vP; void main() { vP = p; gl_Position = vec4(p, 0.0, 1.0); }`;
 const FS = `precision highp float; varying vec2 vP; uniform mat4 uInv; uniform vec3 uOjo; uniform sampler2D uCuarto; uniform float uHay, uPiso, uPx; uniform vec4 uPie[${PIES}]; uniform float uAlto[${PIES}];
 const vec3 A = vec3(${SALA.a.map((n) => n.toFixed(3))}), B = vec3(${SALA.b.map((n) => n.toFixed(3))}), C = vec3(${CENTRO.map((n) => n.toFixed(3))});
@@ -16,18 +17,31 @@ vec3 cuarto(vec3 d) {      // el rayo llega a una pared de verdad: al mover la c
   vec3 t = max((A - uOjo) / d, (B - uOjo) / d); vec3 q = normalize(uOjo + d * min(t.x, min(t.y, t.z)) - C);
   return texture2D(uCuarto, vec2(atan(q.x, -q.z) / 6.2831853 + 0.5, 0.5 - asin(clamp(q.y, -1.0, 1.0)) / 3.1415927)).rgb;
 }
+// una cara parada: el plano en del eje z (o del x), entre a y b de lado y de y0 a y1 de alto. Regresa cuánto cubre y dónde cae, desde arriba
+vec3 cara(vec3 d, bool deX, float en, float a, float b, float y0, float y1) {
+  float t = deX ? (en - uOjo.x) / d.x : (en - uOjo.z) / d.z; if (!(t > 0.0)) return vec3(0.0); vec3 q = uOjo + d * t; float u = deX ? q.z : q.x, s = max(t * uPx, 0.0004);
+  return vec3(smoothstep(-s, s, u - a) * smoothstep(-s, s, b - u) * smoothstep(-s, s, q.y - y0) * smoothstep(-s, s, y1 - q.y), u, y1 - q.y);
+}
 void main() {
   vec4 l = uInv * vec4(vP, 1.0, 1.0); vec3 d = normalize(l.xyz / l.w - uOjo); vec3 c = mix(mix(vec3(0.60, 0.64, 0.68), vec3(0.76, 0.78, 0.82), smoothstep(-0.2, 0.5, d.y)), cuarto(d), uHay);
+  // de atrás para adelante: la sombra en el piso, el mueble, el canto y la cubierta
+  const float X = ${MESA.x.toFixed(3)}, ZA = ${MESA.atras.toFixed(3)}, ZF = ${MESA.frente.toFixed(3)}, G = ${CANTO.toFixed(3)}, ME = ${METE.toFixed(3)}; float y = uPiso;
+  float tp = (A.y - uOjo.y) / d.y; if (d.y < -0.001) { vec2 q = uOjo.xz + d.xz * tp; vec2 e = abs(q - vec2(0.0, (ZA + ZF) * 0.5)) - vec2(X - ME, (ZF - ZA) * 0.5 - ME); c *= 1.0 - 0.45 * exp(-length(max(e, 0.0)) / 0.16); }
+  bool lado = abs(uOjo.x) > X, mete = abs(uOjo.x) > X - ME; float sx = uOjo.x < 0.0 ? -1.0 : 1.0; bool atras = uOjo.z < ZA; float zc = atras ? ZA : ZF, zm = atras ? ZA + ME : ZF - ME;
+  vec3 k = cara(d, false, zm, -X + ME, X - ME, A.y, y - G); c = mix(c, mix(vec3(0.44, 0.46, 0.55), vec3(0.72, 0.74, 0.80), smoothstep(0.0, 0.20, k.z)) * (1.0 - 0.22 * smoothstep(0.55, 0.80, k.z)), k.x);
+  if (mete) { k = cara(d, true, sx * (X - ME), ZA + ME, ZF - ME, A.y, y - G); c = mix(c, mix(vec3(0.38, 0.40, 0.49), vec3(0.62, 0.64, 0.71), smoothstep(0.0, 0.20, k.z)), k.x); }
+  if (uOjo.z > ZF || atras) { k = cara(d, false, zc, -X, X, y - G, y); c = mix(c, mix(vec3(0.86, 0.83, 0.94), mix(vec3(0.60, 0.565, 0.76), vec3(0.50, 0.47, 0.66), k.z / G), smoothstep(0.0015, 0.006, k.z)), k.x); }
+  if (lado) { k = cara(d, true, sx * X, ZA, ZF, y - G, y); c = mix(c, mix(vec3(0.84, 0.81, 0.92), mix(vec3(0.56, 0.53, 0.72), vec3(0.47, 0.44, 0.62), k.z / G), smoothstep(0.0015, 0.006, k.z)), k.x); }
   float t = (uPiso - uOjo.y) / d.y;
   if (d.y < -0.001 && t > 0.0) {
     vec2 q = uOjo.xz + d.xz * t; float px = t * uPx;
-    float dentro = smoothstep(-0.006, 0.006, q.y - (${MESA.atras.toFixed(3)})) * smoothstep(-0.006, 0.006, ${MESA.x.toFixed(2)} - abs(q.x)) * smoothstep(-0.006, 0.006, ${MESA.frente.toFixed(2)} - q.y);
+    float orilla = min(min(q.y - ZA, ZF - q.y), X - abs(q.x)), s0 = max(px, 0.0006), dentro = smoothstep(-s0, s0, orilla);
     if (dentro > 0.0) {
       vec3 m = mix(vec3(0.678, 0.647, 0.835), vec3(0.796, 0.757, 0.898), smoothstep(-0.42, 0.46, q.x + 0.16 * (nube(q * 3.1) - 0.5) - 0.12 * q.y));      // la luz entra por la derecha
       m *= 0.985 + 0.03 * nube(q * 38.0);
       m = mix(m, vec3(0.93, 0.91, 0.98), 0.30 * chispa(q, 0.034, px)); m = mix(m, vec3(0.90, 0.80, 0.90), 0.24 * chispa(q + 4.3, 0.051, px)); m = mix(m, vec3(0.60, 0.57, 0.77), 0.20 * chispa(q + 9.7, 0.043, px));
       float s = 1.0; for (int i = 0; i < ${PIES}; i++) { vec4 k = uPie[i]; vec2 e = abs(q - k.xy) - k.zw; float r = length(max(e, 0.0)), h = max(uAlto[i], 0.004); s *= 1.0 - step(0.0001, uAlto[i]) * (0.34 * exp(-r / (h * 0.16)) + 0.17 * exp(-r / (h * 0.75))); }
-      m = mix(m * vec3(0.52, 0.50, 0.62), m, s);
+      m = mix(m * vec3(0.52, 0.50, 0.62), m, s); m = mix(m, vec3(0.88, 0.855, 0.955), 0.55 * (1.0 - smoothstep(0.002, 0.007 + px, orilla)));      // el filo redondeado agarra luz
       c = mix(c, m, dentro);
     }
   }
