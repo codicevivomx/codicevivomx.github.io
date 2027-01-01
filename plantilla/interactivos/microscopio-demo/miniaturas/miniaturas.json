@@ -1,0 +1,96 @@
+{
+  "que": "Miniaturas de Muestras, hechas con hacer-miniaturas.mjs del lienzo del ocular. foto: null = esa laminilla no tiene foto en el ocular; se usa la de Realista.",
+  "lado": 320,
+  "laminillas": {
+    "cebolla": {
+      "aumento": "40×",
+      "dibujo": "cebolla-dibujo.webp",
+      "realista": "cebolla-realista.webp",
+      "foto": "cebolla-foto.webp",
+      "credito": {
+        "autor": "Berkshire Community College Bioscience Image Library",
+        "licencia": "CC0 1.0",
+        "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg"
+      }
+    },
+    "morada": {
+      "aumento": "40×",
+      "dibujo": "morada-dibujo.webp",
+      "realista": "morada-realista.webp",
+      "foto": null
+    },
+    "mejilla": {
+      "aumento": "100×",
+      "dibujo": "mejilla-dibujo.webp",
+      "realista": "mejilla-realista.webp",
+      "foto": null
+    },
+    "hoja": {
+      "aumento": "100×",
+      "dibujo": "hoja-dibujo.webp",
+      "realista": "hoja-realista.webp",
+      "foto": "hoja-foto.webp",
+      "credito": {
+        "autor": "Emilio Ermini",
+        "licencia": "CC BY 4.0",
+        "enlace": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata_and_guard_cells.jpg"
+      }
+    },
+    "raiz": {
+      "aumento": "40×",
+      "dibujo": "raiz-dibujo.webp",
+      "realista": "raiz-realista.webp",
+      "foto": "raiz-foto.webp",
+      "credito": {
+        "autor": "Marco D'Agostino (UCLouvain)",
+        "licencia": "CC BY 4.0",
+        "enlace": "https://doi.org/10.5281/zenodo.20677866"
+      }
+    },
+    "diatomeas": {
+      "aumento": "100×",
+      "dibujo": "diatomeas-dibujo.webp",
+      "realista": "diatomeas-realista.webp",
+      "foto": "diatomeas-foto.webp",
+      "credito": {
+        "autor": "Michael Kloster, Andrea M. Burfeid-Castellanos y Bánk Beszteri",
+        "licencia": "CC BY 4.0",
+        "enlace": "https://doi.org/10.5281/zenodo.7078938"
+      }
+    },
+    "charco": {
+      "aumento": "40×",
+      "dibujo": "charco-dibujo.webp",
+      "realista": "charco-realista.webp",
+      "foto": null
+    },
+    "sangre": {
+      "aumento": "100×",
+      "dibujo": "sangre-dibujo.webp",
+      "realista": "sangre-realista.webp",
+      "foto": "sangre-foto.webp",
+      "credito": {
+        "autor": "Berkshire Community College Bioscience Image Library",
+        "licencia": "CC0 1.0",
+        "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_Leukocyte_Survey_(41854906471).jpg"
+      }
+    },
+    "yogur": {
+      "aumento": "100×",
+      "dibujo": "yogur-dibujo.webp",
+      "realista": "yogur-realista.webp",
+      "foto": null
+    },
+    "maguey": {
+      "aumento": "100×",
+      "dibujo": "maguey-dibujo.webp",
+      "realista": "maguey-realista.webp",
+      "foto": "maguey-foto.webp",
+      "credito": {
+        "autor": "Trương Minh Khải",
+        "licencia": "CC BY 4.0",
+        "enlace": "https://commons.wikimedia.org/wiki/File:Stomata_of_Tradescantia_spathacea_leaves.jpg"
+      }
+    }
+  }
+}

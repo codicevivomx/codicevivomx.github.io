@@ -937,7 +937,7 @@ function llenarCajon() {
       <dl class="laminilla-ve"><div><dt>4×</dt><dd></dd></div><div><dt>10×</dt><dd></dd></div><div><dt>40×</dt><dd></dd></div></dl>`;
     b.querySelector(".laminilla-nombre").textContent = m.nombre;
     b.querySelector(".laminilla-tincion").textContent = m.tincion;
-    b.querySelectorAll("dd").forEach((dd, k) => (dd.textContent = m.ve[k]));
+    b.querySelectorAll("dd").forEach((dd, k) => { const enFoto = fotoDe(m, OBJ[k].fov)?.ve; dd.textContent = m.ve[k] + (enFoto ? ` En Foto: ${enFoto}` : ""); });
     if (m.tejidos) {                          // ficha de tejidos (raíz)
       const ul = document.createElement("ul");
       ul.className = "laminilla-tejidos";
@@ -1059,7 +1059,7 @@ function guia(celulasVistas = 1) {
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco y ver los bordes." };
   const m = MUESTRAS[E.muestra];
   if (INCOGNITA) return { control: null, texto: "¡Enfocado! Observa con calma lo que hay en la laminilla." };
-  return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[objActual()] || m.ve[2]}` };
+  return { control: null, texto: `¡Enfocado! ${m.nombre}: ${(esFoto() && fotoCampo()?.ve) || m.ve[objActual()] || m.ve[2]}` };
 }
 
 // «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
@@ -1501,7 +1501,7 @@ const FOTO = { lista: {}, abierta: false };
 function pedirCreditos() { return TEX.pedirCreditos().then((j) => { if (FOTO.creditos !== j) { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); delete $("o-texturas").dataset.muestra; actualizarTexturas(); creditosFichas(); } return j; }); }
 function creditosFichas() {                  // fichas del cajón (fase 2): «Fotos reales: «título», autor · licencia; …»
   document.querySelectorAll("[data-creditos]").forEach((el) => {
-    const fs = Object.entries(FOTO.lista).filter(([k]) => k.startsWith(el.dataset.creditos + "-")).map(([, f]) => `«${f.titulo}», ${f.autor} · ${f.licencia}`);
+    const fs = Object.entries(FOTO.lista).filter(([k, f]) => k.startsWith(el.dataset.creditos + "-") && !f.sin_uso).map(([, f]) => `«${f.titulo}», ${f.autor} · ${f.licencia}`);
     el.textContent = fs.length ? `${fs.length > 1 ? "Fotos reales" : "Foto real"}: ${fs.join("; ")}` : "";
   });
 }
@@ -2301,7 +2301,7 @@ function conectarOjos() {
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
     muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
-    ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? (esFoto() ? "" : "Con este objetivo no hay foto: se ve Realista.") : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
+    ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? (esFoto() ? "" : COMODIDAD.avisos.sin_foto.dice.replace("{lente}", `${OBJ[objActual()].aum}×`)) : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
     conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
     salir: () => { if (history.length > 1 && document.referrer.startsWith(location.origin + "/")) history.back(); else location.href = "../../pagina/index.html"; } });
 }
