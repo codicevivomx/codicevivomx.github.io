@@ -245,8 +245,8 @@ export function crearPractica(X) {
   let poseDestino = -1, trazoDestino = "";
   const aPantalla = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const r = lienzo.getBoundingClientRect(); v.set(x, y, z).project(camara); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
   function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla" || !vistaQuieta()) return null; if (vez !== poseDestino) { poseDestino = vez; const l = laminillaEn(), p = aPantalla(l.x, l.y, l.z); trazoDestino = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; } return trazoDestino; }
-  /** las cuatro esquinas de la laminilla que trae: junto a ella sale la mano que señala */
-  function laLlevada() { const l = X.llevado(); return l && E.modo === "normal" && !O.viajando() ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, k]) => aPantalla(l.x + i * 0.0375, l.y, l.z + k * 0.0125)) : null; }
+  /** las cuatro esquinas de la laminilla que trae: junto a ella sale la mano que señala. Ya sobre la platina no: no cabía a la izquierda, brincaba al otro lado y quedaba encima del guante (1 ene) */
+  function laLlevada() { const l = X.llevado(); return l && !X.OBJETOS().sobrePlatina() && E.modo === "normal" && !O.viajando() ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, k]) => aPantalla(l.x + i * 0.0375, l.y, l.z + k * 0.0125)) : null; }
   const MIRA = "Mirar por el ocular", GUARDA = "Guardar lo que veo", guardaLibre = async () => { if (await X.guardar()) U.logro("Guardado en tu cuaderno"); };
   /** lo único que se puede decidir ahora: [texto, qué hace, si va de vidrio]. Con algo en la mano, siempre se puede soltar @returns {any[] | null} */
   function opcion() {

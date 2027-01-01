@@ -52,7 +52,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // sale de su caja hacia arriba, pasa sobre la orilla de la platina y entra por el frente, ya centrada, entre las mordazas y por debajo del objetivo. Nunca por abajo.
   const FRENTE = 0.032, ORILLA = [0.1055, 0.0875], SOBRE = 0.007, RAS = 0.0006, FINO_M = 0.0009, PASO_M = 0.002;      // z donde ya no hay mordazas ni objetivo · platina + media laminilla + 3 mm · lo que libra los tornillos y el vernier · entre las mordazas · tramo del cálculo
   // Al dejarla (31 dic, medido por C): los dedos quedan 12 mm abajo del vidrio y la pinza mide 10, así que la mano no baja hasta la platina. Se queda a ALZADA, abre, se va a lo largo del vidrio y la laminilla baja sola. En la caja, igual: la suelta al entrar en su ranura
-  const ALZADA = 0.02, LLEVA = 0.036, CABE = 0.015, ESPERA_MS = 260, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
+  const ALZADA = 0.02, LLEVA = 0.036, CABE = 0.015, ESPERA_MS = 260, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, SALE_M_S = 0.16, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
   /** lo que cabe debajo del objetivo que está puesto: si la platina está más arriba de donde empieza la práctica, no alcanzan los 20 mm */
   const alzada = () => Math.max(SOBRE, Math.min(ALZADA, (puntaObjetivo?.() ?? 1) - altoPlatina() - 0.003));
   /** con la platina alta, los dedos no caben entre ella y el objetivo (1 ene): la mano la sostiene al frente, a ALZADA, y al soltarla la laminilla entra sola */
@@ -67,7 +67,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   const enRanura = (/** @type {any} */ p) => O.laminilla.lugar === "caja" && Math.abs(p.x - RANURA[0]) < 0.001 && Math.abs(p.z - RANURA[2]) < 0.001;
   /** un cuadro: `p` se acerca a `g` por ese camino. Regresa true al llegar */
   function sigueCamino(/** @type {any} */ p, /** @type {any} */ g, /** @type {number} */ dt, /** @type {number} */ rapidez, /** @type {boolean} */ llega) {
-    const d = enPlatina(), mano = O.laminilla.lugar === "mano", gy = mano ? Math.min(g.y, d.y + LLEVA) : g.y; let gx = g.x, gz = g.z, queda = rapidez * dt, sube = (enRanura(p) && !llega ? CAE_M_S : 0.75) * dt;
+    const d = enPlatina(), mano = O.laminilla.lugar === "mano", gy = mano ? Math.min(g.y, d.y + LLEVA) : g.y; let gx = g.x, gz = g.z, queda = rapidez * dt, sube = (enRanura(p) && !llega ? CAE_M_S : mano ? SALE_M_S + (0.75 - SALE_M_S) * suaviza((p.y - CAJA.y - 0.02) / (d.y - CAJA.y - 0.02)) : 0.75) * dt;      // sale despacio de su caja: la mano tarda un tercio de segundo en llegar y la laminilla subía sola (1 ene)
     if (encima(gx, gz) && gz < FRENTE) { if (Math.abs(gx - d.x) < 0.035) { gx = d.x; gz = Math.max(gz, d.z); } else gz = FRENTE; if (noCabe()) gz = FRENTE; }
     if (mano) gx = Math.max(gx, d.x - Math.max(0, gz - FRENTE));      // a la izquierda del hueco, la mano que la trae queda bajo el revólver: solo se pasa por enfrente
     if (mano && gz < FRENTE && !encima(gx, gz)) gz = FRENTE;      // atrás y a los lados tampoco se pasa: la mano cruzaba los objetivos y la columna (1 ene)
