@@ -442,7 +442,7 @@ export function crearPractica(X) {
     }
     return manos(t, dt / 1000);
   }
-  /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
+  /** @type {any} */ const R = { prueba: null, diafragmaAbajo: () => diafragmaAbajo, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
       if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "micro" && guia() && pasoDe().id === "platina") && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso(leeTope(CTRL[c], { alcanza: c !== "micro" || E.modo !== "ocular" || alcanza(), lente: X.lente() })); },      // si el chico ya no alcanza, dice con qué seguir; con 40× y 100× no se manda al grande
     paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (guia() || enDentro()), toco, mirar, seguirPractica,
