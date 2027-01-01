@@ -7,15 +7,14 @@
 - **Aprobados por Gato el 31 dic** (`d3891f8a`). Coordinación los midió a 360 y 433: caben. Lista con fuentes: `docs/propuestas/textos-morada.md`, en `arreglo/textos-morada`.
 - Sigue fuera del cajón. Al meterla hace falta su texto a 4× en `por_muestra`; la propuesta está al final de la lista. `revisar:frases` cuenta nueve ahí: serán diez.
 
-## Maguey morado en Foto · textos
+## Maguey, sangre y hoja en Foto · textos
 
-- Rama `arreglo/textos-morada`, commit `ee795ff9`, carpeta `node_modules/.wt-morada`. Subida. Ya trae `b239c44f` de B (la foto nueva). Fotos y dibujos, sin cambios míos.
-- **Hecho:** cada modo dice lo que se ve. A 10× y 40× es la misma foto, así que corregí los dos. Antes y después: `docs/propuestas/textos-maguey.md`.
-- **Ya sale solo:** los textos de la vista de siempre, el cajón, la guía y el aviso de lente sin foto al elegir «Foto».
+- Rama `arreglo/textos-morada`, commit `a18addbd`, carpeta `node_modules/.wt-morada`. Subida. Ya trae `5fb04413` de B. Sus fotos, sin cambios míos.
+- **Hecho:** maguey a 10× es la hoja con color, a 40× es el molde y a 4× no hay foto. Sangre (40× y 100×) y la nota de la hoja a 40× dicen lo que se ve. La foto de sangre que B quitó ya no sale en los créditos (`sin_uso` en `creditos.json`). Lista final: `docs/propuestas/textos-maguey.md`.
 - **Pasan:** `lint`, `armar:revisar`, `revisar:reglas`, `revisar:frases`, `revisar:encontrar`. `tipos` da el mismo error ajeno, en `kit/ollin/donde.js`.
-- **Falta, de A:** en la práctica, enseñar `avisos.foto_maguey_40x` al entrar a Foto a 40×, y `avisos.sin_foto` también al cambiar de lente ya en Foto (hoy pasa a Realista sin decirlo). Los dos están en `comodidad.json`; `{lente}` se cambia por «4×».
-- **Falta, de Coordinación:** medir a 360 y 433 los dos avisos (dos renglones), la guía y el cajón del maguey. No abrí Chrome.
-- **Falta, de Gato:** leer y aprobar los textos.
+- **Falta, de A:** en la práctica, enseñar `avisos.foto_maguey_40x` al entrar a Foto a 40×, y `avisos.sin_foto` también al cambiar de lente ya en Foto (hoy pasa a Realista sin decirlo; ahora le toca también a sangre y hoja a 4× y 10×). `{lente}` se cambia por «4×».
+- **Falta, de Coordinación:** medir a 360 y 433 los dos avisos, las notas de maguey (10× y 40×) y hoja (40×), «¡Enfocado!» de maguey y sangre, la guía y el cajón. No abrí Chrome.
+- **Falta, de Gato:** aprobar los textos y decidir dos cosas que ya estaban así: en Foto la sangre está teñida con Wright y la ficha dice Giemsa; en Foto a 40× las rayitas de las diatomeas no se distinguen y el texto las nombra.
 
 ## Pendiente de antes (detalle en el archivo)
 
