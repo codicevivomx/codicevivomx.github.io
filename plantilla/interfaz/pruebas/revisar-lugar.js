@@ -31,9 +31,9 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
     // celular: del 40 % del alto a los últimos 84 px. PC y proyector: la mitad de abajo, a la derecha de la columna que se lee
     const zona = W < 900 ? { left: 0, right: W, top: H * 0.4, bottom: H - 84 } : { left: W * 0.4, right: W, top: H / 2, bottom: H };
     const libre = (x) => !!x.closest("[data-manos], dialog, [role=dialog], .agarre, svg, script, style"), toca = (x, r) => { if (r && !libre(x) && cruza(r, zona, -1)) mal.push(["manos", `«${nombre(x)}» entra en la zona de las manos`]); };
-    for (const x of raiz.querySelectorAll("button, a[href], summary, input, select, .om-v, .sobre, .superficie, .aviso")) toca(x, ve(x));
+    for (const x of raiz.querySelectorAll("button, a[href], summary, input, select, .om-v, .om-largo, .sobre, .superficie, .aviso")) toca(x, ve(x));
     const w = document.createTreeWalker(raiz === document ? document.body : raiz, NodeFilter.SHOW_TEXT), t = document.createRange();
-    for (let q = w.nextNode(); q; q = w.nextNode()) if (q.data.trim() && ve(q.parentElement)) { t.selectNodeContents(q); toca(q.parentElement, t.getBoundingClientRect()); }
+    for (let q = w.nextNode(); q; q = w.nextNode()) if (q.data.trim() && ve(q.parentElement)) { t.selectNodeContents(q); const r = t.getBoundingClientRect(), L = q.parentElement.closest(".om-largo")?.getBoundingClientRect(); toca(q.parentElement, L ? { left: r.left, right: r.right, top: Math.max(r.top, L.top), bottom: Math.min(r.bottom, L.bottom) } : r); }
     if (W < 600) for (const x of unica.querySelectorAll("[data-om-frase]")) { if (!ve(x)) continue; t.selectNodeContents(x); const n = new Set([...t.getClientRects()].map((c) => Math.round(c.top))).size; if (n > 2) mal.push(["renglones", `«${nombre(x)}» ocupa ${n}`]); }
   }
   if (regresar && !unica?.querySelector("dialog:modal") && !B.some((b) => (unica ? /^(menú|regresar)$/i : /regresar|volver|salir|atrás|laboratorio/i).test(nombre(b.x)) && b.r.top < H * 0.2 && b.r.left < W * 0.3)) mal.push(["sin regresar", "arriba a la izquierda"]);

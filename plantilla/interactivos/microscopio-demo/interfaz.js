@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OJOS } from "../kit/camara.js";
 
-const FOTOS = "../kit/ejemplos/ojos-y-manos/muestras/", NOMBRES = { cebolla: "Cebolla", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" };
+const NOMBRES = { cebolla: "Cebolla", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" };
 const VISTA_PX = 52;
 export const MARGEN_PX = 10;      // lo que queda libre entre el contorno de una parte y la orilla de la pantalla
 // dos fichas no caben arriba en 360 px: aquí van cortas; la ficha completa sigue en demo.js
@@ -52,6 +52,9 @@ function adelgaza(l, e) {
 export function crearHojas(X, ojos) {
   const { E, camara, lienzo } = X, N = X.FICHAS.length;
   /** @type {any} */ let U = null, marca = /** @type {any} */ (null), parte = "", marcada = "", k = 0, cual = 0, van = 0, orden = /** @type {number[]} */ ([]), pendiente = "";
+  // las miniaturas, una por modo (miniaturas/LEEME.md). Si la lista no llega, se sabe el nombre de dos y Foto enseña la realista
+  /** @type {Record<string, { dibujo: string, realista: string, foto?: string | null }>} */ let MINIS = {}; fetch("miniaturas/miniaturas.json").then((r) => r.json()).then((j) => { MINIS = j.laminillas; }).catch((err) => console.warn("Microscopio: no llegó la lista de miniaturas", err));
+  const fotosDe = (/** @type {string} */ id) => { const L = MINIS[id] || { dibujo: `${id}-dibujo.webp`, realista: `${id}-realista.webp` }; return { dibujo: `miniaturas/${L.dibujo}`, realista: `miniaturas/${L.realista}`, foto: L.foto ? `miniaturas/${L.foto}` : null }; };
   const mallasDe = (/** @type {string} */ n) => X.tocables().filter((/** @type {any} */ o) => X.parteDe(o) === n);
 
   // ---- el encuadre: que quepa, con aire, en lo que dejan libre las letras
@@ -158,7 +161,7 @@ export function crearHojas(X, ojos) {
     /** lo que se eligió dentro de una hoja y se dice al cerrarla, cuando la frase ya se ve */
     alCerrar() { if (pendiente) { U.error(pendiente); pendiente = ""; } },
     menu: { partes: () => partes(0), dentro: () => ojos().verDentro(), prueba, trata, salir: X.salir },
-    muestras: () => ({ lista: Object.entries(NOMBRES).map(([clave, nombre]) => ({ clave, nombre, foto: `${FOTOS}${clave}.webp` })), puesta: X.muestraElegida(), elegir: (/** @type {string} */ id) => { X.ponMuestra(id); ojos().otraMuestra(); },
+    muestras: () => ({ lista: Object.entries(NOMBRES).map(([clave, nombre]) => ({ clave, nombre, fotos: fotosDe(clave) })), puesta: X.muestraElegida(), elegir: (/** @type {string} */ id) => { X.ponMuestra(id); ojos().otraMuestra(); },
       modo: X.modoDeVer(), ponModo: (/** @type {string} */ m) => { pendiente = X.ponModoDeVer(m); }, nombres: X.conNombres(), ponNombres: X.ponNombres, creditos }),
   };
 }

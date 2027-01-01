@@ -10,6 +10,7 @@
 //     practica: () => ({ nombre: "Observar una cebolla", pasos: ["Prende la luz", …], n: 3, seguir, otraVez, porMiCuenta }),   // la lista de Prácticas. n: en qué paso va; 0, sin empezar
 //     muestras: () => ({ lista: [{ clave, nombre, foto }], puesta: "cebolla", elegir: (clave) => {}, foto: "campo.webp",      // la rejilla de Muestras; foto: la del renglón del menú
 //       modo: "dibujo", ponModo: (modo) => {}, nombres: false, ponNombres: (si) => {}, creditos: () => {} }),                 // modo: dibujo, realista o foto. Lo que no trae su función no sale
+//       // en lugar de foto, fotos: { dibujo, realista, foto }: la miniatura sigue al modo y solo se baja la que se ve. Sin foto (null), en Foto sale la realista y lo dice
 //     cuaderno: () => {},                      // Mi cuaderno. Sin él, el botón no sale
 //     calidad: T,                              // el Tlahcuilo de la pieza (elegir, eleccion). Sin él, solo se guarda la elección
 //     enPantalla: (id) => "M10 20L30 40…Z",    // dónde se ve lo que el paso senala, lo que mira o la "mano": su silueta, su caja { left, top, right, bottom }, el letrero de la pantalla que lo nombra (rotulo.nodo) o, para la mano, una lista de puntos. En px de la pantalla; null si no se ve o si la vista se mueve. Se pregunta en cada cuadro: guarda lo que cueste
@@ -120,7 +121,8 @@ const cambia = (/** @type {HTMLElement} */ e, /** @type {string} */ texto) => { 
 /** @typedef {string | { left: number, top: number, right: number, bottom: number } | HTMLElement} Lugar una silueta, como la escribe un <path>, una caja o un letrero; en px de la pantalla */
 /** @typedef {{ x: number, y: number }} Punto */
 /** @typedef {{ nombre: string, pasos: string[], n?: number, seguir: () => void, otraVez: () => void, porMiCuenta?: () => void }} Practica */
-/** @typedef {{ lista: Array<{ clave: string, nombre: string, foto: string }>, puesta: string, elegir: (clave: string) => void, foto?: string, modo?: string, ponModo?: (modo: string) => void,
+/** @typedef {{ clave: string, nombre: string, foto?: string, fotos?: { dibujo: string, realista: string, foto?: string | null } }} Muestra */
+/** @typedef {{ lista: Muestra[], puesta: string, elegir: (clave: string) => void, foto?: string, modo?: string, ponModo?: (modo: string) => void,
  *   nombres?: boolean, ponNombres?: (si: boolean) => void, creditos?: () => void }} Muestras */
 /**
  * @param {{ raiz: HTMLElement, lienzo?: HTMLElement | null, nombre?: string, menu?: Record<string, (() => void) | undefined>, practica?: () => Practica, muestras?: () => Muestras,
@@ -195,11 +197,18 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     renglon(otras, porMiCuenta && cierraY(porMiCuenta), `<span><b>Por mi cuenta</b><small>Sin pasos. Usa lo que quieras</small></span>${ic("despues")}`);
     return p;
   }
+  /** la miniatura de una muestra según cómo se ve @param {Muestra} x @param {string} [modo] */
+  const fotoDe = (x, modo) => x.foto || x.fotos?.[/** @type {"dibujo"} */ (modo)] || x.fotos?.realista || "", sinFoto = (/** @type {Muestra} */ x, /** @type {string} */ modo = "") => modo === "foto" && !!x.fotos && !x.fotos.foto;
   function paginaMuestras() {
-    const m = /** @type {() => Muestras} */ (muestras)(), p = crea(`<div class="om-muestras"><div class="om-rejilla" role="group" aria-label="Muestras">${m.lista.map((x) => `<button type="button" class="om-muestra" aria-pressed="${x.clave === m.puesta}"><img src="${x.foto}" alt=""><b>${letra(x.nombre)}</b><small>Puesta</small></button>`).join("")}</div>
+    const m = /** @type {() => Muestras} */ (muestras)(), p = crea(`<div class="om-muestras"><div class="om-rejilla" role="group" aria-label="Muestras">${m.lista.map((x) => `<button type="button" class="om-muestra" aria-pressed="${x.clave === m.puesta}"><img src="${fotoDe(x, m.modo)}" alt=""><b>${letra(x.nombre)}</b><i${sinFoto(x, m.modo) ? "" : " data-fuera"}>Realista</i><small>Puesta</small></button>`).join("")}</div>
       <fieldset><legend>Cómo se ve</legend>${segmentos("modo", { dibujo: "Dibujo", realista: "Realista", foto: "Foto" })}</fieldset><button type="button" class="om-creditos"><span>Créditos de las fotos</span></button></div>`), [rejilla, ver, creditos] = p.children;
     [...rejilla.children].forEach((b, k) => { b.onclick = () => { if (b.getAttribute("aria-pressed") === "true") return; difumina(rejilla, () => { for (const x of rejilla.children) x.setAttribute("aria-pressed", String(x === b)); }); m.elegir(m.lista[k].clave); }; });
-    if (m.ponModo) { for (const r of ver.querySelectorAll("input")) r.checked = r.value === m.modo; ver.addEventListener("change", (/** @type {any} */ e) => m.ponModo?.(e.target.value)); } else ver.remove();
+    if (m.ponModo) { for (const r of ver.querySelectorAll("input")) r.checked = r.value === m.modo; ver.addEventListener("change", (/** @type {any} */ e) => { m.ponModo?.(e.target.value); miniaturas(e.target.value); }); } else ver.remove();
+    // primero se baja la nueva y luego se difumina: nunca queda un círculo vacío. Si no llega, se queda la que estaba
+    let quiere = m.modo; function miniaturas(/** @type {string} */ modo) {
+      quiere = modo; m.lista.forEach((x, k) => { if (!x.fotos) return; const b = rejilla.children[k], img = b.querySelector("img"), src = fotoDe(x, modo), nueva = new Image(); nueva.src = src;
+        nueva.decode().then(() => { if (quiere !== modo) return; const pon = () => { img.src = src; fuera(b.querySelector("i"), !sinFoto(x, modo)); }; if (img.getAttribute("src") === src && !espera.has(img)) pon(); else difumina(img, pon); }, () => {}); });
+    }
     if (m.ponNombres) { const i = crea(inter("Nombres de las partes")), c = i.querySelector("input"); c.checked = !!m.nombres; c.onchange = () => m.ponNombres?.(c.checked); creditos.before(i); }
     if (m.creditos) creditos.onclick = cierraY(m.creditos); else creditos.remove();
     return p;
@@ -207,7 +216,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function abreMenu() {
     const p = lista.querySelector("[data-de=practicas] small"), f = lista.querySelector("[data-de=muestras] img"), va = practica?.(), es = muestras?.(), cual = es?.lista.find((x) => x.clave === es.puesta);
     if (p && va) p.textContent = enQuePaso(va.n || 0, va.pasos.length);
-    if (f) { f.previousElementSibling.lastElementChild.textContent = cual?.nombre || ""; const foto = es?.foto || cual?.foto; f.hidden = !foto; if (foto) f.src = foto; }
+    if (f) { f.previousElementSibling.lastElementChild.textContent = cual?.nombre || ""; const foto = es?.foto || (cual && fotoDe(cual, es?.modo)); f.hidden = !foto; if (foto) f.src = foto; }
     pagina(nombre, menuEn, true); hojaMenu();
   }
 
@@ -274,14 +283,14 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   $(".om-ajustes").onclick = () => { for (const f of leer) f(); abreAjustes(); if (aviso) gOtros.scrollIntoView({ block: "end" }); };      // si se acaba de avisar, se abre donde se apagan
 
   // ------------------------------------------------------------ la frase. En su lugar salen también el error y el logro: nunca dos mensajes a la vez
-  function abreFrase(/** @type {boolean} */ si) { fuera(largo, !si); toca.setAttribute("aria-expanded", String(si)); }
+  function abreFrase(/** @type {boolean} */ si) { if (si) largo.scrollTop = 0; fuera(largo, !si); toca.setAttribute("aria-expanded", String(si)); }
   function cierraFrase() { abreFrase(false); }
   /** La flecha dice que la frase se abre: solo sale si hay explicación, y va en el mismo renglón que la última palabra. @param {string} f @param {boolean} abre */
   function ponFrase(f, abre) {
     const k = abre ? f.lastIndexOf(" ") + 1 : f.length; dicho.textContent = f.slice(0, k);
     if (abre) dicho.append(crea(`<span class="om-pega">${letra(f.slice(k))}${ic("flecha")}</span>`));
   }
-  toca.onclick = () => abreFrase(largo.hasAttribute("data-fuera"));
+  toca.onclick = () => abreFrase(largo.hasAttribute("data-fuera")); largo.onclick = cierraFrase;
   // al mover algo la explicación se guarda sola: con el dedo, con la rueda o con el teclado. En captura, por si la pieza detiene el evento
   for (const que of ["pointerdown", "wheel", "keydown"]) addEventListener(que, (e) => { if (!frase.contains(/** @type {Node} */ (e.target))) cierraFrase(); }, { capture: true, passive: true });
   /** @type {Paso} */ let base = { frase: "" };
@@ -333,7 +342,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function logro(f) { avisos.logro = { frase: f, n: base.n, de: base.de }; if (!avisos.error) dice(); }
   // el velo llega hasta donde llega lo escrito. En celular, el campo del ocular empieza después; mientras se mira no vuelve a subir, para que la imagen no brinque
   let libre = 0;
-  new ResizeObserver(() => { const h = Math.round(frase.offsetTop + frase.offsetHeight); velo.style.setProperty("--om-hasta", `${h}px`); libre = campo.hasAttribute("data-fuera") ? h : Math.max(libre, h); U.style.setProperty("--om-libre", `${libre + 4}px`); sube(); }).observe(frase);
+  new ResizeObserver(() => { const h = Math.round(frase.offsetTop + frase.offsetHeight); for (const x of [velo, largo]) x.style.setProperty("--om-hasta", `${h}px`); libre = campo.hasAttribute("data-fuera") ? h : Math.max(libre, h); U.style.setProperty("--om-libre", `${libre + 4}px`); sube(); }).observe(frase);
 
   // ------------------------------------------------------------ abajo: una sola cosa a la vez
   const ABAJO = Object.fromEntries([...$(".om-abajo").children].map((/** @type {any} */ e) => [e.dataset.de, e]));
