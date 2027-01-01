@@ -210,11 +210,12 @@
     if (window.__avisosInstalados) { setTimeout(ponerPrevia, 0); return; }   // el código ya llegó: él arranca; aquí solo la imagen de espera
     if (espera) return;
     var p = el("portada"), s = el("escena");
-    if (p && s && el("lienzo") && el("cargando")) { p.hidden = true; s.hidden = false; raiz.classList.add("entrando"); ponerPrevia(); }
+    var queda = raiz.classList.contains("portada-espera");   // esta portada se queda puesta mientras carga, con su rueda en el botón
+    if (p && s && !queda && el("lienzo") && el("cargando")) { p.hidden = true; s.hidden = false; raiz.classList.add("entrando"); ponerPrevia(); }
     else b.setAttribute("aria-busy", "true");
     espera = setInterval(function () {                       // el código todavía no llega: se le entrega el toque en cuanto esté
       if (!window.__avisosInstalados) return;
-      clearInterval(espera); raiz.classList.remove("entrando"); b.removeAttribute("aria-busy"); b.click();
+      clearInterval(espera); raiz.classList.remove("entrando"); if (!queda) b.removeAttribute("aria-busy"); b.click();
     }, 100);
   }, true);
 

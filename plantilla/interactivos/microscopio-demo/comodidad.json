@@ -210,6 +210,7 @@
   ],
   "por_muestra": {
     "nota": "Cambia lo que se lee en ese paso cuando la muestra no es la cebolla. «otras»: vale para las ocho; lo de cada una se le encima.",
+    "llegas": { "otras": { "accion": "¿Qué se ve en esta muestra?", "para": "Vas a verla muy de cerca." } },
     "enfocar_nitida": {
       "otras": { "accion": "¡Ya se ve nítida!", "donde": "Así se ve con el 4×." },
       "mejilla": { "para": "Con el 4× solo se ven puntitos azules. Cada uno es una célula o un grupito. Con el 10× se distinguen mejor." },
