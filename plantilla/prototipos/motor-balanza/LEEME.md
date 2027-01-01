@@ -16,7 +16,7 @@ Este código se apoya en el resto del repositorio: sobre `prototipos/motor-balan
 git clone --filter=blob:none -b prototipos/motor-balanza https://github.com/codicevivomx/codicevivomx.github.io repo && cd repo
 git checkout 2839dcee && unzip -o /ruta/motor-balanza.zip && npm i --no-save --no-package-lock --ignore-scripts=false esbuild@0.28
 bash plantilla/prototipos/motor-balanza/ayudas/armar.sh /tmp/pesar
-(cd /tmp/pesar && sha256sum -c --quiet "$OLDPWD"/plantilla/prototipos/motor-balanza/ayudas/huellas-pesar-11.txt)
+(cd /tmp/pesar && sha256sum -c --quiet "$OLDPWD"/plantilla/prototipos/motor-balanza/ayudas/huellas-pesar-12.txt)
 ```
 Las ayudas para armar, jugar y fotografiar están en `ayudas/`.
 
@@ -437,7 +437,7 @@ Decisión de Gato: un solo círculo «de cerca» para las pesas, el de la que to
 
 - **El círculo** empieza en la pesa que pide el paso, se recorre en .2 s a la que toques y enseña su flecha con su número. Al dejar una pesa en su lugar espera .7 s, para ver dónde quedó, y pasa a la que sigue. Se arrastra desde cualquier punto del círculo; un toque no mueve nada.
 - **Las dos pesas grandes se miran desde más arriba** (35°). De frente, la pesa roja tapaba el número de la de 500 cuando estaban juntas. La roja se ve como siempre.
-- **Su letrero dice para qué es:** «Suma centenas», «Suma decenas», «Suma gramos y décimas», con un dibujo de los tres brazos que marca cuál es.
+- **Su letrero dice para qué es:** «Suma de 100 en 100», «Suma de 10 en 10», «Suma de 0.1 en 0.1» (desde pesar-12), con un dibujo de los tres brazos que marca cuál es.
 - **La línea** del círculo a su pesa se corta donde pasaría encima de otra pesa.
 - **La frase lleva abajo su lugar,** siempre a la vista: «En el brazo de atrás.» La explicación sigue saliendo al tocarla.
 - **«Sigue en tu mano.»** sale a los 1.9 s de levantar el dedo, con la mano que señala hacia dónde falta. También al traer la balanza: «Sigue en tus manos.» Nada se suelta solo.
@@ -485,7 +485,16 @@ Con `revisar:comodidad` de `integracion/comodidad` b6751464, sin cambiarla, a 36
 - **«¿Y si…?» y la práctica sin estación** abren y ponen sus dos círculos de siempre, sin errores.
 - **En la orilla del límite:** al tocar «Seguir», a 360, la cámara a veces arranca con un jalón de .66 (límite: .60). Pasa igual en pesar-10; no se cambió.
 - **«El de hoy», en Ajustes, se ve muy blanco en la estación.** También en pesar-10.
-- **Sin comprobar:** el Moto y la yema de un dedo de verdad; si un alumno entiende «centenas» y «decenas»; letra grande y Modo clase con el renglón nuevo; un proyector de verdad.
+- **Sin comprobar:** el Moto y la yema de un dedo de verdad; un proyector de verdad.
+
+## Undécima vuelta (31 dic): el letrero de las pesas (pesar-12)
+Decisión de Gato: «Suma de 10 en 10» en lugar de «Suma decenas». Las otras dos hablan igual. Solo cambian tres textos de `completa/pesar/comodidad.json`.
+
+- **Por qué esos números:** la de 500 g cae en muescas de 100; la de 100 g, en muescas de 10. La roja no tiene muescas: se desliza libre y su raya más chica es 0.1 g.
+- **`pruebas/letrero.mjs` (nueva):** toca las tres pesas y mide su letrero a 360 × 740, 360 × 640, 433, 1366 y 1920, con Letra grande y con Modo clase. A 360, el más largo mide 224 px y queda de 8 a 232. Siempre en un renglón, sin tocar el botón, la aguja ni su letrero.
+- **`dedo.mjs`** en ligera, a 360, 433 y 1920, y la moneda completa a 360: sin fallas.
+- **Encontrado, sin corregir:** «Letra grande» no hace nada en la estación, tampoco en pesar-11. `tamano()`, en `cara.js`, escribe `--e: 1` en cada `.ax` y le gana al 1.18 de `kit/interfaz.css`. En proyector y Modo clase sí crece.
+- **Sin comprobar:** el Moto; la calidad alta; las otras cuatro prácticas; si un alumno entiende «de 0.1 en 0.1».
 
 ## ¿Y si…? (beta, `completa/y-si/`)
 La misma moneda en la Tierra y en la Luna, en la balanza real. El alumno la pesa, predice, cambia solo la gravedad, compara y explica. La etiqueta «Es hipotético» está siempre a la vista.

@@ -7,7 +7,7 @@ cb92729c49a174c1ffd5b643daab3463807cbd6d7b21c50004e85d2fa7884c6f  ./plantilla/in
 a2afd8c7c2a6a3353b74cc7c9588960b113aa056a79eb421de36986765d1ee7a  ./plantilla/interactivos/balanza/armado/barra.css
 1d9913e9f34cb789e0a35e081ec8e14b8bf099fe85f58ae22a43e2e740b8af26  ./plantilla/interactivos/balanza/armado/barra.js
 fa18c76614ef8171bdfb5e4e2f618311a55560ba03696ffa49fc820d96af1453  ./plantilla/interactivos/balanza/armado/cara.css
-6a8aa6606a322f4222fb823299242c723f7e3136664526eea25278df6d1c0ae1  ./plantilla/interactivos/balanza/armado/cara.js
+92679c091e0c03194148a9601b5e47f970f559ad9bc23b3a836ec37f9204a273  ./plantilla/interactivos/balanza/armado/cara.js
 e814a022d7b60458e100619f35fc087e6141e9f6d805b62bf31ee2d6721410cb  ./plantilla/interactivos/balanza/armado/cierre.js
 9745f4a9b28181d3fba811eaf4b7279124a375679f88fb386d8725bd46ac65c3  ./plantilla/interactivos/balanza/armado/cuarto/llegada-nx-1024.webp
 c5ec83b61ef363b961790cc09b68cd740c8e6a3e5cb299ac01eedf2070ad7278  ./plantilla/interactivos/balanza/armado/cuarto/llegada-nx-2048.webp
@@ -33,7 +33,7 @@ b31646a3abce78266e687e4eb6a6ba38811a3a5df03fba62a7f135d2952d41f9  ./plantilla/in
 c53299e0a78849e7f63085b092dab5a2f2f9c7a08c8f6ff41df56dc7f27e017c  ./plantilla/interactivos/balanza/armado/pesar-alta.webp
 18eda50a8b691a30b1b6a7f1785fe762af9330a0a51ca6d4ebdf32d7bfef2e6a  ./plantilla/interactivos/balanza/armado/pesar-ancha.webp
 ff570983005af766356a869a51aecffc7d140dd6df45de5c48dfd054539cecdb  ./plantilla/interactivos/balanza/armado/pesar-comodidad.js
-d6cf18b4cf009fe8c23ece0bb369b3d67775a98a75ed8d4817f956d8098868b3  ./plantilla/interactivos/balanza/armado/pesar-datos.js
+1299beae96f016106295f779412a8fd7f682d601b040e97eb13e5753f54517a1  ./plantilla/interactivos/balanza/armado/pesar-datos.js
 3a1f53bb1f10cc0eb6fb11d4fa80e4c75ec832881207604b16514a614f453def  ./plantilla/interactivos/balanza/armado/pesar-pesas.js
 1e76a192b0d31cda7238ee960054cd1e89cc112148faad9386118826b24e18fc  ./plantilla/interactivos/balanza/armado/pesar.css
 5e754ea449dd15147cb209ee051464865d6ec14b6913fbe12e5cced042de1af6  ./plantilla/interactivos/balanza/armado/pesar.js

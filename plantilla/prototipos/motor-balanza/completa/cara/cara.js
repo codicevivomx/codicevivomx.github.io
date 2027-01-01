@@ -251,7 +251,7 @@ function escribe() {
 // ---------------------------------------------------------------- lo que la pieza le avisa a la cara
 const REPITE = /^(Llévala con el dedo|Arrástrala del platillo|¡Bien!|¡Equilibrio!|Conoces la balanza|Guardado en tu cuaderno)/;      // ya lo dice el texto de arriba
 let sola = 0;
-globalThis.__cara = { version: PS ? "pesar-11" : "27dic-8",
+globalThis.__cara = { version: PS ? "pesar-12" : "27dic-8",
   pose: (n) => (fuera ? null : pose(n)), protegidas, zona, get fuera() { return fuera; }, Y,
   /** la práctica de una moneda: son los pasos que la pieza ya trae (los tres de «Pesar dos monedas» y el de leer), en otro orden. No se escribió ningún dato */
   datos(D) {
