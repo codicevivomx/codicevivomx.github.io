@@ -73,7 +73,7 @@ const FUERA = [
   { suite: K("probar-liquido.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-liquido\.mjs$|interactivos\/kit\/liquido\.js$)/ },
   { suite: K("probar-cuadro-vacio.mjs"), nombre: "cuadro-vacio", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/(probar-cuadro-vacio|vigia-cuadros)\.mjs$|interactivos\/kit\/calidad\.js$)/ },
   { suite: K("probar-minijuego.mjs"), nombre: "minijuego", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-minijuego\.mjs$|interactivos\/kit\/(minijuego\.(js|css)|pieza\.js)$)/ },
-  { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+  { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde|molde-pruebas|letra-grande)\.mjs$)|interactivos\/kit\/pieza[./])/ },
 ].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
 const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4, ...Object.fromEntries(FUERA.filter((x) => x.anchos).map((x) => [x.suite, ANCHOS.length])) };          // la del microscopio ya traía sus 4 tandas (16 dic)

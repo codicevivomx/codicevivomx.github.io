@@ -5,13 +5,16 @@
 // Cómo se cuentan: vigia-cuadros.mjs. El molde lo revisa aparte, en molde-pruebas.mjs.
 import { arrancar } from "./probador.mjs";
 import { VIGIA } from "./vigia-cuadros.mjs";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const RAIZ = process.argv[2] || join(AQUI, "..", "..", "..", "interactivos"), SALIDA = process.argv[3] || join(tmpdir(), "probar-cuadro-vacio");
-const PIEZAS = (process.argv[4] || "dinamometro,estereoscopio,mechero,microscopio-demo,ph,prensa-jeringas,probeta,separacion,termometro,balanza").split(",");
+// GitHub (suites-cambiadas.mjs) da primero la carpeta de las capturas: si ahí no hay piezas, eso es. Antes la abría como raíz y las diez salían en rojo sin haberse visto
+const args = process.argv.slice(2), conPiezas = !!args[0] && existsSync(join(args[0], "kit", "calidad.js")); if (!conPiezas) args.unshift("");
+const RAIZ = args[0] || join(AQUI, "..", "..", "..", "interactivos"), SALIDA = args[1] || join(tmpdir(), "probar-cuadro-vacio");
+const PIEZAS = (args[2] || "dinamometro,estereoscopio,mechero,microscopio-demo,ph,prensa-jeringas,probeta,separacion,termometro,balanza").split(",");
 const VER = !!process.env.VER;
 let mal = 0;
 const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : VER ? "  ver" : "  MAL", t); if (!c && !VER) mal++; };

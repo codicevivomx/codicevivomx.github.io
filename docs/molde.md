@@ -177,6 +177,8 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
   que mover, si falta un porqué, si un dato no tiene fuente o si queda ejemplo.
 - `probar-<id>.mjs`, en Chrome y con turno. Es la misma prueba para todas (`molde-pruebas.mjs`) y sale de los datos: lectura en 360, 433, PC y
   proyector, la mano en los tres niveles de dibujo, y la práctica completa. GitHub la corre sola; no hay que anotarla.
+  Desde el 31 dic también prende «Letra grande» a 360 y 433: frases, letreros y botones tienen que crecer, y nada se encima (`letra-grande.mjs`).
+  En una pieza que no nació del molde: `probar-letra-grande.mjs <id>`, con turno.
 - `npm run revisar:lectura -- <id>`, con turno. Mide en la imagen final si se lee cada texto, número y raya, en los cuatro tamaños. Cada pieza nace
   con `contenido/lectura/<id>.json`; si el modelo trae números, rayas o letreros, ahí se declaran (cómo: `contenido/lectura/LEER.md`). La hizo E.
   Sin tarjeta gráfica, el 3D sale «sin confirmar».

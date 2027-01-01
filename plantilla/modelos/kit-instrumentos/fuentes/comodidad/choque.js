@@ -4,7 +4,7 @@
 export function vigila(THREE, { escena, objeto, destino, omite = () => false }) {
   const ROCE = 0.0015, ENCIMA = 0.0015, caja = new THREE.Box3(), otra = new THREE.Box3(), rayo = new THREE.Raycaster(), r = { cuadros: 0, bajo: 0, cruza: /** @type {Record<string, number>} */ ({}) };
   const dentro = (/** @type {any} */ o, /** @type {any} */ de) => { for (; o; o = o.parent) if (o === de) return true; return false; }, seVe = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const nombre = (/** @type {any} */ o) => { for (; o && o !== escena; o = o.parent) if (o.name) return o.name; return ""; };
+  const nombre = (/** @type {any} */ o) => { for (; o && o !== escena; o = o.parent) if (o.name && !/^mesh_?\d*$/i.test(o.name)) return o.name; return ""; };
   /** @type {any[] | null} */ let antes = null, /** @type {any} */ arriba = null, /** @type {any[]} */ mallas = [], /** @type {Set<any>} */ estaba = new Set();
   /** la cara de arriba de un objeto: la altura donde tiene más superficie mirando hacia arriba, y hasta dónde llega. Lo que sobresale (una pinza, una perilla) no la sube ni la agranda */
   const cara = (/** @type {any} */ de) => { const H = new Map(), [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3()), u = new THREE.Vector3(), v = new THREE.Vector3(), MM = 0.001;

@@ -1,12 +1,14 @@
 // molde-pruebas.mjs — la prueba que llevan todas las piezas del molde (docs/molde.md). La pieza solo dice quién es; lo demás sale de sus datos:
 //   1. los datos se entienden, cada motor está o trae su razón, y no queda nada del ejemplo (revisar-piezas)
 //   2. se lee y se toca en 360, 433, PC y proyector: nada se sale, nada tapa nada, 44 px por botón, letra y contraste suficientes
+//   2b. «Letra grande» agranda frases, letreros y botones a 360 y 433, y nada se encima (letra-grande.mjs)
 //   3. la mano: el mismo gesto da el mismo valor en los tres niveles de dibujo, se ve en el modelo y suena
 //   4. la práctica completa siguiendo «recorrido»: misterio, predicción, pasos, descubrimiento y cuaderno
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { arrancar } from "./probador.mjs";
+import { medirLetra } from "./letra-grande.mjs";
 import { VIGIA } from "./vigia-cuadros.mjs";
 import { revisarPieza } from "./revisar-piezas.mjs";
 
@@ -71,6 +73,16 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
     for (const p of PANTALLAS) {
       await abrir(p); if (p.n === "360") { await limpiar(); await abrir(p); ok(!(await js("__pieza.revisar()")).length, "cada gancho de la página tiene quien le conteste", (await js("__pieza.revisar()")).join(" | ")); }
       const m = await js(LECTURA(p.letra)); ok(!m.length, `${p.n}: todo se lee y se puede tocar`, m.slice(0, 6).join(" | ")); await A.foto(`${id}-${p.n}.png`);
+    }
+    // ---- 2b · «Letra grande»: la primera pantalla, Ajustes y cada paso. En la prueba del molde se fija la escala a propósito, como en la mesa Pesar: tiene que fallar
+    for (const p of PANTALLAS.slice(0, 2)) {
+      await abrir(p); const malas = /** @type {string[]} */ ([]); let n = 0;
+      const mira = async (/** @type {string} */ donde) => { const r = await medirLetra(A, { foto: `${id}-letra-${p.n}-${donde}.png` }); n += r.n; malas.push(...r.mal.map((x) => `${donde}: ${x}`)); return r; };
+      await mira("abre");
+      if (p.n === "360" && process.env.CON_EJEMPLO === "1") { const pon = (/** @type {string} */ v) => js(`(document.querySelectorAll(".ax").forEach((x) => ${v ? `x.style.setProperty("--e", "${v}")` : 'x.style.removeProperty("--e")'}), document.querySelectorAll(".ax").length)`); if (await pon("1")) { const r = await medirLetra(A); ok(r.mal.some((x) => /no crece/.test(x)), "si la página fija la escala, la prueba de «Letra grande» lo encuentra", r.mal[0] || "no lo vio"); await pon(""); } }
+      if (await NUEVA()) { for (const x of await js("(__pieza.comodidad?.pasos || []).filter((p) => p.tipo === 'accion').map((p) => p.id)")) { await js(`(__pieza.motores.interfaz.irA(${cad(x)}), 0)`); await A.w(700); await mira(x); }
+        await js('(document.querySelector(".om-ajustes")?.click(), 0)'); await A.w(700); if (await js('!!document.querySelector("dialog[open]")')) await mira("ajustes"); }
+      ok(n > 0 && !malas.length, `${p.n}: «Letra grande» agranda todo y nada se encima`, malas.slice(0, 6).join(" | ") || `${n} textos`);
     }
     // ---- 3 · la mano, en los tres niveles
     const g = (D.gestos || [])[0], niveles = D.cuerpo ? ["ligera", "alta", "deluxe"] : [];
