@@ -12,7 +12,7 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 import { distancia } from "./mano-en-node.mjs";
 
 export const TOPE = 0.8;
-const AQUI = fileURLToPath(new URL(".", import.meta.url)), SALIDA = process.env.SALIDA || join(tmpdir(), "viaje-de-la-mano"), PASO_MS = 1000 / 120, U = 2e-5;      // U: lo grabado va en pasos de 0.02 mm
+const AQUI = fileURLToPath(new URL(".", import.meta.url)), SALIDA = process.env.SALIDA || join(tmpdir(), "viaje-de-la-mano"), PASO_MS = 1000 / 120, U = 5e-5;      // U: lo grabado va en pasos de 0.05 mm; con 16 bits alcanza ±1.6 m (con 0.02 la manga pasaba de ±655 mm y daba la vuelta, 31 dic)
 
 // ---------------------------------------------------------------- en la página
 function enLaPagina() {
@@ -38,7 +38,7 @@ function enLaPagina() {
         if (o.isSkinnedMesh) {
           const u = o.material.uniforms, ve = m && u?.uVida ? u.uVida.value * (u.uAparece?.value ?? 1) : 1; if (ve < 0.1) return;      // casi no se ve todavía
           v ||= new o.position.constructor(); const p = o.geometry.attributes.position, a = new Int16Array(p.count * 3); o.updateMatrixWorld();
-          for (let k = 0; k < p.count; k++) { o.getVertexPosition(k, v).applyMatrix4(o.matrixWorld); a[k * 3] = Math.round(v.x / 2e-5); a[k * 3 + 1] = Math.round(v.y / 2e-5); a[k * 3 + 2] = Math.round(v.z / 2e-5); }
+          for (let k = 0; k < p.count; k++) { o.getVertexPosition(k, v).applyMatrix4(o.matrixWorld); a[k * 3] = Math.round(v.x / 5e-5); a[k * 3 + 1] = Math.round(v.y / 5e-5); a[k * 3 + 2] = Math.round(v.z / 5e-5); }
           let g = mallas.get(o); if (g === undefined) { g = listas.length; mallas.set(o, g); listas.push({ i: g, piel: true, parte: o.userData.pieza || o.material.name, lado: m && m.scale.x < 0 ? "der" : "izq", indices: b64(new Uint32Array(o.geometry.index.array)) }); }
           r.piel.push([g, b64(a)]); return;
         }
@@ -138,7 +138,9 @@ export async function abre(pieza, guion) {
       const C = new Cuerpo(T), o = { k, n, C, S: superficie(T), M: c.M[gs[0]] }; cache.set(n, o); r.push(o); }
     return r;
   }
-  function manos(c) { const l = new Map(); for (const [g, b] of c.piel) { const m = N[g], n = `${SEGMENTO(m.parte)}|${m.lado}`, a = de64(b, Int16Array), P = new Float64Array(a.length); for (let k = 0; k < a.length; k++) P[k] = a[k] * U; const x = l.get(n) || { P: [], T: [] }; x.P.push(P); x.T.push(enTri(P, m.I)); l.set(n, x); }
+  /** ningún triángulo de la mano mide 30 cm: si sale uno, lo grabado está roto y no se mide */
+  function entera(P, I) { for (let k = 0; k < I.length; k++) { const a = I[k] * 3, b = I[k % 3 === 2 ? k - 2 : k + 1] * 3; if (Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]) > 0.3) throw new Error("la grabación de la mano está rota: vuelve a grabar"); } }
+  function manos(c) { const l = new Map(); for (const [g, b] of c.piel) { const m = N[g], n = `${SEGMENTO(m.parte)}|${m.lado}`, a = de64(b, Int16Array), P = new Float64Array(a.length); for (let k = 0; k < a.length; k++) P[k] = a[k] * U; entera(P, m.I); const x = l.get(n) || { P: [], T: [] }; x.P.push(P); x.T.push(enTri(P, m.I)); l.set(n, x); }
     return [...l].map(([n, { P, T }]) => { const une = (L) => { const r = new Float64Array(L.reduce((a, b) => a + b.length, 0)); let q = 0; for (const x of L) { r.set(x, q); q += x.length; } return r; }, [que, lado] = n.split("|"); return { que, lado, P: une(P), C: new Cuerpo(une(T)) }; }); }
   const lleva_ = Object.keys(F.lleva || {}), primero = porCuadro[0], reposo = new Map(rigidos(primero).filter((o) => lleva_.includes(o.n)).map((o) => [o.n, o.M]));
   return { F, G, n: porCuadro.length, cuadro: (i) => porCuadro[i], reposo, estado: (i) => { const c = porCuadro[i], R = rigidos(c); return { t: c.t, fase: c.fase, manos: manos(c), cosas: R.filter((o) => lleva_.includes(o.n)), mesa: R.filter((o) => !lleva_.includes(o.n)) }; } };
