@@ -38,6 +38,9 @@ html.con-ojos #portada[hidden] { display: flex !important; opacity: 0; visibilit
 html.con-ojos .portada-texto { flex: 1; width: 100%; max-width: 27em; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 html.con-ojos .portada-texto > h1 { margin: 0; color: #10182b; } html.con-ojos .portada-texto > p:not(.sobre) { color: #26304a; }
 html.con-ojos #empezar { margin-top: auto; width: min(100%, 340px); }
+/* en celular angosto el texto acaba antes de donde empieza el contacto de la foto; si además es bajo, el nombre de Amoxtli se queda en la base del microscopio */
+@media (max-width: 399.9px) { html.con-ojos #portada { padding-top: calc(var(--arriba) + 4px); } html.con-ojos .portada-texto { gap: 5px; } html.con-ojos .portada-texto > p:not(.sobre) { line-height: 1.3; } }
+@media (max-width: 399.9px) and (max-height: 700px) { html.con-ojos .portada-texto > .sobre { display: none; } }
 @media (min-width: 900px) {
   #foto-entrada img { object-position: 67% 50%; } html.entra-directo #foto-entrada img { object-position: 62.5% 50%; }
   html.con-ojos #portada { align-items: flex-start; justify-content: center; text-align: left; padding: 40px clamp(40px, 5vw, 112px); background: linear-gradient(90deg, #f4f5fcf2 0, #f4f5fcd9 30%, #f4f5fc00 52%); }

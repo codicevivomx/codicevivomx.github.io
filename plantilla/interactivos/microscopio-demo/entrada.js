@@ -19,6 +19,7 @@ export async function llega({ ojos, mesa, cambio }) {
     await Promise.race([mesa?.lista, espera(TOPE_MS)]); const t = performance.now(); do { cambio(); await cuadro(); } while (mesa?.cuadro() && performance.now() - t < 900);
     cambio(); await cuadro(); await cuadro();
     foto.style.opacity = "0"; await espera(FUNDE_MS);
+    for (const t1 = performance.now(); +getComputedStyle(foto).opacity > 0.005 && performance.now() - t1 < 1500;) await cuadro();      // con el celular cargado la foto tarda más que el reloj: la cabeza no se mueve hasta que ya no se ve
     if (sube) { ojos.O.ir("llegas", { dur: SUBE_MS }); if (!movimientoReducido()) await espera(SUBE_MS * 0.62); }
   } finally { foto.remove(); raiz.classList.remove("ojos-llega"); }
 }

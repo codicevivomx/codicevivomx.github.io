@@ -36,8 +36,8 @@ if (QUE === "fotos") {
   }
 } else {
   let espia = false; const ALTO = /** @type {Record<number, number>} */ ({ 360: 740, 433: 905, 1280: 800, 1920: 1080 });
-  for (const ancho of (process.env.ANCHOS || "360,433,1280,1920").split(",").map(Number)) for (const directo of ancho === 433 || ancho === 1920 ? [false, true] : [false]) {
-    const alto = ALTO[ancho] || 800, pc = ancho >= 900, nombre = `${directo ? "directo" : "portada"}-${ancho}`, pide = /** @type {string[]} */ ([]); console.log(`\n${nombre}`);
+  for (const [ancho, bajo] of (process.env.ANCHOS || "360,360x640,433,1280,1920").split(",").map((q) => q.split("x").map(Number))) for (const directo of ancho === 433 || ancho === 1920 ? [false, true] : [false]) {
+    const alto = bajo || ALTO[ancho] || 800, pc = ancho >= 900, nombre = `${directo ? "directo" : "portada"}-${ancho}${bajo ? `x${bajo}` : ""}`, pide = /** @type {string[]} */ ([]); console.log(`\n${nombre}`);
     A.escuchar((/** @type {any} */ m) => { if (m.method === "Network.requestWillBeSent" && /\.webp/.test(m.params.request.url)) pide.push(m.params.request.url.split("/").pop()); });
     // un espía anota cada cuadro: qué foto hay, si el 3D se ve y dónde está la cabeza
     if (!espia) await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `window.__cuadros = []; (function v() { if (!document.documentElement) { requestAnimationFrame(v); return; } const f = document.getElementById("foto-entrada"), d = window.__demo, r = document.documentElement.classList; __cuadros.push([Math.round(performance.now()), f ? +getComputedStyle(f).opacity : 0, f?.querySelector("img")?.complete ? 1 : 0, r.contains("ojos-espera") ? 0 : 1, d?.ojos?.()?.O.actual || ""]); requestAnimationFrame(v); })();` }); espia = true;
@@ -46,8 +46,9 @@ if (QUE === "fotos") {
     if (!directo) {
       await toma(`${nombre}-1.png`);
       const t = JSON.parse(await A.evalua(`JSON.stringify((() => { const l = [...document.querySelectorAll(".portada-texto > *")].filter((e) => e.getClientRects().length && e.tagName !== "DETAILS").map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }); return { l, hoja: document.querySelector("#portada").scrollHeight - innerHeight }; })())`));
-      ok(t.l.length >= 4 && t.l.every((/** @type {any[]} */ r) => r[1] >= 0 && r[2] >= 0 && r[3] <= ancho && r[4] <= alto) && t.hoja <= 0, "la portada cabe completa", t);
+      ok(t.l.length >= (bajo ? 3 : 4) && t.l.every((/** @type {any[]} */ r) => r[1] >= 0 && r[2] >= 0 && r[3] <= ancho && r[4] <= alto) && t.hoja <= 0, "la portada cabe completa", t);
       ok(t.l.every((/** @type {any[]} */ r, /** @type {number} */ i) => !i || r[2] >= t.l[i - 1][4]), "nada se encima");
+      const fin = t.l.find((/** @type {any[]} */ r) => r[0] === "P")[4]; if (!pc) ok(fin <= alto * 0.245, "el texto acaba arriba del contacto de la foto", { acaba: fin, empieza: Math.round(alto * 0.2486) });
       await A.evalua(SOLO); await A.w(120); foto = await toma(`${nombre}-foto.png`); await A.evalua("(document.getElementById('solo').remove(), 1)"); await A.w(80);
       const b = t.l.find((/** @type {any[]} */ r) => r[0] === "empezar"); await A.toque((b[1] + b[3]) / 2, (b[2] + b[4]) / 2, 0);
       let k = 2; const t0 = Date.now(); while (Date.now() - t0 < 15000 && k < 40) { const fin = await A.evalua("!document.getElementById('foto-entrada')"); await toma(`${nombre}-${String(k++).padStart(2, "0")}.png`); if (fin && !(await A.evalua("__demo.viajando()"))) break; await A.w(60); }
