@@ -1,31 +1,31 @@
-# Relevo · carril A (31 dic 2026, noche)
-Lo anterior al 31 dic, completo y sin cambios: [archivo/A-historia.md](archivo/A-historia.md). Ábrelo solo para buscar algo concreto.
+# Relevo · carril A (1 ene 2027)
+Lo anterior, completo: [archivo/A-historia.md](archivo/A-historia.md). Ábrelo solo para buscar algo concreto.
 ## Quién soy
 - Chat A: motores (Maitl, Tlahcuilo, Caquiztli, Yollotl) y microscopio. Rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos`. En `biblioteca-infografias` no se trabaja.
 - Manda `Documents/CLAUDE.md` y el último mensaje de Gato. Asunto de cada commit con `[skip ci]`. Sin main, sin forzar y sin PR. El microscopio va a main el domingo 3 ene, antes de las 6 p.m.
-- La portada, la carga y el cable son de D. No mover «llegas», la mesa, la caja ni la tinta.
-## Encargo del 31 dic (segunda orden): hecho, sin aprobar por Gato
-1. **Explorar siempre** (`8a1bf3ec`): `P.explora`, `guia()`, `suelto()` en `ojos.js`. Una cosa que no es del paso pone la guía en espera y sale «Seguir con la práctica». La muestra se recorre hasta su orilla; las fotos conservan el `tope` de B.
-2. **Laminilla al dejarla** (`e866b72b`): `alzada()` en `objetos.js`. La mano ya no toca la platina. Quedan pinza 5.3 mm, objetivos 4.5 y carro 1.4, medido con la grabadora de C. La práctica empieza con la platina en −0.01: con 10× no hay altura que libre a la vez la platina y el objetivo.
-3. **Luz por detrás** (`2f6a3e0a`): `forma` en la zona de Maitl (`luzDe`, `kit/maitl.js`). `destino()` ya no pide silueta; la mano que señala sale junto a la laminilla.
-4. **Fotos del ocular** (`8e62303d`, `c82d9931`): `avisoDeFoto` y `campoAlDia` en `demo.js`. El aviso espera a que la frase del paso quede quieta: si salía antes, el cambio de frase lo borraba.
-5. **Diafragma** (`1894a67f`): `delDiafragma()` decide al tomarlo.
-- Unidos: F `37948967` y E `de0e4c86`.
+- La portada, la carga y el cable son de D. No mover «llegas», la mesa, la caja ni la tinta. El sonido del revólver espera las grabaciones del 4 al 10 de enero.
+## Encargo del 1 ene: hecho, sin aprobar por Gato
+1. **Platina más abajo** (`b57752f1`): `INICIO = -0.019` en `demo.js`; `ALZADA` de 20 mm en `objetos.js`.
+2. **Lo que se lleva no atraviesa nada, vaya como vaya el dedo** (`80292e2c` y `f80c0641`): `sigueCamino` (laminilla) y `porDondeCabe` (gotero y papel) en `objetos.js`. Lo que se ve va por donde cabe la mano; el dedo puede ir a otro lado. Con la platina alta los dedos no caben bajo el objetivo: la mano espera al frente y la laminilla entra sola al soltarla.
+3. **La bajada, vista cuadro por cuadro** (`6b6ba12c`): la laminilla sale despacio de su caja para que la mano llegue; el círculo que señala ya no se encima en el guante.
+4. **Papel y ocular** (`c093930a`): `librarMesa` en `kit/pieza/mano-personaje.js` (la manga nunca baja de la mesa; solo actúa si la pieza da `piso`) y `viene` (abre el camino de la mano). La mano suelta la hoja a 6 cm del librito.
+5. **Pinza y «Sigue en tu mano»** (`485a0884` y `0bf40c95`): si al soltar la pinza no abrió, dice para qué sirve y hacia dónde se arrastra. El aviso sale a 1.5 s (`ESPERA_S`, Maitl 2.8.1).
 ## Pruebas
-- Sobre el código final, todo en verde: práctica completa 80 de 80 a 360 (deluxe), 433 y 1920; zurdo a 433, 63 de 63; `probar-explorar` 17 de 17 a 360, 433 y 1920; `probar-dedo-toca` 33 de 33 a 433; `probar-fotos-ocular` 15 de 15 a 433.
-- En rojo: `viaje-mano` de la laminilla, 12 choques (punto 2), diestro y zurdo.
-- La bajada de la laminilla no se ha visto cuadro por cuadro: las capturas son muy lentas y solo alcanzaron tres momentos.
-- Nuevas: `probar-explorar` y `probar-fotos-ocular` (fotos, postura del diafragma, luz y bajada). Falta que D las registre en `suites-cambiadas.mjs`.
-- Sin comprobar: celular real, Safari, proyector, con botones, cómo se oye y `revisar:comodidad`.
+- Práctica completa sobre el código final (`0bf40c95`), 0 mal: 360, 80; 433, 80; 433 en deluxe, 80; 433 zurdo, 63; 433 con «Mover con botones», 57; 1920, 90 (en dos partes). `probar-explorar`: 17 de 17 a 360, 433 y 1920. `probar-fotos-ocular`: 15 de 15.
+- `revisar:comodidad`: solo falla por el sonido `revolver.gira` (espera grabaciones) y la portada con 28 % de crema (de D).
+- `probar-objetos-microscopio`: 54 bien y 9 mal, las mismas que en `57a63fce`. Usa la interfaz anterior, sin `ojos=1`; falta pasarla a la nueva.
+- Con la grabadora (`viaje-mano.mjs`, todos los cuadros): cero choques en `empieza` (lento, rápido, zurdo y 1920), `loco` (dedo sin control: 433, 1920, 4× y 40× con la platina alta), `laminilla`, `gota` y `ocular`, también para zurdos.
+- Queda: la hoja de papel contra sus propios dedos, de 1 a 3 mm al llevarla y hasta 7 al soltarla, una décima de segundo. El gotero, 1.9 mm en un cuadro con un salto muy rápido.
+- Sin comprobar: celular real, Safari, proyector y cómo se oye.
 ## Lo que sigue
-- **Papel:** la mano y el brazo todavía entran en la mesa, el librito y la caja al bajar. Medidas en A-historia, punto 4.
-- **Asomarse al ocular:** izquierda → la base 16.0 mm y la mesa 32.8; derecha → las perillas del carro 12.4 y el carro 11.3 (lista de C, `comodidad/C-posturas-para-A.md`).
-- **Línea punteada de la platina:** sale del contorno de tinta (hueco en la esquina de abajo a la izquierda). Arreglarla es mover la tinta: pedir permiso a Gato.
-- **El brazo al llevar la laminilla:** la manga entra en la mesa 18.5 mm un instante al tomarla.
+- **D:** repetir las fotos de la portada (la platina está más abajo) y registrar `probar-explorar` y `probar-fotos-ocular` en `suites-cambiadas.mjs`.
+- **E:** revisar el texto nuevo `avisos.pinza` en `microscopio-demo/comodidad.json`.
+- **Línea punteada de la platina:** después del domingo 3 ene.
+- **Papel a 433:** en «libre», el botón de abajo tapa casi todo el librito; se asoman unos 2 cm y de ahí sí se toma.
 ## Al unir ramas
 - El conflicto de `armado/` se resuelve armando de nuevo. Nunca `git add -A` si `git diff --name-only --diff-filter=U` todavía enseña algo.
+- `kit-instrumentos/fuentes/capturas-dedo/` son fotos de prueba sin subir: no se borran sin permiso.
 ## Comandos
-- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila.
+- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila. Tope de 15 min por turno: parte las corridas.
+- Grabar y medir: `viaje-mano.mjs graba microscopio-demo <guiones>` (con turno) y `mide` (sin Chrome). Guiones en `manos/fuentes/viajes/microscopio-demo.mjs`; `cuadros` y `cuadros-pc` toman la bajada foto por foto.
 - Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`.
-- Fotos: `captura-pintura.mjs <pieza> [carpeta]` (`RAIZ`, `NIVELES`, `ANCHOS`, `EXTRA`, `SOLO=1`). Quedan en `AppData/Local/Temp/carril-A/`.
-
