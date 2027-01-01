@@ -15,7 +15,7 @@ Lo anterior, completo: `docs/relevo/archivo/D.md`. Búscalo solo si hace falta.
 6. **Pruebas de D:** la de la crema medía `portada.webp` aunque nadie la pidiera; ya mide la foto que se ve.
 
 ## Siguiente paso
-Cuando A, F (miniaturas), B y E digan que cerraron y Gato lo pida: la unión final, en el orden de `docs/para-main.md`.
+Cuando A, B y F (miniaturas) cierren y Gato lo pida: la unión final, en el orden de `docs/para-main.md`. Antes, Gato dice si la postura nueva del diafragma entra: A ya la trae. Registrar en `suites-cambiadas.mjs` `foto-entrada prueba`, y `probar-explorar` y `probar-fotos-ocular` de A.
 
 ## Después, sin empezar
 - Regla 8 de Motor en `comodidad/pantalla.mjs`, y probar perillas girando alrededor de su centro.
