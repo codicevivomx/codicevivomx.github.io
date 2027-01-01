@@ -6,7 +6,7 @@ const DESPUES = 22;      // la mano va en 19 y 20 (manos/personaje.js)
 /** @param {any[]} mallas las del nivel que se ve, con sus juntas y contornos @returns {any[]} las del cable */
 export function separaCable(mallas) {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), hechas = new Map(), suyas = /** @type {any[]} */ ([]);
-  const esCable = (/** @type {THREE.Vector3} */ p) => p.y < 0.02 && p.z < -0.108 && (p.z < -0.13 || Math.abs(p.x - 0.034) < 0.007);
+  const esCable = (/** @type {THREE.Vector3} */ p) => p.z > -0.2835 && (p.z < -0.2 || p.y < 0.02 && p.z < -0.108 && (p.z < -0.13 || Math.abs(p.x - 0.034) < 0.007));      // el que sube y la clavija también; la caja del contacto no: en deluxe perdería el contorno y la sombra
   for (const o of mallas) {
     if (o.userData.cable || o.material.visible === false) continue;
     const g = o.geometry, p = g?.attributes.position; if (!p || !g.index) continue; o.updateWorldMatrix(true, false);

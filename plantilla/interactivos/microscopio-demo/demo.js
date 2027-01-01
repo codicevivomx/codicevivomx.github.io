@@ -553,7 +553,7 @@ function crearPintor() {
       OJ?.dentro?.reviste();
       pisadas = (sinFrasco) => {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
         if (!CUARTO) return; const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
-        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...(sinFrasco ? [] : pisa((o) => parteDe(o) === "micro_aceite"))]);
+        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...(sinFrasco ? [] : pisa((o) => parteDe(o) === "micro_aceite")), { x: -0.06, z: -0.305, ancho: 0.116, fondo: 0.04, alto: 0.05 }]);      // la última es la caja del contacto (C, quinta entrega)
       }; pisadas(!!OJ?.dentro?.de()?.abierto());
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }

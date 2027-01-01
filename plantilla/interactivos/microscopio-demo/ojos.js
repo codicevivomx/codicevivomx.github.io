@@ -12,7 +12,6 @@ import { crearHojas } from "./interfaz.js";
 import { crearFino } from "../kit/maitl-fino.js";
 import { leeMeta, crearRitmo, leePaso, leeTope, RITMO } from "../kit/frases.js";
 import { crearOficios } from "../kit/oficio-mano.js";
-import { cuadroPortada } from "./entrada.js";
 import COMODIDAD from "./comodidad.json" with { type: "json" };      // pasos, controles, segunda parte y avisos: lo que se lee, se señala y toma cada mano
 
 /** Metros desde el centro del microscopio; el alumno está en +z. Todas a 46°. `corre`: imagen recorrida, en partes de la pantalla */
@@ -83,7 +82,7 @@ export function crearPractica(X) {
   const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => { const c = zurdo() ? espejo(CUADROS.platina) : CUADROS.platina; return innerWidth < 400 ? { ...c, corre: [Math.sign(c.corre[0]) * 0.05, 0.02] } : c; },      // en celular angosto, el botón de Ajustes tocaba el ocular
       pega: () => { const r = lienzo.getBoundingClientRect(), c = /** @type {HTMLElement} */ (document.querySelector(".om-campo")), d = c.offsetWidth, z = 0.011 * r.height / (2 * Math.tan(camara.fov * Math.PI / 360)) / (d / 2), n = [0, 0.6916, 0.7224]; return { p: [0, 0.3258 + n[1] * z, 0.1022 + n[2] * z], t: [0, 0.3258, 0.1022], corre: [0, (c.offsetTop + d / 2) / r.height - 0.5] }; },
       enfocas: () => (innerWidth >= 900 ? { ...CUADROS.enfocas, corre: [0, 0.3] } : CUADROS.enfocas),      // en PC el campo tapaba el objetivo y media laminilla
-      llegas: () => (sucia ? CUADROS.limpia : CUADROS.llegas), mesa: () => X.poseMesa(), portada: cuadroPortada }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
+      llegas: () => (sucia ? CUADROS.limpia : CUADROS.llegas), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
     cerca: {
       laminilla: [{ id: "platina", punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.095, sale: 0.125, hecho: () => E.laminilla && !X.asentando() }],      // a la caja no se acerca: la platina quedaba detrás de la frase (F, 28 dic)

@@ -4,21 +4,46 @@ Lo escribió D el 31 dic 2026. Meta de Gato: domingo 3 de enero, antes de las 6 
 
 ## Qué se uniría
 - `integracion/comodidad` ya contiene completa a `integracion/ronda-4`: basta unir esta.
-- **Choques: ninguno**, ni con main ni con lo último de A y de C (`git merge-tree`, 31 dic en la noche).
 - No entra solo el microscopio: son más de 1,100 archivos, con la célula, la página de F y las demás piezas. La portada pública (`index.html` de la raíz) no cambia. Solo se quitan 5 archivos `armado/` viejos.
 
-## Falta unir antes (subido después de la última unión)
-| Rama | Commit | Qué trae | Ojo |
+## La unión final, preparada y sin hacer (31 dic, noche)
+Ya están dentro: A hasta `99edccf3`, C hasta `f6e74778` (solo el medidor), la portada B y el cable. Faltan cuatro entregas. Se ensayó en orden con `git merge-tree`, sin tocar ninguna rama.
+
+| Orden | Quién y rama | Último commit visto | Choques del ensayo |
 |---|---|---|---|
-| `motores/ver-por-dentro` (A) | `341b2b2b` | Mesa de 2.00 × 0.70 m, tres cuadros más de cerca, pruebas | Cambia medidas: Gato tiene que verlo. Falta el cable enchufado |
-| `piezas/oficio-manos` (C) | `9fd5bf86` | Una postura de la mano (diafragma) y la prueba del viaje de la mano | C sigue trabajando. La prueba falla con la gota |
+| 1 | A · `motores/ver-por-dentro` | `99edccf3`; falta lo que sigue | Posibles en `demo.js` y `cable.js`: ver «Renglones que tocó D» |
+| 2 | F · `interfaz/ojos-y-manos` | `37948967` | Solo `armado/demo.js` |
+| 3 | B · `arreglo/que-encontrar` | `5fb04413` | Ya viene dentro de la de E: no se une aparte, salvo que B suba más |
+| 4 | E · `arreglo/textos-morada` | `a18addbd` | Solo `armado/demo.js` |
+| 5 | `main` | al día | Ninguno |
+
+- A va primero porque F cambió `destino()` en `ojos.js` y A debe partir de la versión de F: si los dos la cambian, **gana la de F, con el plano 3D de A encima**. Se revisa a mano aunque git no marque choque.
+- Cada choque en `armado/`: `git checkout --ours`, y un solo `npm run armar` al final. Nunca a mano.
+- Después de unir a A hay que comparar `llegas`, la mesa, el modelo y la tinta. Si algo cambió, se repiten las cuatro fotos de la entrada: `foto-entrada.mjs fotos`, y luego `foto-entrada.mjs prueba`.
+
+**Renglones que tocó D en archivos de A:**
+- `ojos.js` y `objetos.js`: nada. La portada vive en un archivo nuevo, `entrada.js`.
+- `demo.js`: el `import` de `llega`; el renglón que quita «ojos-espera» después de cargar el modelo; el final del archivo (`?directo=1`); y la quinta sombra en `CUARTO.pies`.
+- `cable.js`: la regla `esCable`.
+
+**La cebolla morada entra al cajón en esta unión** (Gato aprobó Dibujo, Realista y textos). El dibujo y los textos llegan con E; conectarla es de la unión:
+1. `celulas.js`: pasar `morada` a `MUESTRAS`, y a la lista `LAMS` de las pruebas que la tengan.
+2. `interfaz.js`: su nombre y su miniatura. Las miniaturas de todas las laminillas ya están en `microscopio-demo/miniaturas/` y todavía nadie las usa: las conecta F.
+3. `ojos.js`: `cebolla()` y `dato()` comparan con `"cebolla"`; la morada no debe decir «lugol».
+4. `encontrada.js`: `AUMENTOS` no la incluye. `demo.js`: la mancha de la laminilla en 3D sale del material `muestra_<id>`; el modelo solo trae cebolla y mejilla, así que la morada llegaría con el vidrio vacío, como hoy las otras siete.
+5. Aclarar el nucléolo de la célula abierta, sin quitarlo (Gato).
+6. No tiene foto: con «Foto» usa Realista. Probarla a 360 (el botón va justo a 433), 1920 y 100×.
+
+**No entran:** la postura nueva del diafragma (`oficios.json`, `palanca`). Ojo: git ya da por unido `f6e74778`, así que no volverá a llegar sola; el día que se conecte se copia de ese commit. Tampoco `piezas/quimica-completa`, `unidades/entrar-celula`, `conectar/ph`, `diseno/pagina`, `piezas/la-sal` ni los respaldos.
+
+**Lo que falta para main, en orden:** las cuatro entregas → unir y armar → conectar la morada → fotos de la entrada → práctica completa a 360, 433 y 1920 → subir sin `[skip ci]` y esperar a GitHub (cerca de 70 minutos) → Gato la juega en su celular → Gato acepta o no los rojos de otras piezas → Gato une.
 
 ## Rojos del microscopio
 | Qué falla | ¿De la pieza o de la prueba? | Dueño |
 |---|---|---|
 | A 360, «Letra grande» no agranda el título del paso (23 px) ni los botones de Calidad, Tus manos y Dibujo/Realista/Foto | Pieza: `kit/ojos-y-manos.css:45` y las reglas de los segmentos | F |
 | A 360 con letra grande: la pregunta inicial ocupa 3 renglones; el círculo de cerca tapa el «+» de «Sube la platina»; a 40× la explicación tapa «Enfoca» y «Recorre» | Pieza | F, con A |
-| La portada tiene 28 % de color crema | Pieza | Diseño y F |
+| La portada tenía 28 % de color crema | Ya no se ve en la práctica: entra la portada B. La crema sigue en las unidades y el catálogo | Cerrado en la práctica |
 | `revolver.gira` suena con la grabación del collarín del mechero. Pone en rojo el trabajo «armado, dueños, tipos y linter»; sus otros pasos salen bien | Pieza: falta su grabación | A |
 | micro-seis: con 40×, llegar al vidrio no cuenta choque ni avisa | Inestable: en GitHub falló a la primera y pasó al repetir | A |
 | micro-seis: no sale la tarjeta del misterio | Prueba: la práctica nueva ya no la muestra | A |
@@ -47,9 +72,3 @@ Corrida usada: #389, sobre `bf38a8c4`: 20 trabajos en rojo (sin contar el resume
 
 ## Nombre (regla 9)
 Siete páginas todavía dicen «Códice Vivo»: amatl, clasifica, ollin, por-que, principio-de-arquimedes, unidad-lo-vivo-de-cerca y vacunas. En Mechero y Probeta lo arreglan `arreglo/reunion-c` y `arreglo/reunion-e`, que no están unidas.
-
-## Orden propuesto
-1. F y A corrigen «Letra grande» a 360 y A cierra sus puntos.
-2. D une `ver-por-dentro` y `oficio-manos`, y GitHub corre completa (cerca de 70 minutos).
-3. Gato lo juega en su celular.
-4. Gato decide qué rojos de otras piezas acepta, y une.

@@ -16,6 +16,7 @@ const ok = (/** @type {any} */ b, /** @type {string} */ t, /** @type {any} */ d 
 const hasta = async (/** @type {string} */ e, ms = 25000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`).catch(() => false)) return true; await A.w(60); } return false; };
 const toma = async (/** @type {string} */ n) => { const r = await A.cdp("Page.captureScreenshot", { format: "png" }), f = join(tmp, n); (await import("node:fs")).writeFileSync(f, Buffer.from(r.result.data, "base64")); return f; };
 const SOLO = "(() => { let s = document.getElementById('solo'); if (!s) { s = document.createElement('style'); s.id = 'solo'; s.textContent = '#app > :not(#escena, #foto-entrada), html.con-ojos #portada, .cargando, #escena > :not(#lienzo, #mesa) { display: none !important; }'; document.head.append(s); } return 1; })()";
+const POSE = `import("./entrada.js").then((m) => { __demo.ojos().O.poner(m.cuadroPortada()); __demo.cambio(); return 1; })`;      // la misma pose que usa la pieza
 const LISTO = (/** @type {string} */ q) => `window.__demo?.ojos?.()?.P.activa && !document.getElementById("foto-entrada") && __tlahcuilo.nivel === "${q}" && !__tlahcuilo.cambiando`;
 /** la imagen en grises, a `w` de ancho */
 const gris = (/** @type {string} */ f, /** @type {number} */ w, /** @type {number} */ h) => execFileSync("ffmpeg", ["-loglevel", "error", "-i", f, "-vf", `scale=${w}:${h}:flags=area,format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 28 });
@@ -28,7 +29,7 @@ if (QUE === "fotos") {
   for (const [id, ancho, alto, dpr] of /** @type {[string, number, number, number][]} */ ([["cel", 654, 872, 2], ["pc", 1920, 1080, 1]])) {
     await A.abrir("microscopio-demo/index.html?captura=1&ojos=1&calidad=deluxe", { ancho, alto, movil: dpr > 1, dpr, listo: LISTO("deluxe") }); await A.evalua(SOLO);
     for (const [n, c] of [["ocular", "portada"], ["de-pie", "llegas"]]) {
-      await A.evalua(`(__demo.ojos().O.poner("${c}"), __demo.cambio(), 1)`); await A.w(900); const f = await toma(`${n}-${id}.png`), sale = join(CARPETA ? tmp : PIEZA, `${n}-${id}.webp`);
+      await A.evalua(c === "portada" ? POSE : `(__demo.ojos().O.poner("${c}"), __demo.cambio(), 1)`); await A.w(900); const f = await toma(`${n}-${id}.png`), sale = join(CARPETA ? tmp : PIEZA, `${n}-${id}.webp`);
       if (existsSync(join(PIEZA, `${n}-${id}.webp`))) console.log(`${n}-${id}: contra la de la pieza`, JSON.stringify(encima(gris(join(PIEZA, `${n}-${id}.webp`), ancho, alto), gris(f, ancho, alto), ancho, alto)));
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", f, "-c:v", "libwebp", "-quality", "86", "-compression_level", "6", sale]); console.log(`${sale} · ${Math.round(statSync(sale).size / 1024)} KB`);
     }
@@ -58,7 +59,7 @@ if (QUE === "fotos") {
     const toca = `${directo ? "de-pie" : "ocular"}-${pc ? "pc" : "cel"}.webp`, fotos = [...new Set(pide.filter((u) => /^(ocular|de-pie|portada)/.test(u)))]; ok(fotos.length === 1 && fotos[0] === toca, `solo se pide ${toca}`, fotos);
     if (!directo) {
       ok(await A.evalua(`(() => { const u = __demo.ojos().U.nodo, b = [...u.querySelectorAll(".om-abajo button")].find((x) => x.getClientRects().length && x.textContent.trim()); return getComputedStyle(u).opacity === "1" && !!b && (() => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e); })(); })()`), "al llegar, el botón se puede tocar");
-      await A.evalua(SOLO); await A.evalua(`(__demo.ojos().O.poner("portada"), __demo.cambio(), 1)`); await A.w(700); const tres = await toma(`${nombre}-3d.png`), e = encima(gris(foto, ancho, alto), gris(tres, ancho, alto), ancho, alto);
+      await A.evalua(SOLO); await A.evalua(POSE); await A.w(700); const tres = await toma(`${nombre}-3d.png`), e = encima(gris(foto, ancho, alto), gris(tres, ancho, alto), ancho, alto);
       ok(Math.abs(e.dx) <= 1 && Math.abs(e.dy) <= 1 && e.dif < 3, "la foto y el 3D caen en el mismo lugar", e);
     }
   }

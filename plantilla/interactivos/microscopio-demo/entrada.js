@@ -5,14 +5,14 @@
 import { movimientoReducido } from "../kit/ajustes.js";
 
 /** la pose de la portada. Va fija: no sigue a «llegas». En PC la columna de lo que se lee ya corre 0.125 */
-export const cuadroPortada = () => ({ p: [0.01, 0.412, 0.202], t: [0, 0.195, 0.02], corre: innerWidth >= 900 ? [0.045, 0.05] : [0.02, 0.12] });
+export const cuadroPortada = () => ({ id: "portada", p: [0.01, 0.412, 0.202], t: [0, 0.195, 0.02], corre: innerWidth >= 900 ? [0.045, 0.05] : [0.02, 0.12] });
 const FUNDE_MS = 300, SUBE_MS = 1200, TOPE_MS = 3000;
 const espera = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)), cuadro = () => Promise.race([new Promise((r) => requestAnimationFrame(r)), espera(120)]);
 
 /** ya hay modelo: del retrato al 3D @param {{ ojos: any, mesa: any, cambio: () => void }} o */
 export async function llega({ ojos, mesa, cambio }) {
   const raiz = document.documentElement, foto = document.getElementById("foto-entrada"), sube = !!foto && !raiz.classList.contains("entra-directo");
-  if (sube) { raiz.classList.add("ojos-llega"); ojos.O.poner("portada"); }      // sin letreros ni toques hasta que la cabeza llega
+  if (sube) { raiz.classList.add("ojos-llega"); ojos.O.poner(cuadroPortada()); }      // sin letreros ni toques hasta que la cabeza llega
   raiz.classList.remove("ojos-espera"); if (!foto) return;
   try {
     // el cuarto del fondo entra en 0.4 s: se espera detrás de la foto
