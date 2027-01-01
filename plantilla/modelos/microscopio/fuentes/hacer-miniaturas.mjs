@@ -20,13 +20,13 @@ const TOMAS = {
   cebolla: { k: 2, en: [900, -300] },                                  // donde entra el alumno: sin la burbuja al centro
   morada: { k: 2, en: [60.7, 352.1] },                                 // la vista que aprobó Gato (célula 907)
   mejilla: { k: 3, en: [47, 157] },
-  hoja: { k: 3, en: [-25, -15], enFoto: [44, 8] },                     // en la foto, el estoma al centro; a 40× se ve repetida en espejo
+  hoja: { k: 3, en: [-25, -15], enFoto: [44, 8] },                     // en la foto, el estoma al centro
   raiz: { k: 2 },
   diatomeas: { k: 3, en: [-5, -200], enFoto: [-5, -200] },             // el montoncito: al centro de la laminilla casi no hay nada
   charco: { k: 2, en: [-15, -20] },
-  sangre: { k: 3, en: [37, -25], enFoto: [-28, 0] },                   // con un glóbulo blanco
+  sangre: { k: 3, en: [37, -25], enFoto: [-28, -10] },                 // con un glóbulo blanco
   yogur: { k: 3 },
-  maguey: { k: 3, en: [-31, 20], enFoto: [5, -61] },                   // y = -61: lo más arriba que se puede sin que la foto se repita
+  maguey: { k: 3, en: [-31, 20], enFoto: [5, -60] },                   // y = -60: su tope; más arriba la foto se repetiría
 };
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const w = (ms) => new Promise((r) => setTimeout(r, ms));

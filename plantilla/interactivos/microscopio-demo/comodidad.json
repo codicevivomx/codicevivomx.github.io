@@ -91,7 +91,7 @@
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
     "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },
-    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde de la superficie: no copia el color.", "sigue": "En Foto a 100×, las células oclusivas se ven verdes." },
+    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde de la superficie: no copia el color.", "sigue": "En Foto a 10×, los estomas se ven verdes." },
     "sin_foto": { "cuando": "En «Foto», con un lente que no tiene foto: se ve Realista", "dice": "A {lente} no hay foto. Esto es Realista." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
@@ -321,9 +321,9 @@
           "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["louis"] },
         { "id": "estoma-dibujo-40", "es": "estoma", "nombre": "Un estoma", "vista": "dibujo", "aumento": 40, "en": [-34.5, -24.2], "mide_um": 28, "pregunta": "¿Cuántas células lo forman?",
           "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
-        { "id": "burbuja-foto-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 10, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?",
+        { "id": "burbuja-foto-40", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 40, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?",
           "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "camino"] },
-        { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
+        { "id": "orilla-foto-40", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 40, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
           "respuesta": "No. Se acaba el pedazo de piel que se despegó de la hoja.", "fuente": ["commons_hoja"] },
         { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [-109, 318], "mide_um": 8, "pregunta": "¿Cuántas células rodean este poro?",
           "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
@@ -334,7 +334,7 @@
       ],
       "no_esta": [
         { "que": "núcleo", "vista": "foto y dibujo", "porque": "En la foto de 40× no hay uno que se reconozca sin duda, y el dibujo no los trae." },
-        { "que": "partes del estoma a 10×", "vista": "foto y dibujo", "porque": "Sale de 5 a 7 px en un celular de 360: se nota un aro, no se distinguen sus dos células." }
+        { "que": "partes del estoma a 10×", "vista": "dibujo", "porque": "Sale de 5 a 7 px en un celular de 360: se nota un aro, no se distinguen sus dos células." }
       ]
     }
   }

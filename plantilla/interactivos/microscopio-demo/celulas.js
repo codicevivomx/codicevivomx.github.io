@@ -884,10 +884,11 @@ export let versionFotos = 0;
 //   { mosaico, um, tapiz, clave }     mosaico multirresolución (kit/mosaico.js): se bajan solo los cuadros que caen en el
 //                                     campo; `tapiz`: más allá de la orilla la foto sigue en espejo (el tejido continúa) y se
 //                                     recorta con la orilla del trozo de muestra; `clave`: su crédito en fotos/creditos.json
+//   { niveles, topes: { 450: [x, y], … }, entrada }   la misma foto en todos los objetivos, con un tope para cada uno (diatomeas)
 //   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100×, si no trae la suya, la de 40×; null: no hay)
 //                                     `ve`: lo que se lee en «Foto» si no se ve lo mismo que en el dibujo (si falta, vale el `ve` de la muestra)
 // null a propósito: con ese objetivo no hay foto que llene el campo. Si el objetivo no está en la lista (100×), se usa la de 40×
-export function fotoDe(m, fov) { const f = m?.foto; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
+export function fotoDe(m, fov) { const f = m?.foto; if (f?.topes) return { ...f, tope: f.topes[fov] }; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
 let pMosaico = null, avisoFoto = 0;
 function llegoFoto() {                       // varios cuadros llegan casi juntos: un solo aviso por cuadro de pantalla
   if (avisoFoto) return;
@@ -951,8 +952,8 @@ export const MUESTRAS = {
     foto: { fase: 2.1, porFov: {
       180: { mosaico: "fotos/mosaicos/hoja-40x-campo", um: 0.1, tapiz: true, clave: "hoja-40x-campo", tope: [78, 52], entrada: [44, 8] },     // al entrar, el estoma al centro
       450: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x", tope: [600, 375], entrada: [-40, 330] },     // al entrar, cuatro estomas completos
-      1800: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" },
-      4500: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" },
+      1800: null,                            // ni a 10× ni a 4× hay foto que llene el campo: quedan Dibujo y Realista
+      4500: null,
     } },
     capas: { 2: mesofilo },                  // debajo de la epidermis: el interior de la hoja con sus cloroplastos
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
@@ -978,7 +979,9 @@ export const MUESTRAS = {
     nombre: "Diatomeas de río", corto: "Diatomeas", tincion: "Sin tinción (solo su «caja» de vidrio)", fondo: ["#fbfbf6", "#e8ebe4"], fondoR: "#eeeeec",
     crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,
     capaDe: (c) => planoDe(c),               // cada diatomea quedó a su altura en el medio de montaje   // Dibujo y Realista generados; Foto: la real
-    foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })) },
+    foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })),
+      // 31 dic: a 40× y 100× el campo se detiene donde se acaba la foto (290 µm del centro), sin llegar a su orilla; a 4× y 10× cabe entera
+      topes: { 4500: [260, 260], 1800: [260, 260], 450: [65, 65], 180: [200, 200] }, entrada: [30, 60] },     // al entrar, cuatro diatomeas
     limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)
     ve: ["Casi nada: puntitos y rayitas sueltos sobre el vidrio. Sube a 10×.", "Formas de lanzadera, agujas, medias lunas y discos: cada una es un alga de una sola célula.",
       "La «caja» de vidrio de cada diatomea, con sus estrías finísimas y la ranura del centro (rafe)."],
@@ -1005,7 +1008,13 @@ export const MUESTRAS = {
   },
   sangre: {
     nombre: "Frotis de sangre", corto: "Sangre", tincion: "Giemsa", fondo: ["#fbf6f6", "#ece2e3"], fondoR: "#f6f1f2",
-    foto: { fase: 0.4, porFov: { 180: { mosaico: "fotos/mosaicos/sangre-100x", um: 0.094, tapiz: true, clave: "sangre-100x" }, 450: { mosaico: "fotos/mosaicos/sangre-40x-campo", um: 0.19, tapiz: true, clave: "sangre-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/sangre-10x", um: 0.38, tapiz: true, clave: "sangre-10x" }, 4500: { mosaico: "fotos/mosaicos/sangre-4x", um: 0.94, tapiz: true, clave: "sangre-4x" } } },
+    // 31 dic (Gato): como en la cebolla, cada foto pasó al aumento siguiente para que llene el campo; a 4× y 10× ninguna alcanza
+    foto: { fase: 0.4, porFov: {
+      4500: null,
+      1800: null,
+      450: { mosaico: "fotos/mosaicos/sangre-10x", um: 0.38, tapiz: true, clave: "sangre-10x", tope: [392, 122], entrada: [-80, 0], sombra: 0.003, ve: "muchísimos glóbulos rojos y, entre ellos, unos pocos glóbulos blancos con núcleo morado." },     // al entrar, glóbulos blancos junto al centro; «sombra»: sus núcleos teñidos
+      180: { mosaico: "fotos/mosaicos/sangre-40x-campo", um: 0.19, tapiz: true, clave: "sangre-40x-campo", tope: [217, 82], entrada: [-28, -20], sombra: 0.003, ve: "glóbulos rojos, algunos con el centro claro, y algún glóbulo blanco con núcleo morado." },     // al entrar, un glóbulo blanco casi al centro
+    } },
     dibujo2: true, sinComunes: true,
     ve: ["Una mancha rosada, más oscura en un extremo. Sube a 10×.", "Muchísimos puntitos rosas (glóbulos rojos) y, de vez en cuando, uno morado.",
       "Glóbulos rojos con el centro claro y glóbulos blancos con núcleo morado."],
@@ -1033,8 +1042,8 @@ export const MUESTRAS = {
     foto: { fase: 0.9, porFov: {
       180: { mosaico: "fotos/mosaicos/maguey-40x", um: 0.19, tapiz: true, clave: "maguey-40x", tope: [60, 60], entrada: [5, -60] },     // al entrar, el estoma de arriba
       450: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x", tope: [382, 98], entrada: [0, -20], sombra: 0.045, ve: "un molde de la superficie, sin el color de la hoja: los estomas se reconocen por su forma." },     // al entrar, tres estomas completos; «sombra»: lo casi negro es el relieve del molde, no una mancha
-      1800: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x", ve: "un molde de la superficie, sin el color de la hoja: los estomas se reconocen por su forma." },
-      4500: { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5, tapiz: true, clave: "maguey-4x" },
+      1800: { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5, tapiz: true, clave: "maguey-4x", tope: [1233, 521], entrada: [-900, -150], sombra: 0.04, ve: "estomas verdes repartidos entre células rojizas y moradas." },     // al entrar, la parte más nítida, con sus estomas verdes; «sombra»: los huecos oscuros entre células
+      4500: null,                            // a 4× ninguna llena el campo: quedan Dibujo y Realista
     } },
     dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 140 },
     ve: ["Un mosaico morado con puntitos verdes repartidos (los estomas).", "Células grandes, unas más moradas que otras, y estomas verdes entre ellas.",

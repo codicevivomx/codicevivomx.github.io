@@ -1492,7 +1492,7 @@ const FOTO = { lista: {}, abierta: false };
 function pedirCreditos() { return TEX.pedirCreditos().then((j) => { if (FOTO.creditos !== j) { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); delete $("o-texturas").dataset.muestra; actualizarTexturas(); creditosFichas(); } return j; }); }
 function creditosFichas() {                  // fichas del cajón (fase 2): «Fotos reales: «título», autor · licencia; …»
   document.querySelectorAll("[data-creditos]").forEach((el) => {
-    const fs = Object.entries(FOTO.lista).filter(([k]) => k.startsWith(el.dataset.creditos + "-")).map(([, f]) => `«${f.titulo}», ${f.autor} · ${f.licencia}`);
+    const fs = Object.entries(FOTO.lista).filter(([k, f]) => k.startsWith(el.dataset.creditos + "-") && !f.sin_uso).map(([, f]) => `«${f.titulo}», ${f.autor} · ${f.licencia}`);
     el.textContent = fs.length ? `${fs.length > 1 ? "Fotos reales" : "Foto real"}: ${fs.join("; ")}` : "";
   });
 }

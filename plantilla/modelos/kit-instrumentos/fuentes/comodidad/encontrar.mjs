@@ -84,15 +84,42 @@ export function manchado(foto, [x, y], fov) {
   for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (Math.hypot(i, j) <= R) { n++; if (foto.en(Math.floor(cx + i), Math.floor(cy + j))[0] < NEGRO) negros++; }
   return negros / n;
 }
-/** fotos con «tope»: moviéndose hasta ahí no se ve el espejo, se entra dentro del tope y sin una mancha negra enfrente («sombra»: la parte casi negra que es relieve de esa foto). @returns {string[]} */
+/** ninguna foto se repite en el campo, ni al entrar ni en ningún tope: se llama a la función que la pinta de verdad y se cuentan
+ * las copias que caen dentro. Sin «tope», el carro llega hasta el límite de siempre (limitarCarro, demo.js). @returns {string[]} */
+export function revisarRepetidas(id, m, { fotoDe, dibujarFoto, tejido }) {
+  const mal = [], D = 1000, g = /** @type {any} */ (globalThis), habia = g.Image;
+  g.Image = class { complete = true; naturalWidth = 1; };                 // las que no van en mosaico se dan por cargadas
+  try {
+    for (const [aum, fov] of Object.entries(CAMPO)) {
+      const f = fotoDe(m, fov); if (!f) continue;
+      const L = m.limite || { rx: tejido.rx * 0.7, ry: tejido.ry * 0.7 }, vuelta = Array.from({ length: 16 }, (_, i) => i * Math.PI / 8);
+      const topes = f.tope ? [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i * f.tope[0], j * f.tope[1]])) : vuelta.map((a) => girar(L.rx * Math.cos(a), L.ry * Math.sin(a), m.giro || 0));
+      const info = f.mosaico && JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8"));
+      const copias = ([x, y]) => {
+        let n = 0; const cae = (x0, y0, w, h) => { if (Math.min(D, x0 + w) - Math.max(0, x0) > 0.5 && Math.min(D, y0 + h) - Math.max(0, y0) > 0.5) n++; };
+        const ctx = new Proxy({}, { get: (_, k) => (k === "drawImage" ? (_img, x0, y0, w, h) => cae(x0, y0, w, h) : () => {}), set: () => true });
+        const M = { listo: true, w: info?.w, h: info?.h, dibujar: (_c, { z, ox, oy, fx = 1, fy = 1 }) => cae(fx < 0 ? ox - info.w * z : ox, fy < 0 ? oy - info.h * z : oy, info.w * z, info.h * z) };
+        const antes = f.M; if (info) f.M = M;
+        try { dibujarFoto(ctx, D, m, fov, x, y); } finally { f.M = antes; }
+        return n;
+      };
+      const entra = copias(f.entrada || [0, 0]), tope = Math.max(...topes.map(copias));
+      if (entra > 1) mal.push(`${id} · foto a ${aum}×: se repite en espejo al entrar (${entra} copias en el campo); si no lo llena, ese objetivo va en null`);
+      else if (tope > 1) mal.push(`${id} · foto a ${aum}×: se repite en espejo en el tope (${tope} copias en el campo)${f.tope ? "" : "; le falta su «tope»"}`);
+    }
+  } finally { g.Image = habia; }
+  return mal;
+}
+/** fotos con «tope»: moviéndose hasta ahí no se ve el espejo ni se acaba la foto, se entra dentro del tope y sin una mancha negra enfrente («sombra»: la parte casi negra que es relieve de esa foto). @returns {string[]} */
 export function revisarTopes(id, m, fotoDe, ffmpeg = true) {
   const mal = [];
   for (const [aum, fov] of Object.entries(CAMPO)) {
-    const f = m.foto?.porFov?.[fov]; if (!f?.tope) continue;
-    const { w, h } = JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), dice = (t) => mal.push(`${id} · foto a ${aum}×: ${t}`);
-    [w, h].forEach((l, i) => { const pasa = f.tope[i] + fov / 2 - l * f.um / 2; if (pasa > 0) dice(`con ese tope se ve el espejo ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
+    const f = fotoDe(m, fov); if (!f?.tope) continue;
+    const { w, h, um } = f.mosaico ? { ...JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), um: f.um } : f.niveles?.at(-1) || f, dice = (t) => mal.push(`${id} · foto a ${aum}×: ${t}`);
+    const cabe = !f.tapiz && Math.max(w, h) * um < fov;                    // entera dentro del campo (diatomeas a 4× y 10×): no hay orilla que esconder
+    if (!cabe) [w, h].forEach((l, i) => { const pasa = f.tope[i] + fov / 2 - l * um / 2; if (pasa > 0) dice(`con ese tope se ve ${f.tapiz ? "el espejo" : "la orilla de la foto"} ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
     if (!f.entrada || f.entrada.some((v, i) => Math.abs(v) > f.tope[i])) dice("«entrada» falta o queda fuera del tope");
-    else if (ffmpeg) { const p = manchado(fotoChica(f, fov), f.entrada, fov); const admite = f.sombra ?? MANCHA; if (p > admite) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${+(admite * 100).toFixed(1)} %)`); }
+    else if (ffmpeg && f.mosaico) { const p = manchado(fotoChica(f, fov), f.entrada, fov); const admite = f.sombra ?? MANCHA; if (p > admite) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${+(admite * 100).toFixed(1)} %)`); }
   }
   return mal;
 }
@@ -148,7 +175,8 @@ export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true
       if (Math.abs(x) + r > w * f.um / 2 || Math.abs(y) + r > h * f.um / 2) { mal("queda fuera de la foto"); continue; }
       if (!ffmpeg) { sinMedir++; nota = " · color sin medir"; } else {
         const foto = fotoChica(f, fov);
-        if (forma === "borde") { const b = borde(foto, q.en, fov); medidas.push(`${id} · ${q.id}: borde · un lado varía ${b.toFixed(1)} veces más (pide ${ORILLA})`); if (b < ORILLA) mal(`a ${q.aumento}× no se nota que ahí se acabe (${b.toFixed(1)}; hace falta ${ORILLA})`); continue; }
+        if (forma === "borde") { const lejos10 = Math.max(fov, CAMPO[10]), b = borde(fotoChica(f, lejos10), q.en, lejos10);   // de cerca, cualquier pared junto a un lugar liso parece orilla: se mide como se ve a 10×
+          medidas.push(`${id} · ${q.id}: borde · un lado varía ${b.toFixed(1)} veces más (pide ${ORILLA})`); if (b < ORILLA) mal(`a ${q.aumento}× no se nota que ahí se acabe (${b.toFixed(1)}; hace falta ${ORILLA})`); continue; }
         const c = contraste(foto, q.en, q.mide_um, forma, fov), pide = forma === "linea" ? Math.max(DISTINTO, marcado(foto, fov)) : DISTINTO;
         nota = ` · color ${c.toFixed(1)} (pide ${pide.toFixed(1)})`;
         if (c < pide) mal(`a ${q.aumento}× no se distingue de lo que lo rodea (${c.toFixed(1)}; hace falta ${pide.toFixed(1)})`);
@@ -165,8 +193,8 @@ export async function cargarMicroscopio() {
   const g = /** @type {any} */ (globalThis);
   g.document ||= new EventTarget(); g.window ||= g; g.location ||= { search: "" };
   g.document.createElement ||= () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true }) });
-  const { muestra, fotoDe, TEJIDO } = await import(pathToFileURL(MICRO + "celulas.js").href);
-  return { muestra, fotoDe, tejido: TEJIDO };
+  const { muestra, fotoDe, dibujarFoto, MUESTRAS, TEJIDO } = await import(pathToFileURL(MICRO + "celulas.js").href);
+  return { muestra, fotoDe, dibujarFoto, ids: Object.getOwnPropertyNames(MUESTRAS), tejido: TEJIDO };   // también la que todavía no sale en el cajón
 }
 export function hayFfmpeg() { try { execFileSync("ffmpeg", ["-version"], { stdio: "ignore" }); return true; } catch { return false; } }
 
@@ -181,11 +209,13 @@ export async function revisar({ id, dir, C }, salida = {}) {
   if (id !== "microscopio-demo") { di("trae puntos, pero la prueba todavía no sabe leer la muestra de esta pieza", { sinDato: true }); return R; }
   const M = await cargarMicroscopio(), ffmpeg = hayFfmpeg(), hay = readdirSync(join(dir, "laminillas")).filter((x) => x.endsWith(".js")).map((x) => x.slice(0, -3));
   for (const x of Object.keys(E)) if (!hay.includes(x)) di(`${x}: no hay una muestra con ese nombre`);
+  // las fotos, en todas las muestras: con mapa, sin él o recién hechas
+  for (const x of M.ids) for (const f of [...revisarRepetidas(x, M.muestra(x), M), ...revisarTopes(x, M.muestra(x), M.fotoDe, ffmpeg)]) di(f);
   for (const x of hay) {
     if (!E[x]) { if (PENDIENTES.includes(x)) di(`${x}: muestra de antes, todavía sin mapa`, { sinDato: true }); else di(`${x}: muestra sin «encontrar»`); continue; }
     if (PENDIENTES.includes(x)) di(`${x}: ya trae su mapa; quítala de PENDIENTES`);
     const r = revisarMuestra(x, E[x], { ...M, m: M.muestra(x), ffmpeg });
-    for (const f of [...r.fallas, ...revisarTopes(x, M.muestra(x), M.fotoDe, ffmpeg)]) di(f);
+    for (const f of r.fallas) di(f);
     if (r.sinMedir) di(`${x}: ${r.sinMedir} puntos de foto sin medir (no hay ffmpeg en esta máquina)`, { sinDato: true });
     (salida.medidas ||= []).push(...r.medidas);
   }

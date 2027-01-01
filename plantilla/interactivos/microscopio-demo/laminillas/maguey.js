@@ -17,7 +17,7 @@ export default {
   ],
   guia: {
     que: "La piel del envés del maguey morado, planta nativa de México común en jardines.",
-    buscar: "Entre células grandes y moradas, estomas verdes: dos frijolitos con un poro. En Foto a 10× y 40× no hay color: es un molde.",
+    buscar: "Entre células grandes y moradas, estomas verdes: dos frijolitos con un poro. Solo en Foto a 40× falta ese color: es un molde.",
     truco: "Despega la piel morada del envés con la uña y móntala en una gota de agua, bien extendida.",
     error: "Poner un trozo grueso de hoja: la luz no pasa y solo se ve una mancha verde.",
     reto: {
