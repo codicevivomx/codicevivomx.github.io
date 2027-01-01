@@ -51,7 +51,7 @@ function adelgaza(l, e) {
 /** @param {Record<string, any>} X lo que presta demo.js @param {() => any} ojos la práctica (ojos.js) */
 export function crearHojas(X, ojos) {
   const { E, camara, lienzo } = X, N = X.FICHAS.length;
-  /** @type {any} */ let U = null, marca = /** @type {any} */ (null), parte = "", marcada = "", vista = "", quieta = 0, k = 0, cual = 0, van = 0, orden = /** @type {number[]} */ ([]), pendiente = "";
+  /** @type {any} */ let U = null, marca = /** @type {any} */ (null), parte = "", marcada = "", k = 0, cual = 0, van = 0, orden = /** @type {number[]} */ ([]), pendiente = "";
   const mallasDe = (/** @type {string} */ n) => X.tocables().filter((/** @type {any} */ o) => X.parteDe(o) === n);
 
   // ---- el encuadre: que quepa, con aire, en lo que dejan libre las letras
@@ -90,8 +90,9 @@ export function crearHojas(X, ojos) {
   function silueta(/** @type {string} */ n) {
     const R = X.renderer, r = lienzo.getBoundingClientRect(), esc = r.width > 900 ? 1.5 : 0.75, w = Math.round(r.width / esc), h = Math.round(r.height / esc), T = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), S = new THREE.Scene();
     const se = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+    const suya = (/** @type {any} */ o) => { const q = X.parteDe(o); return q === n || (n === "micro_tornillo_macro" && q === "micro_tornillo_micro"); };      // el chico va montado en el grande: la luz rodea la perilla completa
     X.escena.updateMatrixWorld(true); camara.updateMatrixWorld();
-    for (const o of X.tocables()) { if (!se(o) && X.parteDe(o) !== n) continue; const m = new THREE.Mesh(o.geometry, X.parteDe(o) === n ? claro : negro); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.frustumCulled = false; S.add(m); }
+    for (const o of X.tocables()) { if (!se(o) && !suya(o)) continue; const m = new THREE.Mesh(o.geometry, suya(o) ? claro : negro); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.frustumCulled = false; S.add(m); }
     const antes = R.getRenderTarget(), color = R.getClearColor(new THREE.Color()), alfa = R.getClearAlpha(), auto = R.autoClear, px = new Uint8Array(w * h * 4), cuenta = () => { let s = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 127) s++; return s; };
     const pinta = () => { R.setRenderTarget(T); R.setClearColor(0x000000, 1); R.autoClear = true; R.render(S, camara); R.readRenderTargetPixels(T, 0, 0, w, h, px); };
     // lo que se ve; si casi todo queda tapado (la cremallera), la parte entera
@@ -100,12 +101,11 @@ export function crearHojas(X, ojos) {
     R.setRenderTarget(antes); R.setClearColor(color, alfa); R.autoClear = auto; T.dispose(); return d;
   }
   const quita = () => { marca?.quitar(); marca = null; marcada = ""; };
-  function senala(/** @type {string} */ n) { quita(); parte = n; quieta = 0; vista = ""; X.cambio(); }
+  function senala(/** @type {string} */ n) { quita(); parte = n; X.cambio(); }
   /** cada cuadro: el contorno sale cuando la vista se queda quieta y se va en cuanto se mueve */
   function cuadro() {
-    if (!parte) return; const v = [...camara.position.toArray(), ...camara.quaternion.toArray(), lienzo.clientWidth, lienzo.clientHeight].map((x) => x.toFixed(3)).join();
-    if (v !== vista || ojos().O.viajando()) { vista = v; quieta = 0; if (marca) quita(); return; }
-    if (++quieta < 4 || marcada === parte) return; marcada = parte; const d = silueta(parte); if (d) marca = U.contorno(d);
+    if (!parte) return; if (!ojos().vistaQuieta() || ojos().O.viajando()) { quita(); return; }
+    if (marcada === parte) return; marcada = parte; const d = silueta(parte); if (d) marca = U.contorno(d, { aire: parte === "micro_interruptor" ? 5 : 0 });
   }
 
   // ---- Conocer las partes

@@ -24,7 +24,9 @@
 //   U.aviso("Ya no baja más. Gira hacia arriba.");            // cinco segundos en el lugar del dónde: la instrucción no se va. Si trae dos frases, la primera (qué pasó) va en negrita y después, qué hacer. Para lo que comodidad.json llama todavia_no, tope y parece. U.aviso("") lo quita
 //   U.posiciones({ control: "revolver", ...controles.revolver, puesta: "10×" }) · U.posiciones(null)      // un número junto a cada una de sus `posiciones`, con el color de `se_reconoce`. Va oscura la que nombra la frase del paso; cuando también es la puesta, con palomita.
 //     // dónde está cada una lo dice enPantalla("4×", "revolver"); la que no se ve, null. Tocar o arrastrar un número es hacerlo en su parte. Al cambiar la puesta, se llama otra vez
-//   U.pregunta(punto, preguntas.boton) · U.pregunta(null)     // una de `encontrar`, tal como viene: { pregunta, respuesta }. Va en el lugar de la frase; la respuesta sale solo al tocar «Ver la respuesta», de vidrio
+//   U.pregunta(punto, preguntas.boton, () => ({ x, y })) · U.pregunta(null)     // una de `encontrar`, tal como viene: { pregunta, respuesta }. Va en el lugar de la frase; la respuesta sale solo al tocar «Ver la respuesta», que se abre ahí mismo, abajo: ni la imagen ni la pregunta se mueven
+//     // la función dice dónde se ve ahora lo que pregunta (`en`), en px de la pantalla: el kit le pone un aro de luz. null si no se ve. Se pregunta en cada cuadro
+//     // si hay un botón azul, la pregunta espera a que se quite. Con otra frase (U.paso) u otro botón (U.decide), la pregunta se va
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
@@ -39,7 +41,8 @@
 //   U.reloj(alTocar) · U.reloj(null)           // Ponte a prueba: debajo de Ajustes
 //   U.ocular(lo que se ve, { x, y, d }) · U.ocular(null)    // el campo crece desde el brillo del ocular: su centro y su ancho en la pantalla
 //   Para señalar, en px de la pantalla. Lo que regresan trae mueve(…), para cuando se mueve la cámara, y quitar():
-//   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone la orilla blanca y ámbar, por fuera
+//   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone luz por detrás, solo por fuera. Si la silueta cambia, la luz se quita y regresa ya quieta. Una luz a la vez: la nueva apaga la anterior
+//     // { aire: 5 }: la luz empieza 5 px más allá, para una parte con marco negro
 //   U.senala("Prisma (esquema)", { x, y }, { x, y })    // de qué punto sale la línea y dónde va el rótulo; nunca se sale de la pantalla
 //   U.cerca("Piñón y cremallera", nodo, { x, y })       // el círculo «de cerca»: lo de adentro lo dibuja la pieza y su lugar lo pone el kit
 //   const G = U.rotulo({ control: "macro", lado: "izquierda", espeja: true, hace: "Acerca", que: "tornillo grande" }, (hacia) => mover(hacia));  G.quitar();      // tal como viene en `letreros` de comodidad.json
@@ -135,6 +138,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     <div class="om-abajo"><div data-de="decide" data-fuera><div class="om-fichas" data-manos="respuestas"></div><button type="button" class="om-v om-decide"><i></i><span></span></button><button type="button" class="om-v om-otro" hidden></button></div>
       <div data-de="conocer" class="om-conocer" role="group" aria-label="Las partes" data-fuera>${boton("", "Parte anterior", "antes")}<button type="button" class="om-v">Más</button>${boton("", "Parte siguiente", "despues")}</div>
       <div data-de="respuestas" class="om-respuestas" role="group" aria-label="Respuestas" data-manos="respuestas" data-fuera></div>
+      <div data-de="respuesta" data-manos="respuestas" data-fuera><div id="${id}-respuesta" class="om-v om-respuesta" role="group" aria-label="Respuesta"><p></p><button type="button" aria-label="Cerrar la respuesta">${ic("cerrar")}</button></div></div>
       <div data-de="luz" data-manos="luz" data-fuera><div id="${id}-luz" class="om-v om-luz" role="group" aria-label="Luz y contraste"></div></div></div>
     ${boton("om-redondo om-sol", "Luz y contraste", "sol", ` aria-expanded="false" aria-controls="${id}-luz" data-manos="luz" data-fuera`)}
     <p class="om-oculto" role="status"></p></div>`);
@@ -319,7 +323,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   /** «La tienes»: toma el lugar de la frase del paso y regresa sola a ella con null @param {Partial<Paso> | null} que */
   function tienes(que) { enMano = que; senalaPaso(); dice(); }
   /** @param {Paso} p */
-  function paso(p) { if (p.n !== base.n) enMano = null; if (p.n !== base.n || p.frase !== base.frase) { avisos.error = null; nota = ""; } if (p.frase && p.frase !== base.frase && performance.now() - avisoDesde > ERROR_MS && !sinLugar()) aviso = null; base = p; senalaPaso(); if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
+  function paso(p) { if (p.n !== base.n) enMano = null; if (viva && p.frase !== viva.pregunta) terminaPregunta(); if (p.n !== base.n || p.frase !== base.frase) { avisos.error = null; nota = ""; } if (p.frase && p.frase !== base.frase && performance.now() - avisoDesde > ERROR_MS && !sinLugar()) aviso = null; base = p; senalaPaso(); if (!avisos.error && visto !== "logro") dice(); else if (visto === "error" && !avisos.error) dice(); }
   const cabe = (/** @type {string} */ t) => { if (t.trim().split(/\s+/).length > 10) console.warn(`Ojos y manos: «Todavía no» y «${t}» pasan de 12 palabras`); };      // las pruebas de cada pieza fallan con esto
   /** Lo que salió mal: arriba dice «Todavía no» y aquí va solo qué revisar. @param {string} revisa */
   function error(revisa) { cabe(revisa); avisos.error = { frase: "Todavía no", texto: revisa }; dice(); }
@@ -336,7 +340,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   let abajo = "";
   let conLuz = false;      // Luz y Contraste, mientras está abierta, va en lugar de lo que haya abajo; al cerrarla, regresa
   const ponAbajo = (/** @type {string} */ cual) => { abajo = cual; for (const k in ABAJO) fuera(ABAJO[k], k !== (conLuz ? "luz" : cual)); sube(); };
-  const quitaAbajo = (/** @type {string} */ cual) => { if (abajo === cual) ponAbajo(""); };
+  const quitaAbajo = (/** @type {string} */ cual) => { if (abajo === cual) ponAbajo(""); if (!abajo && porHacer) porHacer(); };
 
   /** @type {((lista: boolean) => void) | null} */ let alDecidir = null;
   let esLista = true;
@@ -358,13 +362,25 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     ponLista(s); ponAbajo("decide");
   }
 
-  /** Algo que encontrar: la pregunta va en el lugar de la frase, y la respuesta sale solo al tocar su botón. @param {{ pregunta: string, respuesta: string } | null} q @param {string} [boton] */
-  function pregunta(q, boton = "Ver la respuesta") {
-    if (!q) { quitaAbajo("decide"); return; }
-    const p = { frase: q.pregunta, n: base.n, de: base.de, mira: base.mira }; paso(p);
-    decideCon(boton, () => { aviso = null; quitaReloj(); nota = ""; paso({ ...p, donde: q.respuesta });      // lo que pidió va antes que cualquier aviso, que usa el mismo renglón
-      decideCon(null); }, { lista: false });
+  // ---- algo que encontrar. La respuesta se abre desde su botón y se cierra con la ✕: nunca sale ni se va sola
+  /** @typedef {{ pregunta: string, respuesta: string }} Pregunta */
+  /** @type {Pregunta | null} */ let viva = null; /** @type {any} */ let aro = null; /** @type {(() => void) | null} */ let porHacer = null;
+  const hojaR = $(".om-respuesta"), [dichoR, cierraR] = hojaR.children;
+  function terminaPregunta() { viva = null; aro?.quitar(); aro = null; U.removeAttribute("data-respuesta"); quitaAbajo("respuesta"); quitaAbajo("decide"); }
+  /** @param {Pregunta | null} q @param {string} [boton] @param {() => Punto | null} [donde] dónde se ve lo que pregunta */
+  function pregunta(q, boton = "Ver la respuesta", donde) {
+    porHacer = null; if (viva) terminaPregunta(); if (!q) return;
+    if (abajo === "decide" && esLista) { porHacer = () => pregunta(q, boton, donde); return; }
+    paso({ frase: q.pregunta, n: base.n, de: base.de, mira: base.mira }); viva = q; dichoR.textContent = q.respuesta; decideCon(boton, () => abreRespuesta(true), { lista: false });
+    if (donde) { const a = aro = ponAro(), sigue = () => { if (aro !== a) return; a.mueve(donde()); requestAnimationFrame(sigue); }; sigue(); }
   }
+  function abreRespuesta(/** @type {boolean} */ si) {
+    if (si === (abajo === "respuesta")) return; const foco = (si ? decide : hojaR).matches(":is(:focus-visible, :has(:focus-visible))"), b = decide.getBoundingClientRect(); abreLuz(false); U.toggleAttribute("data-respuesta", si); ponAbajo(si ? "respuesta" : "decide");
+    // el mismo botón crece hacia arriba: la hoja empieza recortada a su tamaño
+    if (si) { voz.textContent = dichoR.textContent; const h = hojaR.getBoundingClientRect(); if (!ajustes.movimientoReducido()) hojaR.animate({ clipPath: [`inset(${Math.max(0, b.top - h.top)}px ${Math.max(0, h.right - b.right)}px ${h.bottom - b.bottom}px ${b.left - h.left}px round ${getComputedStyle(decide).borderTopLeftRadius})`, `inset(0 round ${getComputedStyle(hojaR).borderTopLeftRadius})`] }, { duration: 200, easing: "ease-out" }); }
+    if (foco) (si ? cierraR : decide).focus();
+  }
+  cierraR.onclick = () => abreRespuesta(false); hojaR.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => { if (e.key === "Escape") abreRespuesta(false); });
 
   /** Ponte a prueba, al contestar: tu respuesta y, si no era, también la buena; las dos arriba de Seguir. Sin «buena», acertó.
    * @param {{ tuya: string, buena?: string, bien?: string, aun?: string, porque: string }} r @param {() => void} alSeguir */
@@ -430,7 +446,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const pintaLuz = (/** @type {any} */ i) => { i.style.setProperty("--v", String(i.value / 100)); i.setAttribute("aria-valuetext", `${i.value} %`); };
   function veSol() { const si = !!luces && !campo.hasAttribute("data-fuera"); fuera(sol, !si); if (!si) abreLuz(false); }
   function abreLuz(/** @type {boolean} */ si) {
-    if (si === conLuz) return; conLuz = si; sol.setAttribute("aria-expanded", String(si)); if (si) { cierraFrase(); for (const i of luz.querySelectorAll("input")) { i.value = String(Math.round((luces?.[/** @type {"luz"} */ (i.dataset.de)]?.lee() ?? 0) * 100)); pintaLuz(i); } U.dataset.hoja = "luz"; } else delete U.dataset.hoja; ponAbajo(abajo);
+    if (si === conLuz) return; if (si && abajo === "respuesta") abreRespuesta(false); conLuz = si; sol.setAttribute("aria-expanded", String(si)); if (si) { cierraFrase(); for (const i of luz.querySelectorAll("input")) { i.value = String(Math.round((luces?.[/** @type {"luz"} */ (i.dataset.de)]?.lee() ?? 0) * 100)); pintaLuz(i); } U.dataset.hoja = "luz"; } else delete U.dataset.hoja; ponAbajo(abajo);
   }
   sol.onclick = (/** @type {MouseEvent} */ e) => { abreLuz(!conLuz); if (conLuz && !e.detail) luz.querySelector("input")?.focus(); };      // con teclado, directo a la primera
   addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target); if (conLuz && !luz.contains(t) && !sol.contains(t)) abreLuz(false); }, true);      // tocar fuera la cierra
@@ -438,13 +454,37 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   // pegado a la orilla de la pantalla si el campo casi la llena; si no, en diagonal
   new ResizeObserver(() => { const r = campo.offsetWidth / 2 + sol.offsetWidth * 34 / 48, tope = U.clientWidth - campo.offsetLeft - campo.offsetWidth / 2 - sol.offsetWidth / 2 - $(".om-lado").offsetTop, x = tope < r ? tope : r * Math.SQRT1_2; U.style.setProperty("--om-sol-x", `${x}px`); U.style.setProperty("--om-sol-y", `${Math.sqrt(r * r - x * x)}px`); }).observe(campo);
 
-  // ------------------------------------------------------------ señalar una parte: contorno, rótulo con su línea y círculo «de cerca». Todo en px de la pantalla
+  // ------------------------------------------------------------ señalar una parte: su luz, rótulo con su línea y círculo «de cerca». Todo en px de la pantalla
   const traza = (/** @type {string} */ html) => { const g = crea(`<svg><g data-fuera>${html}</g></svg>`).firstElementChild; trazos.append(g); return g; };
-  /** @param {string} d la silueta, como la escribe un <path> */
-  function contorno(d) {
-    const c = `${id}-c${++serie}`, g = traza(`<clipPath id="${c}"><path clip-rule="evenodd"/></clipPath><g clip-path="url(#${c})"><path class="om-orilla-blanca"/><path class="om-orilla-ambar"/></g>`), [hueco, ...orillas] = g.querySelectorAll("path");
-    const mueve = (/** @type {string} */ s) => { for (const p of orillas) p.setAttribute("d", s); hueco.setAttribute("d", `M-9999-9999H9999V9999H-9999Z${s}`); };      // el recorte deja las orillas solo por fuera: la parte no se tapa
-    mueve(d); nace(g); return { nodo: g, mueve, quitar: () => seVa(g) };
+  // la luz va solo por fuera y nunca sigue a lo que se mueve: se apaga, y ya quieto se vuelve a dibujar una vez
+  const QUIETO_MS = 250, LUZ = { azul: [8, 11], blanca: [4, 5], borde: 1.4 }, escala = () => ayuda.offsetWidth / 48;      // cuánto crece y cuánto se difumina cada una, en px a 360
+  /** @type {any} */ let prendida = null;      // una sola a la vez
+  /** @param {any} nodo @param {(s: any) => void} pinta */
+  function prende(nodo, pinta) {
+    prendida?.quitar(); let ya = "", t = 0;
+    const mueve = (/** @type {any} */ s) => { const k = s ? JSON.stringify(s) : ""; if (k === ya) return; ya = k; clearTimeout(t); fuera(nodo, true); if (s) t = window.setTimeout(() => { pinta(s); nace(nodo); }, QUIETO_MS); };
+    return prendida = { nodo, mueve, quitar() { clearTimeout(t); seVa(nodo); } };
+  }
+  const difuso = (/** @type {string} */ c) => `<filter id="${c}" filterUnits="userSpaceOnUse"><feGaussianBlur/></filter>`, sinCentro = (/** @type {string} */ c, /** @type {string} */ hueco) => `<mask id="${c}m" maskUnits="userSpaceOnUse"><rect fill="#fff"/>${hueco}</mask>`;
+  /** hasta dónde se pinta y cuánto se difumina cada filtro de una luz @param {any} g @param {number[]} caja @param {number[]} L */
+  const mideLuz = (g, [x, y, w, h], L) => { for (const e of g.querySelectorAll("filter, mask, rect")) for (const [k, v] of Object.entries({ x, y, width: w, height: h })) e.setAttribute(k, String(v)); g.querySelectorAll("feGaussianBlur").forEach((/** @type {any} */ f, /** @type {number} */ i) => f.setAttribute("stdDeviation", String(L[i]))); };
+  /** @param {string} d la silueta, como la escribe un <path> @param {{ aire?: number, letrero?: HTMLElement | null }} [o] */
+  function contorno(d, { aire = 0, letrero = null } = {}) {
+    if (letrero) {      // un letrero ya es una caja: le bastan dos sombras
+      const n = crea('<i class="om-brillo" data-fuera></i>'), L = prende(n, () => { const r = letrero.getBoundingClientRect(), u = U.getBoundingClientRect(); n.style.cssText = `left: ${r.left - u.left}px; top: ${r.top - u.top}px; width: ${r.width}px; height: ${r.height}px; border-radius: ${getComputedStyle(letrero).borderRadius}`; });
+      trazos.after(n); L.mueve(d); return L;
+    }
+    const c = `${id}-c${++serie}`, g = traza(`${difuso(c + "a")}${difuso(c + "b")}${difuso(c + "h")}${sinCentro(c, `<path fill="#000" stroke="#000" filter="url(#${c}h)"/>`)}<g mask="url(#${c}m)"><path class="om-luz-azul" filter="url(#${c}a)"/><path class="om-luz-blanca" filter="url(#${c}b)"/></g>`), [hueco, azul, blanca] = g.querySelectorAll("path");
+    const L = prende(g, (/** @type {string} */ s) => {
+      const e = escala(), r = cajaDe(s), m = (aire + LUZ.azul[0] + 3 * LUZ.azul[1]) * e; mideLuz(g, [r.left - m, r.top - m, r.right - r.left + 2 * m, r.bottom - r.top + 2 * m], [LUZ.azul[1] * e, LUZ.blanca[1] * e, LUZ.borde * e]);
+      for (const [p, crece] of [[hueco, 0], [azul, LUZ.azul[0]], [blanca, LUZ.blanca[0]]]) { p.setAttribute("d", s); p.setAttribute("stroke-width", String(2 * (aire + crece) * e)); }
+    });
+    L.mueve(d); return L;
+  }
+  /** el aro de lo que pregunta «Ver la respuesta», dentro del campo: se corta con él */
+  function ponAro() {
+    const c = `${id}-c${++serie}`, s = crea(`<svg class="om-aro" data-fuera aria-hidden="true">${difuso(c + "a")}${difuso(c + "b")}${difuso(c + "h")}${sinCentro(c, `<circle r="26" filter="url(#${c}h)"/>`)}<g mask="url(#${c}m)"><circle class="om-luz-azul" r="31" stroke-width="13" filter="url(#${c}a)"/><circle class="om-luz-blanca" r="29" stroke-width="6" filter="url(#${c}b)"/></g></svg>`), g = s.lastElementChild; mideLuz(s, [-72, -72, 144, 144], [8, 2.6, 1.4]);
+    campo.append(s); return prende(s, (/** @type {Punto} */ p) => { const r = campo.getBoundingClientRect(); g.setAttribute("transform", `translate(${p.x - r.left} ${p.y - r.top}) scale(${escala()})`); });
   }
   /** La línea va del punto a la orilla de lo que lo nombra; la de un círculo se queda corta, para no tapar lo que señala. @param {any} nodo @param {any} hasta @param {string} html @param {Punto} punto @param {(p?: Punto) => void} [coloca] */
   function senal(nodo, hasta, html, punto, coloca = () => {}) {
@@ -474,7 +514,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     return senal(f, f.firstElementChild, `<path class="om-orilla-linea"/><path class="om-linea"/>`, punto);
   }
 
-  // ------------------------------------------------------------ la seña del paso: el contorno de su control y, a un lado, la mano ayudante. Los dos salen desde el principio; el gesto, a los 2.5 s
+  // ------------------------------------------------------------ la seña del paso: la luz de su control y, a un lado, la mano ayudante. Los dos salen desde el principio; el gesto, a los 2.5 s
   // shortcut: es el RITMO de kit/frases.js (E), que aún no está en esta rama; ya unida, se toma de ahí
   const GESTO = { mano: 2500, repite: [6000, 12000, 24000], intento: 4000, dura: 1900 }, REGRESA_MS = 600;
   /** @type {any} */ let marca = null; let deQuien = "", marcada = "", desde = 0;
@@ -491,13 +531,13 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const cruza = (/** @type {any} */ r, /** @type {any} */ q) => r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom;
   const deLaInterfaz = (/** @type {string} */ mas = "") => [...U.querySelectorAll(`.om-esquina, .om-lado > button, .om-frase, .om-rotulo, .om-cerca, .om-abajo > *${mas}`)].filter((x) => !x.matches("[data-fuera], [data-vacia]")).map((x) => x.getBoundingClientRect());
   const loQueSeMira = (/** @type {Paso} */ p) => [...(p.mira || []).map((x) => cajaDe(enPantalla?.(x))), campo.hasAttribute("data-fuera") ? null : cajaDe(campo), ...numeros.map((q) => q.c)].filter(Boolean);
-  /** Va al lado de su parte, nunca encima: donde lo pide el paso y, si ahí no cabe, donde haya lugar sin pisar la interfaz ni lo que hay que mirar. Si no cabe en ninguno, queda solo el contorno. @param {any} c @param {Paso} p @param {boolean} letrero */
+  /** Va al lado de su parte, nunca encima: donde lo pide el paso y, si ahí no cabe, donde haya lugar sin pisar la interfaz ni lo que hay que mirar. Si no cabe en ninguno, queda solo la luz. @param {any} c @param {Paso} p @param {boolean} letrero */
   function lugarDeAyuda(c, p, letrero) {
     const a = ayuda.offsetWidth, e = a / 48, { lado, hacia } = p.ayuda || {}, corre = [0, -6, -12], ocupa = deLaInterfaz(", .om-numero"), mira = loQueSeMira(p), sube = letrero && innerWidth >= 900 ? 16 * e : 0;      // en PC el letrero queda casi en la orilla de abajo: ella sube para que quepa su flecha
     // de lado, antes que encima del aparato: si choca por poco, sube hasta 12
     const lugares = /** @type {Array<[Hacia | undefined, number, number]>} */ (letrero ? [lado, puesta?.lado, ...LADOS].flatMap((l) => [[l, 12, 0], [l, 7, 0]]) : [...[lado, puesta?.lado].flatMap((l) => corre.map((s) => [l, 0, s])), ...corre.flatMap((s) => LADOS.slice(0, 2).map((l) => [l, 0, s])), ...LADOS.slice(2).map((l) => [l, 0, 0])]);
     for (const [l, cerca, s] of lugares) {
-      if (!l) continue; const [i, j] = HACIA[l], va = hacia || AL_REVES[l], entre = va === AL_REVES[l], lejos = (cerca || 7 + (entre ? 24 : 19)) * e + a / 2;      // 7: lo que mide el contorno. Con la flecha en medio, un poco más. Junto a un letrero, pegada
+      if (!l) continue; const [i, j] = HACIA[l], va = hacia || AL_REVES[l], entre = va === AL_REVES[l], lejos = (cerca || 7 + (entre ? 24 : 19)) * e + a / 2;      // 7: lo que ocupa la seña. Con la flecha en medio, un poco más. Junto a un letrero, pegada
       const x = (c.left + c.right) / 2 + i * ((c.right - c.left) / 2 + lejos), y = (c.top + c.bottom) / 2 + j * ((c.bottom - c.top) / 2 + lejos) - sube + Math.abs(i) * s * e, [fi, fj] = HACIA[va].map((q) => q * 21 * e), r = { left: x - a / 2 + Math.min(0, fi), right: x + a / 2 + Math.max(0, fi), top: y - a / 2 + Math.min(0, fj), bottom: y + a / 2 + Math.max(0, fj) };
       if (r.left >= 8 && r.top >= 8 && r.right <= innerWidth - 8 && r.bottom <= innerHeight - 12 && !ocupa.some((q) => cruza(r, q)) && (l === lado || !mira.some((q) => cruza(r, q)))) return { lado: l, va, x: x - a / 2, y: y - a / 2 };
     }
@@ -537,12 +577,14 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function sigueSenal() {
     // a dónde va lo que se lleva sigue marcado mientras se arrastra
     // en cuanto queda en su lugar ya no hay qué señalar: solo la palomita
-    const t = performance.now(), p = delPaso(), listo = !!corona && corona.control === p.senala && numeros.some((q) => q.es === corona?.puesta && q.pide.test(p.frase)), cual = (!listo && p.senala) || "", en = cual && (t >= desde || enMano) && !conMasMenos(cual) ? lugarDe(cual) : null, d = siluetaDe(en); colocaNumeros(p, t); ponAyuda(p, en, t); for (const [de, r] of letreros) acercaLetrero(de, r);
+    const t = performance.now(), p = delPaso(), listo = !!corona && corona.control === p.senala && numeros.some((q) => q.es === corona?.puesta && q.pide.test(p.frase)), cual = (!listo && p.senala) || "", en = cual && (t >= desde - QUIETO_MS || enMano) && !conMasMenos(cual) ? lugarDe(cual) : null, d = siluetaDe(en); colocaNumeros(p, t); ponAyuda(p, t >= desde || enMano ? en : null, t);      // la luz espera a que todo esté quieto: se le avisa antes para que salga a tiempo
+     for (const [de, r] of letreros) acercaLetrero(de, r);
     texto.toggleAttribute("data-listo", listo && !nota);
     if (marca && (!d || cual !== deQuien)) { marca.quitar(); marca = null; } deQuien = cual;
-    if (d && !marca) { marca = contorno(d); marca.nodo.dataset.senal = cual; marca.nodo.toggleAttribute("data-letrero", en instanceof Element); } else if (d && d !== marcada) marca.mueve(d); marcada = d;
+    if (d && !marca) { marca = contorno(d, { aire: AIRE[cual], letrero: en instanceof HTMLElement ? en : null }); marca.nodo.dataset.senal = cual; } else if (d && d !== marcada) marca.mueve(d); marcada = d;
     if (cual || letreros.size || numeros.length) requestAnimationFrame(sigueSenal); else sigue = false;
   }
+  const AIRE = /** @type {Record<string, number>} */ ({ interruptor: 5 });      // su marco negro es otra parte: la luz empieza después de él
   let sigue = false;
   function senalaPaso() { const { senala: que } = delPaso(); if (sigue || (!que && !letreros.size && !numeros.length)) return; if (!enPantalla) { console.warn(`Ojos y manos: el paso señala «${que || corona?.control}» y falta enPantalla para señalarlo`); return; } sigue = true; sigueSenal(); }
   // mientras el dedo trabaja no hay nada que señalar; si se suelta sin terminar, regresa. Los botones de la interfaz no cuentan, salvo los del letrero que se señala
@@ -641,5 +683,5 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   refleja();
   // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
   U.mide = () => ({ senala: delPaso().senala, mira: [...new Set([...(delPaso().mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: delPaso().frase, posiciones: numeros.filter((q) => q.c).map((q) => ({ es: q.es, lugar: enPantalla?.(q.es, corona?.control), numero: !q.nodo.hasAttribute("data-fuera") })), enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : lugarDe(que)), declara: !!enPantalla });
-  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: decideCon, lista: ponLista, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
+  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: (/** @type {Parameters<typeof decideCon>} */ ...a) => { if (viva) terminaPregunta(); decideCon(a[0], a[1], a[2]); }, lista: ponLista, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }

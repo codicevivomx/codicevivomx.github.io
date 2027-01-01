@@ -36,7 +36,7 @@ try {
       lugares.push(lugar); if (q.length !== 3 || q.some((x) => !x[1] || x[2] < 48 || !x[3])) ok(false, "pregunta con tres respuestas completas", q);
       if (k === 1) { await foto("0-pregunta"); await sinEstorbos("la pregunta"); } const cual = k === 1 ? (lugar + 1) % 3 : lugar;
       await A.evalua(`document.querySelectorAll('.om-respuestas button')[${cual}].click()`); await llega(); if (k === 1) { ok((await frase()).startsWith("Todavía no. "), "si no era, dice «Todavía no» y por qué", await frase()); }
-      if (await hasta("document.querySelector('.om-orilla-ambar')", 2500)) { if (k === 1) { await A.w(500); await foto("0-respuesta"); } } else ok(false, "al contestar se señala la parte", k); await pulsa("Seguir"); await llega(); await A.w(600);
+      if (await hasta("document.querySelector('.om-luz-azul')", 2500)) { if (k === 1) { await A.w(500); await foto("0-respuesta"); } } else ok(false, "al contestar se señala la parte", k); await pulsa("Seguir"); await llega(); await A.w(600);
     }
     ok((await frase()).startsWith("4 de 5 bien"), "Ponte a prueba: fallando una a propósito, 4 de 5", { dice: await frase(), lugarDeLaCorrecta: lugares }); await A.evalua("__demo.ojos().regresar()"); await llega(); await A.w(500);
     const m = await J("(() => { const l = []; __demo.tres().partes.micro_cremallera.traverse((o) => { if (o.isMesh && o.visible && /cromo/.test(o.material.name)) l.push(o.material.name); }); return l; })()"); ok(!m.length, "la cremallera ya no brilla detrás del rayo", m);

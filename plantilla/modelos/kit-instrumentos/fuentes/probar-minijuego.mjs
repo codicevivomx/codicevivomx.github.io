@@ -63,6 +63,8 @@ try {
   ok((await js("localStorage.getItem('cv-tlamatini:mini:mini-prueba')")) === '["por-dentro"]', "guarda solo que ya lo vio, donde «Terminar clase» lo borra");
 
   console.log("== salidas");
+  // con el resorte quieto la práctica ya avanzó a su pregunta y la invitación queda detrás de ella: se empieza de nuevo ese paso, sin mover la perilla, para que no avance entre una salida y otra
+  await js("localStorage.removeItem('cv-tlamatini:mini:mini-prueba'); 0"); await abrir(PANTALLAS[0]); await js("__pieza.mini.fallo(); __pieza.mini.fallo(); 0"); await js("window.__mini = { vivos: 0 }; 0");
   for (const [n, f] of /** @type {[string, () => Promise<any>][]} */ ([["Volver", () => toca(".cv-mini-volver")], ["atrás", () => js("history.back(); 0")], ["Escape", () => tecla("Escape", 27)]])) {
     await toca(INVITA); await hasta("window.__mini.vivos === 1"); await A.w(500); await f(); await hasta("!__pieza.mini.abierto && window.__mini.vivos === 0", 5000).catch(() => {}); await A.w(150);
     ok(!(await abierto()) && !(await js("__pieza.enPausa")) && (await js("location.pathname")).includes(id), `con «${n}» se sale, y la página sigue ahí`);

@@ -1,9 +1,10 @@
-// El cable del microscopio, dos opciones para que Gato elija (28 dic). SOLO MUESTRA: escribe los .glb en la carpeta que se le diga, nunca en la práctica.
-//   node cable-opciones.mjs <carpeta>        → <carpeta>/a y <carpeta>/b, cada una con microscopio-{ligera,alta,deluxe}.glb, y cuánto pesa cada una
-//   a) el cable llega a la orilla de atrás de la mesa y se va: sin clavija.   b) la misma clavija, metida en un contacto que está en la mesa.
+// El cable del microscopio, enchufado: la misma clavija, metida en un contacto que está en la mesa (Gato eligió la b el 28 dic). El microscopio no cambia.
+//   node cable-enchufado.mjs [carpeta]       → microscopio-{ligera,alta,deluxe}.glb (sin carpeta, en modelos/microscopio) y cuánto pesa cada uno. Parte de los de la práctica, que todavía traen la clavija suelta.
+//   Sale con 1 si algo pasa del tope de niveles.json o si lo que no es cable se movió.
 // Las fotos: foto-cable.mjs. Medidas en mm: x, y hacia arriba, z hacia el alumno; la mesa está en y = −3.5 y acaba en z = −330 (microscopio-demo/mesa.js).
-// Con fuente: la placa, 116 × 76 (ficha de un contacto Truper). La clavija es la del modelo (patas a 12.7). Sin fuente, «verificar»: el fondo de la caja, las caras y las ranuras.
-import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+// CON FUENTE: la placa, 116 × 76 (ficha de un contacto Truper, leída solo en el buscador). La clavija es la del modelo (patas a 12.7).
+// ESTIMADO, «verificar»: el fondo de la caja (40), el tamaño y la separación de las dos caras (34 × 29, a 39), las ranuras, el hoyo de la tierra, el gris de la caja y el camino del cable.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargar, THREE } from "../../manos/fuentes/mano-en-node.mjs";
@@ -12,6 +13,8 @@ import { abre, cierra, ponerMalla } from "../../kit-instrumentos/fuentes/cambiar
 
 const DEMO = new URL("../../../interactivos/microscopio-demo/", import.meta.url), MESA = -3.5, ORILLA = -330, R = 2;
 const CAJA = { x: -60, ancho: 116, alto: 76, frente: -285, fondo: 40 }, CARA = 2, SEPARA = 19.5, TOMA = [CAJA.x + SEPARA, MESA + CAJA.alto / 2, CAJA.frente + CARA];      // TOMA: donde entra la clavija
+const GRIS = { name: "contacto_gris", pbrMetallicRoughness: { baseColorFactor: [0.584, 0.604, 0.644, 1], metallicFactor: 0 }, extras: { cv_tipo: "toon", cv_hex: "C9CCD2", cv_gris: 0, cv_grano: 0.25, cv_temblor: 0.015 } };      // claro y mate, cerca del color de la pared: que no jale la vista
+const TOPES = JSON.parse(readFileSync(new URL("niveles.json", DEMO), "utf8")).topes;
 const FIN = new THREE.Vector3(-10, -1.4, -340.2), VA = new THREE.Vector3(0.243, 0, -0.970).normalize();      // la clavija del modelo: donde acaba el cable y hacia dónde mira (armar-deluxe.py)
 const nueva = () => ({ p: /** @type {number[]} */ ([]), n: /** @type {number[]} */ ([]), i: /** @type {number[]} */ ([]) });
 /** cara plana convexa, en mm; `N` dice hacia dónde mira */
@@ -43,14 +46,10 @@ const esCable = (c, z = -0.13) => c[1] < 0.02 && c[2] < -0.108 && (c[2] < -0.13 
 /** el centro del cable donde cruza el plano z (mm) */
 function centro(M, z) { const s = [0, 0]; let n = 0; for (let t = 0; t < M.i.length; t += 3) for (let k = 0; k < 3; k++) { const a = M.i[t + k] * 3, b = M.i[t + (k + 1) % 3] * 3, za = M.p[a + 2] * 1000 - z, zb = M.p[b + 2] * 1000 - z; if (za * zb >= 0) continue; const f = za / (za - zb), l = 1; s[0] += (M.p[a] + (M.p[b] - M.p[a]) * f) * 1000 * l; s[1] += (M.p[a + 1] + (M.p[b + 1] - M.p[a + 1]) * f) * 1000 * l; n += l; } return new THREE.Vector3(s[0] / n, s[1] / n, z); }
 
-/** las mallas de cada opción, por material */
-async function mallas(nivel, cual) {
+/** las mallas nuevas, por material */
+async function mallas(nivel) {
   const g = await cargar(`interactivos/microscopio-demo/microscopio-${nivel}.glb`), fino = nivel !== "ligera";
   const M = saca(g, "Mesh_0", "hule_toon", (c) => !esCable(c, -0.137)), todo = saca(await cargar("interactivos/microscopio-demo/microscopio-alta.glb"), "Mesh_0", "hule_toon", (c) => esCable(c));
-  if (cual === "a") {      // el mismo camino de hoy hasta la orilla; ahí dobla hacia abajo y termina detrás de ella, donde los ojos de la práctica ya no llegan
-    const V = (/** @type {number[]} */ ...p) => new THREE.Vector3(...p), hoy = [-133, -145, -160, -180, -205, -235, -265, -295, -318].map((z) => centro(todo, z)), x = hoy.at(-1).x + 3;
-    tubo(M, new THREE.CatmullRomCurve3([...hoy, V(x, MESA + R, ORILLA + 2), V(x + 1, MESA + R - 2.5, ORILLA - 3.5), V(x + 1.3, MESA - 3, ORILLA - 4.6)], false, "centripetal"), fino ? 48 : 26, fino ? 8 : 5); const l = fino ? 8 : 5, u = M.p.slice(-3 * l).map((q) => q * 1000); cara(M, Array.from({ length: l }, (_, k) => u.slice(k * 3, k * 3 + 3)), [0, -1, 0]); return { hule_toon: M };
-  }
   // la clavija de hoy, sin sus patas (ya están adentro), girada para entrar en la placa acostada
   const gira = new THREE.Quaternion().setFromUnitVectors(VA, new THREE.Vector3(0, 0, -1)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, -1), Math.PI / 2)), fin = new THREE.Vector3(TOMA[0], TOMA[1], TOMA[2] + 33);
   const eje = FIN.clone().setY(0.25);      // el cuerpo de la clavija va de −3.5 a 7.5 y su alivio al centro del cable: entra derecho si se toma del centro de los dos
@@ -65,18 +64,29 @@ async function mallas(nivel, cual) {
     if (s < 0) for (const [q, h] of [[1, 8], [-1, 6.5]]) cara(negro, [[x - h / 2 - 1, yC + q * 6.35 - 1, z], [x + h / 2 - 1, yC + q * 6.35 - 1, z], [x + h / 2 - 1, yC + q * 6.35 + 1, z], [x - h / 2 - 1, yC + q * 6.35 + 1, z]], [0, 0, 1]);
     cara(negro, Array.from({ length: fino ? 12 : 8 }, (_, k, n = fino ? 12 : 8) => [x + s * 11.5 + 2.4 * Math.cos(k / n * 2 * Math.PI), yC + 2.4 * Math.sin(k / n * 2 * Math.PI), z]), [0, 0, 1]);      // la tierra
   }
-  return { hule_toon: M, metal_pintado: caja, crema_toon: caras, grabado_negro: negro };
+  return { hule_toon: M, contacto_gris: caja, crema_toon: caras, grabado_negro: negro };
 }
-async function arma(nivel, cual, carpeta) {
-  const de = fileURLToPath(new URL(`microscopio-${nivel}.glb`, DEMO)), a = join(carpeta, cual, `microscopio-${nivel}.glb`), { j, bin } = abre(readFileSync(de)), L = await mallas(nivel, cual), base = j.nodes.find((x) => x.name === "micro_base"), M0 = j.meshes[j.nodes[j.nodes.find((x) => x.name === "Mesh_0").children[0]].mesh], hule = j.materials.findIndex((m) => m.name === "hule_toon");
-  const molde = M0.primitives.find((p) => p.material === hule); M0.primitives = M0.primitives.filter((p) => p !== molde); base.children = base.children.filter((k) => j.nodes[k].name !== "clavija");
+/** cada triángulo de lo que no es cable, por material y en el mundo, para comparar antes y después */
+function quietos(raiz) {
+  const L = /** @type {Record<string, number[][]>} */ ({}), v = new THREE.Vector3();
+  raiz.traverse((m) => { if (!m.isMesh || m.parent?.name === "clavija" || m.name === "clavija") return; const g = m.geometry, l = (L[m.material.name] ||= []);
+    for (let t = 0; t < g.index.count; t += 3) { const q = [0, 1, 2].flatMap((k) => v.fromBufferAttribute(g.attributes.position, g.index.getX(t + k)).applyMatrix4(m.matrixWorld).toArray()), c = [0, 1, 2].map((e) => (q[e] + q[e + 3] + q[e + 6]) / 3); if (!(c[2] < -0.2) && !(m.material.name === "hule_toon" && esCable(c, -0.13))) l.push(q); } });
+  return L;
+}
+/** lo que se separan dos triángulos, aunque empiecen en otra punta */
+const lejos = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.min(...[0, 3, 6].map((g) => a.reduce((d, n, e) => Math.max(d, Math.abs(n - b[(e + g) % 9])), 0)));
+async function arma(nivel, carpeta) {
+  const de = readFileSync(fileURLToPath(new URL(`microscopio-${nivel}.glb`, DEMO))), a = join(carpeta, `microscopio-${nivel}.glb`), { j, bin } = abre(de), suelto = j.nodes.findIndex((x) => x.name === "clavija"); if (suelto < 0) throw new Error(`el microscopio ${nivel} de la práctica ya no trae la clavija suelta: ya está enchufado`);
+  const L = await mallas(nivel), base = j.nodes.find((x) => x.name === "micro_base"), M0 = j.meshes[j.nodes[j.nodes.find((x) => x.name === "Mesh_0").children[0]].mesh], hule = j.materials.findIndex((m) => m.name === "hule_toon"); j.materials.push(GRIS);
+  const molde = M0.primitives.find((p) => p.material === hule); M0.primitives = M0.primitives.filter((p) => p !== molde); base.children = base.children.filter((k) => k !== suelto);
   for (const m of Object.keys(L)) { j.meshes.push({ primitives: [{ ...molde, attributes: { ...molde.attributes }, material: j.materials.findIndex((x) => x.name === m) }] }); j.nodes.push({ name: `cable_${m}`, mesh: j.meshes.length - 1 }); base.children.push(j.nodes.length - 1); }
-  const suelto = j.nodes.findIndex((x) => x.name === "clavija"), hijo = j.nodes[suelto].children[0], q = j.nodes[hijo].mesh; j.nodes[suelto].children = undefined; delete j.nodes[hijo].mesh; j.meshes[q] = { primitives: [] };
-  mkdirSync(join(carpeta, cual), { recursive: true }); writeFileSync(a, cierra(j, bin)); for (const [m, k] of Object.entries(L)) await ponerMalla(a, `cable_${m}`, k);
-  writeFileSync(a, await compactar(readFileSync(a)));
-  const cuenta = (r) => { let t = 0; r.traverse((m) => { if (m.isMesh) t += m.geometry.index.count / 3; }); return t; }, igual = join(carpeta, "hoy"); mkdirSync(igual, { recursive: true }); const h = join(igual, `microscopio-${nivel}.glb`); copyFileSync(de, h); writeFileSync(h, await compactar(readFileSync(h)));      // el de hoy, vuelto a empacar igual: así la resta es solo del cable
-  const kb = (f) => statSync(f).size / 1024, d = kb(a) - kb(h), t0 = cuenta(await cargar(readFileSync(h))), t1 = cuenta(await cargar(readFileSync(a)));
-  return `${cual} ${nivel.padEnd(7)} ${kb(h).toFixed(1)} → ${kb(a).toFixed(1)} KB (${d > 0 ? "+" : ""}${d.toFixed(1)}) · ${t0} → ${t1} triángulos (${t1 > t0 ? "+" : ""}${t1 - t0})`;
+  const hijo = j.nodes[suelto].children[0], q = j.nodes[hijo].mesh; j.nodes[suelto].children = undefined; delete j.nodes[hijo].mesh; j.meshes[q] = { primitives: [] };
+  mkdirSync(carpeta, { recursive: true }); writeFileSync(a, cierra(j, bin)); for (const [m, k] of Object.entries(L)) await ponerMalla(a, `cable_${m}`, k);
+  const sale = await compactar(readFileSync(a)); writeFileSync(a, sale);
+  const [x, y] = await Promise.all([cargar(de), cargar(sale)]), A = quietos(x), B = quietos(y); let mueve = 0, cambia = "";
+  for (const m of new Set([...Object.keys(A), ...Object.keys(B)])) { const p = A[m] || [], s = B[m] || []; if (p.length !== s.length) cambia += ` ${m} ${p.length} → ${s.length}`; else p.forEach((t, k) => { mueve = Math.max(mueve, Math.min(lejos(t, s[k]), m === "hule_toon" ? s.reduce((d, u) => Math.min(d, lejos(t, u)), 9) : 9) * 1000); }); }      // el hule se vuelve a armar y sale en otro orden
+  const kb = sale.length / 1024, bien = kb <= TOPES[nivel].kb && !cambia && mueve < 0.05; if (!bien) process.exitCode = 1;
+  return `${bien ? "ok   " : "FALLA"} ${nivel.padEnd(7)} ${(de.length / 1024).toFixed(1)} → ${kb.toFixed(1)} KB, tope ${TOPES[nivel].kb} · lo que no es cable se mueve ${mueve.toFixed(3)} mm${cambia ? ` · CAMBIA${cambia}` : ""}`;
 }
-if (!process.argv[2]) { console.error("falta la carpeta"); process.exit(1); }
-for (const cual of ["a", "b"]) for (const n of ["ligera", "alta", "deluxe"]) console.log(await arma(n, cual, resolve(process.argv[2])));
+const carpeta = resolve(process.argv[2] || fileURLToPath(new URL("..", import.meta.url)));
+for (const n of ["ligera", "alta", "deluxe"]) console.log(await arma(n, carpeta));

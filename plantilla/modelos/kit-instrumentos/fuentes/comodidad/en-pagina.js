@@ -31,10 +31,10 @@
     pasos: () => R.PASOS.map((/** @type {any} */ p) => p.id), acciones: () => R.PASOS.filter((/** @type {any} */ p) => p.pista).map((/** @type {any} */ p) => p.id), paso: () => R.paso(), usa: () => [R.PASOS.find((/** @type {any} */ p) => p.id === R.paso())?.pista].filter(Boolean),
     frase: () => lee(R.PASOS.find((/** @type {any} */ p) => p.id === R.paso()).texto),
     async irA(/** @type {string} */ id) {
-      const k = R.PASOS.findIndex((/** @type {any} */ p) => p.id === id), O = D().objetos(); if (E.modo === "ocular" && id !== "enfocar") await D().cerrarOcular();
-      Object.assign(E, { luz: k > 1, intensidad: 0.85, diafragma: 0.5, carroX: 0.0006, carroY: 0, platina: id === "enfocar" ? 0 : -0.004, micro: -0.0003, pinza: 0, pinzaVuelve: false }); if (k <= 3) E.rev = E.revVis = 1; else E.rev = E.revVis = 0;
+      const k = R.PASOS.findIndex((/** @type {any} */ p) => p.id === id), O = D().objetos(), porOcular = /^enfocar/.test(id), lente = /** @type {Record<string, number>} */ ({ objetivo_10: 0, enfocar_10: 1, objetivo_40: 1, enfocar_40: 2 })[id] ?? (k <= 3 ? 1 : 0); if (E.modo === "ocular") await D().cerrarOcular();      // la segunda parte también: su lente puesta, y lo que se enfoca, por el ocular
+      Object.assign(E, { luz: k > 1, intensidad: 0.85, diafragma: 0.5, carroX: 0.0006, carroY: 0, platina: porOcular ? 0 : -0.004, micro: -0.0003, pinza: 0, pinzaVuelve: false }); E.rev = E.revVis = lente;
       if (k <= 2) { O.reiniciar("caja"); E.laminilla = false; E.lam = 1; E.lamEn = "caja"; } else if (O.M.sostiene()) O.soltar(false);      // lo que traía en la mano, a su lugar: si no, nada más se deja tomar
-      if (k > 2 && !E.laminilla) { O.aLaPlatina(); E.laminilla = true; E.lam = 0; } D().cambio(); R.irAPaso(k, 0); if (id === "enfocar" && E.modo !== "ocular") await D().abrirOcular(); return 1;
+      if (k > 2 && !E.laminilla) { O.aLaPlatina(); E.laminilla = true; E.lam = 0; } D().cambio(); R.irAPaso(k, 0); if (porOcular) await D().abrirOcular(); return 1;
     },
     controles: () => Object.fromEntries(Object.keys(VALE).map((c) => { const L = [0, 1].map((i) => D().pantallaControl(c, i)).filter(Boolean); const p = L.find((q) => enLienzo(q) && D().controlEn(q.x, q.y) === c); return [c, { ...(p || L[0] || { x: 0, y: 0 }), ve: E.modo === "normal" && !!p }]; })),
     estado: () => numeros(E), lleva: () => D().objetos().M.sostiene() || null, camara: () => D().cam().join(), quieta: () => !D().viajando() && E.modo !== "viaje",

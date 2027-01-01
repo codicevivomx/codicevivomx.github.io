@@ -78,7 +78,7 @@ const U = ojosYManos({
   enPantalla: (id) => { const [vista, d] = DONDE[id] || []; return vista === app.dataset.vista ? enFoto(vista).silueta(d) : null; },
   alCambiar: (clave) => { if (clave === "botones" && n === 2) lleva(); },
 });
-let vez = 0; function limpia() { vez++; for (const s of senales) s.quitar(); senales = []; coloca = alMoverse = alTocar = null; U.tienes(null); U.sol(null); U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); U.posiciones(null); }
+let vez = 0; function limpia() { vez++; for (const s of senales) s.quitar(); senales = []; coloca = alMoverse = alTocar = null; U.pregunta(null); U.tienes(null); U.sol(null); U.ocular(null); U.reloj(null); U.adentro(null); U.decide(null); U.conocer(null); U.respuestas(null); U.posiciones(null); }
 
 // ---- señalar sobre una foto: de px de la foto de celular a px de la pantalla. La de PC es la misma vista, corrida 866. En la pieza lo da la cámara
 function enFoto(v) {
@@ -147,6 +147,9 @@ const topa = () => U.aviso(`Hasta aquí gira. Regrésalo hacia ${foco > 0 ? "arr
 function ponGrueso(si) { grueso = si; izquierda.cambia(LETREROS[si ? "grande" : "chico"]); if (si) { U.paso({ frase: "Baja un poco la platina", senala: "grande", ayuda: { hacia: "abajo" }, n, de: DE }); U.aviso("El chico ya no gira más. Sigue con el tornillo grande."); } }
 // algo que encontrar: la pregunta y su respuesta vienen de comodidad.json, tal cual
 const ENCONTRAR = { pregunta: "¿Todas las células tienen uno?", respuesta: "Sí, cada célula de la cebolla tiene uno. Si no lo ves, puede estar fuera del círculo." };
+// dónde se ve ahora ese núcleo: su lugar en la foto (de -0.5 a 0.5), más lo que se ha recorrido
+const enNucleo = () => { const f = $("vista"); if (!f) return null; const r = f.parentElement.getBoundingClientRect(); return { x: r.left + r.width * (.5 + 1.4 * NUCLEO[0]) + corre[0], y: r.top + r.height * (.5 + 1.4 * NUCLEO[1]) + corre[1] }; };
+const NUCLEO = [.098, -.105];
 function pide(hacia) {
   const ya = nitida && Math.hypot(...corre) > 24; n = 5; U.decide(ya ? "Guardar lo que veo" : null, () => irA(6));
   U.paso(ya ? { frase: "¡Ya se ven las células!", largo: "Cada rectángulo alargado es una célula. Las líneas que las separan son sus paredes.", n, de: DE, bien: true }
@@ -183,7 +186,7 @@ function pregunta(k) {
 }
 const contesta = (i) => () => { pregunta(0); document.querySelectorAll(".om-respuestas button")[i].click(); };
 const enCero = () => { entra(); enfoca(-foco); };
-const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); enfoca(1); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); U.pregunta(ENCONTRAR); }, cierre: () => { mesa(); n = 0; U.paso({ frase: "Tu foto quedó guardada", donde: "En tu cuaderno, arriba a la derecha.", largo: "Ya sabes de qué está hecha la cebolla: de células." }); U.decide("Acercarme más", () => irA(7), { otro: { dice: "Ver otra muestra", hace: falta("Ver otra muestra") } }); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
+const ABRE = { llegada: () => { irA(3); ponLentes("4×"); }, tope: () => { entra(); enfoca(1); }, grande: () => { entra(); foco = 1; seVe(); ponGrueso(true); }, topado: () => { irA(4); U.aviso("Ya no baja más. Gira hacia arriba."); }, encontrar: () => { enCero(); nitida = false; alMoverse = (_, dy, dx) => recorre(dx, dy); U.pregunta(ENCONTRAR, undefined, enNucleo); }, cierre: () => { mesa(); n = 0; U.paso({ frase: "Tu foto quedó guardada", donde: "En tu cuaderno, arriba a la derecha.", largo: "Ya sabes de qué está hecha la cebolla: de células." }); U.decide("Acercarme más", () => irA(7), { otro: { dice: "Ver otra muestra", hace: falta("Ver otra muestra") } }); }, luz: () => irA(1), toma: lleva, soltar: () => { lleva(); alTocar?.(); }, llego: () => { lleva(); alTocar(); alMoverse(0, -innerHeight); }, objetivo: () => irA(3), platina: () => irA(4), mirar: asoma, enfocar: () => { entra(); enfoca(-.62); }, recorrer: enCero, sol: () => { enCero(); setTimeout(() => document.querySelector(".om-sol").click(), 900); }, conocer: () => conoce(0), dentro, prueba: () => pregunta(0), larga: () => pregunta(1), equivocada: contesta(0), respuesta: contesta(1), ocular: () => { entra(); enfoca(-foco + .1); } };
 (ABRE[new URLSearchParams(location.search).get("pantalla")] || mesa)();
 </script>
 </body>

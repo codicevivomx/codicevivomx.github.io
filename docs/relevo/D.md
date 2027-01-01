@@ -18,7 +18,18 @@ Para un chat sin memoria. Lo anterior está en `docs/relevo/archivo/D.md`; no ha
 Nada a medio unir.
 
 ## Encargo vigente (Gato, 28 dic, noche) · rama `integracion/comodidad`
-**El commit que trae este texto, «Commit definitivo para A», es el que toma A.** Va sin `[skip ci]` para que GitHub lo pruebe.
+**Commit definitivo para A: `5126c818`.** A ya lo tomó en `motores/ver-por-dentro` y conectó `leeTope` y `OF.sigue` (`a566f1bd`, según A). Lo que sigue en esta rama son documentos. Al 31 dic no hay nada a medio escribir.
+
+**Errores de las pruebas de D, sin corregir** (los avisó A; la causa se leyó en el código, nada se vio en Chrome)
+- Pasos `cierre`, `centra` y `cierre_40`: **sí están** en la práctica. `comodidad/pasos.mjs` no lee `es` ni un `paso()` con condiciones anidadas.
+- «La frase no dice dónde» es falso: `pantalla.mjs` busca `{lado}` tal cual y la pantalla ya dice «izquierda».
+- «Te pasas del tope y nada lo dice» puede ser falso: no cuenta un aviso que ya estaba en pantalla.
+- «Pasa por debajo» puede ser falso: `choque.js` mide contra toda la caja de la platina, no contra su cara de arriba.
+- «Ya no se puede continuar» y «se ve y no se mueve», con el tornillo chico: por ver en Chrome. A dice que responde y que la pantalla lo explica.
+- La laminilla en la mano avisa a los 2.3 s (medido por A) y el límite es 2 s: no es error de la prueba.
+- `probar-minijuego` (D) sigue en rojo: en un paso el juego no llega a abrirse. Causa sin confirmar.
+
+**Propuesto a Gato, sin respuesta:** corregir primero estas pruebas y minijuego, y después seguir el orden de abajo.
 
 **Qué trae**
 - A `5cca0188`, C `f41390f2`, F `7d7253ee` y E `22df714a`, con el molde de D. Armados rehechos.
@@ -30,8 +41,7 @@ Nada a medio unir.
 - En la nube, Coordinación jugó `ecdad152` en ligera: 80 de 80 a 433 y a 360. Es el commit de **antes** de sumar lo último de A, C y F. **Este no se ha jugado en Chrome.**
 
 **En rojo a propósito** (`revisar:comodidad` del microscopio)
-- Los pasos `cierre`, `centra` y `cierre_40` están en `comodidad.json` y no en la práctica (A).
-- Ocho sonidos que ya tienen su grabación suenan con la de otro objeto (R8, A).
+- Ocho sonidos suenan con la grabación de otro objeto (R8, A). Según A, `revolver.gira` no tiene grabación propia de giro.
 - La crema de la portada (R7, Diseño), en Chrome.
 - Los demás rojos de GitHub: `docs/rojos-de-github.md`.
 
