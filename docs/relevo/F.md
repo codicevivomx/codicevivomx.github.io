@@ -28,7 +28,7 @@ Ninguna es nueva: a 433 y 1920 salen igual con `042108eb`; las de 360 ya estaban
 
 - **Kit:** con la hoja Luz y Contraste, `carroX` tapado (360 y 433); foco y Escape con teclado en esa hoja; Tab no deja ver los controles alternativos; contraste de Ajustes (puede ser foto a media entrada); orilla del botón «Luz y contraste» y aviso de la platina (1920); «Ver otra muestra» en la zona de las manos (360); respuestas largas con la luz del salón (433).
 - **Con «Letra grande», en el ejemplo del kit:** «Poner la laminilla» tapa la caja 61 % a 360 y 31 % a 433.
-- **Microscopio, 360 con «Letra grande»:** la explicación abierta entra en la zona de las manos en luz, objetivo y platina. En Ajustes y Muestras, los botones de Calidad, Mano y Aspecto crecen solo de 15 a 15.1 px por un tope del kit (`.om-segmentos`, 4.2vw).
+- **Microscopio, 360 con «Letra grande»:** la explicación abierta entra en la zona de las manos en luz, objetivo y platina (la de platina no salió en la corrida con el código anterior, pero en su foto ya se metía lo mismo). En Ajustes y Muestras, los botones de Calidad, Mano y Aspecto crecen solo de 15 a 15.1 px por un tope del kit (`.om-segmentos`, 4.2vw).
 - **Interfaz:** la prueba espera «va en el 2» en Prácticas y la página dice 1.
 
 ## Falta
