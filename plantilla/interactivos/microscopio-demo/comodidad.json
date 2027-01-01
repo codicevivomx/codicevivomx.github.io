@@ -69,7 +69,7 @@
     "vacio": { "platina": "mitades", "enfocar": "mitades" },
     "mitades": { "platina": { "izquierda": "macro", "derecha": "macro" }, "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "enfocar_nitida", "recorre", "enfocar_10", "centra", "enfocar_40", "nucleo"] },
-    "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." }, { "control": "micro", "pasos": ["platina"], "dice": "Ese es el chico. Toma el grande, por la orilla." } ],
+    "todavia_no": [],
     "en_la_mano": {
       "laminilla": "Sigue en tu mano. Llévala a la platina, a la izquierda.",
       "gotero": "Sigue en tu mano. Llévalo sobre la laminilla.",
@@ -85,12 +85,17 @@
   "avisos": {
     "oscuro": { "cuando": "Quiere mirar a oscuras", "dice": "Prende la luz: el interruptor naranja de la base." },
     "mano_ocupada": { "cuando": "Ya trae algo en la mano", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
-    "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
+    "pinza_cerrada": { "explica": "laminilla", "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
+    "pinza": { "explica": "pinza", "cuando": "Toca la pinza, o la arrastra para donde no se abre", "dice": "La pinza detiene la laminilla. Arrástrala {hacia}." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
     "pellizco": { "cuando": "Pellizca la imagen para acercarse", "dice": "Para acercarte más, cambia de lente." },
+    "es_el_chico": { "cuando": "Al subir la platina, mueve el tornillo chico", "dice": "Ese es el chico. Toma el grande, por la orilla." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
     "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },
+    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde: no copia el color.", "sigue": "En Foto a 10×, los estomas se ven verdes." },
+    "foto_sangre": { "cuando": "Al entrar a «Foto», con el 40× o el 100× (sangre)", "dice": "Esta sangre está teñida con Wright.", "sigue": "Es otro colorante." },
+    "sin_foto": { "cuando": "En «Foto», con un lente que no tiene foto: se ve Realista", "dice": "A {lente} no hay foto. Esto es Realista." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
   "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "enfocar_lejos_40", "nucleo", "guardado_40", "cierre_40"] },
@@ -237,6 +242,9 @@
       "louis": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: preparación húmeda", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/depth-of-field-and-wet-mount-of-specimens/" },
       "louis_mejilla": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: células animales", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/observe-animal-cells-and-identify-their-components/" },
       "stern": { "que": "Sterngucker, Qué ver al microscopio (página de aficionados que vende equipo): forma irregular de la célula de mejilla", "url": "https://www.sterngucker.de/es/microscopios/que-ver-al-microscopio/" },
+      "fsu": { "que": "Florida State University, manual de laboratorio: piel de cebolla morada, su vacuola con color y su núcleo", "url": "https://www.bio.fsu.edu/~outlaw/shared/Plant_Bio_CDs/B--Laboratory/Manual/05--Autotrophy_&_Osmotrophy.doc" },
+      "wiki_cebolla": { "que": "Wikipedia, Onion epidermal cell: la vacuola al centro, rodeada de citoplasma", "url": "https://en.wikipedia.org/wiki/Onion_epidermal_cell" },
+      "collings": { "que": "Collings, 2019, Plants 8: 596: el pigmento morado de la cebolla está en la vacuola", "url": "https://doi.org/10.3390/plants8120596" },
       "commons_hoja": { "que": "Wikimedia Commons, Leaf epithelium, stomata: la foto y su descripción", "url": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata.jpg" }
     }
   },
@@ -272,6 +280,26 @@
         { "que": "foto a 4×", "vista": "foto", "porque": "Ninguna de las que tenemos llena ese campo sin repetirse en espejo. Quedan Dibujo y Realista." }
       ]
     },
+    "morada": {
+      "nota": "Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. La laminilla no sale en el cajón hasta que Gato los apruebe. Solo Dibujo y Realista, que son la misma muestra; no tiene foto en el campo.",
+      "puntos": [
+        { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84,4], "mide_um": 163, "pregunta": "¿Por qué este círculo no tiene color?",
+          "respuesta": "Porque es aire atrapado, no una célula. Lo delata su borde negro y grueso.", "fuente": ["camino"] },
+        { "id": "burbuja-dibujo-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 10, "en": [-84,4], "mide_um": 163, "pregunta": "¿Qué tienen las células que esta burbuja no?",
+          "respuesta": "Pared y forma alargada. La burbuja es un círculo con aire adentro.", "fuente": ["os_celula", "camino"] },
+        { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "Un núcleo muy pálido", "vista": "dibujo", "aumento": 40, "en": [186.9,31.4], "mide_um": 17.8, "pregunta": "¿Por qué cuesta tanto ver este núcleo?",
+          "respuesta": "Porque el color está en la vacuola, no en él. Búscalo por sus granitos y su orilla tenue.", "fuente": ["fsu"] },
+        { "id": "nucleo-claro-dibujo-40", "es": "nucleo", "nombre": "El núcleo de una célula sin color", "vista": "dibujo", "aumento": 40, "en": [199.8,144.2], "mide_um": 22.7, "pregunta": "Esta célula casi no tiene color: ¿le falta algo?",
+          "respuesta": "Solo pigmento en su vacuola. Su núcleo sí está, igual de pálido.", "fuente": ["collings", "wikibooks"] },
+        { "id": "pared-dibujo-40", "es": "pared", "nombre": "La pared", "vista": "dibujo", "aumento": 40, "en": [114.2,56.5], "mide_um": 2.6, "pregunta": "¿Por qué el morado no llega hasta esta línea?",
+          "respuesta": "Porque el color está en la vacuola. Entre ella y la pared hay citoplasma, que es claro.", "fuente": ["fsu", "wiki_cebolla"] }
+      ],
+      "no_esta": [
+        { "que": "núcleo a 4× y a 10×", "vista": "dibujo", "porque": "Es tan pálido que casi no cambia el color de su lugar: a 4× no se dibuja y a 10× mide de 3 a 4 px en un celular de 360." },
+        { "que": "otra capa de células", "vista": "dibujo", "porque": "Es una piel de una sola capa: al bajar el foco no aparece otra." },
+        { "que": "foto en el campo", "vista": "foto", "porque": "La foto de cebolla morada que tenemos llena un solo campo de 40× y ya es la de «Entrar a la célula»." }
+      ]
+    },
     "mejilla": {
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [164, -1718], "mide_um": 254, "pregunta": "¿Esto también es una célula?",
@@ -297,18 +325,20 @@
           "respuesta": "Quedó atrapado al poner el vidrio de encima. Se evita bajándolo despacio y de lado.", "fuente": ["louis"] },
         { "id": "estoma-dibujo-40", "es": "estoma", "nombre": "Un estoma", "vista": "dibujo", "aumento": 40, "en": [-34.5, -24.2], "mide_um": 28, "pregunta": "¿Cuántas células lo forman?",
           "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
-        { "id": "burbuja-foto-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 10, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?",
+        { "id": "burbuja-foto-40", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "foto", "aumento": 40, "en": [-740, 131], "mide_um": 67, "pregunta": "¿Esto es parte de la hoja?",
           "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "camino"] },
-        { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
+        { "id": "orilla-foto-40", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 40, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
           "respuesta": "No. Se acaba el pedazo de piel que se despegó de la hoja.", "fuente": ["commons_hoja"] },
-        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [45.3, 10.8], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
-          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] },
-        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-70, -70], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
-          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] }
+        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [-109, 318], "mide_um": 8, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-22, 252], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
+          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] },
+        { "id": "poro-foto-100", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 100, "en": [44, 11], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] }
       ],
       "no_esta": [
         { "que": "núcleo", "vista": "foto y dibujo", "porque": "En la foto de 40× no hay uno que se reconozca sin duda, y el dibujo no los trae." },
-        { "que": "partes del estoma a 10×", "vista": "foto y dibujo", "porque": "Sale de 5 a 7 px en un celular de 360: se nota un aro, no se distinguen sus dos células." }
+        { "que": "partes del estoma a 10×", "vista": "dibujo", "porque": "Sale de 5 a 7 px en un celular de 360: se nota un aro, no se distinguen sus dos células." }
       ]
     }
   }

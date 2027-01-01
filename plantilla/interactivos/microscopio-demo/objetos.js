@@ -51,17 +51,28 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // El camino de la laminilla (28 dic). El dedo va rápido y la seguía en línea recta: cortaba la platina, el carro y la pinza. Ahora hace lo que haría una mano:
   // sale de su caja hacia arriba, pasa sobre la orilla de la platina y entra por el frente, ya centrada, entre las mordazas y por debajo del objetivo. Nunca por abajo.
   const FRENTE = 0.032, ORILLA = [0.1055, 0.0875], SOBRE = 0.007, RAS = 0.0006, FINO_M = 0.0009, PASO_M = 0.002;      // z donde ya no hay mordazas ni objetivo · platina + media laminilla + 3 mm · lo que libra los tornillos y el vernier · entre las mordazas · tramo del cálculo
+  // Al dejarla (31 dic, medido por C): los dedos quedan 12 mm abajo del vidrio y la pinza mide 10, así que la mano no baja hasta la platina. Se queda a ALZADA, abre, se va a lo largo del vidrio y la laminilla baja sola. En la caja, igual: la suelta al entrar en su ranura
+  const ALZADA = 0.02, LLEVA = 0.036, CABE = 0.015, JUNTO = 0.05, ESPERA_MS = 260, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, SALE_M_S = 0.16, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
+  /** lo que cabe debajo del objetivo que está puesto: si la platina está más arriba de donde empieza la práctica, no alcanzan los 20 mm */
+  const alzada = () => Math.max(SOBRE, Math.min(ALZADA, (puntaObjetivo?.() ?? 1) - altoPlatina() - 0.003));
+  /** con la platina alta, los dedos no caben entre ella y el objetivo (1 ene): la mano la sostiene al frente, a ALZADA, y al soltarla la laminilla entra sola */
+  const noCabe = () => O.laminilla.lugar === "mano" && alzada() < CABE;
   const encima = (/** @type {number} */ x, /** @type {number} */ z) => Math.abs(x) < ORILLA[0] && Math.abs(z) < ORILLA[1], entrada = (/** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ d) => encima(x, z) && z < FRENTE && Math.abs(x - d.x) <= FINO_M;
   /** entre qué alturas puede ir en ese lugar */
   function rango(/** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ d, /** @type {boolean} */ llega) {
     if (entrada(x, z, d)) return llega && Math.abs(z - d.z) < 0.001 ? [d.y - VIDRIO, d.y + RAS] : [d.y + RAS, Math.max(d.y + RAS, (puntaObjetivo?.() ?? 1) - 0.003)];
-    if (encima(x, z)) return [d.y + SOBRE, 1]; const caja = Math.abs(x - CAJA.x) < 0.075 && Math.abs(z - CAJA.z) < 0.045, ranura = Math.abs(x - RANURA[0]) < 0.001 && Math.abs(z - RANURA[2]) < 0.001;
+    if (encima(x, z)) return [d.y + (llega ? SOBRE : ALZADA), z < JUNTO ? d.y + ALZADA + 0.001 : 1];      // junto a los objetivos va bajita: con la platina arriba, a 36 mm rozaba el revólver
+    const caja = Math.abs(x - CAJA.x) < 0.075 && Math.abs(z - CAJA.z) < 0.045, ranura = Math.abs(x - RANURA[0]) < 0.001 && Math.abs(z - RANURA[2]) < 0.001;
     return [caja && !ranura ? CAJA.y + 0.014 : MESA, 1];
   }
+  const enRanura = (/** @type {any} */ p) => O.laminilla.lugar === "caja" && Math.abs(p.x - RANURA[0]) < 0.001 && Math.abs(p.z - RANURA[2]) < 0.001;
   /** un cuadro: `p` se acerca a `g` por ese camino. Regresa true al llegar */
   function sigueCamino(/** @type {any} */ p, /** @type {any} */ g, /** @type {number} */ dt, /** @type {number} */ rapidez, /** @type {boolean} */ llega) {
-    const d = enPlatina(); let gx = g.x, gz = g.z, queda = rapidez * dt, sube = 0.75 * dt;
-    if (encima(gx, gz) && gz < FRENTE) { if (Math.abs(gx - d.x) < 0.035) { gx = d.x; gz = Math.max(gz, d.z); } else gz = FRENTE; }
+    const d = enPlatina(), mano = O.laminilla.lugar === "mano", gy = mano ? Math.min(g.y, d.y + LLEVA) : g.y; let gx = g.x, gz = g.z, queda = rapidez * dt, sube = (enRanura(p) && !llega ? CAE_M_S : mano ? SALE_M_S + (0.75 - SALE_M_S) * suaviza((p.y - CAJA.y - 0.02) / (d.y - CAJA.y - 0.02)) : 0.75) * dt;      // sale despacio de su caja: la mano tarda un tercio de segundo en llegar y la laminilla subía sola (1 ene)
+    if (encima(gx, gz) && gz < FRENTE) { if (Math.abs(gx - d.x) < 0.035) { gx = d.x; gz = Math.max(gz, d.z); } else gz = FRENTE; if (noCabe()) gz = FRENTE; }
+    if (mano) gx = Math.max(gx, d.x - Math.max(0, gz - FRENTE));      // a la izquierda del hueco, la mano que la trae queda bajo el revólver: solo se pasa por enfrente
+    if (mano && gz < FRENTE && !encima(gx, gz)) gz = FRENTE;      // atrás y a los lados tampoco se pasa: la mano cruzaba los objetivos y la columna (1 ene)
+    const x0 = p.x, y0 = p.y, z0 = p.z;
     for (let n = 0; n < 60 && (queda > 1e-6 || sube > 1e-6); n++) {
       const yaEntro = entrada(p.x, p.z, d), entra = entrada(gx, gz, d); let x = gx, z = gz;
       if (yaEntro && !entra) { x = p.x; z = FRENTE; } else if (!yaEntro && entra && Math.hypot(p.x - d.x, p.z - FRENTE) > FINO_M) { x = d.x; z = FRENTE; }
@@ -70,11 +81,13 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
         if (cruza) { if (p.z < FRENTE - 1e-6) { x = p.x; z = FRENTE; } else { z = FRENTE; if (Math.abs(p.x - x) < 1e-6) z = gz; } }
       }
       const l = Math.hypot(x - p.x, z - p.z), m = Math.min(l, PASO_M, queda), nx = l > 1e-9 ? p.x + (x - p.x) * m / l : x, nz = l > 1e-9 ? p.z + (z - p.z) * m / l : z;
-      const [a, b] = rango(nx, nz, d, llega), quiere = limitar(g.y, a, Math.max(a, b)), dy = limitar(quiere - p.y, -sube, sube); p.y += dy; sube -= Math.abs(dy);
+      const [a, b] = rango(nx, nz, d, llega), quiere = limitar(gy, a, Math.max(a, b)), dy = limitar(quiere - p.y, -sube, sube); p.y += dy; sube -= Math.abs(dy);
       if (p.y < a - 1e-4 || p.y > b + 1e-4) return false;      // todavía no tiene la altura: ahí espera
+      // en la boca del hueco da un cuadro completo: con pocos cuadros por segundo, de afuera a adentro se veía un solo brinco que cortaba la esquina por el revólver (1 ene, a 1920)
+      if (entrada(nx, nz, d) !== yaEntro && Math.hypot(p.x - x0, p.y - y0, p.z - z0) > 1e-4) return false;
       p.x = nx; p.z = nz; queda -= m; if (l - m < 1e-6 && Math.abs(x - gx) + Math.abs(z - gz) < 1e-6) break;
     }
-    return Math.hypot(p.x - gx, p.z - gz) < 3e-4 && Math.abs(p.y - limitar(g.y, ...rango(p.x, p.z, d, llega))) < 3e-4;
+    return Math.hypot(p.x - gx, p.z - gz) < 3e-4 && Math.abs(p.y - limitar(gy, ...rango(p.x, p.z, d, llega))) < 3e-4;
   }
   // El regreso del gotero (31 dic). En línea recta cruzaba la platina, el carro y el frasco. Ahora, como lo haría una mano: se jala hacia su goma, arriba y a la
   // izquierda, hasta salir de la platina; pasa por fuera y baja derecho a su frasco. Lo que viaja es la punta.
@@ -102,6 +115,21 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     return C;
   }
   const recarga = (/** @type {number} */ x, /** @type {number} */ z) => 0.95 * suaviza((0.16 - Math.hypot(x, z - GOTA_Z)) / 0.11);      // derecho en todo el camino; se recuesta solo al llegar junto al objetivo. Recostado desde el frasco, la muñeca se torcía y el brazo entraba por abajo de la mesa (31 dic)
+  // El gotero y el papel, igual (1 ene): siguen al dedo a paso de mano y solo por donde caben con la mano que los trae. El gotero llega por su lado, el izquierdo, y de frente; el papel, por enfrente de la lente
+  const van = /** @type {Record<string, { p: THREE.Vector3, t: number }>} */ ({}), vg = new THREE.Vector3(), SIGUE_M_S = 0.9, TECHO = 0.01, ATRAS_X = [-0.1, -0.075];
+  const cabe = /** @type {Record<string, (p: THREE.Vector3) => void>} */ ({
+    gotero(p) {
+      lm.getWorldPosition(vg); const gx = vg.x, gz = vg.z + GOTA_Z; p.y = Math.min(p.y, gotaY() + TECHO); p.x = Math.min(p.x, gx + 0.002 + Math.max(0, p.z - 0.1));
+      p.z = Math.max(p.z, gz - (gz + 0.25) * suaviza((ATRAS_X[1] - p.x) / (ATRAS_X[1] - ATRAS_X[0])));
+    },
+    papel(p) { p.y = Math.min(p.y, LENTE.y + TECHO); p.z = Math.max(p.z, LENTE.z); p.x = Math.max(p.x, LENTE.x - 0.01 - Math.max(0, p.z - LENTE.z - 0.02)); },
+  });
+  /** dónde se ve lo que se lleva */
+  function porDondeCabe(/** @type {string} */ id, /** @type {any} */ g) {
+    if (!conOjos || O[id].lugar !== "mano") return g; const t = performance.now(), V = (van[id] ||= { p: g.clone(), t }), dt = limitar((t - V.t) / 1000, 0, 0.05); V.t = t;
+    const meta = g.clone(); cabe[id](meta); const l = V.p.distanceTo(meta), pasos = Math.ceil(Math.min(l, SIGUE_M_S * dt) / 0.004);
+    for (let n = 0; n < pasos; n++) { V.p.lerp(meta, Math.min(1, SIGUE_M_S * dt / pasos / (V.p.distanceTo(meta) || 1))); cabe[id](V.p); } return V.p;
+  }
   const lleva = new THREE.Vector3(); let tCamino = 0;      // dónde se ve la laminilla mientras va de un lugar a otro o en la mano
   const pos = new THREE.Vector3(), giro = new THREE.Quaternion(), ladeo = new THREE.Quaternion();
   const G = /** @type {Record<string, THREE.Object3D>} */ ({});                                     // las guías: lo que mueve Maitl
@@ -117,13 +145,13 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
         if (this.lugar === "mesa") { giro.copy(giroX(Math.PI / 2)); pos.set(g.x, g.y + 0.0098, g.z + PUNTA); return; }     // acostado, con la punta hacia el microscopio
         // en la mano: derecho (sale y entra derecho a su frasco) y recargado hacia ese lado al llegar junto al objetivo: así cabe bajo
         // el objetivo y se ve completo
-        giro.setFromAxisAngle(RECARGA, recarga(g.x, g.z)).premultiply(ladeo.copy(G.gotero.quaternion));
-        pos.set(0, PUNTA, 0).applyQuaternion(giro).add(g);
+        const p = porDondeCabe("gotero", g); giro.setFromAxisAngle(RECARGA, recarga(p.x, p.z)).premultiply(ladeo.copy(G.gotero.quaternion));
+        pos.set(0, PUNTA, 0).applyQuaternion(giro).add(p);
       } },
     papel: { lugar: "librito", nodo: papel,
       meta() {
         if (this.lugar === "librito") { pos.set(LIBRITO.x + 0.008, LIBRITO.y, LIBRITO.z + 0.002); giro.setFromAxisAngle(Y, 0.16); return; }
-        const g = G.papel.position; giro.copy(giroX(this.lugar === "mano" ? ladeaPapel(g) : 0)).premultiply(ladeo.copy(G.papel.quaternion)); pos.copy(g);
+        const g = porDondeCabe("papel", G.papel.position); giro.copy(giroX(this.lugar === "mano" ? ladeaPapel(g) : 0)).premultiply(ladeo.copy(G.papel.quaternion)); pos.copy(g);
       } },
   });
   // las guías nacen en la casa que dice tacto.json; su «base» es una caja sin dibujar del tamaño declarado
@@ -139,11 +167,12 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // ---- de un lugar a otro
   const w = new THREE.Vector3(), q = new THREE.Quaternion(), v = new THREE.Vector3();
   function pasar(id, lugar) {
-    const o = O[id]; if (o.lugar === lugar) return;
+    const o = O[id]; if (o.lugar === lugar) return; delete van[id];
     o.nodo.getWorldPosition(w); o.nodo.getWorldQuaternion(q);
     o.va = { p: w.clone(), q: q.clone(), t: performance.now(), ms: VA_MS }; if (conOjos) { o.meta(); o.va.ms = Math.min(620, VA_MS + 1100 * w.distanceTo(pos)); }      // de lejos tarda más: no se dispara
     if (id === "gotero" && conOjos && lugar === "frasco") { o.va.por = caminoGotero(w.clone().sub(v.set(0, PUNTA, 0).applyQuaternion(q))); o.va.ms = Math.max(160, 1000 * o.va.por.getLength() / PASO_M_S); }
     if (id === "papel" && conOjos && lugar === "librito") { o.va.por = caminoPapel(w); o.va.ms = Math.max(160, 1000 * o.va.por.getLength() / PASO_M_S); }
+    if (id === "laminilla" && conOjos && lugar === "platina" && o.lugar === "mano") { const d = enPlatina(); if (Math.hypot(lleva.x - d.x, lleva.z - d.z) < 0.012) o.va.baja = true; else o.va.espera = ESPERA_MS; }
     if (id === "laminilla" && !(conOjos && o.lugar === "mano")) lleva.copy(w); o.lugar = lugar; if (id === "laminilla") E.lamEn = lugar;
     cambio();
   }
@@ -157,17 +186,22 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     const o = O[id], casa = id === "laminilla" && o.lugar === "platina";
     if (casa && !o.va) return;
     if (casa) { const a = laPuesta(); pos.set(a.x, a.y - VIDRIO, a.z); giro.identity(); } else o.meta();
+    if (casa && o.va.baja) {      // ya sin dedos: se acomoda sobre el hueco y baja frenando
+      const k = limitar((t - o.va.t - SUELTA_MS) / BAJA_MS, 0, 1), s = suaviza(2 * (t - o.va.t) / (SUELTA_MS + BAJA_MS));
+      lleva.set(o.va.p.x + (pos.x - o.va.p.x) * s, o.va.p.y + (pos.y - o.va.p.y) * blando(k), o.va.p.z + (pos.z - o.va.p.z) * s); enMundo(o.nodo, lleva, o.va.q.clone().slerp(giro, s)); if (k >= 1) { o.va = null; S.suena("laminilla.toca"); } return;
+    }
+    if (casa && t - o.va.t < o.va.espera) { tCamino = t; return; }      // primero se abre y se va la mano
     if (id === "laminilla" && conOjos && (o.va || o.lugar === "mano")) {
       const dt = limitar((t - tCamino) / 1000, 0.001, 0.05), k = o.va ? Math.min(1, (t - o.va.t) / o.va.ms) : 1, cerca = Math.hypot(lleva.x - pos.x, lleva.y - pos.y, lleva.z - pos.z); tCamino = t;
       // en la mano va con el dedo; sola, a paso de mano y frenando al llegar
-      const llego = sigueCamino(lleva, pos, dt, o.lugar === "mano" ? 1.6 : limitar(cerca * 9, 0.12, 0.75), casa); o.falta = !llego; if (llego && k >= 1) o.va = null;
+      const llego = sigueCamino(lleva, pos, dt, o.lugar === "mano" ? 1.6 : limitar(cerca * 9, 0.12, 0.75), casa); o.falta = !llego; if (o.va && enRanura(lleva) && lleva.y < CAJA.y + 0.0135) o.va.deja = true; if (llego && k >= 1) o.va = null;
       if (o.va) giro.copy(o.va.q.clone().slerp(giro, o.lugar === "caja" ? limitar(1 - (Math.hypot(lleva.x - pos.x, lleva.z - pos.z) - 0.01) / 0.1, 0, 1) : Math.max(k * k * (3 - 2 * k), limitar(1 - Math.hypot(Math.max(0, Math.abs(lleva.x) - ORILLA[0]), Math.max(0, Math.abs(lleva.z) - ORILLA[1])) / 0.06, 0, 1))));      // de canto solo cuando ya está sobre su caja; antes de la orilla de la platina ya va acostada, por rápido que vaya el dedo
       enMundo(o.nodo, lleva, giro); return;
     }
     if (o.va) {
       const k = Math.min(1, (t - o.va.t) / o.va.ms), s = k * k * (3 - 2 * k);
       if (k >= 1) o.va = null; else if (o.va.por) {
-        const fin = giro.clone(); o.va.por.getPointAt(s, pos); if (id === "papel") { giro.copy(o.va.q).slerp(fin.multiply(giroX(ladeaPapel(pos))), limitar(4 * s, 0, 1)); o.va.deja = s > 0.5 && pos.y < 0.02; }      // la mano la suelta y la hoja termina de acostarse
+        const fin = giro.clone(); o.va.por.getPointAt(s, pos); if (id === "papel") { giro.copy(o.va.q).slerp(fin.multiply(giroX(ladeaPapel(pos))), limitar(4 * s, 0, 1)); o.va.deja = s > 0.5 && pos.y < 0.06; }      // la mano la suelta a 6 cm, que es lo que cabe entre ella y la mesa, y la hoja cae sola y se acuesta (1 ene; a 2 cm, la mano entraba 4 en la mesa)
         else { giro.copy(o.va.q).slerp(new THREE.Quaternion().setFromAxisAngle(RECARGA, recarga(pos.x, pos.z)), limitar(4 * s, 0, 1)); pos.add(v.set(0, PUNTA, 0).applyQuaternion(giro)); }
       } else {
         pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
@@ -203,13 +237,13 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   let pide = /** @type {string | null} */ (null);
   function zonas() {
     const id = enMano() ?? pide; if (!id) return [];
-    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, senal: 0.03, tol: conOjos ? 0.009 : 0.003, cerca: 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: conOjos ? false : 0.007 }]; }      // desde los ojos se guarda con el botón: si la caja bajaba la mano al salir de ella, el dedo rápido la mandaba 8 cm a la izquierda
+    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, ...(conOjos ? { forma: { ancho: 0.075, fondo: 0.025 } } : {}), tol: conOjos ? 0.009 : 0.003, cerca: conOjos ? alzada() : 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: conOjos ? false : 0.007 }]; }      // desde los ojos se guarda con el botón: si la caja bajaba la mano al salir de ella, el dedo rápido la mandaba 8 cm a la izquierda
     const casa = id === "gotero" ? { id: "frasco", ...FRASCO, radio: 0.018, tol: 0.003, cerca: 0.007 } : { id: "librito", ...LIBRITO, radio: 0.034, tol: 0.003, cerca: 0.007 };
     if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002 }, casa];
     lm.getWorldPosition(w);
     return O.laminilla.lugar === "platina" && E.laminilla ? [{ id: "gota", x: w.x, y: gotaY(), z: w.z + GOTA_Z, radio: 0.012, tol: 0.006, cerca: 0.001 }, casa] : [casa];
   }
-  const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + (conOjos ? 0.036 : 0.012));      // desde los ojos, más bajo parecía ir por debajo de la platina
+  const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + (conOjos ? LLEVA : 0.012));      // desde los ojos, más bajo parecía ir por debajo de la platina
 
   // ---- lo que pasa al dejarlo
   let gota = 0, goteo = false, frota = 0, tFrota = 0, limpio = false;
@@ -220,14 +254,14 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
       if (id === "laminilla" && donde === "platina") E.lam = afuera.mete / afuera.largo;
       pasar(id, donde); M.encajar(id);
     } else pasar(id, "mesa");
-    S.suena(id === "laminilla" ? "laminilla.toca" : id === "gotero" ? "gotero.asienta" : "papel.toma");
+    if (!O[id].va?.baja) S.suena(id === "laminilla" ? "laminilla.toca" : id === "gotero" ? "gotero.asienta" : "papel.toma");
     if (id === "laminilla" && donde === "caja") aviso("Laminilla guardada en su caja.");
     else if (id === "laminilla" && donde === "platina") aviso(E.pinza >= 0.5 ? "Deslízala por una orilla hasta el centro." : "Abre la pinza y deslízala por una orilla hasta el centro.");
     else if (!suyo && id === "laminilla" && d && d.rapidez >= (MATERIALES.vidrio.golpe_aviso_m_s ?? Infinity)) aviso("Se cayó la laminilla. El vidrio se rompe fácil: antes de soltarla, bájala con la flecha.");
     else if (!suyo && id === "gotero") aviso("El gotero acostado mancha la mesa: regrésalo a su frasco.");
     alGuardar?.(id, donde);
   }
-  let espera = /** @type {string | null} */ (null);      // lo que lleva 2 s en la mano sin un dedo
+  let espera = /** @type {string | null} */ (null);      // lo que lleva segundo y medio en la mano sin un dedo
   const M = crearMano({
     camara, lienzo, controles, escena, contenedor, boton, camaraKit: camaraKit && { conMano: (/** @type {any} */ m) => camaraKit.conMano(m) }, cambio, tacto,
     objetos: Object.keys(O).map((id) => ({ id, nodo: G[id], base: O[id].base, desde: () => {
@@ -259,7 +293,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     regresar(/** @type {string} */ id) { llego(id, CASA[id]); },
     /** Lo que va de regreso a su casa, o null. */
     regresa: () => Object.keys(CASA).find((id) => O[id].va && !O[id].va.deja && O[id].lugar === CASA[id]) ?? null,
-    /** Lo que sigue en la mano sin un dedo encima, desde hace 2 s, o null (Maitl). */
+    /** Lo que sigue en la mano sin un dedo encima, desde hace segundo y medio, o null (Maitl). */
     espera: () => (espera && enMano() === espera ? espera : null),
     /** ¿Está encima de la platina? */
     sobrePlatina: () => enMano() === "laminilla" && M.nucleo.mano?.zona === "platina",

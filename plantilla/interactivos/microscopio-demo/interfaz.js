@@ -145,7 +145,7 @@ export function crearHojas(X, ojos) {
   const negrita = (/** @type {string} */ t) => Object.assign(document.createElement("b"), { textContent: t });
   async function creditos() {
     const j = await X.creditos().catch(() => null), l = Object.entries(NOMBRES).map(([id, n]) => {
-      const f = [...Object.entries(j?.fotos || {}).filter(([q]) => q.startsWith(`${id}-`)).map(([, q]) => q), ...(X.MUESTRAS[id].credito ? [X.MUESTRAS[id].credito] : [])];
+      const f = [...Object.entries(j?.fotos || {}).filter(([q, f]) => q.startsWith(`${id}-`) && !f.sin_uso).map(([, q]) => q), ...(X.MUESTRAS[id].credito ? [X.MUESTRAS[id].credito] : [])];
       return [negrita(`${n}. `), ...f.flatMap((q, i) => [i ? "; «" : "«", liga(q.titulo, q.enlace), `», ${q.autor}, `, liga(q.licencia, q.licencia_url)]), "."];
     });
     hoja("Créditos de las fotos", [["Fotos reales. En Muestras salen recortadas y reducidas."], ...l]);
@@ -156,7 +156,7 @@ export function crearHojas(X, ojos) {
     partes, toca, prueba, cuadro, poseAjustes, mallasDe, silueta, poseDe, quita: () => { quita(); parte = ""; U.nodo.removeAttribute("data-junto"); U.conocer(null); U.respuestas(null); },
     parte: () => parte, conecta: (/** @type {any} */ u) => { U = u; },
     /** lo que se eligió dentro de una hoja y se dice al cerrarla, cuando la frase ya se ve */
-    alCerrar() { if (pendiente) { U.error(pendiente); pendiente = ""; } },
+    alCerrar() { if (pendiente) { U.aviso(pendiente); pendiente = ""; } },
     menu: { partes: () => partes(0), dentro: () => ojos().verDentro(), prueba, trata, salir: X.salir },
     muestras: () => ({ lista: Object.entries(NOMBRES).map(([clave, nombre]) => ({ clave, nombre, foto: `${FOTOS}${clave}.webp` })), puesta: X.muestraElegida(), elegir: (/** @type {string} */ id) => { X.ponMuestra(id); ojos().otraMuestra(); },
       modo: X.modoDeVer(), ponModo: (/** @type {string} */ m) => { pendiente = X.ponModoDeVer(m); }, nombres: X.conNombres(), ponNombres: X.ponNombres, creditos }),

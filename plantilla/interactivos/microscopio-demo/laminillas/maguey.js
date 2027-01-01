@@ -3,7 +3,7 @@
 // Formato y cómo se agrega una laminilla nueva: docs/estandar-instrumentos.md («Laminilla nueva»). Dibujo: celulas2.js.
 export default {
   planos: [
-    { id: "medio", z: 0, nombre: "En medio", ve: "epidermis morada y estomas" },
+    { id: "medio", z: 0, nombre: "En medio", ve: "epidermis y estomas" },
     { id: "abajo", z: -2, nombre: "Abajo", ve: "mesófilo verde con rafidios (agujas de cristal)" },
   ],
   senales: [
@@ -17,11 +17,11 @@ export default {
   ],
   guia: {
     que: "La piel del envés del maguey morado, planta nativa de México común en jardines.",
-    buscar: "Células grandes y moradas, y entre ellas estomas verdes: dos frijolitos con un poro en medio.",
+    buscar: "Entre células grandes y moradas, estomas verdes: dos frijolitos con un poro. Solo en Foto a 40× falta ese color: es un molde.",
     truco: "Despega la piel morada del envés con la uña y móntala en una gota de agua, bien extendida.",
     error: "Poner un trozo grueso de hoja: la luz no pasa y solo se ve una mancha verde.",
     reto: {
-      pregunta: "¿Por qué las células oclusivas se ven verdes y las demás moradas?",
+      pregunta: "En la hoja, ¿por qué las células oclusivas son verdes y las demás moradas?",
       opciones: ["Tienen cloroplastos", "Están teñidas", "Tienen más agua"],
       correcta: 0,
       porque: "Las oclusivas tienen cloroplastos; las demás guardan el morado en su vacuola.",

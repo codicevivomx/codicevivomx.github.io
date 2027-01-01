@@ -31,7 +31,7 @@
 //     queToca: (ev) => id | null,  // opcional: la página dice qué objeto toca el dedo (si otra cosa lo tapa o un control
 //                                  // cercano manda); sin él, lo decide la mano con lo que se ve de cada objeto
 //     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir,
-//     alEsperar(id) });      // sigue en la mano y no hay dedo: a los 2 s, una vez por espera; alEsperar(null) cuando deja de esperar
+//     alEsperar(id) });      // sigue en la mano y no hay dedo: al segundo y medio, una vez por espera; alEsperar(null) cuando deja de esperar
 //   Encajado (23 dic): objetos: [{ …, desde: () => ({ x, y, z }) }] y M.encajar(id) para lo que queda puesto en algo que
 //   la página mueve (la laminilla en la platina): su nodo es de la página hasta que se vuelva a tomar.
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
@@ -240,7 +240,23 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     return a;
   }
   // `unaSenal` (28 dic): en vez de sombra, hilo, punto y aros, una sola luz azul de orilla difuminada donde va lo que se lleva. Llega y se va suave
+  // Con `forma: { ancho, fondo }` (m) en la zona, la luz rodea ese rectángulo y por dentro no pinta nada: se ve la pieza como es (Gato, 31 dic, «luz por detrás»)
   let senal = /** @type {any} */ (null);
+  const LUCES = /** @type {Record<string, any>} */ ({}), AIRE_MM = 22;
+  /** la luz de un rectángulo, punto por punto: la misma en todos los celulares (sin «filter», que Safari no tiene). Medidas de Diseño, en mm */
+  function luzDe(/** @type {{ ancho: number, fondo: number }} */ f) {
+    const k = `${f.ancho} ${f.fondo}`; if (LUCES[k]) return LUCES[k]; const A = f.ancho * 1000, B = f.fondo * 1000, P = 4, n = Math.round((A + 2 * AIRE_MM) * P), m = Math.round((B + 2 * AIRE_MM) * P), c = document.createElement("canvas"); c.width = n; c.height = m;
+    const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), I = x.createImageData(n, m), erf = (/** @type {number} */ z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z)), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z); return z < 0 ? -y : y; };
+    /** un lado del rectángulo crecido y difuminado, a lo largo de un eje */
+    const lado = (/** @type {number} */ largo, /** @type {number} */ puntos, /** @type {number} */ crece, /** @type {number} */ s) => Float32Array.from({ length: puntos }, (_, i) => { const d = Math.abs((i + 0.5 - puntos / 2) / P), h = largo / 2 + crece; return (erf((h - d) / (s * Math.SQRT2)) + erf((h + d) / (s * Math.SQRT2))) / 2; });
+    const [azul, blanca, hueco] = [[3.5, 3.8], [1.6, 2.2], [-1.2, 1.5]].map(([g, s]) => [lado(A, n, g, s), lado(B, m, g, s)]);
+    for (let j = 0, q = 0; j < m; j++) for (let i = 0; i < n; i++, q += 4) {
+      const a = azul[0][i] * azul[1][j], b = 0.85 * blanca[0][i] * blanca[1][j], t = b + a * (1 - b), u = t ? b / t : 0;
+      I.data[q] = 47 + (230 - 47) * u; I.data[q + 1] = 127 + (241 - 127) * u; I.data[q + 2] = 245 + (255 - 245) * u; I.data[q + 3] = 255 * t * (1 - hueco[0][i] * hueco[1][j]);
+    }
+    x.putImageData(I, 0, 0); const mapa = new THREE.CanvasTexture(c); mapa.colorSpace = THREE.SRGBColorSpace; mapa.anisotropy = 8;
+    return (LUCES[k] = { mapa, ancho: n / P / 2000, fondo: m / P / 2000 });
+  }
   function pintarSenal(dt) {
     const m = N.mano, n = m && N.objeto(m.id); let z = null;
     if (m) { try { z = (zonas() || []).find((q) => typeof q.acepta !== "function" || q.acepta(n) !== false) || null; } catch { z = null; } }
@@ -251,10 +267,10 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       const c = document.createElement("canvas"); c.width = c.height = 128; const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")), d = x.createRadialGradient(64, 64, 0, 64, 64, 64);
       for (const [k, a] of [[0, 0.16], [0.35, 0.2], [0.62, 0.85], [0.72, 0.9], [0.86, 0.32], [1, 0]]) d.addColorStop(k, `rgba(255,255,255,${a})`); x.fillStyle = d; x.fillRect(0, 0, 128, 128);
       senal = sinRayo(new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3b8cff, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })));
-      senal.name = "maitl_senal"; senal.renderOrder = 5; ayudas.add(senal);
+      senal.name = "maitl_senal"; senal.renderOrder = 5; senal.userData.redonda = senal.material.map; ayudas.add(senal);
     }
-    const mt = senal.material, dentro = !!z && m.zona === z.id, meta = !z ? 0 : dentro ? 1 : 0.8;
-    if (z) { if (senal.userData.id !== z.id && mt.opacity > 0.02) { mt.opacity = Math.max(0, mt.opacity - dt / 0.12); return true; } senal.userData.id = z.id; senal.position.set(z.x, z.y + 0.0006, z.z); senal.scale.setScalar(z.senal ?? z.radio); AROS.get(z.id) || AROS.set(z.id, { aro: { visible: false }, halo: { visible: false }, estado: null }); AROS.get(z.id).estado = dentro ? "dentro" : m.alineada === z.id ? "alineada" : "tenue"; }
+    const mt = senal.material, dentro = !!z && m.zona === z.id, meta = !z ? 0 : dentro || z.forma ? 1 : 0.8;
+    if (z) { if (senal.userData.id !== z.id && mt.opacity > 0.02) { mt.opacity = Math.max(0, mt.opacity - dt / 0.12); return true; } senal.userData.id = z.id; senal.position.set(z.x, z.y + (z.forma ? 0.0007 : 0.0006), z.z); const l = z.forma && luzDe(z.forma), mapa = l ? l.mapa : senal.userData.redonda; if (mt.map !== mapa) { mt.map = mapa; mt.color.setHex(l ? 0xffffff : 0x3b8cff); } if (l) senal.scale.set(l.ancho, 1, l.fondo); else senal.scale.setScalar(z.senal ?? z.radio); AROS.get(z.id) || AROS.set(z.id, { aro: { visible: false }, halo: { visible: false }, estado: null }); AROS.get(z.id).estado = dentro ? "dentro" : m.alineada === z.id ? "alineada" : "tenue"; }
     const antes = mt.opacity; mt.opacity += (meta - antes) * (1 - Math.exp(-dt / 0.12)); if (Math.abs(meta - mt.opacity) < 0.01) mt.opacity = meta; senal.visible = mt.opacity > 0;
     return mt.opacity !== antes;
   }
@@ -571,7 +587,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function cuadro(dt) {
     const movio = N.paso(dt), dicho = ESP.dicho;
-    // algo sigue en la mano y no hay un dedo: a los 2 s se avisa, una vez por espera, y nunca se suelta (28 dic)
+    // algo sigue en la mano y no hay un dedo: al segundo y medio se avisa (ESPERA_S, maitl-dedo.js), una vez por espera, y nunca se suelta (28 dic)
     if (ESP.paso(performance.now() / 1000, N.mano?.id ?? null, !!g)) { vibrar(10); alEsperar?.(N.mano.id); } else if (dicho && !ESP.dicho) alEsperar?.(null);
     for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio || n.llevado) { n.llevado = false; colocarNodo(o); o.sucio = vivo; } }
     const luz = pintarAyudas(dt); pintarControles();
