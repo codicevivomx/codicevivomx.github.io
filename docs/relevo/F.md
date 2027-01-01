@@ -2,10 +2,15 @@
 
 1 ene 2027. Lo anterior (muestra, laboratorio, personajes, comandos y errores) está en `archivo/F.md`, al final; no se lee al empezar.
 
-**Trabajo:** `Documents\biblioteca-f-interfaz`, rama `interfaz/ojos-y-manos`, último commit `c200f37b`. Este relevo: `biblioteca-f`, rama `diseno/pagina`; ahí sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**.
+**Trabajo:** `Documents\biblioteca-f-interfaz`, rama `interfaz/ojos-y-manos`, último commit `c16cd4c7`. Este relevo: `biblioteca-f`, rama `diseno/pagina`; ahí sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**.
 
 ## Hecho
 
+- **Cuatro acomodos** (1 ene, tarde). Antes y después: `amoxtli-reunion/comodidad/F-1…F-4*.webp`; registro: `F-cuatro-acomodos.md`, ahí mismo.
+  1. `7fac92e7` «Ya está sobre la luz», de 400 a 899 px: dos renglones y fuera del tubo. Junto al menú quedan 112 px y «sobre la luz» con su flecha pide 147, así que la frase baja a la orilla, solo en ese momento (`data-cerca`). El ancho de `ojos.js` no se tocó: lo gana una regla del kit.
+  2. `68663ae9` Con «Luz y contraste» abierta, en celular, «Enfoca» y «Recorre» suben arriba de la hoja. Con − y + se usan sin cerrarla; al arrastrar se cierra y el control se mueve. En `demo.js`: el dedo sobre un letrero mueve lo que dice el letrero (a 360 se lo quitaba el interruptor, tapado por la platina).
+  3. `852489e4` «Ver otra muestra» va junto a «Acercarme más»; a 360 la letra parte en dos renglones dentro de cada botón.
+  4. `c16cd4c7` «Letra grande» a 360: Calidad, Tus manos y Dibujo, Realista o Foto, de 15 a 17.7 px. Calidad va de dos en dos.
 - **Miniaturas de Muestras por modo** (`c200f37b`): las de B, de `5fb04413`. Cambian al tocar Dibujo, Realista o Foto, con el difuminado del kit y sin mover la lista; solo se bajan las del modo que se ve. En Foto, Mejilla, Charco y Yogur enseñan la de Realista con la etiqueta «Realista» pegada al nombre, sobre la orilla del círculo: en el mismo renglón no cabe a 360, y en otro la lista brincaba. La cebolla morada sigue fuera. Al reabrir Muestras queda marcado lo que eligió el alumno, no lo que da el objetivo puesto. En el kit: `fotos: { dibujo, realista, foto }` en lugar de `foto`.
 - **«Letra grande» a 360, explicación abierta** (`c200f37b`): acaba antes del 40 % del alto y, si no cabe, se recorre por dentro con la orilla difuminada. Tocarla la cierra. Por el ocular sigue debajo del campo, como estaba.
 - Imágenes: `amoxtli-reunion/comodidad/F-miniaturas-por-modo.webp` y `F-explicacion-letra-grande-360.webp`.
@@ -18,20 +23,20 @@
 
 | Prueba | 360 | 433 | 1920 |
 |---|---|---|---|
-| Práctica completa, `probar-ocho-cuadros`, ligera y alta, sin `fuente` | 80/80 | 80/80 | 80/80 |
-| Kit, `probar-ojos-y-manos` | 7 fallas | 7 fallas | 7 fallas |
+| Práctica completa, `probar-ocho-cuadros`, alta, sin `fuente` | 82/82 | 82/82 | 80/80 |
+| Kit, `probar-ojos-y-manos` | 5 fallas | 6 fallas | 8 fallas |
 | Interfaz del microscopio, `probar-interfaz-microscopio` | 1 falla | 1 falla | 1 falla |
-| «Letra grande» de D (`bf38a8c4`), con tarjeta, pasos y botones | 2 fallas | 31 de 31, antes de este cambio | no aplica |
+| «Letra grande» de D (`bf38a8c4`), con tarjeta, pasos y botones | 2 fallas, antes de los acomodos | 31 de 31, antes | no aplica |
 
-`tipos`, `lint`, `revisar:reglas` y `armar:revisar`: sin errores. Todo lo demás corrió con el código de `c200f37b`. `probar-interfaz-microscopio` ya revisa las miniaturas y la explicación; `revisar-lugar.js` cuenta solo lo que se ve de un texto que se recorre.
+`tipos`, `lint`, `revisar:reglas` y `armar:revisar`: sin errores. Las tres primeras corrieron con `c16cd4c7`. En calidad ligera, la última vez fue con `c200f37b`. `probar-interfaz-microscopio` ya revisa las miniaturas y la explicación; `revisar-lugar.js` cuenta solo lo que se ve de un texto que se recorre.
 
 ## Fallas que siguen
 
-Ninguna es nueva: a 433 y 1920 salen igual con `042108eb`; las de 360 ya estaban en el relevo del 28 dic.
+Ninguna es nueva. Las 8 de 1920 salen idénticas con `c200f37b` (el relevo anterior contaba 7).
 
-- **Kit:** con la hoja Luz y Contraste, `carroX` tapado (360 y 433); foco y Escape con teclado en esa hoja; Tab no deja ver los controles alternativos; contraste de Ajustes (puede ser foto a media entrada); orilla del botón «Luz y contraste» y aviso de la platina (1920); «Ver otra muestra» en la zona de las manos (360); respuestas largas con la luz del salón (433).
+- **Kit:** foco y Escape con teclado en esa hoja; Tab no deja ver los controles alternativos; contraste de Ajustes (puede ser foto a media entrada); orilla del botón «Luz y contraste» y aviso de la platina (1920); respuestas largas con la luz del salón (433).
 - **Con «Letra grande», en el ejemplo del kit:** «Poner la laminilla» tapa la caja 61 % a 360 y 31 % a 433.
-- **Microscopio, 360 con «Letra grande»:** en Ajustes y Muestras, los botones de Calidad, Mano y Aspecto crecen solo de 15 a 15.1 px por un tope del kit (`.om-segmentos`, 4.2vw).
+- **Microscopio, a 360:** «Ya está sobre la luz» sigue en tres renglones; el encargo era a 433. Con la frase en la orilla la flecha quedaría pegada al tubo.
 - **Interfaz:** la prueba espera «va en el 2» en Prácticas y la página dice 1.
 
 ## Falta
