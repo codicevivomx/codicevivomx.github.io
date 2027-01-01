@@ -279,3 +279,21 @@ Después: cuando Gato apruebe los textos, rehacer los PDF clase-microscopio, cla
 
 ## Leer primero
 1. `CLAUDE.md`  2. esta hoja  3. `docs/lecciones.md`  4. la última nota de `docs/carriles/B.md`  5. `plantilla/interactivos/entrar-celula/entrar.js`
+
+
+# Del relevo del 31 dic, antes del ajuste de diatomeas y hoja
+
+## EMPIEZA AQUÍ · El espejo de las fotos (31 dic)
+**Gato aprobó hoja y maguey a 40×,** con el molde gris en maguey; E escribe que es un molde sin color. El resto está en `arreglo/que-encontrar` · `5fb04413`, subido, y falta que Gato lo vea: `amoxtli-reunion\comodidad\B-fotos-en-su-tope.webp`. Tabla, notas para A y E: `docs/relevo/B-espejo-fotos.md`.
+- **Hecho:** sangre a 40× y 100× y maguey a 10×, con entrada y tope. Sangre y hoja a 4× y 10×, y maguey a 4×: sin foto, quedan Dibujo y Realista. Diatomeas: tope en la orilla de la foto a 40× y también a 100× (no estaba en el encargo; pasaba lo mismo).
+- **Comprobado** en el microscopio a 433, arrastrando con mouse a dos esquinas: 15 vistas llegan a su tope; en las de mosaico, 0 pixeles cambian con y sin copias.
+- **Prueba nueva:** `revisarRepetidas` en `encontrar.mjs`, para toda laminilla de `MUESTRAS`. Con los datos de antes sale en rojo en las 8 fotos que se repetían.
+- **Miniaturas:** la de sangre enseñaba espejo arriba y abajo (4 µm); se rehízo y cambió de foto: falta el sí de Gato. La de maguey se corrió 1 µm.
+- **Falta, de A (`demo.js`):** el aviso de en qué aumento hay foto al girar el objetivo, y que el botón deje de decir «Foto» cuando se ve Realista. Sin avisarle.
+- **A la vista:** hoja a 40× tiene zonas borrosas en la foto original; diatomeas a 100× entra casi en vacío.
+- **Sin uso en el ocular:** mosaicos `sangre-4x` y `sangre-100x`; no se borran (salen en «Foto real» y en créditos).
+- **Sin probar:** 360, PC, proyector, con el dedo, cel de verdad y `captura-demo.mjs` (le cambié la lista de fotos en el campo).
+- **Guiones:** `docs/relevo/B-espejo-topes.mjs <copia> <salida>` (con turno; `TAREAS=sangre:2,…`) y `B-espejo-arma.mjs <capturas> <salida.webp>`.
+
+## Miniaturas de Muestras
+**Aprobadas por Gato (31 dic)** (sangre en Foto cambió después: ver arriba), también que mejilla, charco y yogur usen Realista en Foto. Falta que F las conecte (sin avisarle). Están en `microscopio-demo/miniaturas/`, con `LEEME.md` para F; se rehacen con `hacer-miniaturas.mjs`. Sin probar dentro del menú.
