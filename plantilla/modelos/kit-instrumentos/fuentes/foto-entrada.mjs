@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
-const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), PIEZA = join(INTER, "microscopio-demo"), [QUE, CARPETA] = process.argv.slice(2), tmp = resolve(CARPETA || join(tmpdir(), "foto-entrada"));
-if (!/^(fotos|prueba)$/.test(QUE || "")) { console.error("uso: node foto-entrada.mjs fotos|prueba [carpeta]"); process.exit(1); }
+const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), PIEZA = join(INTER, "microscopio-demo"), DATOS = process.argv.slice(2), QUE = DATOS.find((x) => /^(fotos|prueba)$/.test(x)), CARPETA = DATOS.find((x) => x !== QUE), tmp = resolve(CARPETA || join(tmpdir(), "foto-entrada"));
+if (!QUE) { console.error("uso: node foto-entrada.mjs fotos|prueba [carpeta]"); process.exit(1); }
 mkdirSync(tmp, { recursive: true });
 const A = await arrancar({ raiz: INTER, salida: tmp, puerto: 8644, gpu: !process.env.SIN_GPU }); let mal = 0;
 const ok = (/** @type {any} */ b, /** @type {string} */ t, /** @type {any} */ d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d === "" ? "" : ` · ${typeof d === "string" ? d : JSON.stringify(d)}`}`); };

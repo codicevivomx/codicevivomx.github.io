@@ -1,7 +1,7 @@
 // probar-muestras.mjs — cada laminilla del cajón, abierta en Dibujo, Realista y Foto con los cuatro objetivos (D, 1 ene). Con turno, cerca de dos minutos:
 //   CARRIL=D node turno.mjs "probar-muestras" "ANCHO=433 node plantilla/modelos/kit-instrumentos/fuentes/probar-muestras.mjs"
 //   ANCHO=360|433|1920 · CALIDAD=ligera|alta|deluxe · SOLO=morada,hoja · QUE=textos (solo las frases de la pinza y el menú) · FUENTE=1 (sin armar) · FOTOS=carpeta
-// Falla si el campo sale vacío, si el botón no dice lo que se ve, si el vidrio del 3D va sin muestra o con la etiqueta de otra, o si la página da un error.
+// Falla si el campo sale vacío, si dos casillas que deben ser distintas salen iguales, si el botón no dice lo que se ve, si el vidrio del 3D va sin muestra o con la etiqueta de otra, o si la página da un error.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ const llega = () => hasta("!__demo.viajando() && __demo.modo() !== 'viaje'"), fo
 const AUM = [4, 10, 40, 100], FOV = [4500, 1800, 450, 180], MODOS = ["dibujo", "realista", "foto"];
 /** espera a que el campo deje de cambiar y dice su color medio y cuánto varía */
 const campo = async () => { let a = "", igual = 0; for (let k = 0; k < 40 && igual < 2; k++) { const b = await A.evalua("(() => { const c = document.createElement('canvas'); c.width = c.height = 48; c.getContext('2d').drawImage(document.getElementById('campo'), 0, 0, 48, 48); return c.toDataURL(); })()"); igual = b === a ? igual + 1 : 0; a = b; await A.w(110); }
-  return J("(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(document.getElementById('campo'), 0, 0, 64, 64); const d = g.getImageData(20, 20, 24, 24).data, n = d.length / 4, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let q = 0; q < 3; q++) m[q] += d[i + q] / n; let v = 0; for (let i = 0; i < d.length; i += 4) v += Math.hypot(d[i] - m[0], d[i + 1] - m[1], d[i + 2] - m[2]) / n; return { m: m.map(Math.round), v: +v.toFixed(1) }; })()"); };
+  return Object.assign(await J("(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(document.getElementById('campo'), 0, 0, 64, 64); const d = g.getImageData(20, 20, 24, 24).data, n = d.length / 4, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let q = 0; q < 3; q++) m[q] += d[i + q] / n; let v = 0; for (let i = 0; i < d.length; i += 4) v += Math.hypot(d[i] - m[0], d[i + 1] - m[1], d[i + 2] - m[2]) / n; return { m: m.map(Math.round), v: +v.toFixed(1) }; })()"), { cara: a }); };
 try {
   await A.abrir(`microscopio-demo/index.html?captura=1&ojos=1&calidad=${process.env.CALIDAD || "alta"}${process.env.FUENTE ? "&fuente" : ""}`, { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ojos?.()?.P.activa" });
   await hasta("__demo.ojos().D.lista", 15000); await A.w(500); console.log(`— ${ANCHO}×${ALTO}`);
@@ -27,23 +27,25 @@ try {
     const r = await J(`(() => { const e = [...document.querySelectorAll('.om-dicho, .om-texto')].filter((x) => /pinza/.test(x.textContent) && x.getClientRects().length), q = e.map((x) => { const g = document.createRange(); g.selectNodeContents(x); const b = g.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).concat(new Set([...g.getClientRects()].map((c) => Math.round(c.top / 8))).size); }); return { t: e.map((x) => x.textContent).join(" "), q, px: e[0] && getComputedStyle(e[0]).fontSize, corta: e.some((x) => x.scrollWidth > x.clientWidth + 1) }; })()`);
     ok(r.t.includes(`La pinza detiene la laminilla. Arrastra la pinza ${h}.`) && r.q.every((/** @type {number[]} */ c) => c[0] >= 0 && c[2] <= ANCHO && c[1] >= 0 && c[3] <= ALTO) && !r.corta, `pinza, ${h}: se lee completa y cabe`, r); if (h === "a la derecha") await foto("pinza"); }
   if (process.env.QUE !== "textos") {
-  await pone(5); await A.evalua("(__demo.abrirOcular(), 1)"); await hasta("__demo.modo() === 'ocular'"); await llega(); await A.w(500);
   await A.evalua("(() => { const c = window.__hoja = document.createElement('canvas'); c.width = 150 * 12; c.height = 150 * " + ids.length + "; return 1; })()");
-  const corto = Object.fromEntries(ids.map((m) => [m, /** @type {string[]} */ ([])])), menu = async (/** @type {string} */ sel) => { await A.evalua("(document.querySelector('.om-esquina').click(), 1)"); await A.w(350); await A.evalua("(document.querySelector('.om-renglon[data-de=muestras]').click(), 1)"); await hasta("document.querySelector('.om-muestras')"); await A.w(450); if (sel) { await A.evalua(`(document.querySelector(${JSON.stringify(sel)}).click(), 1)`); await A.w(300); } };
+  const caras = /** @type {Map<string, string>} */ (new Map()), corto = Object.fromEntries(ids.map((m) => [m, /** @type {string[]} */ ([])])), menu = async (/** @type {string} */ sel) => { if (await A.evalua("__demo.modo()") === "ocular") { await A.evalua("(__demo.cerrarOcular(), 1)"); await hasta("__demo.modo() === 'normal'"); await llega(); await A.w(400); } await A.evalua("(document.querySelector('.om-esquina').click(), 1)"); await A.w(350); await A.evalua("(document.querySelector('.om-renglon[data-de=muestras]').click(), 1)"); await hasta("document.querySelector('.om-muestras')"); await A.w(450); if (sel) { await A.evalua(`(document.querySelector(${JSON.stringify(sel)}).click(), 1)`); await A.w(300); } };
   const cierra = () => A.evalua("(document.querySelectorAll('dialog[open]').forEach((d) => d.close()), 1)");
   for (const [j, modo] of MODOS.entries()) {      // el modo se elige donde lo elige el alumno: Menú → Muestras → Dibujo, Realista o Foto. Se queda al cambiar de laminilla
     await menu(`.om-muestras input[value=${modo}]`); await foto(`menu-${modo}`);
     const g = await J("[...document.querySelectorAll('.om-muestra')].map((b) => { const n = b.querySelector('b'), i = b.querySelector('img'); return { t: n.textContent, foto: i.naturalWidth > 0, corta: n.scrollWidth > n.clientWidth + 1, caja: (() => { const g = document.createRange(); g.selectNodeContents(n); const c = g.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom].map(Math.round); })() }; })");
     const choca = (/** @type {any} */ x) => g.some((/** @type {any} */ y) => y !== x && x.caja[0] < y.caja[2] && y.caja[0] < x.caja[2] && x.caja[1] < y.caja[3] && y.caja[1] < x.caja[3]);      // el nombre puede pasar un poco su tarjeta, no encimarse en otro
     ok(g.length === 10 && g.every((/** @type {any} */ x) => x.foto && !x.corta && !choca(x)), `menú Muestras en ${modo}: las diez, con su foto y su nombre completo`, g.filter((/** @type {any} */ x) => !x.foto || x.corta || choca(x))); await cierra(); await A.w(300);
+    // el menú regresa a la mesa: hay que volver a mirar, o se mide una imagen vieja (pasó el 1 ene: 120 casillas iguales y todo en verde)
+    await pone(5); await llega(); await A.evalua("(__demo.abrirOcular(), 1)"); ok(await hasta("__demo.modo() === 'ocular'"), `en ${modo}, otra vez en el ocular`); await A.w(500);
     for (const [fila, m] of ids.entries()) {
       await A.evalua(`(__demo.ponerMuestra("${m}"), 1)`); await hasta(`__demo.E.muestra === "${m}" && !!__demo.laminilla()`);
       const solo = await A.evalua(`import("./celulas.js").then((C) => !!C.MUESTRAS["${m}"].soloFoto)`);
       for (let k = 0; k < 4; k++) {
         await A.evalua(`(() => { const E = __demo.E; E.rev = E.revVis = ${k}; E.aceite = ${k === 3}; E.platina = 0; E.micro = 0; E.carroX = E.carroY = 0; __demo.cambio(); return 1; })()`);
         await A.w(260); const hay = solo || (modo === "foto" && await A.evalua(`import("./celulas.js").then((C) => !!C.fotoDe(C.MUESTRAS["${m}"], ${FOV[k]}))`)), c = await campo(), v = await A.evalua("__demo.vistaEstilo()"), b = await boton();
-        const quiere = hay ? "foto" : modo === "foto" ? "realista" : modo; let bien = c.v > 0.4 && c.m.some((/** @type {number} */ x) => x > 20); if (v !== quiere || b.toLowerCase() !== quiere) bien = false;
-        if (!bien) ok(false, `${m} · ${modo} a ${AUM[k]}×`, { ...c, ve: v, boton: b, quiere }); else corto[m].push(`${modo[0].toUpperCase()}${AUM[k]}:${c.v}`);
+        const quiere = hay ? "foto" : modo === "foto" ? "realista" : modo; let bien = c.v > 0.4 && c.m.some((/** @type {number} */ x) => x > 20); if (v !== quiere || b.toLowerCase() !== quiere || await A.evalua("__demo.modo()") !== "ocular") bien = false;
+        const yo = `${m} ${AUM[k]}× ${quiere}`, otra = caras.get(c.cara); caras.set(c.cara, yo); if (otra && otra !== yo) { bien = false; ok(false, `${yo} se ve idéntica a ${otra}`); }      // la misma laminilla sin foto puede repetir su Realista, nada más
+        if (!bien) ok(false, `${m} · ${modo} a ${AUM[k]}×`, { m: c.m, v: c.v, ve: v, boton: b, quiere }); else corto[m].push(`${modo[0].toUpperCase()}${AUM[k]}:${c.v}`);
         await A.evalua(`(window.__hoja.getContext('2d').drawImage(document.getElementById('campo'), ${(j * 4 + k) * 150}, ${fila * 150}, 150, 150), 1)`);
       }
     }
