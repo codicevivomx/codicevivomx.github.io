@@ -84,8 +84,8 @@
       "mosaico_px": "2762×2012 (del original)",
       "mosaico": "mosaicos/hoja-4x",
       "um": 0.6,
-      "um_evidencia": "estimada, verificar (0.45–0.8): sin objetivo ni barra; estoma ≈ 72–80 px (supuesto de 45 µm). Cubre ≈ 1650 µm: es un campo de 10×; a 4× se repite en espejo",
-      "en_el_campo": "4× y 10×"
+      "um_evidencia": "estimada, verificar (0.45–0.8): sin objetivo ni barra; estoma ≈ 72–80 px (supuesto de 45 µm). Cubre ≈ 1650 µm: a 40× llena el campo; a 4× y a 10× se repite en espejo",
+      "en_el_campo": "4×, 10× y 40×"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -317,12 +317,12 @@
       "aumento_pantalla": "≈ 100×",
       "tincion": "sin color: impresión de la epidermis en resina (no la hoja misma), luz polarizada a medias",
       "cambios": "recorte sin el 20 % de abajo (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
-      "nota_pantalla": "Molde en resina del envés de Tradescantia zebrina, pariente del maguey morado: se ven los estomas con sus 4 células anexas, pero sin el color.",
+      "nota_pantalla": "Es un molde de la superficie, hecho en resina: por eso no tiene el color de la hoja. El verde de las células oclusivas se ve en la foto a 100×. La planta es Tradescantia zebrina, pariente del maguey morado.",
       "mosaico_px": "4752×2534 (del original)",
       "mosaico": "mosaicos/maguey-10x",
       "um": 0.2565,
       "um_evidencia": "medida con la barra de la foto: 0.5 mm = 1949 px (objetivo Leitz EF 10/0.25)",
-      "en_el_campo": "10×"
+      "en_el_campo": "10× y 40×"
     },
     "maguey-40x": {
       "archivo": "maguey-40x.webp",
@@ -339,7 +339,7 @@
       "mosaico_px": "1588×1588 (del original)",
       "um": 0.19,
       "um_evidencia": "estimada (0.19–0.21): el autor dice 400×; estoma ≈ 248 px (46–51 µm)",
-      "en_el_campo": "40×"
+      "en_el_campo": "100×"
     },
     "cebolla-100x-campo": {
       "titulo": "Living cells of onion epidermis (34062338020).jpg",
@@ -402,13 +402,13 @@
       "original_px": "3594×2881",
       "aumento_original": "no indicado (campo claro, sin colorantes)",
       "tincion": "sin teñir (epidermis desprendida de la hoja)",
-      "cambios": "recorte del 5 % de la derecha (borde de la hoja), en mosaico; dentro del campo se repite en espejo y se recorta con la orilla del tejido",
-      "nota_pantalla": "Epidermis de otra planta (la misma de 4× y 10×). En las células oclusivas se ven los cloroplastos.",
+      "cambios": "recorte del 5 % de la derecha (borde de la hoja), en mosaico; a 100× llena el campo sin repetirse",
+      "nota_pantalla": "Epidermis de otra planta (la misma de 4×, 10× y 40×). En las células oclusivas se ven los cloroplastos.",
       "mosaico": "mosaicos/hoja-40x-campo",
       "mosaico_px": "3414×2881 (del original)",
       "um": 0.1,
       "um_evidencia": "estimada, verificar: sin objetivo ni barra; estoma ≈ 450 px (supuesto de 45 µm). Campo ≈ 340 × 290 µm",
-      "en_el_campo": "40× y 100×"
+      "en_el_campo": "100×"
     }
   },
   "faltan": {

@@ -91,6 +91,8 @@
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
     "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },
+    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde de la superficie: no copia el color.", "sigue": "En Foto a 100×, las células oclusivas se ven verdes." },
+    "sin_foto": { "cuando": "En «Foto», con un lente que no tiene foto: se ve Realista", "dice": "A {lente} no hay foto. Esto es Realista." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },
   "segunda": { "opcional": true, "despues_de": "cierre", "invita": "Acercarme más", "muestras": ["cebolla"], "pasos": ["segunda", "objetivo_10", "objetivo_10_listo", "enfocar_10", "centra", "objetivo_40", "objetivo_40_listo", "enfocar_40", "enfocar_lejos_40", "nucleo", "guardado_40", "cierre_40"] },
@@ -323,10 +325,12 @@
           "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "camino"] },
         { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
           "respuesta": "No. Se acaba el pedazo de piel que se despegó de la hoja.", "fuente": ["commons_hoja"] },
-        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [45.3, 10.8], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
-          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] },
-        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-70, -70], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
-          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] }
+        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [-109, 318], "mide_um": 8, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-22, 252], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
+          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] },
+        { "id": "poro-foto-100", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 100, "en": [44, 11], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] }
       ],
       "no_esta": [
         { "que": "núcleo", "vista": "foto y dibujo", "porque": "En la foto de 40× no hay uno que se reconozca sin duda, y el dibujo no los trae." },

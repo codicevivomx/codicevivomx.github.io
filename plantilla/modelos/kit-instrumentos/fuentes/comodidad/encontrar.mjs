@@ -84,7 +84,7 @@ export function manchado(foto, [x, y], fov) {
   for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (Math.hypot(i, j) <= R) { n++; if (foto.en(Math.floor(cx + i), Math.floor(cy + j))[0] < NEGRO) negros++; }
   return negros / n;
 }
-/** fotos con «tope»: moviéndose hasta ahí no se ve el espejo, se entra dentro del tope y sin una mancha negra enfrente. @returns {string[]} */
+/** fotos con «tope»: moviéndose hasta ahí no se ve el espejo, se entra dentro del tope y sin una mancha negra enfrente («sombra»: la parte casi negra que es relieve de esa foto). @returns {string[]} */
 export function revisarTopes(id, m, fotoDe, ffmpeg = true) {
   const mal = [];
   for (const [aum, fov] of Object.entries(CAMPO)) {
@@ -92,7 +92,7 @@ export function revisarTopes(id, m, fotoDe, ffmpeg = true) {
     const { w, h } = JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), dice = (t) => mal.push(`${id} · foto a ${aum}×: ${t}`);
     [w, h].forEach((l, i) => { const pasa = f.tope[i] + fov / 2 - l * f.um / 2; if (pasa > 0) dice(`con ese tope se ve el espejo ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
     if (!f.entrada || f.entrada.some((v, i) => Math.abs(v) > f.tope[i])) dice("«entrada» falta o queda fuera del tope");
-    else if (ffmpeg) { const p = manchado(fotoChica(f, fov), f.entrada, fov); if (p > MANCHA) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${MANCHA * 100} %)`); }
+    else if (ffmpeg) { const p = manchado(fotoChica(f, fov), f.entrada, fov); const admite = f.sombra ?? MANCHA; if (p > admite) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${+(admite * 100).toFixed(1)} %)`); }
   }
   return mal;
 }

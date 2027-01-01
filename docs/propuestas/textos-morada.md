@@ -1,6 +1,6 @@
 # Cebolla morada · textos para leer
 
-**De E, 31 dic 2026.** Todavía sin aprobar. La laminilla sigue fuera del cajón. Los números entre corchetes son las fuentes, al final.
+**De E. Aprobados por Gato el 31 dic 2026** (`d3891f8a`). Coordinación los midió a 360 y 433: caben. La laminilla sigue fuera del cajón. Los números entre corchetes son las fuentes, al final.
 
 ## 1. En la tarjeta del cajón
 

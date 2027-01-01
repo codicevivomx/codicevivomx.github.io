@@ -39,6 +39,11 @@ assert.match(tope({ tope: [440, 500] }), /se ve el espejo arriba y abajo/);
 assert.match(tope({ entrada: [900, 0] }), /queda fuera del tope/);
 if (ffmpeg) assert.match(tope({ entrada: [0, 300] }), /mancha negra/);
 assert.equal(M.fotoDe(ceb, 4500), null);
+// hoja y maguey: a 40× y 100× traen tope; con las fotos de antes a 40× el espejo se ve sin moverse; la sombra del molde se declara
+for (const id of ["hoja", "maguey"]) { const m = M.muestra(id); for (const fov of [450, 180]) assert.ok(m.foto.porFov[fov].tope, `${id} a ${fov} µm sin tope`); assert.deepEqual(revisarTopes(id, m, M.fotoDe, ffmpeg), []); }
+const otra = (id, f) => revisarTopes(id, { foto: { porFov: { 450: f } } }, () => f, ffmpeg).join("\n"), mag = M.muestra("maguey").foto.porFov;
+assert.match(otra("maguey", { ...mag[180], tope: [0, 0], entrada: [0, 0] }), /se ve el espejo a los lados/);
+if (ffmpeg) assert.match(otra("maguey", { ...mag[450], sombra: undefined }), /mancha negra/);
 const falla = async (id, c) => (await revisar({ id, dir, C: c })).filter((r) => !r.sinDato).map((r) => r.dice).join("\n");
 assert.match(await falla("microscopio-demo", {}), /no declara/);
 assert.match(await falla("microscopio-demo", { encontrar: {} }), /cebolla: muestra sin/);

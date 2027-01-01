@@ -885,6 +885,7 @@ export let versionFotos = 0;
 //                                     campo; `tapiz`: más allá de la orilla la foto sigue en espejo (el tejido continúa) y se
 //                                     recorta con la orilla del trozo de muestra; `clave`: su crédito en fotos/creditos.json
 //   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100×, si no trae la suya, la de 40×; null: no hay)
+//                                     `ve`: lo que se lee en «Foto» si no se ve lo mismo que en el dibujo (si falta, vale el `ve` de la muestra)
 // null a propósito: con ese objetivo no hay foto que llene el campo. Si el objetivo no está en la lista (100×), se usa la de 40×
 export function fotoDe(m, fov) { const f = m?.foto; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
 let pMosaico = null, avisoFoto = 0;
@@ -946,7 +947,13 @@ export const MUESTRAS = {
   hoja: {
     nombre: "Epidermis de hoja (envés)", corto: "Hoja", tincion: "Sin tinción", fondo: ["#f7f8ef", "#e6ead6"], crear: crearHoja, pintar: pintarHoja,
     pintarR: pintarHojaR, fondoR: "#f6f3e6",
-    foto: { fase: 2.1, porFov: { 450: { mosaico: "fotos/mosaicos/hoja-40x-campo", um: 0.1, tapiz: true, clave: "hoja-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" }, 4500: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" } } },
+    // 31 dic: a 40× entra la foto de 10× de la misma planta; la de antes (341 × 288 µm) no llena ese campo y se queda en 100×
+    foto: { fase: 2.1, porFov: {
+      180: { mosaico: "fotos/mosaicos/hoja-40x-campo", um: 0.1, tapiz: true, clave: "hoja-40x-campo", tope: [78, 52], entrada: [44, 8] },     // al entrar, el estoma al centro
+      450: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x", tope: [600, 375], entrada: [-40, 330] },     // al entrar, cuatro estomas completos
+      1800: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" },
+      4500: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" },
+    } },
     capas: { 2: mesofilo },                  // debajo de la epidermis: el interior de la hoja con sus cloroplastos
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
@@ -1022,7 +1029,13 @@ export const MUESTRAS = {
   // 8 dic: el nopal sale del cajón (no hay foto real de alta resolución con licencia libre); entra el maguey morado
   maguey: {
     nombre: "Epidermis de maguey morado", corto: "Maguey morado", tincion: "Sin tinción", fondo: ["#f7f0f6", "#ead9e8"], fondoR: "#f0ecef",
-    foto: { fase: 0.9, porFov: { 450: { mosaico: "fotos/mosaicos/maguey-40x", um: 0.19, tapiz: true, clave: "maguey-40x" }, 1800: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x" }, 4500: { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5, tapiz: true, clave: "maguey-4x" } } },
+    // 31 dic: a 40× entra el molde de 10× (gris, sin el color); la foto de antes (302 × 302 µm) no llena ese campo y se queda en 100×
+    foto: { fase: 0.9, porFov: {
+      180: { mosaico: "fotos/mosaicos/maguey-40x", um: 0.19, tapiz: true, clave: "maguey-40x", tope: [60, 60], entrada: [5, -60] },     // al entrar, el estoma de arriba
+      450: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x", tope: [382, 98], entrada: [0, -20], sombra: 0.045, ve: "un molde de la superficie, sin el color de la hoja: los estomas se reconocen por su forma." },     // al entrar, tres estomas completos; «sombra»: lo casi negro es el relieve del molde, no una mancha
+      1800: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x", ve: "un molde de la superficie, sin el color de la hoja: los estomas se reconocen por su forma." },
+      4500: { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5, tapiz: true, clave: "maguey-4x" },
+    } },
     dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 140 },
     ve: ["Un mosaico morado con puntitos verdes repartidos (los estomas).", "Células grandes, unas más moradas que otras, y estomas verdes entre ellas.",
       "Las dos células oclusivas verdes del estoma, con sus cloroplastos, y las 4 células anexas que lo rodean."],
