@@ -9,7 +9,7 @@ Lo escribió D el 31 dic 2026. Meta de Gato: domingo 3 de enero, antes de las 6 
 ## La unión final, preparada y sin hacer (31 dic, noche)
 Ya están dentro: A hasta `99edccf3`, C hasta `f6e74778` (solo el medidor), F hasta `37948967`, la portada B y el cable. Con todo junto, la práctica completa da 80 de 80 a 360, 433 y 1920.
 
-Ensayada otra vez el 1 ene, 0:10, en orden y con `git merge-tree`, sin tocar ninguna rama.
+Ensayada otra vez el 1 ene, antes de las 00:01, en orden y con `git merge-tree`, sin tocar ninguna rama.
 
 | Orden | Quién y rama | Último commit visto | Choques del ensayo |
 |---|---|---|---|
