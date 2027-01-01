@@ -2324,7 +2324,7 @@ function conectarOjos() {
     // lo que abren el menú y Ajustes (interfaz.js)
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
-    muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
+    muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (ESTILO.foto ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
     ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? avisoDeFoto() : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
     conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
     salir: () => { if (history.length > 1 && document.referrer.startsWith(location.origin + "/")) history.back(); else location.href = "../../pagina/index.html"; } });
