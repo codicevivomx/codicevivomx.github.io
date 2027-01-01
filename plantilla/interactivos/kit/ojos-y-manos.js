@@ -483,7 +483,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   }
   /** el aro de lo que pregunta «Ver la respuesta», dentro del campo: se corta con él */
   function ponAro() {
-    const c = `${id}-c${++serie}`, s = crea(`<svg class="om-aro" data-fuera aria-hidden="true">${difuso(c + "a")}${difuso(c + "b")}${difuso(c + "h")}${sinCentro(c, `<circle r="26" filter="url(#${c}h)"/>`)}<g mask="url(#${c}m)"><circle class="om-luz-azul" r="31" stroke-width="13" filter="url(#${c}a)"/><circle class="om-luz-blanca" r="29" stroke-width="6" filter="url(#${c}b)"/></g></svg>`), g = s.lastElementChild; mideLuz(s, [-72, -72, 144, 144], [9, 3.4, 3]);
+    const c = `${id}-c${++serie}`, s = crea(`<svg class="om-aro" data-fuera aria-hidden="true">${difuso(c + "a")}${difuso(c + "b")}${difuso(c + "h")}${sinCentro(c, `<circle r="26" filter="url(#${c}h)"/>`)}<g mask="url(#${c}m)"><circle class="om-luz-azul" r="31" stroke-width="13" filter="url(#${c}a)"/><circle class="om-luz-blanca" r="29" stroke-width="6" filter="url(#${c}b)"/></g></svg>`), g = s.lastElementChild; mideLuz(s, [-72, -72, 144, 144], [8, 2.6, 1.4]);
     campo.append(s); return prende(s, (/** @type {Punto} */ p) => { const r = campo.getBoundingClientRect(); g.setAttribute("transform", `translate(${p.x - r.left} ${p.y - r.top}) scale(${escala()})`); });
   }
   /** La línea va del punto a la orilla de lo que lo nombra; la de un círculo se queda corta, para no tapar lo que señala. @param {any} nodo @param {any} hasta @param {string} html @param {Punto} punto @param {(p?: Punto) => void} [coloca] */
