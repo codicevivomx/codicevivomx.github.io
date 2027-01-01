@@ -1399,7 +1399,7 @@ function ponerEstilo(v, anim = false) {
   cambio();
 }
 // En los ocho cuadros: lo que dice «Foto» al llegar a otra lente o a otra laminilla (textos de E). Sin foto en ese aumento se ve Realista, y así lo dice también el botón
-const DE_FOTO = /** @type {Record<string, string>} */ ({ "cebolla 1": "foto_10x", "cebolla 2": "foto_40x", "maguey 2": "foto_maguey_40x", "sangre 2": "foto_sangre", "sangre 3": "foto_sangre" }), deFotoDichas = new Set(); let campoDicho = "";
+const DE_FOTO = /** @type {Record<string, string>} */ ({ "cebolla 1": "foto_10x", "cebolla 2": "foto_40x", "maguey 2": "foto_maguey_40x", "sangre 2": "foto_sangre", "sangre 3": "foto_sangre" }), deFotoDichas = new Set(); let campoDicho = "", porDecir = false, fraseVista = "", fraseDesde = 0;
 function avisoDeFoto() {
   if (!ESTILO.foto || !E.laminilla || MUESTRAS[E.muestra]?.soloFoto) return ""; const A = /** @type {Record<string, any>} */ (COMODIDAD.avisos);
   if (!esFoto()) return A.sin_foto.dice.replace("{lente}", `${OBJ[objActual()].aum}×`);
@@ -1407,8 +1407,10 @@ function avisoDeFoto() {
 }
 /** en cada cuadro: si cambió la lente, la laminilla o se llegó al ocular, el botón se pone al día y se avisa una vez */
 function campoAlDia() {
-  if (!enPractica() || animandoRev() || E.arrastrandoRev) return; const ve = E.modo === "ocular" && E.laminilla, k = `${E.muestra} ${objActual()} ${ve}`; if (k === campoDicho) return; campoDicho = k;
-  ponerEstilo(ESTILO.v, true); const t = ve ? avisoDeFoto() : ""; if (t) OJ?.espera(t);
+  if (!enPractica() || animandoRev() || E.arrastrandoRev) return; const ve = E.modo === "ocular" && E.laminilla, k = `${E.muestra} ${objActual()} ${ve}`; if (k !== campoDicho) { campoDicho = k; ponerEstilo(ESTILO.v, true); porDecir = !!ve; fraseDesde = performance.now(); }
+  if (!porDecir) return; const q = OJ?.U.nodo.querySelector(".om-frase"), f = `${q?.dataset.que} ${q?.querySelector(".om-dicho")?.textContent}`, ya = performance.now();      // al cambiar de lente suele cambiar también la frase del paso, y eso borra el aviso: se dice cuando ya quedó quieta
+  if (f !== fraseVista) { fraseVista = f; fraseDesde = ya; } if (ya - fraseDesde < 500) { setTimeout(cambio, 120); return; }
+  porDecir = false; const t = avisoDeFoto(); if (t) OJ?.espera(t);
 }
 // la foto del campo puede ser de otra planta o de otra tinción que el dibujo: se dice al entrar a «Foto» (una vez por foto)
 const notasDichas = new Set();
