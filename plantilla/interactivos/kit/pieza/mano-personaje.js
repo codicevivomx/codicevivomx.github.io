@@ -7,7 +7,7 @@ import { AZUL_SUAVE, LUZ_SUAVE, crearPersonaje, giroEn, MANO_PERSONAJE } from ".
 import { suave } from "../pintura-suave.js";
 
 export { MANO_PERSONAJE };
-const ARRIBA = new THREE.Vector3(0, 1, 0), MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05, SOBRE_MESA_M = 0.05, CRUZA_M = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
+const ARRIBA = new THREE.Vector3(0, 1, 0), ABAJO = new THREE.Vector3(0, -1, 0), GRUESO_M = 0.055, MANGA_M = 0.31, ESTIRA = 1.9, HOLGURA = 1.12, CADA_S = 0.05, SOBRE_MESA_M = 0.05, CRUZA_M = 0.05;      // lo que mide la manga, cuánto se alarga a lo más, el aire alrededor de una zona y cada cuánto se revisa qué tapa
 const DEDOS = ["pulgar", "indice", "medio", "anular", "menique"];
 
 /** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number, piso?: number | null }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
@@ -38,6 +38,12 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
     for (let k = 1; k <= 24; k++) if (p2.copy(p1).lerp(hombro, k / 24).project(c).y < -1.06) { t = k / 24; break; }
     a.scale.y = Math.min(ESTIRA, Math.max(1, t * largo / MANGA));
   }
+  /** la manga nunca baja de la mesa. Se atrasa tantito cuando la mano se mueve, y con el dedo rápido la cruzaba hasta 7 cm (1 ene): si la punta quedaría abajo, se levanta lo justo */
+  function librarMesa() {
+    const a = YO.huesos.antebrazo; if (!a || piso === null) return; a.updateWorldMatrix(true, false); a.getWorldPosition(p1);
+    p2.set(0, -1, 0).transformDirection(a.matrixWorld); const alto = (piso + GRUESO_M - p1.y) / (MANGA * a.scale.y); if (p2.y >= alto) return;
+    const sube = Math.min(0.6, alto), plano = Math.hypot(p2.x, p2.z) || 1e-6, k = Math.sqrt(1 - sube * sube) / plano; p2.set(p2.x * k, sube, p2.z * k).add(p1); a.parent.worldToLocal(p2).sub(a.position).normalize(); a.quaternion.setFromUnitVectors(ABAJO, p2); a.updateMatrixWorld(true);
+  }
   /** los dedos, la palma y la manga como cápsulas, para saber qué tapan */
   function partes() {
     const H = YO.huesos, en = (/** @type {any} */ b) => b.getWorldPosition(new THREE.Vector3()), l = /** @type {any[]} */ ([]); if (!H.antebrazo) return l; const m = en(H.antebrazo), mete = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ r) => l.push({ a: a.toArray(), b: b.toArray(), r: r * escala });
@@ -63,7 +69,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
     },
     /** @param {number} dt @param {any} MANO @param {any[]} cosas lo que hay que ver, en metros y por importancia @param {boolean} leer */
     paso(dt, MANO, cosas, leer) {
-      YO.brazo(hombro); YO.paso(dt, MANO); if (!MANO.visible) { Z.reiniciar(); YO.zonas([], 0); return; } alargar();
+      YO.brazo(hombro); YO.paso(dt, MANO); if (!MANO.visible) { Z.reiniciar(); YO.zonas([], 0); return; } alargar(); librarMesa();
       const ojo = p1.setFromMatrixPosition(camara().matrixWorld).toArray();
       if ((cadaT -= dt) <= 0) { cadaT = CADA_S; const P = partes(); tapas = Object.fromEntries(cosas.map((q) => [q.id, tapado(ojo, q, P)])); }      // la curva de cada zona lo suaviza
       ultimas = cosas.map((q) => ({ id: q.id, fuera: !!q.fuera, tapa: tapas[q.id] || 0, ...silueta(q) }));
@@ -82,6 +88,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 //   mide: true si la postura se midió en su control (manos/posturas.json): punto es el centro del control, eje sale hacia afuera y `gira` va sobre ese eje
 //   lado: "izq" o "der" si eso siempre va con esa mano, también para zurdos
 //   saca: con «mide», al llegar y al soltar los dedos primero corren sobre el eje (true) o hacia donde diga ([x, y, z], mundo), para no atravesar lo que toman ni lo de junto
+//   viene: cuánto se abre hacia un lado el camino de ida y de regreso ([x, y, z], mundo), para librar lo de junto
 //   llega: con «mide», por dónde llega la muñeca, si el control no mira hacia donde se midió
 //   Lo más fácil: que la pieza diga qué es cada control y kit/oficio-mano.js escriba todo esto:  D.poner("luz", OF.de("luz", { gira }))
 //   ve: lo que no debe tapar, como en queVer() · leer: el paso es de leer · queda_s: lo que tarda en irse
@@ -92,6 +99,7 @@ const AZUL_DE = /** @type {Record<string, string>} */ ({ mano: "#3f9df5", unas: 
 const AZUL_DE_SUAVE = /** @type {typeof AZUL_DE} */ ({ mano: "#5795f3", unas: "#b9d3ff", puno: "#5b97f0", manga_ropa: "#6ba2f4", manga_bata: "#8fb8fa", boton: "#cfe6ff" });      // con la pintura suave
 const LUZ = new THREE.Vector3(-0.78, 0.5, 0.12).normalize();      // en la pantalla: de la izquierda y un poco de arriba
 const PINTA = { uCuerpo: 0.78, uOrilla: 0.96, uRayas: 0, uMezcla: 0.3, uForma: 0.3 }, PINTA_SUAVE = { ...PINTA, uMezcla: AZUL_SUAVE.tinte[1], uForma: 0 }, CONTORNO = "#0a3f88";
+const BAJA_HASTA_M = 0.1;      // la manga es gruesa: con la muñeca a 10 cm de la mesa, libra
 const DIAGONAL = 1.2;      // en el tornillo grande el brazo entra a 57° y no a 86°, como lo dibujó Diseño: libra el microscopio por 26 mm (modelos/manos/fuentes/medir-brazo.mjs)
 
 /** @param {{ escena: any, lienzo: HTMLCanvasElement, camara: () => any, cargador: any, crearManos: any, calidad?: string, zonas?: boolean, zurdo?: () => boolean, reducido?: () => boolean, piso?: number | null }} o piso: la altura de la mesa (m); con ella, ni la mano ni el brazo pasan por debajo */
@@ -122,8 +130,9 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     // entra y sale por abajo: del hombro a su lugar, frenando
     const e = 1 - (1 - h.k) ** 3; if (e < 1 && !reducido() && D.saca) {      // lo que se lleva: los dedos llegan y se separan a lo largo de él, y lo demás del camino va por afuera
       const u = (/** @type {number} */ x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, f = 1 - h.k;
-      h.donde.addScaledVector(eY.fromArray(D.saca === true ? D.eje : D.saca).normalize(), SACA_M * u(f / 0.45)).addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * u((f - 0.3) / 0.7)); h.P.hombro.add(eY.copy(h.donde).sub(D.punto).setY(0));      // el hombro acompaña a la mano: si no, al irse la manga se hundía
+      h.donde.addScaledVector(eY.fromArray(D.saca === true ? D.eje : D.saca).normalize(), SACA_M * u(f / 0.45)).addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize().add(w.fromArray(D.viene || [0, 0, 0])), VIENE_M * u((f - 0.3) / 0.7)); h.P.hombro.add(eY.copy(h.donde).sub(D.punto).setY(0));      // el hombro acompaña a la mano: si no, al irse la manga se hundía
     } else if (e < 1 && !reducido()) h.donde.addScaledVector(eY.copy(h.P.hombro).sub(D.punto).normalize(), VIENE_M * (1 - e));
+    if (piso !== null) h.donde.y = Math.max(h.donde.y, Math.min(D.punto.y, piso + BAJA_HASTA_M));      // del camino hacia el hombro, lo que baja no llega a la mesa: la manga la cruzaba (1 ene)
   }
   return {
     H, deOficio, cargar: () => (cargando ||= Promise.all(todas.map((h) => h.MANO.cargar()))), get lista() { return todas.every((h) => h.MANO.lista); },

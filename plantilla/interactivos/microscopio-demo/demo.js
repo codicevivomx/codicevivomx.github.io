@@ -2271,7 +2271,9 @@ function estadoInicial() {
 
 // lo que se lleva con la mano: aquí solo se dice dónde está cada cosa y qué pasa al usarla (objetos.js hace lo demás)
 let verMesa = "";                                      // con algo en la mano, la vista se abre una vez para que se vea a dónde va
-const PUNTAS = /** @type {number[]} */ ([]);          // a qué altura queda la punta de cada objetivo cuando está en su lugar
+const PUNTAS = /** @type {number[]} */ ([]);          // hasta dónde se puede subir la laminilla con cada objetivo en su lugar
+/** la punta más baja de las que quedan encima de la laminilla al meterla (media laminilla son 38 × 13 mm): con el de 4× puesto, las de junto cuelgan más que la suya y la laminilla las cruzaba (1 ene) */
+const puntaMasBaja = () => Math.min(...["4x", "10x", "40x", "100x"].map((n) => new THREE.Box3().setFromObject(partes[`micro_objetivo_${n}`])).filter((b) => b.min.x < 0.04 && b.max.x > -0.04 && b.max.z > -0.015 && b.min.z < 0.05).map((b) => b.min.y));
 function conectarObjetos() {
   // `mete`: a qué distancia del hueco se deja. Con los ojos, en el hueco: la muestra ya queda en el rayo antes de soltar (28 dic)
   const afuera = Object.assign(() => [E.carroX, partes.micro_laminilla.userData.p0.z - E.carroY], { largo: LAM_Z, mete: CON_OJOS ? 0 : LAM_Z });
@@ -2285,7 +2287,7 @@ function conectarObjetos() {
     alGuardar: (id, donde) => { verMesa = ""; window.__registro?.push({ deja: id, donde });
       if (CON_OJOS && id === "laminilla" && donde === "caja") laminillaAfuera(true);
       if (enPractica() && id === "laminilla" && donde === "platina") { cambiarDesdeOcular(E.muestra); CAMBIO.asienta = true; if (CON_OJOS) CAMBIO.habia = false; } },
-    puntaObjetivo: () => { const k = objActual(); return (PUNTAS[k] ??= new THREE.Box3().setFromObject(partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][k]}`]).min.y); } });
+    puntaObjetivo: () => { const k = objActual(); if (PUNTAS[k] !== undefined) return PUNTAS[k]; const y = puntaMasBaja(); if (!animandoRev() && !E.arrastrandoRev) PUNTAS[k] = y; return y; } });
 }
 
 // los ocho cuadros: aquí solo se presta lo de la página (ojos.js decide qué se ve, qué mano y cuándo sigue)
