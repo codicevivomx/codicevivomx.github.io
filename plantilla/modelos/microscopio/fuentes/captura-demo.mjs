@@ -1080,6 +1080,9 @@ if (va("laminillas")) {
   const esperado = {        // [aumento, plano] → al menos una de estas y ninguna de las prohibidas
     cebolla: [[4, "medio", ["Capa de células"], ["Núcleo"]], [10, "medio", ["Pared celular", "Núcleo"], ["Capa de células", "Nucléolo"]], [40, "medio", ["Núcleo", "Nucléolo", "Citoplasma"], ["Capa de células"]],
       [40, "arriba", ["Granos del citoplasma"], ["Núcleo"]], [40, "abajo", ["Otra capa de células"], ["Pared celular"]]],
+    // todavía fuera del cajón: por eso no está en LAMS (la guía se prueba desde ahí)
+    morada: [[4, "medio", ["Capa de células"], ["Núcleo"]], [10, "medio", ["Pared celular", "Vacuola"], ["Núcleo"]], [40, "medio", ["Núcleo", "Vacuola"], ["Capa de células"]],
+      [40, "arriba", ["Granitos del citoplasma"], ["Núcleo"]]],
     mejilla: [[10, "medio", ["Núcleo", "Célula"], ["Membrana"]], [40, "medio", ["Membrana", "Núcleo"], []], [40, "arriba", ["Célula encimada", "Núcleo"], ["Membrana"]], [40, "abajo", ["Célula de abajo", "Núcleo"], ["Membrana"]]],
     hoja: [[10, "medio", ["Estoma", "Célula de la epidermis"], ["Célula oclusiva"]], [40, "medio", ["Célula oclusiva", "Poro (ostiolo)"], ["Estoma"]], [40, "abajo", ["Cloroplastos del interior"], ["Estoma", "Célula oclusiva"]]],
     raiz: [[4, "medio", ["Corte de raíz"], ["Xilema"]], [10, "medio", ["Epidermis", "Corteza", "Xilema"], ["Endodermis"]], [40, "medio", ["Xilema", "Epidermis", "Corteza", "Endodermis"], []], [40, "abajo", ["Células del otro lado"], ["Xilema"]]],
