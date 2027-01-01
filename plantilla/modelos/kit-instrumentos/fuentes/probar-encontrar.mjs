@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { cargarMicroscopio, hayFfmpeg, revisar, revisarMuestra, revisarTopes } from "./comodidad/encontrar.mjs";
+import { cargarMicroscopio, hayFfmpeg, revisar, revisarMuestra, revisarRepetidas, revisarTopes } from "./comodidad/encontrar.mjs";
 
 const dir = fileURLToPath(new URL("../../../interactivos/microscopio-demo/", import.meta.url));
 const C = JSON.parse(readFileSync(dir + "comodidad.json", "utf8")), E = C.encontrar.cebolla, M = await cargarMicroscopio(), ffmpeg = hayFfmpeg();
@@ -29,10 +29,10 @@ for (const [x, que, id, cambio, dice] of [
   ["mejilla", "célula de otro tamaño", "celula-dibujo-40", { mide_um: 40 }, /no mide eso/],
   ["mejilla", "una pared en una célula animal", "nucleo-dibujo-40", { es: "poro" }, /en ese lugar|no se sabe/],
   ["hoja", "estoma donde no hay", "estoma-dibujo-40", { en: [0, 0] }, /no hay eso en ese lugar/],
-  ...(ffmpeg ? [["hoja", "orilla en medio de la hoja", "orilla-foto-10", { en: [100, 300] }, /no se nota que ahí se acabe/], ["hoja", "poro donde no hay", "poro-foto-40", { en: [0, 60] }, /no se distingue/]] : []),
+  ...(ffmpeg ? [["hoja", "orilla en medio de la hoja", "orilla-foto-40", { en: [100, 300] }, /no se nota que ahí se acabe/], ["hoja", "poro donde no hay", "poro-foto-40", { en: [0, 60] }, /no se distingue/]] : []),
 ]) assert.match(en(x)(id, cambio), dice, `${x}: ${que}`);
 // fotos con tope: ni espejo al moverse ni mancha al entrar; y a 4× la cebolla no tiene foto
-const ceb = M.muestra("cebolla"), foto10 = ceb.foto.porFov[1800], tope = (cambio) => revisarTopes("cebolla", { ...ceb, foto: { porFov: { 1800: { ...foto10, ...cambio } } } }, () => ({ ...foto10, ...cambio }), ffmpeg).join("\n");
+const ceb = M.muestra("cebolla"), foto10 = ceb.foto.porFov[1800], tope = (cambio) => revisarTopes("cebolla", { ...ceb, foto: { porFov: { 1800: { ...foto10, ...cambio } } } }, M.fotoDe, ffmpeg).join("\n");
 assert.equal(tope({}), "");
 assert.match(tope({ tope: [500, 440] }), /se ve el espejo a los lados/);
 assert.match(tope({ tope: [440, 500] }), /se ve el espejo arriba y abajo/);
@@ -41,9 +41,26 @@ if (ffmpeg) assert.match(tope({ entrada: [0, 300] }), /mancha negra/);
 assert.equal(M.fotoDe(ceb, 4500), null);
 // hoja y maguey: a 40× y 100× traen tope; con las fotos de antes a 40× el espejo se ve sin moverse; la sombra del molde se declara
 for (const id of ["hoja", "maguey"]) { const m = M.muestra(id); for (const fov of [450, 180]) assert.ok(m.foto.porFov[fov].tope, `${id} a ${fov} µm sin tope`); assert.deepEqual(revisarTopes(id, m, M.fotoDe, ffmpeg), []); }
-const otra = (id, f) => revisarTopes(id, { foto: { porFov: { 450: f } } }, () => f, ffmpeg).join("\n"), mag = M.muestra("maguey").foto.porFov;
+const otra = (id, f) => revisarTopes(id, { foto: { porFov: { 4500: null, 1800: null, 450: f, 180: null } } }, M.fotoDe, ffmpeg).join("\n"), mag = M.muestra("maguey").foto.porFov;
 assert.match(otra("maguey", { ...mag[180], tope: [0, 0], entrada: [0, 0] }), /se ve el espejo a los lados/);
 if (ffmpeg) assert.match(otra("maguey", { ...mag[450], sombra: undefined }), /mancha negra/);
+// ninguna foto se repite, en ninguna laminilla; y una nueva sale en rojo si se repite al entrar o en el tope, con «tope» o sin él
+for (const id of M.ids) assert.deepEqual(revisarRepetidas(id, M.muestra(id), M), [], id);
+assert.ok(M.ids.includes("morada"), "también se revisa la que no está en el cajón");
+const nueva = (fov, f) => revisarRepetidas("nueva", { id: "nueva", giro: 0.3, fondoR: "#fff", foto: { porFov: { 4500: null, 1800: null, 450: null, 180: null, [fov]: { tapiz: true, ...f } } } }, M).join("\n");
+const grande = { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5 }, chica = { mosaico: "fotos/mosaicos/sangre-40x-campo", um: 0.19 };
+assert.match(nueva(450, chica), /a 40×: se repite en espejo al entrar/);                                    // no llena el campo
+assert.match(nueva(450, { ...chica, tope: [0, 0], entrada: [0, 0] }), /se repite en espejo al entrar/);      // declarar un tope no la salva
+assert.match(nueva(1800, grande), /a 10×: se repite en espejo en el tope .*le falta su «tope»/);
+assert.match(nueva(1800, { ...grande, tope: [1300, 521] }), /en el tope/);
+assert.match(nueva(1800, { ...grande, tope: [1233, 600] }), /en el tope/);
+assert.match(nueva(1800, { ...grande, tope: [1233, 521], entrada: [1400, 0] }), /al entrar/);
+assert.equal(nueva(1800, { ...grande, tope: [1233, 521], entrada: [-900, -150] }), "");
+// sangre, maguey y hoja: sin foto donde ninguna llena el campo; diatomeas: a 40× el tope no pasa de la orilla de su foto
+for (const [id, fovs] of Object.entries({ cebolla: [4500], sangre: [4500, 1800], maguey: [4500], hoja: [4500, 1800] })) for (const fov of fovs) assert.equal(M.fotoDe(M.muestra(id), fov), null, `${id} a ${fov} µm`);
+const dia = M.muestra("diatomeas"), orillaDia = (t) => revisarTopes("diatomeas", { ...dia, foto: { ...dia.foto, topes: { ...dia.foto.topes, 450: t } } }, M.fotoDe, false).join("\n");
+assert.equal(orillaDia([65, 65]), "");
+assert.match(orillaDia([80, 65]), /a 40×: con ese tope se ve la orilla de la foto a los lados/);
 const falla = async (id, c) => (await revisar({ id, dir, C: c })).filter((r) => !r.sinDato).map((r) => r.dice).join("\n");
 assert.match(await falla("microscopio-demo", {}), /no declara/);
 assert.match(await falla("microscopio-demo", { encontrar: {} }), /cebolla: muestra sin/);

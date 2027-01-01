@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»). 12 dic (ronda 2): en cebolla, sangre, hoja y maguey la foto real ya es la muestra dentro del campo (modo «Foto» del selector): cada foto lleva «um» (µm por pixel del original) y «um_evidencia» (medida con barra, o estimada y por verificar); «en_el_campo» dice en qué objetivos se usa. El campo de cada objetivo (4500, 1800, 450 y 180 µm) enseña ese tanto de la foto; donde la foto cubre menos que el trozo de muestra, se repite en espejo. Las fotos sin «en_el_campo» siguen solo en la ficha. 28 dic: en la cebolla cada foto pasó al aumento siguiente para no repetirse en espejo; los archivos conservan su nombre (cebolla-4x es la que se ve a 10×; cebolla-10x, a 40×).",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»). 12 dic (ronda 2): en cebolla, sangre, hoja y maguey la foto real ya es la muestra dentro del campo (modo «Foto» del selector): cada foto lleva «um» (µm por pixel del original) y «um_evidencia» (medida con barra, o estimada y por verificar); «en_el_campo» dice en qué objetivos se usa. El campo de cada objetivo (4500, 1800, 450 y 180 µm) enseña ese tanto de la foto; donde la foto cubre menos que el trozo de muestra, se repite en espejo. Las fotos sin «en_el_campo» siguen solo en la ficha. 28 dic: en la cebolla cada foto pasó al aumento siguiente para no repetirse en espejo; los archivos conservan su nombre (cebolla-4x es la que se ve a 10×; cebolla-10x, a 40×). 31 dic: ninguna foto se repite ya en espejo dentro del campo. Sangre: la de 10× se ve a 40× y la de 40×-campo, a 100×; maguey: la de 4× se ve a 10× y la de 10×, a 40×; hoja: la de 4× se ve a 40×. Donde ninguna llena el campo quedan Dibujo y Realista.",
   "fotos": {
     "cebolla-10x-rosa": {
       "archivo": "cebolla-4x.webp",
@@ -84,8 +84,8 @@
       "mosaico_px": "2762×2012 (del original)",
       "mosaico": "mosaicos/hoja-4x",
       "um": 0.6,
-      "um_evidencia": "estimada, verificar (0.45–0.8): sin objetivo ni barra; estoma ≈ 72–80 px (supuesto de 45 µm). Cubre ≈ 1650 µm: a 40× llena el campo; a 4× y a 10× se repite en espejo",
-      "en_el_campo": "4×, 10× y 40×"
+      "um_evidencia": "estimada, verificar (0.45–0.8): sin objetivo ni barra; estoma ≈ 72–80 px (supuesto de 45 µm). Cubre ≈ 1650 µm: a 40× llena el campo; a 4× y a 10× no alcanza",
+      "en_el_campo": "40×"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -215,8 +215,7 @@
       "mosaico_px": "3264×1840 (del original)",
       "mosaico": "mosaicos/sangre-4x",
       "um": 0.94,
-      "um_evidencia": "estimada: glóbulo rojo ≈ 8.0 px (7.5 µm); la página dice «magnification: 40x»; cuadra con la serie (µm/px ≈ 37.5 ÷ rótulo)",
-      "en_el_campo": "4×"
+      "um_evidencia": "estimada: glóbulo rojo ≈ 8.0 px (7.5 µm); la página dice «magnification: 40x»; cuadra con la serie (µm/px ≈ 37.5 ÷ rótulo)"
     },
     "sangre-10x": {
       "archivo": "sangre-10x.webp",
@@ -235,7 +234,7 @@
       "mosaico": "mosaicos/sangre-10x",
       "um": 0.38,
       "um_evidencia": "estimada: glóbulo rojo ≈ 19.5 px (7.5 µm); la página dice «magnification: 100x»",
-      "en_el_campo": "10×"
+      "en_el_campo": "40×"
     },
     "sangre-40x": {
       "archivo": "sangre-40x.webp",
@@ -303,7 +302,7 @@
       "mosaico": "mosaicos/maguey-4x",
       "um": 1.5,
       "um_evidencia": "estimada, verificar (1.1–1.8): sin objetivo ni barra; complejo estomático ≈ 60–77 px, comparado con el molde calibrado de maguey-10x (estoma 76 µm)",
-      "en_el_campo": "4×"
+      "en_el_campo": "10×"
     },
     "maguey-10x": {
       "archivo": "maguey-10x.webp",
@@ -322,7 +321,7 @@
       "mosaico": "mosaicos/maguey-10x",
       "um": 0.2565,
       "um_evidencia": "medida con la barra de la foto: 0.5 mm = 1949 px (objetivo Leitz EF 10/0.25)",
-      "en_el_campo": "10× y 40×"
+      "en_el_campo": "40×"
     },
     "maguey-40x": {
       "archivo": "maguey-40x.webp",
@@ -369,12 +368,12 @@
       "original_px": "3264×1840",
       "aumento_original": "200× (lo dice la página del archivo)",
       "tincion": "Wright (rosa y morado)",
-      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo",
+      "cambios": "foto completa del original, en mosaico; a 100× llena el campo sin repetirse",
       "mosaico": "mosaicos/sangre-40x-campo",
       "mosaico_px": "3264×1840 (del original)",
       "um": 0.19,
       "um_evidencia": "estimada: glóbulo rojo ≈ 38 px (7.5 µm → 0.197) y regla de la serie (37.5 ÷ 200 = 0.1875). Campo ≈ 620 × 350 µm",
-      "en_el_campo": "40×"
+      "en_el_campo": "100×"
     },
     "sangre-100x": {
       "titulo": "Connective Tissue Human Blood Leukocyte Survey (41854907371).jpg",
@@ -386,12 +385,11 @@
       "original_px": "3264×1840",
       "aumento_original": "400× (lo dice la página del archivo)",
       "tincion": "Wright (rosa y morado)",
-      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo",
+      "cambios": "foto completa del original, en mosaico; no llena ningún campo y ya no se usa en el ocular",
       "mosaico": "mosaicos/sangre-100x",
       "mosaico_px": "3264×1840 (del original)",
       "um": 0.094,
-      "um_evidencia": "estimada: regla de la serie (37.5 ÷ 400) y glóbulo rojo ≈ 80 px (7.5 µm). Campo ≈ 305 × 172 µm",
-      "en_el_campo": "100×"
+      "um_evidencia": "estimada: regla de la serie (37.5 ÷ 400) y glóbulo rojo ≈ 80 px (7.5 µm). Campo ≈ 305 × 172 µm"
     },
     "hoja-40x-campo": {
       "titulo": "Leaf epithelium, stomata and guard cells.jpg",
@@ -403,7 +401,7 @@
       "aumento_original": "no indicado (campo claro, sin colorantes)",
       "tincion": "sin teñir (epidermis desprendida de la hoja)",
       "cambios": "recorte del 5 % de la derecha (borde de la hoja), en mosaico; a 100× llena el campo sin repetirse",
-      "nota_pantalla": "Epidermis de otra planta (la misma de 4×, 10× y 40×). En las células oclusivas se ven los cloroplastos.",
+      "nota_pantalla": "Epidermis de otra planta (la misma de 40×). En las células oclusivas se ven los cloroplastos.",
       "mosaico": "mosaicos/hoja-40x-campo",
       "mosaico_px": "3414×2881 (del original)",
       "um": 0.1,
