@@ -2297,7 +2297,7 @@ function conectarOjos() {
     arrastrar: (c, dx, dy) => { const t = performance.now(), sigue = c === "macro" && t - tBoton < 450 ? altoHacia : 0; if (c === "macro") { E.macroCrudo = E.platina; tBoton = t; } tomarControl(c); if (sigue) altoHacia = sigue; arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     guardaLaminilla: () => { CAMBIO.id = null; CAMBIO.asienta = false; E.laminilla = false; E.aceite = false; E.lam = 1; E.pinza = 1; E.pinzaVuelve = true; OBJETOS?.regresar("laminilla"); cambio(); },
-    dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
+    platinaMin: PLATINA_MIN, dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
     claridad: () => estadoOptico().b, justo, corre,
     // el botón de sol pone el valor directo; la perilla y la palanca de la mesa giran con él
     regula: (/** @type {"intensidad" | "diafragma"} */ c, /** @type {number} */ v) => { E[c] = limitar(v, 0, 1); alDia(c); ajustar(); cambio(); },

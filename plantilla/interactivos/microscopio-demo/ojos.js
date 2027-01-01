@@ -362,6 +362,13 @@ export function crearPractica(X) {
   const nodoDe = (/** @type {string} */ n, x = partes[n] || escena.getObjectByName(n)) => x && Object.create(x, { traverse: { value: (/** @type {(o: any) => void} */ f) => x.traverse((/** @type {any} */ o) => { if (!o.userData.control && !o.userData.cvContorno && !o.userData.cvContornoJunto) f(o); }) } });
   const OF = crearOficios({ controles: CTRL, nodo: (/** @type {string} */ n) => nodoDe(n), zurdo });
   const deC = (/** @type {string} */ id, /** @type {any} */ o, oficio = id) => ({ ...OF.sigue(id, performance.now() / 1000, { ...o, ocular: alOjo() }), oficio });      // sigue: del chico al grande sale, cambia de postura afuera y entra (C, 28 dic)
+  // el diafragma conserva su postura de siempre. Solo si al tomarlo la platina está hasta abajo llega como midió C (f6e74778): con la otra, la caja entraba 5.6 mm en la palma.
+  // Se decide al tomarlo y dura hasta que esa mano se va: nunca cambia a media acción (Gato, 31 dic)
+  const ABAJO = { eje: [0.347, 0.718, 0.603], llega: [0.06, -0.928, 0.367] }, HASTA_ABAJO_M = 0.002; let diafragmaEn = -1e9, diafragmaAbajo = false;
+  function delDiafragma() {
+    const t = performance.now(), d = deC("diafragma", { queda_s: 0.2 }); if (t - diafragmaEn > 600) diafragmaAbajo = E.platina <= X.platinaMin + HASTA_ABAJO_M; diafragmaEn = t;
+    if (!diafragmaAbajo) return d; const e = new THREE.Vector3(...ABAJO.eje).normalize(); return { ...d, punto: d.punto.clone().addScaledVector(w.fromArray(d.eje), 0.0015).addScaledVector(e, -0.0015), eje: e.toArray(), llega: ABAJO.llega };      // la yema toca en el mismo lugar
+  }
   const DE = /** @type {Record<string, () => any>} */ ({
     // la platina no es igual de los dos lados: cada mano lleva su postura (C, dd4c19df)
     // por el ocular la toma la izquierda, con la postura que C midió ahí
@@ -371,7 +378,7 @@ export function crearPractica(X) {
     revolver: () => { const e = w.set(0, 1, 0).applyQuaternion(partes.revolver0), o = partes.micro_objetivo_4x.getWorldPosition(new THREE.Vector3()); return { oficio: "revolver", mide: true, postura: "girar_orilla", punto: partes.micro_revolver.getWorldPosition(new THREE.Vector3()).addScaledVector(e, 0.006), eje: e.toArray(), queda_s: 0.25, ve: [{ id: "numero", x: o.x, y: o.y - 0.012, z: o.z, radio: 0.011 }] }; },
     interruptor: () => { const p = partes.micro_interruptor.getWorldPosition(new THREE.Vector3()); return { oficio: "luz", lado: "der", mide: true, postura: "senalar", eje: [1, 0, 0], punto: p.add(w.set(0.0033, 0, 0)), queda_s: 0.4, ve: [{ id: "interruptor", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     intensidad: () => deC("intensidad", { gira: tuerce("intensidad") }, "luz"),
-    diafragma: () => deC("diafragma", { queda_s: 0.2 }),
+    diafragma: delDiafragma,
     pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", ladea: CANTO, punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     carroX: () => perilla("carroX"), carroY: () => perilla("carroY"),
     // la laminilla y el interruptor, siempre con la derecha, también para zurdos (Gato, 27 dic)
