@@ -27,7 +27,7 @@ carro y se desenfoca con el enfoque. El selector va de Dibujo a Realista a Foto.
   (`hacer-mosaico.mjs`) con `um` (µm por pixel del original) y `tapiz: true` (se repite en espejo hasta la orilla
   del trozo de muestra, que es la misma del dibujo). El espejo se nota: si la foto llena el campo, declara también
   `tope: [x, y]` (µm que se mueve a cada lado sin que salga; mitad de la foto menos medio campo) y `entrada: [x, y]`
-  (dónde se entra, sin manchas enfrente). Si no lo llena, ese objetivo va en `null` y quedan Dibujo y Realista.
+  (dónde se entra, sin manchas enfrente; `sombra` dice qué parte casi negra es relieve de la propia foto, como en el molde del maguey). Si no lo llena, ese objetivo va en `null` y quedan Dibujo y Realista.
   `demo.js` los aplica al carro y `revisar:encontrar` los comprueba.
 - **Escala a la vista.** `um` sale de la barra de la foto (se mide en pixeles) o, si no hay barra, de una
   estructura de tamaño conocido (glóbulo rojo 7.5 µm, núcleo, estoma). `fotos/creditos.json` lleva `um`,

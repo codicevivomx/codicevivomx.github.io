@@ -322,10 +322,12 @@
           "respuesta": "No. Es una burbuja de aire que quedó en la preparación.", "fuente": ["commons_hoja", "camino"] },
         { "id": "orilla-foto-10", "es": "orilla", "nombre": "La orilla de la piel", "vista": "foto", "aumento": 10, "en": [452, -388], "pregunta": "¿Aquí se acaba la hoja?",
           "respuesta": "No. Se acaba el pedazo de piel que se despegó de la hoja.", "fuente": ["commons_hoja"] },
-        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [45.3, 10.8], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
-          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] },
-        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-70, -70], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
-          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] }
+        { "id": "poro-foto-40", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 40, "en": [-109, 318], "mide_um": 8, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos, con forma de frijol. Cuando se separan, queda un poro en medio.", "fuente": ["os_hoja"] },
+        { "id": "pared-foto-40", "es": "pared", "nombre": "La pared", "vista": "foto", "aumento": 40, "en": [-22, 252], "mide_um": 4, "pregunta": "¿En qué se parece a la de la cebolla?",
+          "respuesta": "En que también rodea a toda la célula y le da forma.", "fuente": ["os_celula"] },
+        { "id": "poro-foto-100", "es": "poro", "nombre": "El poro de un estoma", "vista": "foto", "aumento": 100, "en": [44, 11], "mide_um": 5, "pregunta": "¿Cuántas células rodean este poro?",
+          "respuesta": "Dos. Las bolitas verdes que tienen adentro son cloroplastos.", "fuente": ["os_hoja"] }
       ],
       "no_esta": [
         { "que": "núcleo", "vista": "foto y dibujo", "porque": "En la foto de 40× no hay uno que se reconozca sin duda, y el dibujo no los trae." },
