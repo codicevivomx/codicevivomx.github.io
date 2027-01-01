@@ -20,6 +20,6 @@ export async function llega({ ojos, mesa, cambio }) {
     cambio(); await cuadro(); await cuadro();
     foto.style.opacity = "0"; await espera(FUNDE_MS);
     for (const t1 = performance.now(); +getComputedStyle(foto).opacity > 0.005 && performance.now() - t1 < 1500;) await cuadro();      // con el celular cargado la foto tarda más que el reloj: la cabeza no se mueve hasta que ya no se ve
-    if (sube) { ojos.O.ir("llegas", { dur: SUBE_MS }); if (!movimientoReducido()) await espera(SUBE_MS * 0.62); }
+    if (sube) { ojos.O.ir("llegas", { dur: SUBE_MS }); if (!movimientoReducido()) { await espera(SUBE_MS); await cuadro(); await cuadro(); } }      // los letreros salen con la cabeza ya quieta: armarlos a media subida la congelaba 0.4 s en un celular lento
   } finally { foto.remove(); raiz.classList.remove("ojos-llega"); }
 }
