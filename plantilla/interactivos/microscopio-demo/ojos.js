@@ -16,9 +16,9 @@ import COMODIDAD from "./comodidad.json" with { type: "json" };      // pasos, c
 
 /** Metros desde el centro del microscopio; el alumno está en +z. Todas a 46°. `corre`: imagen recorrida, en partes de la pantalla */
 export const CUADROS = {
-  llegas: { p: [0, 0.48, 0.66], t: [0, 0.195, 0.02] },
-  luz: { p: [0.36, 0.37, 0.54], t: [0.03, 0.165, 0] },
-  laminilla: { p: [0.15, 0.42, 0.60], t: [0.072, 0.15, 0.05] },
+  llegas: { p: [0, 0.43, 0.53], t: [0, 0.165, 0.02] },      // 31 dic: más cerca, el microscopio llena la vista (antes 0.66 y se veía chico)
+  luz: { p: [0.335, 0.355, 0.505], t: [0.028, 0.165, 0] },
+  laminilla: { p: [0.141, 0.421, 0.578], t: [0.067, 0.163, 0.05] },      // la caja, completa, y el ocular sin tocar la frase a 360
   pones: { p: [0, 0.25, 0.36], t: [0, 0.12, 0], corre: [0.08, 0] },
   objetivo: { p: [-0.15, 0.31, 0.52], t: [0.012, 0.172, 0] },
   platina: { p: [-0.42, 0.20, 0.36], t: [0.018, 0.186, 0.016], corre: [0.12, 0] },      // para zurdos, en espejo: se mira del lado de la mano que gira
