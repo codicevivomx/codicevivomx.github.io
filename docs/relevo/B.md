@@ -1,16 +1,16 @@
-# Relevo · chat B (31 dic 2026)
+# Relevo · chat B (1 ene 2027)
 
 Nada corriendo. Lo anterior: `docs/relevo/archivo/B.md`, última parte; busca solo lo que necesites.
 
 ## EMPIEZA AQUÍ · Dos ajustes en Foto (31 dic)
-Gato aprobó la miniatura de sangre y dijo que el espejo quedó bien. Pidió dos ajustes; están en `arreglo/que-encontrar` · `bfa547db`, subido. **Falta que Gato los vea:** `amoxtli-reunion\comodidad\B-diatomeas-y-hoja-antes-despues.webp`.
+Gato aprobó la miniatura de sangre y dijo que el espejo quedó bien. Pidió dos ajustes; están en `arreglo/que-encontrar` · `bfa547db`, subido. **Aprobados por Gato el 1 ene.** Antes y después: `amoxtli-reunion\comodidad\B-diatomeas-y-hoja-antes-despues.webp`.
 - **Diatomeas:** 40× y 100× entran donde está el grupo de la miniatura. A 100× queda al centro; a 40×, arriba del centro, porque más allá se ve la orilla de la foto. A 4× y 10× no se distingue ninguna: sin Foto, se ve Realista.
 - **Al girar entre 40× y 100×** el campo va a la entrada de cada uno; antes se quedaba en el mismo punto.
 - **Hoja a 40×:** el recorrido pasó de 600 × 375 a 260 × 100 µm a cada lado, dentro de la franja nítida. Entra en el mismo lugar.
-- **Dos preguntas de la hoja quedaron sin lugar** (`burbuja-foto-40` y `orilla-foto-40`): guardadas con `"fuera": "recorrido"`, sin cambiar su texto. Decide Gato.
+- **Dos preguntas de la hoja quedaron sin lugar** (`burbuja-foto-40` y `orilla-foto-40`): guardadas con `"fuera": "recorrido"`, sin cambiar su texto. Gato decidió (1 ene): se quedan guardadas, sin usarse.
 - **Comprobado** a 433, arrastrando con mouse a las cuatro esquinas: todo llega a su tope, 0 pixeles repetidos.
 - **Pruebas:** lint, tipos, armar:revisar, reglas, encontrar y probar-encontrar pasan. `captura-demo.mjs`: grupo muestras, 72 corridas y 2 fallas; señalar, 56 y 1. Las tres salen igual, con los mismos valores, en `5fb04413`, antes de este cambio: «realista: mejilla a 100×», «ocular cel: una sola fila» y «señalar yogur 40× medio». No están en `fallas-conocidas.json`.
-- **Copia temporal por borrar,** con permiso de Gato: `…\479480815948\scratchpad\wt-base` (su `node_modules` es un enlace: quitar primero el enlace).
+- **Copia temporal `…\479480815948\scratchpad\wt-base`: NO borrada.** Gato dio permiso (1 ene), solo de esa y si no tenía cambios sin subir. Tiene uno: `captura-demo.mjs`, recortado para repetir solo las fallas (partes apagadas con `//` y tres listas más cortas; el intento que dio SyntaxError). Su commit `5fb04413` sí está subido. Falta que Gato diga si se descarta. Al borrarla, quitar primero el enlace `node_modules`: apunta al de `biblioteca-B`.
 - **Sin probar:** 360, PC, proyector, con el dedo y cel de verdad.
 - **Falta, de A (`demo.js`):** que el botón deje de decir «Foto» cuando se ve Realista, y el aviso al girar el objetivo. Ahora también pasa en diatomeas a 4× y 10×. Sin avisarle.
 - **Al unir con E** (`arreglo/textos-morada`): los dos tocamos `celulas.js`, `comodidad.json` y `armado/`. Después de unir: `npm run armar` y `git checkout -- plantilla/pagina/armado`.
