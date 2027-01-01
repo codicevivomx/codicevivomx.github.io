@@ -7,14 +7,18 @@
 - **Aprobados por Gato el 31 dic** (`d3891f8a`). Coordinación los midió a 360 y 433: caben. Lista con fuentes: `docs/propuestas/textos-morada.md`, en `arreglo/textos-morada`.
 - Sigue fuera del cajón. Al meterla hace falta su texto a 4× en `por_muestra`; la propuesta está al final de la lista. `revisar:frases` cuenta nueve ahí: serán diez.
 
-## Maguey, sangre y hoja en Foto · textos
+## Maguey, sangre, hoja y diatomeas en Foto · textos
 
-- Rama `arreglo/textos-morada`, commit `a18addbd`, carpeta `node_modules/.wt-morada`. Subida. Ya trae `5fb04413` de B. Sus fotos, sin cambios míos.
-- **Hecho:** maguey a 10× es la hoja con color, a 40× es el molde y a 4× no hay foto. Sangre (40× y 100×) y la nota de la hoja a 40× dicen lo que se ve. La foto de sangre que B quitó ya no sale en los créditos (`sin_uso` en `creditos.json`). Lista final: `docs/propuestas/textos-maguey.md`.
-- **Pasan:** `lint`, `armar:revisar`, `revisar:reglas`, `revisar:frases`, `revisar:encontrar`. `tipos` da el mismo error ajeno, en `kit/ollin/donde.js`.
-- **Falta, de A:** en la práctica, enseñar `avisos.foto_maguey_40x` al entrar a Foto a 40×, y `avisos.sin_foto` también al cambiar de lente ya en Foto (hoy pasa a Realista sin decirlo; ahora le toca también a sangre y hoja a 4× y 10×). `{lente}` se cambia por «4×».
-- **Falta, de Coordinación:** medir a 360 y 433 los dos avisos, las notas de maguey (10× y 40×) y hoja (40×), «¡Enfocado!» de maguey y sangre, la guía y el cajón. No abrí Chrome.
-- **Falta, de Gato:** aprobar los textos y decidir dos cosas que ya estaban así: en Foto la sangre está teñida con Wright y la ficha dice Giemsa; en Foto a 40× las rayitas de las diatomeas no se distinguen y el texto las nombra.
+- **Aprobados por Gato el 31 dic:** los textos de maguey, sangre y hoja (`a18addbd`) y mis dos propuestas (avisar Wright; no nombrar las rayitas de las diatomeas). Coordinación midió a 360 y 433: «A 4× no hay foto. Esto es Realista.» queda en dos renglones.
+- **Hecho después,** `de0e4c86`, en `arreglo/textos-morada` (carpeta `node_modules/.wt-morada`), subido. Lista con fuentes: `docs/propuestas/textos-maguey.md`.
+  - Molde: «Es un molde: no copia el color.» / «En Foto a 10×, los estomas se ven verdes.»
+  - Sangre: «Esta sangre está teñida con Wright, otro colorante.» en `creditos.json`, para el botón del ocular. En la práctica va en dos partes, `avisos.foto_sangre`, para no pasar de dos renglones. Las dos páginas de Commons dicen «Wright's stain»; la ficha sigue en Giemsa porque describe Dibujo y Realista.
+  - Diatomeas, Foto a 40×: solo la forma, también en la guía. Dibujo y Realista, igual.
+- **Pasan:** `lint`, `armar:revisar`, `revisar:reglas`, `revisar:frases`, `revisar:encontrar`, `probar-encontrar`. `tipos` da el mismo error ajeno, en `kit/ollin/donde.js`. No abrí Chrome.
+- **Ojo al unir con B:** añadí `ve` a la foto de diatomeas en `celulas.js`, junto a `topes` y `entrada`, que B está ajustando. Se quedan los topes y la entrada de B y mi `ve`; luego `armar`. Si su entrada nueva enseña otras formas, hay que releer la frase.
+- **Falta, de A:** en la práctica, enseñar al entrar a Foto `avisos.foto_maguey_40x` (40×) y `avisos.foto_sangre` (40× y 100×), y `avisos.sin_foto` también al cambiar de lente ya en Foto. `{lente}` se cambia por «4×».
+- **Falta, de Coordinación:** medir a 360 y 433 el aviso del molde, el de sangre (los dos) y las diatomeas a 40×.
+- **Falta, de Gato:** ver las frases nuevas. En Foto a 100× las diatomeas siguen nombrando estrías y rafe: ahí se ven rayitas en algunas; el rafe no lo distinguí.
 
 ## Pendiente de antes (detalle en el archivo)
 
