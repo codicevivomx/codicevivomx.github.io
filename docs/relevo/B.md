@@ -2,12 +2,23 @@
 
 Nada corriendo. Todo lo anterior (ramas, copias, decisiones, comandos, errores): `docs/relevo/archivo/B.md`, última parte; busca solo lo que necesites.
 
-## EMPIEZA AQUÍ · Laminilla «Cebolla morada»
-**Encargo de Gato (31 dic):** aprobó el Dibujo con tres ajustes (aro que se desvanece, zonas suaves sin cambiar el promedio, varios núcleos junto a la pared; no oscurecer el núcleo) y pidió seguir con Realista y el mapa. Sigue fuera del cajón hasta tener textos y mapa. La de lugol no se toca. Las miniaturas de Muestras serán otro encargo.
+## EMPIEZA AQUÍ · Miniaturas de Muestras (31 dic)
+Entregadas; falta que Gato las vea y que F las conecte (no se le ha avisado). Rama `arreglo/que-encontrar`, subida.
+- 26 archivos de 320 px (351 KB) en `microscopio-demo/miniaturas/`, con `miniaturas.json` (lista, aumento y créditos) y `LEEME.md` (nota para F). No toqué `interfaz.js` ni `demo.js`.
+- Salen del lienzo del ocular con `hacer-miniaturas.mjs` (pide turno, 1.2 min; `SOLO=morada` rehace una).
+- Sin foto en el ocular: **morada, mejilla, charco y yogur**; usan Realista. Mejilla, charco y yogur sí tienen foto real en `fotos/`, pero no se ve en el ocular.
+- Hoja para Gato: `amoxtli-reunion\comodidad\B-miniaturas-por-modo.webp`.
+- **Visto de paso, sin tocar:** en Foto a 40×, hoja y maguey se repiten en espejo (chica la foto); en maguey el doblez parte los estomas.
+- **Sin probar:** dentro del menú (falta conectarlas).
+
+## Laminilla «Cebolla morada»
+**Gato aprobó el Dibujo y Realista (31 dic).** Para cuando se conecte: el nucléolo de la célula abierta se aclara, pero no se quita.
+
+**Encargo de Gato (31 dic):** aprobó el Dibujo con tres ajustes (aro que se desvanece, zonas suaves sin cambiar el promedio, varios núcleos junto a la pared; no oscurecer el núcleo) y pidió seguir con Realista y el mapa. Sigue fuera del cajón hasta tener textos y mapa. La de lugol no se toca.
 
 **Dónde:** rama `arreglo/que-encontrar` · `befddf52`, subida. Copia: `C:\Users\Gato\AppData\Local\Temp\claude\s\860815287004\scratchpad\wt-cel` (`node_modules` es un enlace: no borrarlo recursivamente).
 
-**Hecho, entregado a Gato; falta que lo vea.** En `amoxtli-reunion\comodidad\`: `B-morada-dibujo-y-realista.webp`, `B-morada-dibujo-y-abierta.webp`, `B-morada-microscopio-433.webp`.
+**Hecho.** Imágenes en `amoxtli-reunion\comodidad\`: `B-morada-dibujo-y-realista.webp`, `B-morada-dibujo-y-abierta.webp`, `B-morada-microscopio-433.webp`.
 - `celulas.js` (Dibujo, Realista, plano de arriba), `laminillas/morada.js`, `encontrar.morada` en `comodidad.json` (cinco puntos) y sus casos en `esperado` de `captura-demo.mjs`.
 - Núcleos contra la foto (ΔE 1.2 a 5.5): Dibujo, moradas 0.9 a 5.0 (media 2.1) y claras 2.4 a 5.8 (media 4.1); Realista, antes del desenfoque del campo, 0.6 a 5.9. En cada vista, 3 de 146 pasan de 5.5. «Alrededor» se mide solo dentro de la vacuola.
 - 2,176 núcleos: el que menos, a 5.5 µm de la línea de la célula; ninguno toca la pared.
@@ -17,7 +28,7 @@ Nada corriendo. Todo lo anterior (ramas, copias, decisiones, comandos, errores):
 **Falta**
 1. Textos de E (los de ahora son provisionales). Después, pasar `morada` a `MUESTRAS` y a `LAMS`.
 2. Lo que depende del id y no es mío: nombre y foto en `interfaz.js`, `"cebolla"` en `ojos.js` y `demo.js`, `AUMENTOS` en `encontrada.js`, mancha de la laminilla 3D. Avisar a su dueño; no tocar `demo.js`.
-3. Por decidir: el núcleo de la célula abierta trae un nucléolo muy oscuro y el del Dibujo no.
+3. Al conectar la célula abierta: aclarar su nucléolo, sin quitarlo (decidido por Gato).
 4. **Sin probar:** 360 (el botón «Cebolla morada» ya va justo a 433), PC, proyector, 100×, con el dedo, cel de verdad, rendimiento, `revisar:comodidad` completo (pide turno) y el grupo `laminillas` de `captura-demo.mjs`.
 
 **Foto de 10× (rosa):** lo medido apunta a dejar el tope como está.
