@@ -4,13 +4,18 @@
 
 ## Cebolla morada · textos
 
-- Rama `arreglo/textos-morada`, commit `d3891f8a`, carpeta `node_modules/.wt-morada`. Sale de `befddf52`. Subida, sin unir.
-- **Hecho:** los textos de `celulas.js`, `laminillas/morada.js` y `encontrar.morada`. La lista para Gato, con fuentes, está en `docs/propuestas/textos-morada.md` de esa rama. No cambié dibujos, puntos ni colores; sigue fuera del cajón.
-- **Frases de B:** «una sola capa», confirmada (Yavapai College y Collings). «Disuelto en el agua de la vacuola», quitada: la fuente solo dice que es soluble en agua.
-- **Pasan:** `revisar:encontrar`, `revisar:frases`, `lint`, `armar:revisar`, `revisar:reglas`. `tipos` da un error ajeno, en `kit/ollin/donde.js`.
-- **FALTA, sin medir:** que «Cebolla morada» quepa en su botón y que las preguntas salgan en dos renglones a 360 y 433. La medición se detuvo por falta de memoria de la PC, antes de correr. El guion nunca se ha corrido. Con turno:
-  `CARRIL=E node .../turno.mjs "mide-morada" "node docs/relevo/E-morada/mide-morada.mjs <copia> <carpeta de fotos>"`
-- **Falta también:** el sí de Gato a los textos. Al meterla al cajón hace falta su texto a 4× en `por_muestra`; la propuesta está en la lista. `revisar:frases -- --lista` la agrega a `comodidad-respuestas.md` y cambia los números: no lo subí.
+- **Aprobados por Gato el 31 dic** (`d3891f8a`). Coordinación los midió a 360 y 433: caben. Lista con fuentes: `docs/propuestas/textos-morada.md`, en `arreglo/textos-morada`.
+- Sigue fuera del cajón. Al meterla hace falta su texto a 4× en `por_muestra`; la propuesta está al final de la lista. `revisar:frases` cuenta nueve ahí: serán diez.
+
+## Maguey morado en Foto · textos
+
+- Rama `arreglo/textos-morada`, commit `ee795ff9`, carpeta `node_modules/.wt-morada`. Subida. Ya trae `b239c44f` de B (la foto nueva). Fotos y dibujos, sin cambios míos.
+- **Hecho:** cada modo dice lo que se ve. A 10× y 40× es la misma foto, así que corregí los dos. Antes y después: `docs/propuestas/textos-maguey.md`.
+- **Ya sale solo:** los textos de la vista de siempre, el cajón, la guía y el aviso de lente sin foto al elegir «Foto».
+- **Pasan:** `lint`, `armar:revisar`, `revisar:reglas`, `revisar:frases`, `revisar:encontrar`. `tipos` da el mismo error ajeno, en `kit/ollin/donde.js`.
+- **Falta, de A:** en la práctica, enseñar `avisos.foto_maguey_40x` al entrar a Foto a 40×, y `avisos.sin_foto` también al cambiar de lente ya en Foto (hoy pasa a Realista sin decirlo). Los dos están en `comodidad.json`; `{lente}` se cambia por «4×».
+- **Falta, de Coordinación:** medir a 360 y 433 los dos avisos (dos renglones), la guía y el cajón del maguey. No abrí Chrome.
+- **Falta, de Gato:** leer y aprobar los textos.
 
 ## Pendiente de antes (detalle en el archivo)
 
