@@ -92,7 +92,7 @@ export function revisarRepetidas(id, m, { fotoDe, dibujarFoto, tejido }) {
   try {
     for (const [aum, fov] of Object.entries(CAMPO)) {
       const f = fotoDe(m, fov); if (!f) continue;
-      const L = m.limite || { rx: tejido.rx * 0.7, ry: tejido.ry * 0.7 }, vuelta = Array.from({ length: 16 }, (_, i) => i * Math.PI / 8);
+      const L = m.limite || tejido, vuelta = Array.from({ length: 16 }, (_, i) => i * Math.PI / 8);
       const topes = f.tope ? [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i * f.tope[0], j * f.tope[1]])) : vuelta.map((a) => girar(L.rx * Math.cos(a), L.ry * Math.sin(a), m.giro || 0));
       const info = f.mosaico && JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8"));
       const copias = ([x, y]) => {
