@@ -3,17 +3,19 @@
 Nada corriendo. Todo lo anterior (ramas, copias, decisiones, comandos, errores): `docs/relevo/archivo/B.md`, última parte; busca solo lo que necesites.
 
 ## EMPIEZA AQUÍ · El espejo de las fotos (31 dic)
-Entregado en `arreglo/que-encontrar`; falta que Gato lo vea. Tabla de todas las laminillas, dato para A y propuesta: `docs/relevo/B-espejo-fotos.md`.
-- **Hoja y maguey a 40×:** su foto era más chica que el campo; un tope no bastaba. Cada una usa ahora la de 10×, con tope y entrada. La de antes se queda en 100×, también con tope.
-- **Comprobado** a 433, arrastrando hasta los topes: la imagen es idéntica, pixel por pixel, con y sin copias en espejo (28 vistas nítidas). Desenfocada en el tope cambia hasta 0.6 % en la orilla; no se ve doblez.
-- **Pendiente de Gato:** si sangre, maguey a 4× y 10× y hoja a 4× y 10× se arreglan igual (en algunos se pierde Foto), y si el molde gris del maguey a 40× se queda.
-- **Para E (sin avisar):** la guía del maguey a 40× dice «células oclusivas verdes, con sus cloroplastos» y el molde es gris. Moví dos puntos de hoja y agregué `poro-foto-100`, con textos suyos.
-- **Cambié una revisión:** `encontrar.mjs` admite `sombra` por foto; solo la usa el molde (4.1 % casi negro por su relieve).
-- **Sin probar:** 360, PC, proyector, con el dedo, cel de verdad y `captura-demo.mjs`. Guion: `docs/relevo/B-espejo-real.mjs <copia> <salida>`, con `TAREAS` y turno.
-- Imágenes: `amoxtli-reunion\comodidad\B-espejo-*.webp`.
+**Gato aprobó hoja y maguey a 40×,** con el molde gris en maguey; E escribe que es un molde sin color. El resto está en `arreglo/que-encontrar` · `5fb04413`, subido, y falta que Gato lo vea: `amoxtli-reunion\comodidad\B-fotos-en-su-tope.webp`. Tabla, notas para A y E: `docs/relevo/B-espejo-fotos.md`.
+- **Hecho:** sangre a 40× y 100× y maguey a 10×, con entrada y tope. Sangre y hoja a 4× y 10×, y maguey a 4×: sin foto, quedan Dibujo y Realista. Diatomeas: tope en la orilla de la foto a 40× y también a 100× (no estaba en el encargo; pasaba lo mismo).
+- **Comprobado** en el microscopio a 433, arrastrando con mouse a dos esquinas: 15 vistas llegan a su tope; en las de mosaico, 0 pixeles cambian con y sin copias.
+- **Prueba nueva:** `revisarRepetidas` en `encontrar.mjs`, para toda laminilla de `MUESTRAS`. Con los datos de antes sale en rojo en las 8 fotos que se repetían.
+- **Miniaturas:** la de sangre enseñaba espejo arriba y abajo (4 µm); se rehízo y cambió de foto: falta el sí de Gato. La de maguey se corrió 1 µm.
+- **Falta, de A (`demo.js`):** el aviso de en qué aumento hay foto al girar el objetivo, y que el botón deje de decir «Foto» cuando se ve Realista. Sin avisarle.
+- **A la vista:** hoja a 40× tiene zonas borrosas en la foto original; diatomeas a 100× entra casi en vacío.
+- **Sin uso en el ocular:** mosaicos `sangre-4x` y `sangre-100x`; no se borran (salen en «Foto real» y en créditos).
+- **Sin probar:** 360, PC, proyector, con el dedo, cel de verdad y `captura-demo.mjs` (le cambié la lista de fotos en el campo).
+- **Guiones:** `docs/relevo/B-espejo-topes.mjs <copia> <salida>` (con turno; `TAREAS=sangre:2,…`) y `B-espejo-arma.mjs <capturas> <salida.webp>`.
 
 ## Miniaturas de Muestras
-**Aprobadas por Gato (31 dic),** también que mejilla, charco y yogur usen Realista en Foto. Falta que F las conecte (sin avisarle). Están en `microscopio-demo/miniaturas/`, con `LEEME.md` para F; se rehacen con `hacer-miniaturas.mjs`. Sin probar dentro del menú.
+**Aprobadas por Gato (31 dic)** (sangre en Foto cambió después: ver arriba), también que mejilla, charco y yogur usen Realista en Foto. Falta que F las conecte (sin avisarle). Están en `microscopio-demo/miniaturas/`, con `LEEME.md` para F; se rehacen con `hacer-miniaturas.mjs`. Sin probar dentro del menú.
 
 ## Laminilla «Cebolla morada»
 **Gato aprobó el Dibujo y Realista (31 dic).** Para cuando se conecte: el nucléolo de la célula abierta se aclara, pero no se quita.
