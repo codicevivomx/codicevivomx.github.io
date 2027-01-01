@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { cargar, dentro, distancia, gira, mano, rejilla, triangulos, THREE } from "./mano-en-node.mjs";
 import { ESCALA, HOJA, ponerHoja } from "./controles.mjs";
+import { Cuerpo, seMete, superficie } from "./viaje-mano.mjs";
 const { giroEn, MANO_PERSONAJE } = await import("../../../interactivos/manos/personaje.js"), { crearOficios } = await import("../../../interactivos/kit/oficio-mano.js"), { default: DATOS } = await import("../../../interactivos/manos/posturas.json", { with: { type: "json" } });
 const TOPE = 0.8, HONDO = 0.007 /* la piel es continua: lo que entra más hondo también pasa por aquí */, V = (/** @type {number[]} */ ...a) => new THREE.Vector3(...a), D = JSON.parse(readFileSync(new URL("../../../interactivos/manos/controles-microscopio.json", import.meta.url), "utf8")), Y = V(0, 1, 0), EJE_REV = V(0, 0.9659, 0.2588);
 const PLATINA = [-0.02, 0, 0.004], CARRO_X = 0.025, CARRO_Y = 0.015, MESA = -0.0035, PINZA_ANG = 0.9;      // los recorridos de demo.js
@@ -23,6 +24,11 @@ for (const nivel of NIVELES) {
   function choca(/** @type {Float64Array} */ W, /** @type {string} */ suyo, sin = /** @type {string[]} */ ([]), cuelga = false) {
     const r = { control: 0, otro: 0, que: "" }, v = V(), apunta = (/** @type {string} */ n, /** @type {number} */ h) => { if (n === suyo) r.control = Math.max(r.control, h); else if (h > r.otro) { r.otro = h; r.que = n; } };
     if (!cuelga) for (let k = 0; k < palma.length; k++) if (palma[k]) apunta("la mesa", (MESA - W[k * 3 + 1]) * 1000);
+    // al revés: lo que entra en la mano sin que la piel entre en ello (algo delgado que cruza un dedo). Así se escapaba la mitad (31 dic)
+    const MC = new Cuerpo(Float64Array.from(H.indices.flatMap((/** @type {number} */ k) => [W[k * 3], W[k * 3 + 1], W[k * 3 + 2]])));
+    const enMano = (/** @type {any} */ nodo, /** @type {Float64Array} */ S) => { const P = new Float64Array(S.length); for (let k = 0; k < S.length; k += 3) { v.set(S[k], S[k + 1], S[k + 2]).applyMatrix4(nodo.matrixWorld); P[k] = v.x; P[k + 1] = v.y; P[k + 2] = v.z; } return seMete(P, MC).mm; };
+    for (const g of L) if (!sin.includes(g.n)) apunta(g.n, enMano(g.nodo, /** @type {any} */ (g).S ||= superficie(g.T, 0.002)));
+    if (suyo === "hoja_papel") r.control = Math.max(r.control, enMano(hoja, HOJA_S));
     // la rejilla solo dice qué tan cerca (en una malla abierta se equivoca de adentro y afuera): si está dentro lo contesta la malla. De lo más hondo a lo menos: el primero que esté dentro es el peor
     for (const g of L) {
       if (sin.includes(g.n)) continue; const inv = g.nodo.matrixWorld.clone().invert(), cerca = /** @type {number[][]} */ ([]);
@@ -31,6 +37,7 @@ for (const nivel of NIVELES) {
     }
     return r;
   }
+  const HOJA_S = (() => { const inv = hoja.matrixWorld.clone().invert(), T = triangulos([hoja]), v = V(); for (let t = 0; t < T.length; t += 3) { v.set(T[t], T[t + 1], T[t + 2]).applyMatrix4(inv); T[t] = v.x; T[t + 1] = v.y; T[t + 2] = v.z; } return superficie(T, 0.002); })();
   const cruza = (/** @type {Float64Array} */ W) => { const inv = hoja.matrixWorld.clone().invert(), v = V(), g = /** @type {Record<string, number[]>} */ ({}), n = palma.length; for (let k = 0; k < W.length / 3; k++) { v.set(W[k * 3], W[k * 3 + 1], W[k * 3 + 2]).applyMatrix4(inv); if (Math.abs(v.x) > HOJA.ancho / 2 || Math.abs(v.z) > HOJA.fondo / 2) continue; const d = (v.y - HOJA.alto(v.x, v.z)) * 1000, a = (g[H.dominante(k < n ? k : H.medios[k - n][0]).replace(/\d+$/, "")] ||= [0, 0]); a[0] = Math.max(a[0], d); a[1] = Math.max(a[1], -d); } return Math.max(0, ...Object.values(g).map((a) => Math.min(...a))); };
   /** la mano del kit, o la otra. El papel se toma por su otra orilla; a la pinza y al gotero, que están de un lado, la otra mano entra por ese mismo lado, un poco más de frente o de costado */
   const OTRA = /** @type {Record<string, { llega?: number[], muneca: number[] }>} */ ({ pinza: { llega: [0.46, 0.85, -0.265], muneca: [0, -0.3, 1] }, gotero: { muneca: [-0.77, -0.2, 0.64] } });
