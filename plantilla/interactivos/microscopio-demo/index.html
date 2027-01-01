@@ -172,6 +172,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando"><span>Cargando el microscopio</span></p>
+    <script>if (document.documentElement.classList.contains("entra-directo")) document.getElementById("escena").hidden = false;      // se lee desde el primer cuadro, no hasta que llega el código</script>
     <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca «Conocer» para saber qué es cada parte</p>
     <div class="zona-conocer">
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
