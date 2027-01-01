@@ -15,6 +15,8 @@ export const TOPE = 0.8;
 const AQUI = fileURLToPath(new URL(".", import.meta.url)), SALIDA = process.env.SALIDA || join(tmpdir(), "viaje-de-la-mano"), PASO_MS = 1000 / 120, U = 5e-5;      // U: lo grabado va en pasos de 0.05 mm; con 16 bits alcanza ±1.6 m (con 0.02 la manga pasaba de ±655 mm y daba la vuelta, 31 dic)
 
 // ---------------------------------------------------------------- en la página
+/** nueve cifras, no seis decimales: los .glb comprimidos traen puntos de hasta 16 383 con escalas de 0.0000326, y con 6 decimales todo salía corrido hasta 8 mm (31 dic) */
+const cifras = (/** @type {number} */ x) => +x.toPrecision(9);
 function enLaPagina() {
   const escenas = [], T = window.__THREE_DEVTOOLS__ = new EventTarget(); T.addEventListener("observe", (e) => { if (e.detail.isScene) escenas.push(e.detail); });
   const reloj = performance.now.bind(performance), cuadroDe = window.requestAnimationFrame.bind(window); let quieto = false, ahora = 0, cola = new Map(), n = 0;
@@ -44,7 +46,7 @@ function enLaPagina() {
         }
         let g = mallas.get(o); const M = o.matrixWorld.elements;
         if (g === undefined) { g = listas.length; mallas.set(o, g); const p = o.geometry.attributes.position, a = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { a[k * 3] = p.getX(k); a[k * 3 + 1] = p.getY(k); a[k * 3 + 2] = p.getZ(k); } const ix = o.geometry.index ? new Uint32Array(o.geometry.index.array) : Uint32Array.from({ length: p.count }, (_, k) => k); listas.push({ i: g, parte: nombre(o), camino: camino(o), geo: o.geometry.uuid, material: o.material.name || o.material.type, puntos: b64(a), indices: b64(ix), antes: "" }); }
-        r.ve.push(g); const c = Array.from(M, (x) => +x.toFixed(6)), k = c.join(); if (listas[g].antes !== k) { listas[g].antes = k; r.mueve.push([g, c]); }
+        r.ve.push(g); const c = Array.from(M, cifras), k = c.join(); if (listas[g].antes !== k) { listas[g].antes = k; r.mueve.push([g, c]); }
       });
       return JSON.stringify(r);
     },
@@ -56,7 +58,7 @@ function enLaPagina() {
 async function graba(pieza, pide) {
   const { arrancar } = await import("../../kit-instrumentos/fuentes/probador.mjs"), F = await ficha(pieza), dir = join(SALIDA, pieza); mkdirSync(dir, { recursive: true });
   const raiz = process.env.RAIZ || join(AQUI, "../../../interactivos"), A = await arrancar({ raiz, salida: dir, puerto: +(process.env.PUERTO || 8023), gpu: true }); let mal = 0;
-  await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(${enLaPagina})()` });
+  await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `{ const cifras = ${cifras}; (${enLaPagina})(); }` });
   for (const [id, G] of Object.entries(F.guiones)) {
     if (pide.length && !pide.includes(id)) continue; const t0 = Date.now(), cuadros = []; rmSync(join(dir, `${id}.json`), { force: true });      // si se atora, que no se mida lo de la vez pasada
     let fase = "", t = 0;
@@ -192,6 +194,7 @@ function prueba() {
   const r = dos(dedo, cosa(0.0148, -0.01, -0.01, 0.04, 0.03, 0.09)).mm; ok(Math.abs(r - 1.2) < 0.05, `metidos 1.2 mm: ${r.toFixed(2)}`);
   const l = dos(dedo, cosa(-0.02, -0.02, 0.04, 0.04, 0.04, 0.0412)).mm; ok(l > 6, `una lámina de 1.2 mm que cruza el dedo se ve: ${l.toFixed(1)}`);
   const h = dos(dedo, cosa(0.006, 0.006, -0.03, 0.01, 0.01, 0.12)).mm; ok(h > 5, `una pipeta de 4 mm que lo atraviesa se ve: ${h.toFixed(1)}`);
+  const s = 3.2550593e-5, lejos = 12319 * s, corre = Math.abs(12319 * cifras(s) - lejos) * 1000; ok(corre < 0.001, `lo grabado de un modelo comprimido no se corre: ${corre.toFixed(4)} mm (con 6 decimales, ${(Math.abs(12319 * +s.toFixed(6) - lejos) * 1000).toFixed(1)})`);
   return mal;
 }
 

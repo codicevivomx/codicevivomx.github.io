@@ -1140,7 +1140,7 @@ function laminillaPuesta() {          // la laminilla llegó al centro de la pla
 const CAMBIO = { id: null, t0: 0, fase: 0, habia: true, siguiente: null, asienta: false };
 const T_CAMBIO = [300, 700, 1150, 1450];   // ms: pinza abierta · laminilla afuera · la nueva puesta · pinza cerrada
 const T_ASIENTA = [260, 300, 900, 1150];   // la que se acaba de soltar al frente: se abre la pinza, se desliza al centro y cierra
-const T_BAJA = [180, 260, 420, 760];       // la que se suelta sobre el hueco: baja, y la pinza cierra
+const T_BAJA = [180, 260, 470, 820];       // la que se suelta sobre el hueco: baja, y la pinza cierra
 const VOLVER = { ocular: false };
 function cambiarDesdeOcular(id) {
   if (CAMBIO.id) {                       // a media animación: si aún no entra la nueva, se cambia cuál entra; si no, sigue otra
