@@ -1,5 +1,5 @@
-// Laminilla: epidermis de cebolla morada, sin teñir. Planos de enfoque, señales y guía.
-// Textos provisionales de B: los redacta E (docs/relevo/B.md). Mientras, la laminilla no sale en el cajón (celulas.js).
+// Laminilla: epidermis de cebolla morada, con su color natural. Planos de enfoque, señales y guía.
+// Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. Mientras Gato no los apruebe, no sale en el cajón (celulas.js).
 export default {
   planos: [
     { id: "arriba", z: 2, nombre: "Arriba", ve: "granitos del citoplasma" },
@@ -14,15 +14,15 @@ export default {
     { nombre: "Granitos del citoplasma", aumentos: [10, 40], plano: "arriba", donde: { regla: "granos" } },
   ],
   guia: {
-    que: "La piel delgada de una cebolla morada, sin colorante: el morado es suyo.",
-    buscar: "Células moradas junto a otras casi sin color; a 40×, un núcleo muy pálido.",
+    que: "Una piel de cebolla morada, de una sola capa de células. El color es suyo.",
+    buscar: "Células moradas junto a otras casi sin color. A 40×, un núcleo muy pálido.",
     truco: "Cierra un poco el diafragma: el núcleo y las paredes se marcan más.",
     error: "Creer que una célula no tiene núcleo porque casi no se ve.",
     reto: {
       pregunta: "¿En qué parte de la célula está el color morado?",
       opciones: ["En la pared", "En la vacuola", "En el núcleo"],
       correcta: 1,
-      porque: "El pigmento está disuelto en el agua de la vacuola.",
+      porque: "La vacuola guarda el pigmento morado, que se disuelve en agua.",
     },
   },
 };

@@ -236,7 +236,8 @@
       "louis": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: preparación húmeda", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/depth-of-field-and-wet-mount-of-specimens/" },
       "louis_mejilla": { "que": "LOUIS (bibliotecas universitarias de Luisiana), General Biology I Lab: células animales", "url": "https://louis.pressbooks.pub/generalbiology1lab/chapter/observe-animal-cells-and-identify-their-components/" },
       "stern": { "que": "Sterngucker, Qué ver al microscopio (página de aficionados que vende equipo): forma irregular de la célula de mejilla", "url": "https://www.sterngucker.de/es/microscopios/que-ver-al-microscopio/" },
-      "eduqas": { "que": "WJEC Eduqas, guía de práctica: piel de cebolla morada al microscopio", "url": "https://www.eduqas.co.uk/media/04fjkbt5/tg05de-1.pdf" },
+      "fsu": { "que": "Florida State University, manual de laboratorio: piel de cebolla morada, su vacuola con color y su núcleo", "url": "https://www.bio.fsu.edu/~outlaw/shared/Plant_Bio_CDs/B--Laboratory/Manual/05--Autotrophy_&_Osmotrophy.doc" },
+      "wiki_cebolla": { "que": "Wikipedia, Onion epidermal cell: la vacuola al centro, rodeada de citoplasma", "url": "https://en.wikipedia.org/wiki/Onion_epidermal_cell" },
       "collings": { "que": "Collings, 2019, Plants 8: 596: el pigmento morado de la cebolla está en la vacuola", "url": "https://doi.org/10.3390/plants8120596" },
       "commons_hoja": { "que": "Wikimedia Commons, Leaf epithelium, stomata: la foto y su descripción", "url": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata.jpg" }
     }
@@ -274,21 +275,21 @@
       ]
     },
     "morada": {
-      "nota": "Textos provisionales de B: los redacta E. La laminilla no sale en el cajón hasta entonces. Solo Dibujo y Realista, que son la misma muestra; no tiene foto en el campo.",
+      "nota": "Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. La laminilla no sale en el cajón hasta que Gato los apruebe. Solo Dibujo y Realista, que son la misma muestra; no tiene foto en el campo.",
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84,4], "mide_um": 163, "pregunta": "¿Por qué este círculo no tiene color?",
-          "respuesta": "Porque no es una célula: es aire atrapado, con su borde negro y grueso.", "fuente": ["camino"] },
+          "respuesta": "Porque es aire atrapado, no una célula. Lo delata su borde negro y grueso.", "fuente": ["camino"] },
         { "id": "burbuja-dibujo-10", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 10, "en": [-84,4], "mide_um": 163, "pregunta": "¿Qué tienen las células que esta burbuja no?",
           "respuesta": "Pared y forma alargada. La burbuja es un círculo con aire adentro.", "fuente": ["os_celula", "camino"] },
         { "id": "nucleo-dibujo-40", "es": "nucleo", "nombre": "Un núcleo muy pálido", "vista": "dibujo", "aumento": 40, "en": [186.9,31.4], "mide_um": 17.8, "pregunta": "¿Por qué cuesta tanto ver este núcleo?",
-          "respuesta": "Porque aquí nadie le puso colorante. Búscalo por sus granitos y su orilla tenue.", "fuente": ["eduqas"] },
+          "respuesta": "Porque el color está en la vacuola, no en él. Búscalo por sus granitos y su orilla tenue.", "fuente": ["fsu"] },
         { "id": "nucleo-claro-dibujo-40", "es": "nucleo", "nombre": "El núcleo de una célula sin color", "vista": "dibujo", "aumento": 40, "en": [199.8,144.2], "mide_um": 22.7, "pregunta": "Esta célula casi no tiene color: ¿le falta algo?",
-          "respuesta": "Le falta pigmento en la vacuola, no el núcleo: ahí está, igual de pálido.", "fuente": ["collings"] },
+          "respuesta": "Solo pigmento en su vacuola. Su núcleo sí está, igual de pálido.", "fuente": ["collings", "wikibooks"] },
         { "id": "pared-dibujo-40", "es": "pared", "nombre": "La pared", "vista": "dibujo", "aumento": 40, "en": [114.2,56.5], "mide_um": 2.6, "pregunta": "¿Por qué el morado no llega hasta esta línea?",
-          "respuesta": "Porque el color está en la vacuola. La pared y el citoplasma pegado a ella son claros.", "fuente": ["collings", "os_celula"] }
+          "respuesta": "Porque el color está en la vacuola. Entre ella y la pared hay citoplasma, que es claro.", "fuente": ["fsu", "wiki_cebolla"] }
       ],
       "no_esta": [
-        { "que": "núcleo a 4× y a 10×", "vista": "dibujo", "porque": "Sin teñir casi no cambia el color de su lugar: a 4× no se dibuja y a 10× mide de 3 a 4 px en un celular de 360." },
+        { "que": "núcleo a 4× y a 10×", "vista": "dibujo", "porque": "Es tan pálido que casi no cambia el color de su lugar: a 4× no se dibuja y a 10× mide de 3 a 4 px en un celular de 360." },
         { "que": "otra capa de células", "vista": "dibujo", "porque": "Es una piel de una sola capa: al bajar el foco no aparece otra." },
         { "que": "foto en el campo", "vista": "foto", "porque": "La foto de cebolla morada que tenemos llena un solo campo de 40× y ya es la de «Entrar a la célula»." }
       ]
