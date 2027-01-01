@@ -37,7 +37,7 @@
     "palanca": {
       "nombre": "Palanca", "costumbre": "der", "no_tapa": ["la punta de la palanca", "lo que cambia al moverla"],
       "posturas": [
-        { "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.72, 0.34, 0.6], "muneca": [-0.09, -0.81, 0.57], "separa_mm": 1.5 },
+        { "id": "senalar", "eje": "punta", "hondo_mm": 0, "llega": [0.07, 0.387, 0.919], "muneca": [0.16, -0.79, 0.59], "separa_mm": 1.5 },
         { "id": "senalar", "eje": "punta", "cara": "arriba", "hondo_mm": 0, "llega": [0.46, 0.85, -0.265], "muneca": [0.5, -0.3, 0.87], "separa_mm": 1.5 }
       ]
     },
