@@ -46,7 +46,7 @@ assert.match(otra("maguey", { ...mag[180], tope: [0, 0], entrada: [0, 0] }), /se
 if (ffmpeg) assert.match(otra("maguey", { ...mag[450], sombra: undefined }), /mancha negra/);
 // ninguna foto se repite, en ninguna laminilla; y una nueva sale en rojo si se repite al entrar o en el tope, con «tope» o sin él
 for (const id of M.ids) assert.deepEqual(revisarRepetidas(id, M.muestra(id), M), [], id);
-assert.ok(M.ids.includes("morada"), "también se revisa la que no está en el cajón");
+assert.ok(M.ids.includes("morada"), "también se revisa la cebolla morada");
 const nueva = (fov, f) => revisarRepetidas("nueva", { id: "nueva", giro: 0.3, fondoR: "#fff", foto: { porFov: { 4500: null, 1800: null, 450: null, 180: null, [fov]: { tapiz: true, ...f } } } }, M).join("\n");
 const grande = { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5 }, chica = { mosaico: "fotos/mosaicos/sangre-40x-campo", um: 0.19 };
 assert.match(nueva(450, chica), /a 40×: se repite en espejo al entrar/);                                    // no llena el campo

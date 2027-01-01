@@ -1,5 +1,5 @@
 // Laminilla: epidermis de cebolla morada, con su color natural. Planos de enfoque, señales y guía.
-// Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. Mientras Gato no los apruebe, no sale en el cajón (celulas.js).
+// Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. Aprobados por Gato el 31 dic.
 export default {
   planos: [
     { id: "arriba", z: 2, nombre: "Arriba", ve: "granitos del citoplasma" },

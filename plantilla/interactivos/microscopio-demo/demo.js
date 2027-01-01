@@ -601,6 +601,22 @@ function topeGiro() {
   const a = OBJ[((Math.floor(E.revVis) % 4) + 4) % 4].max, b = OBJ[((Math.ceil(E.revVis) % 4) + 4) % 4].max, m = Math.min(a, b);
   return f < 0.1 ? a + (m - a) * (f / 0.1) : f > 0.9 ? m + (b - m) * ((f - 0.9) / 0.1) : m;
 }
+// La cebolla morada es el mismo pedacito de piel que la de lugol, con su color propio (celulas.js, MORADA: lo que deja pasar una célula común)
+// y, en la etiqueta a lápiz, solo el renglón «Cebolla»: no lleva lugol
+const PIEL_MORADA = new THREE.Color().setRGB(198 / 255, 128 / 255, 212 / 255, THREE.SRGBColorSpace);
+/** @param {any[]} mallas @param {string} id */
+function pintaMancha(mallas, id) {
+  const morada = id === "morada";
+  for (const o of mallas) {
+    if (o.userData.cvMuestra !== "cebolla") continue;
+    if (/_etiqueta$/.test(o.material.name || "")) {
+      if (!o.userData.renglones) { const g = o.geometry, p = g.attributes.position, i = g.index, c = [], m = (g.computeBoundingBox(), (g.boundingBox.min.z + g.boundingBox.max.z) / 2); for (let k = 0; k < i.count; k += 3) { const t = [i.getX(k), i.getX(k + 1), i.getX(k + 2)]; if (t.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + p.getZ(v), 0) / 3 < m) c.push(...t); } const uno = g.clone(); uno.setIndex(c); o.userData.renglones = [g, uno]; }
+      o.geometry = o.userData.renglones[morada ? 1 : 0]; continue;
+    }
+    const u = o.material.uniforms?.uColor; if (!u) continue;
+    o.userData.propio ||= u.value.clone(); u.value.copy(morada ? PIEL_MORADA : o.userData.propio);
+  }
+}
 function actualizarModelo() {
   if (!partes.micro_platina) return;
   // la laminilla andaba en la mano, en su caja o en la mesa y algo la necesita puesta (cajón, reinicio, controles alternativos)
@@ -611,6 +627,7 @@ function actualizarModelo() {
   if (D) {
     const hay = D.muestras.some((o) => o.userData.cvMuestra === E.muestra);
     for (const o of D.muestras) o.visible = (hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla") && !(INCOGNITA && /_etiqueta$/.test(o.material.name || ""));   // incógnita: sin lo escrito a lápiz
+    pintaMancha(D.muestras, E.muestra);
     for (const o of D.guardada) o.visible = false;
     if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
   }

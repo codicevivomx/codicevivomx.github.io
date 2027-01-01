@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OJOS } from "../kit/camara.js";
 
-const NOMBRES = { cebolla: "Cebolla", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" };
+const NOMBRES = { cebolla: "Cebolla", morada: "Cebolla morada", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" };
 const VISTA_PX = 52;
 export const MARGEN_PX = 10;      // lo que queda libre entre el contorno de una parte y la orilla de la pantalla
 // dos fichas no caben arriba en 360 px: aquí van cortas; la ficha completa sigue en demo.js
@@ -147,9 +147,10 @@ export function crearHojas(X, ojos) {
   const liga = (/** @type {string} */ t, /** @type {string} */ url) => Object.assign(document.createElement("a"), { textContent: t, href: url, target: "_blank", rel: "noopener" });
   const negrita = (/** @type {string} */ t) => Object.assign(document.createElement("b"), { textContent: t });
   async function creditos() {
-    const j = await X.creditos().catch(() => null), l = Object.entries(NOMBRES).map(([id, n]) => {
+    const j = await X.creditos().catch(() => null), l = Object.entries(NOMBRES).flatMap(([id, n]) => {
       const f = [...Object.entries(j?.fotos || {}).filter(([q, f]) => q.startsWith(`${id}-`) && !f.sin_uso).map(([, q]) => q), ...(X.MUESTRAS[id].credito ? [X.MUESTRAS[id].credito] : [])];
-      return [negrita(`${n}. `), ...f.flatMap((q, i) => [i ? "; «" : "«", liga(q.titulo, q.enlace), `», ${q.autor}, `, liga(q.licencia, q.licencia_url)]), "."];
+      if (!f.length) return [];      // sin foto real (cebolla morada): no hay a quién darle crédito
+      return [[negrita(`${n}. `), ...f.flatMap((q, i) => [i ? "; «" : "«", liga(q.titulo, q.enlace), `», ${q.autor}, `, liga(q.licencia, q.licencia_url)]), "."]];
     });
     hoja("Créditos de las fotos", [["Fotos reales. En Muestras salen recortadas y reducidas."], ...l]);
   }

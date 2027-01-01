@@ -1008,7 +1008,7 @@ if (va("prueba")) {
 }
 if (va("laminillas")) {
   // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
-  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "maguey"];   // fase 2: las 4 últimas
+  const LAMS = ["cebolla", "morada", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "maguey"];   // fase 2: las 4 últimas
   const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
   // campo reducido a 64×64 en gris (para comparar imágenes)
   const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
@@ -1080,7 +1080,6 @@ if (va("laminillas")) {
   const esperado = {        // [aumento, plano] → al menos una de estas y ninguna de las prohibidas
     cebolla: [[4, "medio", ["Capa de células"], ["Núcleo"]], [10, "medio", ["Pared celular", "Núcleo"], ["Capa de células", "Nucléolo"]], [40, "medio", ["Núcleo", "Nucléolo", "Citoplasma"], ["Capa de células"]],
       [40, "arriba", ["Granos del citoplasma"], ["Núcleo"]], [40, "abajo", ["Otra capa de células"], ["Pared celular"]]],
-    // todavía fuera del cajón: por eso no está en LAMS (la guía se prueba desde ahí)
     morada: [[4, "medio", ["Capa de células"], ["Núcleo"]], [10, "medio", ["Pared celular", "Vacuola"], ["Núcleo"]], [40, "medio", ["Núcleo", "Vacuola"], ["Capa de células"]],
       [40, "arriba", ["Granitos del citoplasma"], ["Núcleo"]]],
     mejilla: [[10, "medio", ["Núcleo", "Célula"], ["Membrana"]], [40, "medio", ["Membrana", "Núcleo"], []], [40, "arriba", ["Célula encimada", "Núcleo"], ["Membrana"]], [40, "abajo", ["Célula de abajo", "Núcleo"], ["Membrana"]]],

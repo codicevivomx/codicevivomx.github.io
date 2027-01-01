@@ -939,6 +939,13 @@ export const MUESTRAS = {
     } },
     ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
   },
+  // cebolla morada (Dibujo, Realista y textos aprobados por Gato el 31 dic; docs/propuestas/textos-morada.md). Sin foto en el campo
+  // «limpia»: una sola capa de células y sin el grano parejo encima (la vacuola es agua con color)
+  morada: {
+    nombre: "Epidermis de cebolla morada", corto: "Cebolla morada", tincion: "Color natural", fondo: ["#f2f2f6", "#dcdde6"], crear: crearMorada, pintar: pintarMorada,
+    pintarR: pintarMoradaR, fondoR: "#dddcdf", limpia: true, capas: { 1: granosMorada },
+    ve: ["Hileras de células, unas moradas y otras casi sin color.", "La pared clara de cada célula y, en muchas, la vacuola morada.", "Pared, citoplasma claro, vacuola morada y un núcleo muy pálido, con granitos."],
+  },
   mejilla: {
     nombre: "Mucosa de la mejilla", corto: "Mejilla", tincion: "Azul de metileno", fondo: ["#f5f7fb", "#e3e9f2"], crear: crearMejilla, pintar: pintarMejilla,
     pintarR: pintarMejillaR, fondoR: "#f9f4ea",
@@ -1059,14 +1066,6 @@ export const MUESTRAS = {
     fichaFotos: true,
   },
 };
-// Cebolla morada. Va fuera de la lista (no enumerable): no sale en el cajón hasta que Gato apruebe sus textos
-// (docs/propuestas/textos-morada.md). Para verla: ?muestra=morada. Al aprobarse, pasa a MUESTRAS, junto a cebolla.
-// «limpia»: una sola capa de células y sin el grano parejo encima (la vacuola es agua con color).
-Object.defineProperty(MUESTRAS, "morada", { enumerable: false, value: {
-  nombre: "Epidermis de cebolla morada", corto: "Cebolla morada", tincion: "Color natural", fondo: ["#f2f2f6", "#dcdde6"], crear: crearMorada, pintar: pintarMorada,
-  pintarR: pintarMoradaR, fondoR: "#dddcdf", limpia: true, capas: { 1: granosMorada },
-  ve: ["Hileras de células, unas moradas y otras casi sin color.", "La pared clara de cada célula y, en muchas, la vacuola morada.", "Pared, citoplasma claro, vacuola morada y un núcleo muy pálido, con granitos."],
-} });
 // ---------------------------------------------------------------- lo que tiene toda preparación real
 // Burbujas, basura y pliegues (coordenadas del mundo, ya giradas; los pliegues también en el marco de la muestra).
 const FASE = { cebolla: 1.3, morada: 1.3, mejilla: 0.6, hoja: 2.1 };

@@ -214,10 +214,11 @@
       "senala": null, "usa": [], "mira": [], "boton": null, "alternativo": null }
   ],
   "por_muestra": {
-    "nota": "Cambia lo que se lee en ese paso cuando la muestra no es la cebolla. «otras»: vale para las ocho; lo de cada una se le encima.",
+    "nota": "Cambia lo que se lee en ese paso cuando la muestra no es la cebolla. «otras»: vale para las nueve; lo de cada una se le encima.",
     "llegas": { "otras": { "accion": "¿Qué se ve en esta muestra?", "para": "Vas a verla muy de cerca." } },
     "enfocar_nitida": {
       "otras": { "accion": "¡Ya se ve nítida!", "donde": "Así se ve con el 4×." },
+      "morada": { "para": "Con el 4× se ven hileras de células, unas moradas y otras casi sin color. Con el 10× se ve su pared clara." },
       "mejilla": { "para": "Con el 4× solo se ven puntitos azules. Cada uno es una célula o un grupito. Con el 10× se distinguen mejor." },
       "hoja": { "para": "Con el 4× se ve una piel delgada con textura fina. Con el 10× aparecen sus células, como piezas de rompecabezas." },
       "raiz": { "para": "Con el 4× es un puntito azul. Déjalo al centro y pasa al 10× para ver la rebanada completa." },
@@ -281,7 +282,7 @@
       ]
     },
     "morada": {
-      "nota": "Textos de E, con sus fuentes en docs/propuestas/textos-morada.md. La laminilla no sale en el cajón hasta que Gato los apruebe. Solo Dibujo y Realista, que son la misma muestra; no tiene foto en el campo.",
+      "nota": "Textos de E, aprobados por Gato el 31 dic, con sus fuentes en docs/propuestas/textos-morada.md. Solo Dibujo y Realista, que son la misma muestra; no tiene foto en el campo.",
       "puntos": [
         { "id": "burbuja-dibujo-4", "es": "burbuja", "nombre": "Una burbuja de aire", "vista": "dibujo", "aumento": 4, "en": [-84,4], "mide_um": 163, "pregunta": "¿Por qué este círculo no tiene color?",
           "respuesta": "Porque es aire atrapado, no una célula. Lo delata su borde negro y grueso.", "fuente": ["camino"] },

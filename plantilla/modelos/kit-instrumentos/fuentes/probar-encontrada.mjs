@@ -9,7 +9,7 @@ const { cargarDibujo, muestra } = await import(D + "celulas.js");
 const { celulaEncontrada, avisarEncontrada } = await import(D + "encontrada.js");
 await cargarDibujo("charco");
 const datos = {};
-for (const id of ["cebolla", "charco", "yogur", "sangre"]) datos[id] = (await import(`${D}laminillas/${id}.js`)).default;
+for (const id of ["cebolla", "morada", "charco", "yogur", "sangre"]) datos[id] = (await import(`${D}laminillas/${id}.js`)).default;
 const FOV = { 4: 4500, 10: 1800, 40: 450, 100: 180 };
 const o = (id, aum, dx, dy, mas) => ({ m: muestra(id), datos: datos[id], aum, fov: FOV[aum], dx, dy, focoT: 0, dof: 1, estilo: "dibujo", capas: aum >= 10, b: 1, manchado: false, ...mas });
 
@@ -20,6 +20,7 @@ const ceb = muestra("cebolla").celulas.filter((c) => c.pts).sort((a, b) => Math.
 // sí, y con la posición de esa célula
 for (const aum of [10, 40]) assert.deepEqual(celulaEncontrada(o("charco", aum, ...P)), { muestra: "charco", celula: "paramecio", x: P[0], y: P[1], aumento: aum });
 assert.deepEqual(celulaEncontrada(o("cebolla", 40, ...C)), { muestra: "cebolla", celula: "cebolla", x: C[0], y: C[1], aumento: 40 });
+assert.ok(muestra("morada").celulas.some((c) => c.pts && celulaEncontrada(o("morada", 40, -c.wx, -c.wy))?.muestra === "morada"), "cebolla morada");
 assert.match(celulaEncontrada(o("yogur", 40, 0, 0)).celula, /^(bacilo|coco)$/);
 assert.ok(muestra("cebolla").celulas.some((c) => c.pts && celulaEncontrada(o("cebolla", 40, -c.wx, -c.wy, { estilo: "realista" }))), "cebolla realista");
 // no: objetivo, foco, plano, centro, luz, aceite, foto real, laminilla sin sub-simulador, datos sin cargar

@@ -7,7 +7,7 @@ import { capaDe, CAPA } from "./celulas.js";
 import { candidatos2 } from "./celulas2.js";
 import { planoEnfocado } from "./senalar.js";
 
-const AUMENTOS = { cebolla: [40], yogur: [40], charco: [10, 40] };   // los que pidió B
+const AUMENTOS = { cebolla: [40], morada: [40], yogur: [40], charco: [10, 40] };   // los que pidió B
 const CENTRO = 0.25;      // qué tan cerca del centro: parte del radio del campo
 const QUIETA = 600;       // ms sin moverse para darla por encontrada
 
