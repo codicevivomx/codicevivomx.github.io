@@ -49,6 +49,7 @@ import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.
 import datosTacto from "./tacto.json" with { type: "json" };
 import { crearObjetos } from "./objetos.js";
 import { crearPractica, FINO, NITIDO } from "./ojos.js";
+import { llega } from "./entrada.js";
 // 23 dic · los otros tres motores (docs/receta-conectar-pieza.md): Ollin (óptica), Tlamatini (misterio y predicciones) y Amatl (cuaderno)
 import { crearMundo } from "../kit/ollin/nucleo.js";
 import { optica } from "../kit/ollin/optica.js";
@@ -2365,7 +2366,7 @@ function iniciar() {
   const elFino = async () => { if (/** @type {any} */ (navigator).connection?.saveData) return; const t = performance.now(); while (performance.now() - t < 5000 && (TLA.nivel !== TLA.meta() || TLA.cambiando)) await new Promise((r) => setTimeout(r, 60)); };
   TLA.empezar().then(() => (CON_OJOS ? elFino() : null)).then(() => {
     estadoInicial();
-    document.documentElement.classList.remove("ojos-espera"); if (OJ) { OJ.entrar(); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
+    if (!OJ) document.documentElement.classList.remove("ojos-espera"); else { OJ.entrar(); llega({ ojos: OJ, mesa: CUARTO, cambio }).catch(registrarError); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
@@ -2620,4 +2621,4 @@ if (captura) {
     if (VISTAS[captura]) { luz(true); E.intensidad = 0.5; E.platina = 0; irA(captura, true); cambio(); }
   });
   if (captura !== "frio") iniciar();            // «frio»: con la portada, como un arranque real (la prueba toca «Empezar»)
-}
+} else if (ENLACE.get("directo") === "1" && CON_OJOS) iniciar();      // se entra sin portada, con la foto de pie mientras carga

@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- arranque rápido (estándar §16): la portada y el modelo se piden primero, a la vez que el código -->
-<link rel="preload" as="image" href="portada.webp" fetchpriority="high">
+<!-- la interfaz de antes no se asoma mientras carga: se esconde desde el primer cuadro (misma condición que CON_OJOS en demo.js).
+     Aquí también se decide qué foto toca y solo esa se pide por adelantado: la portada (el ocular), la de pie si se entra directo, o la de antes sin «Ojos y manos» -->
+<script>(function (q, r) {
+  var c = q.get("captura"), ojos = q.get("incognita") !== "1" && q.get("guia") !== "enfocar" && q.get("ojos") !== "0" && (!c || q.get("ojos") === "1");
+  var directo = ojos && ((c && c !== "frio") || (!c && q.get("directo") === "1")), pc = matchMedia("(min-width: 900px)").matches;
+  if (ojos) r.classList.add("con-ojos", "ojos-espera"); if (directo) r.classList.add("entra-directo");
+  window.__foto = ojos ? (directo ? "de-pie" : "ocular") : "";
+  var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = ojos ? __foto + (pc ? "-pc" : "-cel") + ".webp" : "portada.webp"; l.setAttribute("fetchpriority", "high"); document.head.appendChild(l);
+})(new URLSearchParams(location.search), document.documentElement);</script>
+<!-- arranque rápido (estándar §16): el modelo se pide primero, a la vez que el código -->
 <link rel="preload" as="fetch" href="microscopio-ligera.glb" crossorigin>
 <title>Microscopio · Amoxtli</title>
 <meta name="description" content="Conoce las partes del microscopio óptico, manéjalo como el de verdad y mira células de cebolla por el ocular.">
@@ -19,11 +27,27 @@
 <link rel="stylesheet" href="../kit/caja.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
-<!-- la interfaz de antes no se asoma mientras carga: se esconde desde el primer cuadro (misma condición que CON_OJOS en demo.js) -->
-<script>(function (q) { if (q.get("incognita") !== "1" && q.get("guia") !== "enfocar" && q.get("ojos") !== "0" && (!q.has("captura") || q.get("ojos") === "1")) document.documentElement.classList.add("con-ojos", "ojos-espera"); })(new URLSearchParams(location.search));</script>
 <style>
 html.con-ojos :is(.barra, .vistas, .mini, #pista, .acciones, #aviso, #pasos, .zona-conocer, .etiqueta, .etiqueta-linea, #ocular, .sonido-btn) { display: none !important; }
-html.con-ojos .entrada-previa img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; opacity: 1; }
+/* la foto de la entrada: una sola, de la portada hasta que el 3D está listo detrás (entrada.js) */
+#foto-entrada { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; transition: opacity .3s ease-in-out; }
+#foto-entrada img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; } html.entra-directo #foto-entrada img { object-position: 50% 50%; }
+html.con-ojos #portada { z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: stretch; gap: 0; text-align: center; padding: calc(var(--arriba) + 14px) 22px calc(var(--abajo) + 18px); transition: opacity .3s, visibility .3s;
+  background: linear-gradient(#f4f5fcd9 0, #f4f5fcb3 19%, #f4f5fc00 30%); }
+html.con-ojos #portada[hidden] { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; } html.entra-directo #portada { display: none !important; }
+html.con-ojos .portada-texto { flex: 1; width: 100%; max-width: 27em; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+html.con-ojos .portada-texto > h1 { margin: 0; color: #10182b; } html.con-ojos .portada-texto > p:not(.sobre) { color: #26304a; }
+html.con-ojos #empezar { margin-top: auto; width: min(100%, 340px); }
+@media (min-width: 900px) {
+  #foto-entrada img { object-position: 67% 50%; } html.entra-directo #foto-entrada img { object-position: 62.5% 50%; }
+  html.con-ojos #portada { align-items: flex-start; justify-content: center; text-align: left; padding: 40px clamp(40px, 5vw, 112px); background: linear-gradient(90deg, #f4f5fcf2 0, #f4f5fcd9 30%, #f4f5fc00 52%); }
+  html.con-ojos .portada-texto { flex: none; width: 36vw; max-width: 600px; align-items: flex-start; gap: 18px; } html.con-ojos #empezar { margin-top: 10px; width: auto; min-width: 220px; }
+}
+html.ojos-llega .om, html.ojos-llega #lienzo { pointer-events: none !important; } html.ojos-llega .om { opacity: 0; } html.ojos-llega .om * { pointer-events: none !important; } .om { transition: opacity .35s ease-out; }
+/* la rueda de espera: sale solo si de verdad se espera */
+html.con-ojos .cargando { display: flex; align-items: center; gap: 12px; animation: espera-sale .25s .45s both; } html.con-ojos .cargando[hidden] { display: none; }
+html.con-ojos .cargando::before { content: ""; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid #c9d3ea; border-top-color: #2f5bd0; animation: espera-gira .9s linear infinite; }
+@keyframes espera-sale { from { opacity: 0; } } @keyframes espera-gira { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { html.con-ojos .cargando::before { animation-duration: 3s; } #foto-entrada { transition-duration: .15s; } }
 html.ojos-espera #mesa, html.ojos-espera #lienzo canvas { visibility: hidden; }  /* mientras carga se ve solo la imagen: la mesa vacía y chueca no se asoma */
 html.ojos-espera #lienzo { opacity: 1 !important; }
 html.con-ojos .cargando { top: auto; bottom: 26px; left: 50%; right: auto; translate: -50%; padding: 12px 20px; border-radius: 999px; background: rgb(255 255 255 / .86); color: #10182b; white-space: nowrap; z-index: 6; }
@@ -72,7 +96,12 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
   <script>if (/[?&]incognita=1(&|$)/.test(location.search)) document.body.classList.add("incognita");</script>
   <section id="portada" class="portada">
-    <img src="portada.webp" alt="Microscopio óptico compuesto con luz LED" width="720" height="1008">
+    <script>(function (s) {      // la foto que toca (se decidió arriba); «portada.webp» sigue siendo la de las unidades y la interfaz de antes
+      var i = document.createElement("img");
+      if (!window.__foto) { i.alt = "Microscopio óptico compuesto con luz LED"; i.width = 720; i.height = 1008; i.src = "portada.webp"; s.insertBefore(i, s.firstChild); return; }
+      var f = document.createElement("div"), p = document.createElement("picture"), o = document.createElement("source");
+      f.id = "foto-entrada"; f.setAttribute("aria-hidden", "true"); i.alt = ""; o.media = "(min-width: 900px)"; o.srcset = __foto + "-pc.webp"; p.appendChild(o); p.appendChild(i); i.src = __foto + "-cel.webp"; f.appendChild(p); s.parentNode.insertBefore(f, s);
+    })(document.getElementById("portada"));</script>
     <div class="portada-texto">
       <p class="sobre">Amoxtli</p>
       <h1>El microscopio</h1>
