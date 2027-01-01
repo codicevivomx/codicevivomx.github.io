@@ -27,7 +27,7 @@ const mediana = (l) => l.slice().sort((a, b) => a - b)[l.length >> 1];
 
 /** qué tan lejos queda el punto del último lugar a donde llega el carro (0 = se puede centrar), en µm */
 export function lejosDelCarro([x, y], m, tejido, foto = null) {
-  if (foto?.tope) return Math.hypot(Math.max(0, Math.abs(x) - foto.tope[0]), Math.max(0, Math.abs(y) - foto.tope[1]));   // la foto trae su propio tope
+  if (foto?.tope) { const [cx, cy] = foto.centro || [0, 0]; return Math.hypot(Math.max(0, Math.abs(x - cx) - foto.tope[0]), Math.max(0, Math.abs(y - cy) - foto.tope[1])); }   // la foto trae su propio tope, contado desde su «centro»
   const L = m.limite || { rx: tejido.rx * 0.7, ry: tejido.ry * 0.7 }, [qx, qy] = girar(x, y, -(m.giro || 0));   // el mismo tope que limitarCarro (demo.js)
   if (Math.hypot(qx / L.rx, qy / L.ry) <= 1) return 0;
   let d = Infinity;
@@ -117,9 +117,9 @@ export function revisarTopes(id, m, fotoDe, ffmpeg = true) {
     const f = fotoDe(m, fov); if (!f?.tope) continue;
     const { w, h, um } = f.mosaico ? { ...JSON.parse(readFileSync(`${MICRO}${f.mosaico}/info.json`, "utf8")), um: f.um } : f.niveles?.at(-1) || f, dice = (t) => mal.push(`${id} · foto a ${aum}×: ${t}`);
     const cabe = !f.tapiz && Math.max(w, h) * um < fov;                    // entera dentro del campo (diatomeas a 4× y 10×): no hay orilla que esconder
-    if (!cabe) [w, h].forEach((l, i) => { const pasa = f.tope[i] + fov / 2 - l * um / 2; if (pasa > 0) dice(`con ese tope se ve ${f.tapiz ? "el espejo" : "la orilla de la foto"} ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
+    if (!cabe) [w, h].forEach((l, i) => { const pasa = Math.abs(f.centro?.[i] || 0) + f.tope[i] + fov / 2 - l * um / 2; if (pasa > 0) dice(`con ese tope se ve ${f.tapiz ? "el espejo" : "la orilla de la foto"} ${i ? "arriba y abajo" : "a los lados"} (sobran ${Math.ceil(pasa)} µm)`); });
     if (!f.entrada || f.entrada.some((v, i) => Math.abs(v) > f.tope[i])) dice("«entrada» falta o queda fuera del tope");
-    else if (ffmpeg && f.mosaico) { const p = manchado(fotoChica(f, fov), f.entrada, fov); const admite = f.sombra ?? MANCHA; if (p > admite) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${+(admite * 100).toFixed(1)} %)`); }
+    else if (ffmpeg && f.mosaico) { const p = manchado(fotoChica(f, fov), f.entrada.map((v, i) => v + (f.centro?.[i] || 0)), fov); const admite = f.sombra ?? MANCHA; if (p > admite) dice(`al entrar se ve una mancha negra (${(p * 100).toFixed(1)} % del campo; se admite ${+(admite * 100).toFixed(1)} %)`); }
   }
   return mal;
 }
@@ -150,7 +150,8 @@ const tapado = (m, x, y) => (m.burbujas || []).some((b) => Math.hypot(b.wx - x, 
 /** @returns {{ fallas: string[], medidas: string[], sinMedir: number }} */
 export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true }) {
   const fallas = [], medidas = [], vistos = new Set(), P = encontrar?.puntos || []; let sinMedir = 0;
-  if (P.length < PUNTOS) fallas.push(`${id}: trae ${P.length} puntos; hacen falta ${PUNTOS} o más`);
+  const dentro = P.filter((q) => !q.fuera).length;   // «fuera»: el recorrido de la foto ya no llega ahí; el punto se guarda, pero no cuenta ni se enseña
+  if (dentro < PUNTOS) fallas.push(`${id}: trae ${dentro} puntos; hacen falta ${PUNTOS} o más`);
   for (const q of P) {
     const mal = (t) => fallas.push(`${id} · ${q.id}: ${t}`), forma = FORMA[q.es], fov = CAMPO[q.aumento];
     if (!q.id || vistos.has(q.id)) mal("sin id, o repetido");
@@ -162,7 +163,8 @@ export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true
     if (!fov) { mal(`no hay objetivo de ${q.aumento}×`); continue; }
     if (q.en?.length !== 2 || !q.en.every(Number.isFinite) || (forma !== "borde" && !(q.mide_um > 0))) { mal("faltan «en» o «mide_um»"); continue; }
     const [x, y] = q.en, px = q.mide_um * LADO / fov, lejos = lejosDelCarro(q.en, m, tejido, q.vista === "foto" ? fotoDe(m, fov) : null) - fov / 2 * DENTRO;
-    if (lejos > 0) mal(`a ${q.aumento}× el carro no lo deja llegar al campo (le faltan ${Math.round(lejos)} µm)`);
+    if (q.fuera && lejos <= 0) mal("dice «fuera», pero el carro sí llega");
+    if (lejos > 0 && !q.fuera) mal(`a ${q.aumento}× el carro no lo deja llegar al campo (le faltan ${Math.round(lejos)} µm)`);
     if (px < MIN[forma]) mal(`a ${q.aumento}× mide ${px.toFixed(1)} px en un celular de 360; hacen falta ${MIN[forma]}`);
     let nota = "";
     if (q.vista === "dibujo") {
@@ -182,7 +184,7 @@ export function revisarMuestra(id, encontrar, { m, tejido, fotoDe, ffmpeg = true
         if (c < pide) mal(`a ${q.aumento}× no se distingue de lo que lo rodea (${c.toFixed(1)}; hace falta ${pide.toFixed(1)})`);
       }
     }
-    medidas.push(`${id} · ${q.id}: ${forma === "borde" ? "borde" : px.toFixed(1) + " px"}${nota}`);
+    medidas.push(`${id} · ${q.id}${q.fuera ? " (FUERA del recorrido)" : ""}: ${forma === "borde" ? "borde" : px.toFixed(1) + " px"}${nota}`);
   }
   for (const n of encontrar?.no_esta || []) if (!n.que || !n.vista || !n.porque) fallas.push(`${id}: en «no_esta» falta qué, vista o por qué`);
   return { fallas, medidas, sinMedir };

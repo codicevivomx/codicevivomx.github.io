@@ -61,6 +61,15 @@ for (const [id, fovs] of Object.entries({ cebolla: [4500], sangre: [4500, 1800],
 const dia = M.muestra("diatomeas"), orillaDia = (t) => revisarTopes("diatomeas", { ...dia, foto: { ...dia.foto, topes: { ...dia.foto.topes, 450: t } } }, M.fotoDe, false).join("\n");
 assert.equal(orillaDia([65, 65]), "");
 assert.match(orillaDia([80, 65]), /a 40×: con ese tope se ve la orilla de la foto a los lados/);
+// diatomeas: a 4× y a 10× no se distingue ninguna, no hay foto; a 40× y 100× cada uno entra donde está el grupo
+for (const fov of [4500, 1800]) assert.equal(M.fotoDe(dia, fov), null);
+for (const [fov, y] of [[450, -65], [180, -200]]) { const f = M.fotoDe(dia, fov); assert.deepEqual(f.entrada, [-5, y]); assert.ok(Math.abs(-200 - y) < fov / 2 * 0.8, `a ${fov} µm el grupo no sale al entrar`); }
+assert.notEqual(M.fotoDe(dia, 450).clave, M.fotoDe(dia, 180).clave);                                       // con la misma clave, al girar de 40× a 100× no iría a su entrada
+// hoja a 40×: «centro» corre el recorrido, y el espejo y los puntos se cuentan desde ahí
+const h40 = M.muestra("hoja").foto.porFov[450];
+assert.match(otra("hoja", { ...h40, tope: [260, 110] }), /se ve el espejo arriba y abajo/);
+assert.match(en("hoja")("burbuja-foto-40", { fuera: undefined }), /el carro no lo deja llegar/);
+assert.match(en("hoja")("poro-foto-40", { fuera: "recorrido" }), /el carro sí llega/);
 const falla = async (id, c) => (await revisar({ id, dir, C: c })).filter((r) => !r.sinDato).map((r) => r.dice).join("\n");
 assert.match(await falla("microscopio-demo", {}), /no declara/);
 assert.match(await falla("microscopio-demo", { encontrar: {} }), /cebolla: muestra sin/);
