@@ -137,7 +137,7 @@ async function medir(nombre, calidad) {
   r.juntas = await ev("window.__juntas ? window.__juntas.antes + ' → ' + window.__juntas.despues + ' (' + window.__juntas.ms + ' ms)' : null") || undefined;   // kit/npr.js juntar()
   r.pedidos = red.length;
   {                                               // la portada: cuándo acabó de llegar su imagen (lo primero que ve el alumno)
-    const base = Math.min(...red.map((x) => x.t0 || Infinity)), po = red.find((x) => /portada.(webp|png|jpg|svg)/.test(x.url) && x.t1);
+    const base = Math.min(...red.map((x) => x.t0 || Infinity)), po = red.find((x) => /(portada|ocular-(cel|pc)|de-pie-(cel|pc))\.(webp|png|jpg|svg)/.test(x.url) && x.t1);
     r.portada_ms = po ? Math.round((po.t1 - base) * 1000) : null;
   }
   if (process.env.CASCADA) {                      // cada archivo: cuándo se pidió, cuándo acabó de llegar (ms desde el primero) y cuánto pesa

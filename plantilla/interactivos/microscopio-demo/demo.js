@@ -40,7 +40,7 @@ import { luzLED, vibrar, volumenActual } from "../kit/sonido.js";
 import { crearRayo } from "./rayo.js";
 import { crearMesa } from "./mesa.js";
 import { crearLupa } from "./lupa.js";
-import { separaCable } from "./cable.js";
+import { crearCaja, separaCable } from "./cable.js";
 import { crearPorDentro } from "./por-dentro.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
@@ -49,6 +49,7 @@ import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.
 import datosTacto from "./tacto.json" with { type: "json" };
 import { crearObjetos } from "./objetos.js";
 import { crearPractica, FINO, NITIDO } from "./ojos.js";
+import { llega } from "./entrada.js";
 // 23 dic · los otros tres motores (docs/receta-conectar-pieza.md): Ollin (óptica), Tlamatini (misterio y predicciones) y Amatl (cuaderno)
 import { crearMundo } from "../kit/ollin/nucleo.js";
 import { optica } from "../kit/ollin/optica.js";
@@ -517,6 +518,8 @@ function cuidarMesa() {
 }
 /** @type {ReturnType<typeof crearObjetos> | null} los objetos que se llevan con la mano */
 let OBJETOS = null;
+const CAJA = crearCaja(escena);      // la caja del contacto: en la portada no está (entrada.js)
+const ponCaja = (/** @type {number} */ k) => { CAJA.pon(k); CUARTO?.tono("caja", k); cambio(); };      // con su sombra al pie
 function crearPintor() {
   TLA = crearTlahcuilo({
     manifiesto: CON_OJOS ? { ...manifiesto, luz: null } : manifiesto,      // el rayo de la práctica (rayo.js) reemplaza al cono de deluxe: los dos encimados se veían con picos
@@ -548,13 +551,13 @@ function crearPintor() {
     },
     alCambiar(nivel, V) {
       listarTocables(V);
-      if (CON_OJOS && !V.datos.cable) { const l = /** @type {any[]} */ ([]); for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (o.isMesh && !deMesa(o) && !bajo(o, "micro_aceite")) l.push(o); }); V.datos.cable = separaCable(l); }
-      escena.userData.trasTinta = RAYO?.luces || []; escena.userData.trasManos = V.datos.cable || [];      // en deluxe la mano va después de la tinta (kit/tinta.js)
+      if (CON_OJOS && !V.datos.cable) { const l = /** @type {any[]} */ ([]); for (const p of V.perchas.values()) p.traverse((/** @type {any} */ o) => { if (o.isMesh && !deMesa(o) && !bajo(o, "micro_aceite")) l.push(o); }); V.datos.cable = separaCable(l); V.datos.caja = CAJA.viste([...l, ...V.datos.cable], { luces: RAYO?.luces || [], perfil: V.perfil }); V.datos.cable.push(...V.datos.caja.filter((/** @type {any} */ o) => o.userData.cable && !V.datos.cable.includes(o))); }
+      escena.userData.trasTinta = RAYO?.luces || []; if (V.datos.caja) CAJA.vuelve(V.datos.caja); escena.userData.trasManos = V.datos.cable || [];      // en deluxe la mano va después de la tinta (kit/tinta.js)
       RAYO?.medir(V.mallas.filter((o) => bajo(o, "micro_luz_led")));
       OJ?.dentro?.reviste();
       pisadas = (sinFrasco) => {      // la sombra al pie: la huella de lo que está parado en la mesa (el cable no cuenta)
         if (!CUARTO) return; const pisa = (/** @type {(o: any) => boolean} */ es) => { const c = new THREE.Box3(), k = new THREE.Box3(); for (const o of V.mallas) if (es(o)) { k.setFromObject(o); if (k.min.z > -0.2) c.union(k); } return c.isEmpty() ? [] : [{ x: (c.min.x + c.max.x) / 2, z: (c.min.z + c.max.z) / 2, ancho: c.max.x - c.min.x, fondo: c.max.z - c.min.z, alto: Math.min(0.05, c.max.y) }]; };
-        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...(sinFrasco ? [] : pisa((o) => parteDe(o) === "micro_aceite"))]);
+        CUARTO.pies([...pisa((o) => parteDe(o) === "micro_base"), ...pisa((o) => bajo(o, "micro_caja_laminillas")), ...pisa((o) => bajo(o, "micro_papel_seda")), ...(sinFrasco ? [] : pisa((o) => parteDe(o) === "micro_aceite")), { x: -0.06, z: -0.305, ancho: 0.116, fondo: 0.04, alto: 0.05, id: "caja" }]);      // la última es la caja del contacto (C, quinta entrega)
       }; pisadas(!!OJ?.dentro?.de()?.abierto());
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
@@ -2321,7 +2324,7 @@ function conectarOjos() {
     // lo que abren el menú y Ajustes (interfaz.js)
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
-    muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
+    muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (ESTILO.foto ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
     ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? avisoDeFoto() : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
     conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
     salir: () => { if (history.length > 1 && document.referrer.startsWith(location.origin + "/")) history.back(); else location.href = "../../pagina/index.html"; } });
@@ -2356,7 +2359,8 @@ function iniciar() {
   });
   tInicio = performance.now();
   $("b-ajustes").hidden = false;
-  $("portada").hidden = true;
+  // la portada del ocular se queda puesta mientras carga, con su rueda en el botón; la quita entrada.js
+  if (document.documentElement.classList.contains("portada-espera")) $("empezar").setAttribute("aria-busy", "true"); else $("portada").hidden = true;
   $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
@@ -2385,16 +2389,17 @@ function iniciar() {
   conectarCampoGrande();
   conectarFranjaOjo();
 
-  const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
+  const sinModelo = (err) => { document.documentElement.classList.remove("portada-espera"); document.documentElement.classList.add("sin-modelo"); $("portada").hidden = true; $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
   // con los ojos se espera al modelo fino (5 s a lo más): antes llegaba el ligero, con orillas en picos, y cambiaba de golpe ya en pantalla
   const elFino = async () => { if (/** @type {any} */ (navigator).connection?.saveData) return; const t = performance.now(); while (performance.now() - t < 5000 && (TLA.nivel !== TLA.meta() || TLA.cambiando)) await new Promise((r) => setTimeout(r, 60)); };
   TLA.empezar().then(() => (CON_OJOS ? elFino() : null)).then(() => {
-    estadoInicial();
-    document.documentElement.classList.remove("ojos-espera"); if (OJ) { OJ.entrar(); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
+    estadoInicial(); const suya = MUESTRAS[ENLACE.get("muestra") || ""] ? ENLACE.get("muestra") : "";
+    if (suya && OJ) muestraDesdeElMenu(suya);      // espera en la caja, como si se eligiera en el menú: puesta de antemano no estaba en la foto y aparecía de la nada
+    if (!OJ) document.documentElement.classList.remove("ojos-espera"); else { OJ.entrar(); llega({ ojos: OJ, mesa: CUARTO, cambio, caja: ponCaja }).catch(registrarError); Object.assign(controles, { minDistance: 0.1, maxDistance: 1.1, maxPolarAngle: 1.56 }); }
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
-    if (MUESTRAS[ENLACE.get("muestra") || ""]) ponerMuestra(ENLACE.get("muestra"));
+    if (suya && !OJ) ponerMuestra(suya);
     // el misterio no sale junto con la bienvenida: primero una y, al cerrarla, el otro (docs/amatl-tlamatini.md §4)
     // con los ocho cuadros, el primero ya da la bienvenida: la tarjeta y el misterio no le salen encima
     if (!CON_OJOS) bienvenida({ clave: "microscopio-bienvenida-v1", pieza: "un tornillo, el revólver o la laminilla",
@@ -2574,7 +2579,7 @@ if (captura) {
     sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
     campoDebe: (i = 1) => !!OCULARES[i].vigia?.debe(),
     cuarto: () => CUARTO, muestras: () => MUESTRAS, preguntas: () => PREGUNTAS, volumen: volumenActual,
-    E, cambio, ojos: () => OJ,
+    E, cambio, ojos: () => OJ, caja: (/** @type {number | undefined} */ k) => { if (k !== undefined) ponCaja(k); return CAJA.k; },
     ollin: () => ({ ...aOllin() }), obj: () => OBJ.map((o) => ({ ...o })), pasos: () => PASOS.map((p) => p.id || p.titulo), cuaderno: CUAD, fotoAlCuaderno, moverPlatina, moverMicro,
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
@@ -2646,4 +2651,4 @@ if (captura) {
     if (VISTAS[captura]) { luz(true); E.intensidad = 0.5; E.platina = 0; irA(captura, true); cambio(); }
   });
   if (captura !== "frio") iniciar();            // «frio»: con la portada, como un arranque real (la prueba toca «Empezar»)
-}
+} else if (ENLACE.get("directo") === "1" && CON_OJOS) iniciar();      // se entra sin portada, con la foto de pie mientras carga

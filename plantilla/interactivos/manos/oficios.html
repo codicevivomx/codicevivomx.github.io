@@ -8,7 +8,8 @@
      ?cerca enseña el agarre: ahí la mano no se aclara.
      ?c=intensidad (o dos a la vez: ?c=micro,carroY) · ?zurdo · ?cerca · ?calidad=alta|ligera · ?gira=0.3 (quieta y girada) · ?quieta · ?foto (sin letreros)
      ?muestra: por el ocular, la izquierda enfoca (tornillo chico, o el grande con &t=macro) y la derecha mueve la laminilla.
-     ?muestra&cambio=0.3: la izquierda pasa del chico al grande, detenida a los 0.3 s de empezar. ?ojo=x,y,z: se mira el primer control desde ahí (m). -->
+     ?muestra&cambio=0.3: la izquierda pasa del chico al grande, detenida a los 0.3 s de empezar. ?ojo=x,y,z: se mira el primer control desde ahí (m).
+     ?otra: lo que se lleva, con la mano que no es la suya; la laminilla, por su otra punta y 2.3 mm más afuera. -->
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
@@ -50,11 +51,12 @@ g.scene.updateMatrixWorld(true);
 
 registrarMano("personaje", MANO_PERSONAJE);
 const OF = crearOficios({ controles, nodo: N, zurdo: () => zurdo }), H = crearDosManos({ escena, lienzo: renderer.domElement, camara: () => camara, cargador, crearManos, calidad, zurdo: () => zurdo, reducido: () => cambio === null });
+const otra = q.has("otra"), OTRA = { laminilla: [-0.0398, 0.0006, 0], papel: [-0.021, 0.0027, 0] }, deMano = (id, o) => { const d = OF.de(id, o); if (!otra || controles[id].tipo !== "se_lleva") return d; const n = N(controles[id].nodo), gq = n.getWorldQuaternion(new THREE.Quaternion()), voltea = (v) => { const a = new THREE.Vector3(...v).applyQuaternion(gq.clone().invert()); a.x = -a.x; return a.applyQuaternion(gq).toArray(); }; d.lado = d.lado === "izq" ? "der" : "izq"; if (OTRA[id]) { d.eje = voltea(d.eje); d.llega &&= voltea(d.llega); d.punto = n.localToWorld(new THREE.Vector3(...OTRA[id])); } return d; };
 const quien = ids.map((id) => ({ id, L: OF.lista(id, muestra) })), nombre = { izq: "izquierda", der: "derecha" };
 document.getElementById("r").innerHTML = q.has("foto") ? "" : quien.map(({ id, L }) => `${controles[id].nombre} · mano ${nombre[L.M.lado]}<small>${controles[id].oficio.hace}: ${controles[id].oficio.para}.</small>`).join("");
 if (!q.has("foto")) document.getElementById("n").innerHTML = [...Object.entries(D.controles).map(([k, c]) => `<a href="?c=${k}${zurdo ? "&zurdo" : ""}"${!muestra && ids[0] === k ? " aria-current=page" : ""}>${c.nombre}</a>`), `<a href="?muestra"${muestra ? " aria-current=page" : ""}>Las dos manos (muestra)</a>`].join("");
 function medida() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camara.aspect = w / h; const c = OF.de(ids.at(-1), { ocular: muestra }).punto, [cuadro, de] = VE[ids.at(-1)], s = quien.at(-1).L.M.lado === "izq" && de[0] > 0 || quien.at(-1).L.M.lado === "der" && ids.at(-1) === "macro" ? -1 : 1;
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camara.aspect = w / h; const c = deMano(ids.at(-1), { ocular: muestra }).punto, [cuadro, de] = VE[ids.at(-1)], s = quien.at(-1).L.M.lado === "izq" && de[0] > 0 || quien.at(-1).L.M.lado === "der" && ids.at(-1) === "macro" || otra && OTRA[ids.at(-1)] ? -1 : 1;
   if (q.has("ojo")) { camara.position.set(...q.get("ojo").split(",").map(Number)); camara.lookAt(OF.de(ids[0], { ocular: muestra }).punto); }
   else if (muestra) { const [p, t] = cerca ? [[0.10, 0.36, 0.30], [0.012, 0.09, -0.03]] : OJOS.enfocas; camara.position.set(...p); camara.lookAt(...t); }
   else if (cerca) { camara.position.set(c.x + de[0] * s, c.y + de[1], c.z + de[2]); camara.lookAt(c); }
@@ -68,7 +70,7 @@ function cuadro(t) {
   quien.forEach(({ id, L }, k) => {
     if (cambio !== null && k === 0) { const p = OF.sigue(T < 2 ? "micro" : "macro", T, { ocular: true }); H.poner("enfoca", cerca ? { ...p, ve: [] } : p); return; }
     const v = !GIRA.has(L.C.tipo) ? 0 : q.has("gira") ? +q.get("gira") : q.has("quieta") || q.has("foto") ? 0 : Math.sin(T * 1.4 + k * 1.8) * 0.3;
-    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); const p = OF.de(id, { ocular: muestra, gira: L.M.volteado ? -v : v }); H.poner(id, cerca ? { ...p, ve: [] } : p);
+    L.n.quaternion.copy(base.get(L.n)).premultiply(giro.setFromAxisAngle(eje.fromArray(L.M.eje), v)); const p = deMano(id, { ocular: muestra, gira: L.M.volteado ? -v : v }); H.poner(id, cerca ? { ...p, ve: [] } : p);
   });
   H.paso(cambio === null && n < 20 ? 0.05 : dt); uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara); n++; if (cambio === null ? n === 60 : !dt) document.title = "lista"; requestAnimationFrame(cuadro);
 }

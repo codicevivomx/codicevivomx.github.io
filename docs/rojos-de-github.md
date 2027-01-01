@@ -1,5 +1,19 @@
 # Rojos de GitHub
 
+## Corrida 53071508161 (31 dic, `bf38a8c4`)
+20 trabajos en rojo, 52 fallas nuevas contra main. La lista al día, con dueño: `docs/para-main.md`. Gana sobre lo de abajo.
+
+- **Ya en verde:** cuadro-vacio (D), demo-2 y paramecio-3.
+- **Nuevo:** f-interfaz (F).
+
+## Corrida 53056137594 (31 dic, `042108eb`)
+21 trabajos en rojo, 67 fallas nuevas contra main.
+
+- **Ya en verde:** minijuego y mechero-1.
+- **cuadro-vacio (D), corregido después:** la prueba tomaba la carpeta de capturas como la de las piezas y abría páginas vacías.
+- **Nuevos desde `5126c818`:** demo-2, micro-objetos, mechero-2, paramecio-3 y separacion-1.
+- Varios trabajos no dejan detalle fuera de su registro, que pide entrar con cuenta.
+
 ## Corrida 52411884925 (28 dic, `5126c818`, el commit definitivo para A)
 Comparada con la 52400929791, la de abajo. Lo que diga esta sección gana.
 
