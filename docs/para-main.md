@@ -20,7 +20,7 @@ Ensayada otra vez el 1 ene, antes de las 00:01, en orden y con `git merge-tree`,
 | 5 | `main` | `290eb263` | Ninguno |
 
 - **`celulas.js`, choque de A con B:** se toma la de B (`centro`, `entradas` y sin foto a 4× y 10× en diatomeas) y se le conserva el `ve` que puso E: `ve: f.ve?.[fov]` en `fotoDe` y la frase de 40× en diatomeas. `encontrar.mjs`: la de B. Lo confirma B antes de subir.
-- **Ojo, postura del diafragma:** A ya la conectó (`1894a67f`, la nueva de C solo con la platina hasta abajo). El encargo de D del 31 dic dice que no se conecta. Antes de unir a A, Gato dice si entra o no.
+- **Postura del diafragma: la nueva SÍ entra (Gato, 1 ene), con la condición de A:** solo si al tomarlo la platina está hasta abajo; en los demás casos, la de siempre. Ya viene así en la rama de A (`1894a67f`). Las dos, en la misma vista: `amoxtli-reunion\comodidad\D-diafragma-dos-posturas.png`.
 
 - A ya partió del `ojos.js` de F. Aun así, `destino()` se mira a mano después de unir.
 - Cada choque en `armado/`: `git checkout --ours`, y un solo `npm run armar` al final. Nunca a mano.
@@ -28,8 +28,11 @@ Ensayada otra vez el 1 ene, antes de las 00:01, en orden y con `git merge-tree`,
 
 **Renglones que tocó D en archivos de A:**
 - `ojos.js` y `objetos.js`: nada. La portada vive en un archivo nuevo, `entrada.js`.
-- `demo.js`: el `import` de `llega`; el renglón que quita «ojos-espera» después de cargar el modelo; el final del archivo (`?directo=1`); y la quinta sombra en `CUARTO.pies`.
-- `cable.js`: la regla `esCable`.
+- `demo.js`: el `import` de `llega`; lo que sigue de cargar el modelo (`llega({…})`, la muestra del enlace y `sinModelo`); el final del archivo (`?directo=1`); la quinta sombra en `CUARTO.pies`; `CAJA`, `ponCaja` y su renglón en `alCambiar`; y `caja` en `__demo`.
+- `cable.js`: la regla `esCable` y `crearCaja` (la caja del contacto, que no se ve en la portada).
+- `mesa.js`: `uTono` y `M.tono`, para que la sombra de la caja aparezca con ella.
+- `comodidad.json`: la pregunta de «llegas» con otra muestra.
+- `kit/arranque.js`: la portada con `portada-espera` se queda puesta mientras carga.
 
 **La cebolla morada entra al cajón en esta unión** (Gato aprobó Dibujo, Realista y textos). El dibujo y los textos ya llegan con A; conectarla es de la unión:
 1. `celulas.js`: pasar `morada` a `MUESTRAS`, y a la lista `LAMS` de las pruebas que la tengan.
@@ -39,9 +42,17 @@ Ensayada otra vez el 1 ene, antes de las 00:01, en orden y con `git merge-tree`,
 5. Aclarar el nucléolo de la célula abierta, sin quitarlo (Gato).
 6. No tiene foto: con «Foto» usa Realista. Probarla a 360 (el botón va justo a 433), 1920 y 100×.
 
-**No entran:** la postura nueva del diafragma, salvo que Gato diga que sí (git ya da por unido `f6e74778`, pero la de A `1894a67f` llega con su rama). Tampoco `piezas/quimica-completa`, `unidades/entrar-celula`, `conectar/ph`, `diseno/pagina`, `piezas/la-sal` ni los respaldos.
+**No entran:** `piezas/quimica-completa`, `unidades/entrar-celula`, `conectar/ph`, `diseno/pagina`, `piezas/la-sal` ni los respaldos.
 
 **Lo que falta para main, en orden:** las miniaturas de F y el cierre de A y B → unir y armar → conectar la morada → fotos de la entrada → práctica completa a 360, 433 y 1920 → subir sin `[skip ci]` y esperar a GitHub (cerca de 70 minutos) → Gato la juega en su celular → Gato acepta o no los rojos de otras piezas → Gato une.
+
+## Condición para llegar a main: cinco fallas con dueño (Gato, 1 ene)
+Las encontró D; Coordinación ya se las pasa. Mientras falte una, el microscopio no llega a main.
+1. Con el dedo muy rápido, la laminilla roza el lente de 40× (A).
+2. A 1920 pasa igual y peor: 15 a 17 mm del 40× y 7 a 8 del revólver (A).
+3. A 1920 la pinza de la platina se ve, no se mueve y nada dice por qué (A).
+4. «Sigue en tu mano» sale justo a los 2 s y a veces no se alcanza a ver (A).
+5. A 433, «Ya está sobre la luz» se parte en tres renglones y el segundo queda sobre el tubo (F).
 
 ## Rojos del microscopio
 | Qué falla | ¿De la pieza o de la prueba? | Dueño |
