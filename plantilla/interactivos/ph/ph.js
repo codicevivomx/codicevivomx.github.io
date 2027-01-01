@@ -238,8 +238,8 @@ function rearmar() {
   const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)); tocables.length = 0; tocables.push(...d.tocables, ...propios);
   for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = [...(r.propias || []), ...(d.realces[c] || [])]; }
   const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
-  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
-  const conCasco = TLA.nivel !== "deluxe"; escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
+  // si la tinta va en pantalla (hoy, en ningún nivel), lo que hace la página guarda su contorno
+  const conCasco = !TLA.tintaEnPantalla; escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
   if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
   cambio();
 }

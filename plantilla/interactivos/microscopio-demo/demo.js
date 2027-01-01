@@ -280,16 +280,25 @@ function alDia(c) {
 }
 // En los ocho cuadros el tornillo grande hace alto justo donde sigue el chico, una vez por gesto y venga de arriba o de abajo:
 // aunque el dedo siga de largo, la platina no llega al tope. Para pasarse hay que soltar y volver a girar.
-let altoHacia = 0;                                     // hacia dónde iba cuando hizo alto; 0: no ha hecho
+// Ya detenido, para regresar hay que girar a propósito (SALE): el temblor del dedo al levantarse lo sacaba 0.2 mm y la práctica pedía
+// «Baja un poco» otra vez (Gato, 31 dic). Y si se suelta a medio milímetro o menos, se asienta en su lugar.
+let altoHacia = 0, altoSale = 0, tBoton = 0;           // hacia dónde iba cuando hizo alto (0: no ha hecho); lo que lleva de regreso; el último toque de − o +
+const SALE = 0.0006, ASIENTA = 0.0005;
 function altoCerca(v) {
   const y = FINO.alto, de = E.platina;      // no depende del chico: si ya lo giraron, le sigue alcanzando para enfocar (G, 28 dic)
   if (OBJ[objActual()].toca) return v;
-  if (altoHacia) { if ((v - y) * altoHacia >= 0) return y; altoHacia = 0; return v; }      // de regreso sí se mueve
-  if (Math.abs(de - y) > 1e-7 && (de - y) * (v - y) <= 0) { altoHacia = Math.sign(v - de); vibraControl(VIBRA.muesca); return y; }
+  if (altoHacia) {      // de regreso sí se mueve, pasado el temblor
+    altoSale = Math.max(0, altoSale - (v - de) * altoHacia); if (altoSale <= SALE) return y;
+    const sale = y - altoHacia * (altoSale - SALE); altoHacia = 0; return sale;
+  }
+  if (Math.abs(de - y) > 1e-7 && (de - y) * (v - y) <= 0) { altoHacia = Math.sign(v - de); altoSale = 0; vibraControl(VIBRA.muesca); return y; }
   return v;
 }
 const tomarControl = (c) => { if (VALOR_DE[c]) { if (c === "macro") altoHacia = 0; alDia(c); CT.tomar(c); } };
-const soltarControl = (c) => { if (VALOR_DE[c]) CT.soltar(c); };
+const soltarControl = (c) => {
+  if (!VALOR_DE[c]) return; CT.soltar(c);
+  if (c === "macro" && OJ?.conPasos() && !OBJ[objActual()].toca && E.platina !== FINO.alto && Math.abs(E.platina - FINO.alto) <= ASIENTA) { E.macroCrudo = FINO.alto; moverPlatina(FINO.alto); }
+};
 
 function arrastrarControl(c, dx, dy) {   // dx, dy: px desde el último movimiento
   if (GUIA.activa) GUIA.usado[c] = true;
@@ -2269,7 +2278,8 @@ function conectarOjos() {
   OJ = crearPractica({ E, camara, controles, lienzo: renderer.domElement, escena, partes, $, cambio, animar, proyectar, ajustar, aviso, calidad: () => CAL.nivel, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
     controlEnGesto: () => gesto?.mano || gesto?.control || null, correMuestra, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, lente: () => `${OBJ[objActual()].aum}×`, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
-    arrastrar: (c, dx, dy) => { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); arrastrarControl(c, dx, dy); soltarControl(c); },
+    // un toque de − o +. Sostenido repite cada 80 ms: es el mismo gesto, así que también hace alto en su lugar
+    arrastrar: (c, dx, dy) => { const t = performance.now(), sigue = c === "macro" && t - tBoton < 450 ? altoHacia : 0; if (c === "macro") { E.macroCrudo = E.platina; tBoton = t; } tomarControl(c); if (sigue) altoHacia = sigue; arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
     claridad: () => estadoOptico().b, justo, corre,

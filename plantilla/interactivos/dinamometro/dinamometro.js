@@ -254,10 +254,10 @@ function rearmar() {
   const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
   tintaPropia(); cambio();
 }
-// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que dibuja la página guarda su contorno
+// si la tinta va en pantalla (hoy, en ningún nivel), lo que dibuja la página guarda su contorno
 function tintaPropia() {
   contornosChicos(escena, CAL.p.contornoMin);
-  if (TLA?.nivel === "deluxe") for (const o of PROPIAS) for (const h of o.children) if (h.userData.cvContorno) h.visible = false;
+  if (TLA?.tintaEnPantalla) for (const o of PROPIAS) for (const h of o.children) if (h.userData.cvContorno) h.visible = false;
 }
 
 function prepararModelos() {

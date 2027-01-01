@@ -421,7 +421,7 @@ function crearPintor(manifiesto, cargador, mas) {
         if (/^vaso[AB]_cuerpo$/.test(n) && tipo === "vidrio" && o.material.uniforms?.uOpacidad) copiaMaterial(o, { uOpacidad: { value: OPACIDAD_VASO } });
         if (/^vaso[AB]_arena$/.test(n)) {
           copiaMaterial(o); sedimentoAlFrente(o);
-          if (V.nivel === "deluxe" && /_grano$/.test(o.material.name)) { o.material.depthWrite = false; o.renderOrder = -0.4; }     // granos sin tinta, encima de su base
+          if (V.perfil.tintaPantalla && /_grano$/.test(o.material.name)) { o.material.depthWrite = false; o.renderOrder = -0.4; }     // granos sin tinta, encima de su base
         }
         if (n === "capsula_sal" && o.material.uniforms?.uColor) { const u = { value: o.material.uniforms.uColor.value.clone() }; copiaMaterial(o, { uColor: u }); V.datos.costra.push({ u, limpia: u.value.clone() }); }
         V.datos.tocables.push(o); ponerRealces(o, n, V.datos.realces);
@@ -450,10 +450,10 @@ function rearmar() {
   const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
   tintaPropia(); marcarNivel(); cambio();
 }
-// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que no es de los paquetes (frascos, piseta, papel) guarda su contorno
+// si la tinta va en pantalla (hoy, en ningún nivel), lo que no es de los paquetes (frascos, piseta, papel) guarda su contorno
 const JUNTAS = [];     // los contornos juntos de las piezas de la página que no cambian por dentro
 function tintaPropia() {
-  if (TLA?.nivel !== "deluxe") { for (const j of JUNTAS) j.visible = true; contornosChicos(escena, CAL.p.contornoMin); return; }
+  if (!TLA?.tintaEnPantalla) { for (const j of JUNTAS) j.visible = true; contornosChicos(escena, CAL.p.contornoMin); return; }
   escena.traverse((o) => { if ((o.userData.cvContorno || o.userData.cvContornoJunto) && !delNivel(o)) o.visible = false; });
 }
 // el selector de «Controles alternativos»: Auto · Ligera · Alta · Deluxe

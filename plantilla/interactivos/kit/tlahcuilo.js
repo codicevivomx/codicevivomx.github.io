@@ -40,8 +40,9 @@ export const PINTURAS = {
   // 22 dic: alta sin facetado. Sus franjas moleteadas son solo material (sin relieve): con la normal por cara, el cromo
   // salía en parches de rayitas justo donde va el moleteado. El facetado queda para deluxe, que sí trae el relieve.
   alta: { bandas: true, facetado: false, grano: true },         // cromo en bandas del modelo, papel limpio
-  // deluxe: lo de alta y además la tinta se dibuja en pantalla (kit/tinta.js: silueta gruesa, aristas finas, pulso) y la luz hace cono
-  deluxe: { bandas: true, facetado: true, grano: true, tintaPantalla: true },
+  // deluxe: lo de alta, más el relieve del modelo y la luz que hace cono. La tinta es la misma de alta (Gato, 31 dic): la de pantalla
+  // (kit/tinta.js) dejaba líneas negras adentro y se veía peor que alta. Con «tintaPantalla: true» regresa.
+  deluxe: { bandas: true, facetado: true, grano: true, cono: true },
 };
 export const NIVELES_T = ["ligera", "alta", "deluxe"];
 // Subida sola a deluxe (§4): el equipo debe pasar el filtro y, ya en alta, sobrarle tiempo en cada cuadro 2 s seguidos.
@@ -118,6 +119,8 @@ export function crearTlahcuilo(op) {
     tinta(hex) { if (hex) tinta.value.set(hex); return "#" + tinta.value.getHexString(); },
     /** cómo dibuja la tinta de pantalla de deluxe (kit/tinta.js: grosor, arista, aristaLejos, pulso, pulsoLejos, sinMoleteado); sin datos, lo dice */
     tintaAjustes(/** @type {any} */ v) { if (v) { for (const k of Object.keys(ajustesTinta)) delete ajustesTinta[k]; Object.assign(ajustesTinta, v); pintor?.soltar(); pintor = null; avisar(); } return { ...ajustesTinta }; },
+    /** ¿el nivel que se ve lleva la tinta en pantalla? Entonces lo que dibuja la página guarda sus contornos; si no, los conserva */
+    get tintaEnPantalla() { return !!vestidos[T.nivel || ""]?.perfil.tintaPantalla; },
     get cambiando() { return !!transicion || !!pendiente; },
     /** el nivel que se pidió y todavía no entra (se está bajando o preparando), o null */
     get esperando() { return enEspera && pedido && pedido !== T.nivel && !soltado ? pedido : null; },
@@ -198,7 +201,7 @@ export function crearTlahcuilo(op) {
       const tipo = o.material.userData.tipo, velo = !!o.material.userData.velo, opaco = o.material.isShaderMaterial && (!o.material.transparent || velo);
       // la tinta: silueta de lo pintado. El moleteado y los grabados van sin tinta (si no, se vuelven una mancha)
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
-      if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
+      if (g > 0 && !V.perfil.tintaPantalla) {                                     // con la tinta en pantalla, sin casco
         // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
         const casco = conMarco(o) ? marcoTinta(o, MARCO[o.material.name], V.perfil) : contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
@@ -308,7 +311,7 @@ export function crearTlahcuilo(op) {
     contornosChicos(raiz, calidad?.p?.contornoMin ?? 0);
     // el cono de luz (deluxe): del foco de la base al condensador, según el manifiesto; entra con lo que no lleva vela
     const L = manifiesto.luz;
-    if (V.perfil.tintaPantalla && L && nodos[L.de?.nodo] && nodos[L.a?.nodo]) { V.cono = conoDeLuz(V.led?.userData.hex || "EEF4FF"); percha(V, raiz).add(V.cono); V.otros.push(V.cono); }
+    if (V.perfil.cono && L && nodos[L.de?.nodo] && nodos[L.a?.nodo]) { V.cono = conoDeLuz(V.led?.userData.hex || "EEF4FF"); percha(V, raiz).add(V.cono); V.otros.push(V.cono); }
     V.listo = true;
     return V;
   }
