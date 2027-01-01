@@ -2,7 +2,7 @@
 // Se mira cuadro por cuadro: las ocho esquinas y el centro de lo que se lleva, de un cuadro al siguiente. No ve lo que pasa entre dos cuadros si algo brinca de lugar, ni un roce de menos de ROCE.
 /** @param {any} THREE @param {{ escena: any, objeto: any, destino: any, omite?: (o: any) => boolean }} o */
 export function vigila(THREE, { escena, objeto, destino, omite = () => false }) {
-  const ROCE = 0.0015, ENCIMA = 0.0015, caja = new THREE.Box3(), otra = new THREE.Box3(), rayo = new THREE.Raycaster(), r = { cuadros: 0, bajo: 0, cruza: /** @type {Record<string, number>} */ ({}) };
+  const ROCE = 0.0015, ENCIMA = 0.0015, caja = new THREE.Box3(), otra = new THREE.Box3(), rayo = new THREE.Raycaster(), r = { cuadros: 0, bajo: 0, cruza: /** @type {Record<string, number>} */ ({}), donde: /** @type {Record<string, any[]>} */ ({}) };
   const dentro = (/** @type {any} */ o, /** @type {any} */ de) => { for (; o; o = o.parent) if (o === de) return true; return false; }, seVe = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const nombre = (/** @type {any} */ o) => { for (; o && o !== escena; o = o.parent) if (o.name) return o.name; return ""; };
   /** @type {any[] | null} */ let antes = null, /** @type {any} */ arriba = null, /** @type {any[]} */ mallas = [], /** @type {Set<any>} */ estaba = new Set();
@@ -24,6 +24,6 @@ export function vigila(THREE, { escena, objeto, destino, omite = () => false }) 
       for (const m of mallas) if (otra.setFromObject(m).intersectsBox(caja)) estaba.add(m); antes = P; return r; }
     if (destino) { arriba ??= cara(destino); const m = 0.002, L = arriba; if (L && caja.max.x > L.min.x + m && caja.min.x < L.max.x - m && caja.max.z > L.min.z + m && caja.min.z < L.max.z - m && caja.max.y < L.y - ENCIMA) r.bajo = Math.max(r.bajo, L.y - caja.min.y); }
     const vivas = mallas.filter((m) => !estaba.has(m) && seVe(m));
-    P.forEach((p, i) => { const a = /** @type {any[]} */ (antes)[i], va = p.clone().sub(a), l = va.length(); if (l < 1e-6) return; rayo.set(a, va.divideScalar(l)); rayo.near = 0; rayo.far = l; const h = rayo.intersectObjects(vivas, false)[0]; if (h && l - h.distance > ROCE) { const n = nombre(h.object); r.cruza[n] = Math.max(r.cruza[n] || 0, l - h.distance); } });
+    P.forEach((p, i) => { const a = /** @type {any[]} */ (antes)[i], va = p.clone().sub(a), l = va.length(); if (l < 1e-6) return; rayo.set(a, va.divideScalar(l)); rayo.near = 0; rayo.far = l; const h = rayo.intersectObjects(vivas, false)[0]; if (h && l - h.distance > ROCE) { const n = nombre(h.object); if (l - h.distance > (r.cruza[n] || 0)) { r.cruza[n] = l - h.distance; r.donde[n] = [r.cuadros, ...[a, p].map((/** @type {any} */ q) => q.toArray().map((/** @type {number} */ x) => Math.round(x * 1000)).join(","))]; } } });
     antes = P; return r; } };
 }

@@ -52,7 +52,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // sale de su caja hacia arriba, pasa sobre la orilla de la platina y entra por el frente, ya centrada, entre las mordazas y por debajo del objetivo. Nunca por abajo.
   const FRENTE = 0.032, ORILLA = [0.1055, 0.0875], SOBRE = 0.007, RAS = 0.0006, FINO_M = 0.0009, PASO_M = 0.002;      // z donde ya no hay mordazas ni objetivo · platina + media laminilla + 3 mm · lo que libra los tornillos y el vernier · entre las mordazas · tramo del cálculo
   // Al dejarla (31 dic, medido por C): los dedos quedan 12 mm abajo del vidrio y la pinza mide 10, así que la mano no baja hasta la platina. Se queda a ALZADA, abre, se va a lo largo del vidrio y la laminilla baja sola. En la caja, igual: la suelta al entrar en su ranura
-  const ALZADA = 0.02, LLEVA = 0.036, CABE = 0.015, ESPERA_MS = 260, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, SALE_M_S = 0.16, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
+  const ALZADA = 0.02, LLEVA = 0.036, CABE = 0.015, JUNTO = 0.05, ESPERA_MS = 260, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, SALE_M_S = 0.16, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
   /** lo que cabe debajo del objetivo que está puesto: si la platina está más arriba de donde empieza la práctica, no alcanzan los 20 mm */
   const alzada = () => Math.max(SOBRE, Math.min(ALZADA, (puntaObjetivo?.() ?? 1) - altoPlatina() - 0.003));
   /** con la platina alta, los dedos no caben entre ella y el objetivo (1 ene): la mano la sostiene al frente, a ALZADA, y al soltarla la laminilla entra sola */
@@ -61,7 +61,8 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   /** entre qué alturas puede ir en ese lugar */
   function rango(/** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ d, /** @type {boolean} */ llega) {
     if (entrada(x, z, d)) return llega && Math.abs(z - d.z) < 0.001 ? [d.y - VIDRIO, d.y + RAS] : [d.y + RAS, Math.max(d.y + RAS, (puntaObjetivo?.() ?? 1) - 0.003)];
-    if (encima(x, z)) return [d.y + (llega ? SOBRE : ALZADA), 1]; const caja = Math.abs(x - CAJA.x) < 0.075 && Math.abs(z - CAJA.z) < 0.045, ranura = Math.abs(x - RANURA[0]) < 0.001 && Math.abs(z - RANURA[2]) < 0.001;
+    if (encima(x, z)) return [d.y + (llega ? SOBRE : ALZADA), z < JUNTO ? d.y + ALZADA + 0.001 : 1];      // junto a los objetivos va bajita: con la platina arriba, a 36 mm rozaba el revólver
+    const caja = Math.abs(x - CAJA.x) < 0.075 && Math.abs(z - CAJA.z) < 0.045, ranura = Math.abs(x - RANURA[0]) < 0.001 && Math.abs(z - RANURA[2]) < 0.001;
     return [caja && !ranura ? CAJA.y + 0.014 : MESA, 1];
   }
   const enRanura = (/** @type {any} */ p) => O.laminilla.lugar === "caja" && Math.abs(p.x - RANURA[0]) < 0.001 && Math.abs(p.z - RANURA[2]) < 0.001;
@@ -71,6 +72,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     if (encima(gx, gz) && gz < FRENTE) { if (Math.abs(gx - d.x) < 0.035) { gx = d.x; gz = Math.max(gz, d.z); } else gz = FRENTE; if (noCabe()) gz = FRENTE; }
     if (mano) gx = Math.max(gx, d.x - Math.max(0, gz - FRENTE));      // a la izquierda del hueco, la mano que la trae queda bajo el revólver: solo se pasa por enfrente
     if (mano && gz < FRENTE && !encima(gx, gz)) gz = FRENTE;      // atrás y a los lados tampoco se pasa: la mano cruzaba los objetivos y la columna (1 ene)
+    const x0 = p.x, y0 = p.y, z0 = p.z;
     for (let n = 0; n < 60 && (queda > 1e-6 || sube > 1e-6); n++) {
       const yaEntro = entrada(p.x, p.z, d), entra = entrada(gx, gz, d); let x = gx, z = gz;
       if (yaEntro && !entra) { x = p.x; z = FRENTE; } else if (!yaEntro && entra && Math.hypot(p.x - d.x, p.z - FRENTE) > FINO_M) { x = d.x; z = FRENTE; }
@@ -81,6 +83,8 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
       const l = Math.hypot(x - p.x, z - p.z), m = Math.min(l, PASO_M, queda), nx = l > 1e-9 ? p.x + (x - p.x) * m / l : x, nz = l > 1e-9 ? p.z + (z - p.z) * m / l : z;
       const [a, b] = rango(nx, nz, d, llega), quiere = limitar(gy, a, Math.max(a, b)), dy = limitar(quiere - p.y, -sube, sube); p.y += dy; sube -= Math.abs(dy);
       if (p.y < a - 1e-4 || p.y > b + 1e-4) return false;      // todavía no tiene la altura: ahí espera
+      // en la boca del hueco da un cuadro completo: con pocos cuadros por segundo, de afuera a adentro se veía un solo brinco que cortaba la esquina por el revólver (1 ene, a 1920)
+      if (entrada(nx, nz, d) !== yaEntro && Math.hypot(p.x - x0, p.y - y0, p.z - z0) > 1e-4) return false;
       p.x = nx; p.z = nz; queda -= m; if (l - m < 1e-6 && Math.abs(x - gx) + Math.abs(z - gz) < 1e-6) break;
     }
     return Math.hypot(p.x - gx, p.z - gz) < 3e-4 && Math.abs(p.y - limitar(gy, ...rango(p.x, p.z, d, llega))) < 3e-4;

@@ -85,8 +85,8 @@
   "avisos": {
     "oscuro": { "cuando": "Quiere mirar a oscuras", "dice": "Prende la luz: el interruptor naranja de la base." },
     "mano_ocupada": { "cuando": "Ya trae algo en la mano", "dice": "Primero suelta lo que traes: toca «Soltar», abajo." },
-    "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
-    "pinza": { "cuando": "Toca la pinza, o la arrastra para donde no se abre", "dice": "La pinza detiene la laminilla. Arrástrala {hacia}." },
+    "pinza_cerrada": { "explica": "laminilla", "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
+    "pinza": { "explica": "pinza", "cuando": "Toca la pinza, o la arrastra para donde no se abre", "dice": "La pinza detiene la laminilla. Arrástrala {hacia}." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
     "pellizco": { "cuando": "Pellizca la imagen para acercarse", "dice": "Para acercarte más, cambia de lente." },
     "es_el_chico": { "cuando": "Al subir la platina, mueve el tornillo chico", "dice": "Ese es el chico. Toma el grande, por la orilla." },
