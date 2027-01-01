@@ -1,4 +1,4 @@
-// La interfaz única puesta en el microscopio: menú, Prácticas, Muestras, Ajustes, las 25 partes con su contorno y soltar fuera de lugar (27 dic). Con turno:
+// La interfaz única puesta en el microscopio: menú, Prácticas, Muestras, Ajustes, las 25 partes con su luz y soltar fuera de lugar (27 dic). Con turno:
 //   ANCHO=360|433|1920 · QUE=partes|resto (sin él, todo) · FUENTE=1 (sin armar) · FOTOS=carpeta
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -13,16 +13,16 @@ const LUGAR = readFileSync(join(AQUI, "../../../interfaz/pruebas/revisar-lugar.j
 try {
   await A.abrir(`microscopio-demo/index.html?captura=1&ojos=1&calidad=alta${process.env.FUENTE ? "&fuente" : ""}`, { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ojos?.()?.P.activa" });
   await hasta("__demo.ojos().D.lista", 15000); await A.w(600); console.log(`— ${ANCHO}×${ALTO}`);
-  if (QUE !== "resto") {      // las partes: que su contorno exista y quede a 10 px o más de cada orilla, sin cruzar los botones de abajo
+  if (QUE !== "resto") {      // las partes: que su luz exista y quede a 10 px o más de cada orilla, sin cruzar los botones de abajo
     await A.evalua("__demo.ojos().H.partes(0)"); const cerca = [], total = await A.evalua("__demo.recorrido().total"); let menos = 999;
     for (let k = 0; k < total; k++) {
-      await quieta(); if (!(await hasta("document.querySelector('.om-trazos > g:not([data-fuera]) .om-orilla-ambar')", 3000))) cerca.push([await A.evalua("__demo.ojos().H.parte()"), "sin contorno"]);
-      const r = await J("(() => { const g = document.querySelector('.om-trazos > g:not([data-fuera]) .om-orilla-blanca'); if (!g) return null; const b = g.getBBox(), w = parseFloat(getComputedStyle(g).strokeWidth) / 2, f = document.querySelector('.om-frase').getBoundingClientRect(), a = document.querySelector('.om-conocer').getBoundingClientRect(); return { n: __demo.ojos().H.parte(), l: b.x - w, t: b.y - w, r: innerWidth - b.x - b.width - w, b: innerHeight - b.y - b.height - w, abajo: a.top - b.y - b.height - w, letras: b.y - w - f.bottom, px: Math.max(b.width, b.height) }; })()");
+      await quieta(); if (!(await hasta("document.querySelector('.om-trazos > g:not([data-fuera]) .om-luz-azul')", 3000))) cerca.push([await A.evalua("__demo.ojos().H.parte()"), "sin luz"]);
+      const r = await J("(() => { const g = document.querySelector('.om-trazos > g:not([data-fuera]) .om-luz-azul'); if (!g) return null; const b = g.getBBox(), w = 8, f = document.querySelector('.om-frase').getBoundingClientRect(), a = document.querySelector('.om-conocer').getBoundingClientRect(); return { n: __demo.ojos().H.parte(), l: b.x - w, t: b.y - w, r: innerWidth - b.x - b.width - w, b: innerHeight - b.y - b.height - w, abajo: a.top - b.y - b.height - w, letras: b.y - w - f.bottom, px: Math.max(b.width, b.height) }; })()");
       if (r) { menos = Math.min(menos, r.l, r.r, r.t, r.b); if (Math.min(r.l, r.r, r.t, r.b) < 10 || (!PC && (r.abajo < 0 || r.letras < 0)) || r.px < 24) cerca.push(Object.fromEntries(Object.entries(r).map(([q, v]) => [q, typeof v === "number" ? Math.round(v) : v]))); }
       if ([2, 7, 11, 16, 17, 18, 21, 24].includes(k)) { await A.w(450); await foto(`parte-${String(k).padStart(2, "0")}`); } if (k === 2) { await sinEstorbos("Conocer"); await toca(".om-conocer button", "Más"); await foto("parte-mas"); }
       await A.evalua("document.querySelectorAll('.om-conocer button')[2].click()"); await A.w(90);
     }
-    ok(!cerca.length, `las ${total} partes, con su contorno entero y 10 px libres`, cerca.length ? cerca : { menos: Math.round(menos) });
+    ok(!cerca.length, `las ${total} partes, con su luz entera y 10 px libres`, cerca.length ? cerca : { menos: Math.round(menos) });
     await toca(".om-esquina"); await quieta(); ok(await A.evalua("__demo.ojos().P.modo") === "pasos" && await A.evalua("__demo.ojos().paso()") === "llegas", "Regresar vuelve a la práctica");
   }
   if (QUE !== "partes") {

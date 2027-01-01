@@ -196,20 +196,28 @@ export function crearPractica(X) {
 
   // ---- lo que se lee y lo que se decide
   function aviso(/** @type {string} */ t) { const e = ERRORES.find(([r]) => r.test(t)); if (e && (P.modo === "pasos" || P.modo === "libre")) U.error(e[1]); }
+  // quieta a la vista: en 100 ms no pasó de un píxel. Al soltar, la inercia sigue segundos sin que se note: esperar el cero exacto apagaba la luz y calculaba la silueta cada cuadro
+  let deVista = /** @type {number[]} */ ([]), vistaDesde = 0;
+  function vistaQuieta() {
+    const m = camara.matrixWorld.elements, lejos = camara.position.distanceTo(controles.target), t = performance.now(), ancho = innerWidth + innerHeight / 1e4, tol = t - vistaDesde >= 100 ? 0.004 : 0.001;      // ya quieta, lo que falta de inercia es cerca de un píxel: no se vuelve a calcular
+    if (deVista[16] !== ancho || m.some((/** @type {number} */ x, /** @type {number} */ k) => Math.abs(x - deVista[k]) > (k < 12 ? tol : tol * lejos))) { deVista = [...m, ancho]; vistaDesde = t; ++vez; }
+    return t - vistaDesde >= 100;
+  }
+  let vez = 0;      // cada vez que la vista cambia: lo guardado ya no sirve
   // dónde se ve lo que el paso señala o lo que mira: su silueta, y en el ocular el letrero de esa mano. Solo con la vista quieta; se guarda mientras nada cambie
   const SILUETAS = /** @type {Record<string, string>} */ ({}); let poseVista = "", poseSil = "";
-  const pose = () => camara.matrixWorld.elements.map((/** @type {number} */ x) => x.toFixed(4)).join() + [innerWidth, innerHeight, E.platina.toFixed(5), E.micro.toFixed(6), E.lamEn, E.lam, E.rev, X.lleva()].join();
+  const pose = () => [innerWidth, innerHeight, E.platina.toFixed(5), E.micro.toFixed(6), E.lamEn, E.lam, E.rev, X.lleva()].join();
   function enPantalla(/** @type {string} */ id) {
     if (E.modo === "ocular") return id === "imagen" ? campo : id === "sol" ? U.nodo.querySelector(".om-sol") : null;      // de los tornillos se señala su letrero: lo hace el kit
     if (id === "destino") return destino();
     if (id === "imagen" || id === "mano" || !P.activa || E.modo !== "normal" || O.viajando() || X.girando() || X.lleva() || X.asentando() || X.regresa()) return null;
-    const k = pose(); if (k !== poseVista) { poseVista = k; return null; }      // todavía se mueve
+    if (!vistaQuieta()) return null; const k = vez + pose(); if (k !== poseVista) { poseVista = k; return null; }      // todavía se mueve
     if (k !== poseSil) { poseSil = k; for (const x in SILUETAS) delete SILUETAS[x]; }
     return (SILUETAS[id] ??= H.silueta(CTRL[id]?.nodo || id) || "") || null;
   }
   /** a dónde va la laminilla que ya trae en la mano: la platina, con la vista quieta. Solo depende de la cámara */
-  let poseDestino = "", trazoDestino = "";
-  function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla") return null; const k = camara.matrixWorld.elements.map((/** @type {number} */ x) => x.toFixed(4)).join() + innerWidth; if (k !== poseDestino) { poseDestino = k; trazoDestino = ""; return null; } return (trazoDestino ||= H.silueta("micro_platina") || "") || null; }
+  let poseDestino = -1, trazoDestino = "";
+  function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla") return null; if (!vistaQuieta()) return null; if (vez !== poseDestino) { poseDestino = vez; trazoDestino = ""; } return (trazoDestino ||= H.silueta("micro_platina") || "") || null; }
   /** lo único que se puede decidir ahora: [texto, qué hace, si va de vidrio]. Con algo en la mano, siempre se puede soltar @returns {any[] | null} */
   function opcion() {
     if (E.modo === "viaje") return null; if (X.lleva()) return ["Soltar", () => X.soltar(), !X.enSuLugar()];
@@ -393,7 +401,7 @@ export function crearPractica(X) {
     }
     return manos(t, dt / 1000);
   }
-  /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
+  /** @type {any} */ const R = { prueba: null, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
       if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso(leeTope(CTRL[c], { alcanza: c !== "micro" || E.modo !== "ocular" || alcanza(), lente: X.lente() })); },      // si el chico ya no alcanza, dice con qué seguir; con 40× y 100× no se manda al grande
     paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (P.modo === "pasos" || enDentro()),
