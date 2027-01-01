@@ -498,6 +498,7 @@ const bajo = (o, nombre) => { for (; o; o = o.parent) if (o.name === nombre) ret
 // Lo que el modelo trae en la mesa y la página todavía no sabe usar (quitar la funda; en los modos de la unidad, también la
 // caja y el papel): se queda guardado, sin dibujarse ni tocarse, hasta que tenga su interacción.
 const DE_MESA = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
+const CAJA_LAM = "micro_caja_laminillas";
 const GUARDADOS = CON_OBJETOS ? ["micro_funda"] : DE_MESA;
 const guardado = (o) => GUARDADOS.some((n) => bajo(o, n)), deMesa = (o) => DE_MESA.some((n) => bajo(o, n));
 // En cel la caja y el papel no caben en las demás vistas: quedaban cortados detrás de los botones. Se ven en «Mesa», mientras
@@ -1887,6 +1888,14 @@ function toqueEn(ev) {
   }
   return ordenarToques(cands, GUIA.activa ? guiaActual.control : null);
 }
+/** ¿el dedo está en la caja de laminillas? (Gato, 1 ene) Cuenta lo que se ve de ella y, donde no haya otra cosa, 8 px más a cada lado; nunca menos de 44 */
+function cajaEn(ev) {
+  rayo(ev); const h = ray.intersectObjects(tocables, false).find((x) => seVe(x.object)); if (h) return bajo(h.object, CAJA_LAM);
+  const c = new THREE.Box3(), p = new THREE.Vector3(), el = renderer.domElement, X = [], Y = []; for (const o of tocables) if (bajo(o, CAJA_LAM)) c.expandByObject(o); if (c.isEmpty()) return false;
+  for (let i = 0; i < 8; i++) { const q = aPantalla(camara, el, p.set(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z)); if (!q) return false; X.push(q.x); Y.push(q.y); }
+  const r = el.getBoundingClientRect(), cerca = (/** @type {number[]} */ l, /** @type {number} */ v, /** @type {number} */ de, /** @type {number} */ a) => { const m = Math.max(de, Math.min(...l)), M = Math.min(a, Math.max(...l)); return M > m && Math.abs(v - (m + M) / 2) <= Math.max(22, (M - m) / 2 + 8); };      // la caja puede quedar cortada por la orilla: cuenta lo que se ve
+  return cerca(X, ev.clientX, r.left, r.right) && cerca(Y, ev.clientY, r.top, r.bottom);
+}
 // qué objeto de la mesa toca el dedo (Maitl). La laminilla puesta en la platina no: ahí se desliza, y un toque la levanta
 function objetoEn(ev) {
   if (!OBJETOS) return null;
@@ -1924,7 +1933,7 @@ function conectarToques() {
     const paso = OJ?.conPasos() ? (OJ.paso() === "dentro" ? "platina" : OJ.paso()) : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: toque?.id === "huella" && (paso || (enPractica() && !laminillaMovible())) ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
     const control = q.control, parece = paso && !q.dice && toque?.id !== control ? DEDO.parece(parteEn(ev), paso) : null; if (q.dice) OJ?.espera(q.dice); else if (parece && parece.control !== control) OJ?.espera(parece.dice);
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
-      antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType, parece: parece?.control === control ? parece.dice : "", par: control && control === mitad[0] && toque?.id !== control ? mitad[1] : E.modo === "ocular" && control?.startsWith("carro") ? (control === "carroX" ? "carroY" : "carroX") : null, mano: null };      // par: esa mitad mueve dos (el carro, a los lados y arriba y abajo)
+      antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType, caja: !!OJ && !toque && E.modo === "normal" && cajaEn(ev), parece: parece?.control === control ? parece.dice : "", par: control && control === mitad[0] && toque?.id !== control ? mitad[1] : E.modo === "ocular" && control?.startsWith("carro") ? (control === "carroX" ? "carroY" : "carroX") : null, mano: null };      // par: esa mitad mueve dos (el carro, a los lados y arriba y abajo)
     if (control === "macro") E.macroCrudo = E.platina;
     if (control === "huella") {          // por el centro: el dedo deja huellas en la muestra
       aviso("Tómala por las orillas para no dejar huellas en la muestra.");
@@ -1979,6 +1988,7 @@ function conectarToques() {
       else { $("ficha").hidden = true; quitarSeleccion(); }
       return;
     }
+    if (g.caja && enPractica()) { OJ?.abreCaja(ev); return; }      // tocar la caja: la misma lista de Muestras; arrastrar desde ella gira la vista, como siempre
     if (g.control && g.control in TOCAR && g.control !== "pinza") OJ?.toco(g.control);      // lo que responde a un toque sin arrastrar
     if (g.control === "interruptor") luz();
     else if (g.control === "aceite") { if (OBJETOS && E.modo === "normal") aviso("El gotero está fuera del frasco: tómalo de la mesa."); else if (CON_OJOS) aviso("La gota se pone con la mano: vuelve al microscopio y lleva el gotero sobre la laminilla."); else ponerAceite(); }
@@ -2288,6 +2298,7 @@ function conectarObjetos() {
     altoPlatina: () => partes.micro_platina.position.y + 0.0002, aviso, cambio,
     activo: () => E.modo === "normal" && !E.conocer && !OJ?.enDentro() && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
     conOjos: CON_OJOS, alza: CON_OJOS ? 72 : 0, listoGota: () => !OJ || (OJ.O.enCerca() === "gota" && dedosAbajo > 0),
+    alTocar: (/** @type {any} */ ev) => { if (!enPractica() || !cajaEn(ev)) return false; OJ?.abreCaja(ev); return true; },      // con una en la mano, tocar la caja también abre la lista; arrastrar la sigue llevando
     puedeTomar: () => true, gotear: ponerAceite, limpiar: limpiarOcular,
     alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
     alGuardar: (id, donde) => { verMesa = ""; window.__registro?.push({ deja: id, donde });
@@ -2322,7 +2333,7 @@ function conectarOjos() {
       queEs: (/** @type {any} */ o) => (bajo(o, "micro_aceite") ? "fuera" : deMesa(o) || ["micro_aceite", "micro_laminilla", "micro_luz_led"].some((n) => bajo(o, n)) ? "igual" : o.userData.cvContorno || o.userData.cvContornoJunto ? "contorno" : o.material.isMeshBasicMaterial || o.isLine || o.material.userData?.tipo === "vidrio" || o.userData.cvVidrio ? "igual" : bajo(o, "micro_pinon") || bajo(o, "micro_cremallera") ? "engrane" : "vidrio") }),
     lupa: (manos) => crearLupa({ renderer, TLA, objetivo: partes.micro_objetivo_4x, vidrio: partes.micro_laminilla, manos, sol: SOL, uSol: uSolVista }), poseMesa: () => poseVista("mesa"), abrirOcular, cerrarOcular, guardar: () => fotoAlCuaderno(), reinicia: estadoInicial,
     // lo que abren el menú y Ajustes (interfaz.js)
-    FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe, tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
+    FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe: (/** @type {any} */ o) => parteDe(o) ?? (bajo(o, CAJA_LAM) ? CAJA_LAM : null), tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
     muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (ESTILO.foto ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
     ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? avisoDeFoto() : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
@@ -2595,6 +2606,7 @@ if (captura) {
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
+    enCajaLam: (x, y) => { const e = { clientX: x, clientY: y }; return !toqueEn(e) && cajaEn(e); },
     // Maitl, controles: el estado de cada uno, sus avisos recientes y lo que declara tacto.json (mono con intención)
     maitl: () => ({ estados: Object.fromEntries(CT.ids.map((c) => [c, CT.estado(c)])), avisos: AVISOS_CT.slice(), declarados: TACTO.controles, revisar: CT.revisar() }),
     borrarAvisosMaitl() { AVISOS_CT.length = 0; },

@@ -30,6 +30,7 @@
 //     alternativos: elemento,      // opcional: el panel de «Controles alternativos» donde va la perilla «Altura»
 //     queToca: (ev) => id | null,  // opcional: la página dice qué objeto toca el dedo (si otra cosa lo tapa o un control
 //                                  // cercano manda); sin él, lo decide la mano con lo que se ve de cada objeto
+//     alTocar: (ev) => true,       // opcional: un toque, sin arrastrar, con algo en la mano y fuera de ello. true: la página lo usó
 //     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir,
 //     alEsperar(id) });      // sigue en la mano y no hay dedo: al segundo y medio, una vez por espera; alEsperar(null) cuando deja de esperar
 //   Encajado (23 dic): objetos: [{ …, desde: () => ({ x, y, z }) }] y M.encajar(id) para lo que queda puesto en algo que
@@ -112,7 +113,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, aguas = () => [], ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
-  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, unaSenal = false, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
+  pasa = () => false, alTocar = null, queToca = null, activo = () => true, boton = null, alternativos = null, alza = 0, unaSenal = false, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
   alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alEsperar, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const ESP = crearEspera(), rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -539,6 +540,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (x0.tipo === "rosca") { cambio(); return; }
     if (x0.tipo === "control") { N.soltarControl(ev.type === "pointerup" ? "dedo" : "cancelado"); cambio(); return; }
     N.desapuntar();
+    // con algo en la mano, un toque en otro lado es de la página si lo quiere (una caja que se abre)
+    if (toque && !x0.sobre && N.mano && alTocar?.(ev)) { ultimo = null; return; }
     // con una herramienta en la mano, tocar otra cosa es ir a tomarla
     if (toque && !x0.sobre && N.mano && !N.mano.con && N.objeto(N.mano.id).herramienta) { const otro = tocado(ev); if (otro && otro !== N.mano.id) { N.tomar(otro, { punto: tocoEn }); cambio(); } }
     if (!toque || !x0.sobre) { ultimo = null; return; }

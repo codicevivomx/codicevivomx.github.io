@@ -44,6 +44,7 @@
 //   Para señalar, en px de la pantalla. Lo que regresan trae mueve(…), para cuando se mueve la cámara, y quitar():
 //   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone luz por detrás, solo por fuera. Si la silueta cambia, la luz se quita y regresa ya quieta. Una luz a la vez: la nueva apaga la anterior
 //     // { aire: 5 }: la luz empieza 5 px más allá, para una parte con marco negro
+//   U.muestras()                                // abre la hoja de Muestras sin pasar por el menú: al elegir una (también la puesta) se cierra y avisa con elegir()
 //   U.senala("Prisma (esquema)", { x, y }, { x, y })    // de qué punto sale la línea y dónde va el rótulo; nunca se sale de la pantalla
 //   U.cerca("Piñón y cremallera", nodo, { x, y })       // el círculo «de cerca»: lo de adentro lo dibuja la pieza y su lugar lo pone el kit
 //   const G = U.rotulo({ control: "macro", lado: "izquierda", espeja: true, hace: "Acerca", que: "tornillo grande" }, (hacia) => mover(hacia));  G.quitar();      // tal como viene en `letreros` de comodidad.json
@@ -181,8 +182,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   renglon(pie, HACE.trata, "De qué trata", "om-v", "trata"); renglon(pie, HACE.salir, "Salir", "om-v", "salir");
   const hojaMenu = hoja("menu", nombre, cuerpo), titulo = cuerpo.parentElement.querySelector("h2"), cierra = cuerpo.parentElement.querySelector(".om-cierra"), cara = crea("<span></span>"); cierra.replaceChildren(cara);
   /** Prácticas y Muestras se abren en la misma hoja: la × se vuelve una flecha que regresa al menú. @param {string} dice @param {HTMLElement} nodo */
-  function pagina(dice, nodo, ya = false) {
-    const esMenu = nodo === menuEn, pon = /** @type {Array<[HTMLElement, () => void]>} */ ([[titulo, () => { titulo.textContent = dice; }], [cara, () => { cara.innerHTML = ic(esMenu ? "cerrar" : "antes"); }], [cuerpo, () => { cuerpo.replaceChildren(nodo); cuerpo.closest("dialog").scrollTop = 0; }]]);
+  function pagina(dice, nodo, ya = false, sola = false) {
+    const esMenu = nodo === menuEn || sola, pon = /** @type {Array<[HTMLElement, () => void]>} */ ([[titulo, () => { titulo.textContent = dice; }], [cara, () => { cara.innerHTML = ic(esMenu ? "cerrar" : "antes"); }], [cuerpo, () => { cuerpo.replaceChildren(nodo); cuerpo.closest("dialog").scrollTop = 0; }]]);
     for (const [e, f] of pon) if (ya) f(); else difumina(e, f);
     cierra.setAttribute("aria-label", esMenu ? "Cerrar" : "Regresar al menú"); cierra.onclick = esMenu ? () => cuerpo.closest("dialog").close() : () => pagina(nombre, menuEn);
     if (!ya) cierra.focus();                                                       // el renglón tocado se va: el foco no se pierde
@@ -199,10 +200,11 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   }
   /** la miniatura de una muestra según cómo se ve @param {Muestra} x @param {string} [modo] */
   const fotoDe = (x, modo) => x.foto || x.fotos?.[/** @type {"dibujo"} */ (modo)] || x.fotos?.realista || "", sinFoto = (/** @type {Muestra} */ x, /** @type {string} */ modo = "") => modo === "foto" && !!x.fotos && !x.fotos.foto;
-  function paginaMuestras() {
+  /** @param {boolean} [deUna] se abrió desde la caja de la mesa: al elegir se cierra */
+  function paginaMuestras(deUna = false) {
     const m = /** @type {() => Muestras} */ (muestras)(), p = crea(`<div class="om-muestras"><div class="om-rejilla" role="group" aria-label="Muestras">${m.lista.map((x) => `<button type="button" class="om-muestra" aria-pressed="${x.clave === m.puesta}"><img src="${fotoDe(x, m.modo)}" alt=""><b>${letra(x.nombre)}</b><i${sinFoto(x, m.modo) ? "" : " data-fuera"}>Realista</i><small>Puesta</small></button>`).join("")}</div>
       <fieldset><legend>Cómo se ve</legend>${segmentos("modo", { dibujo: "Dibujo", realista: "Realista", foto: "Foto" })}</fieldset><button type="button" class="om-creditos"><span>Créditos de las fotos</span></button></div>`), [rejilla, ver, creditos] = p.children;
-    [...rejilla.children].forEach((b, k) => { b.onclick = () => { if (b.getAttribute("aria-pressed") === "true") return; difumina(rejilla, () => { for (const x of rejilla.children) x.setAttribute("aria-pressed", String(x === b)); }); m.elegir(m.lista[k].clave); }; });
+    [...rejilla.children].forEach((b, k) => { b.onclick = () => { if (deUna) { cierraY(() => m.elegir(m.lista[k].clave))(); return; } if (b.getAttribute("aria-pressed") === "true") return; difumina(rejilla, () => { for (const x of rejilla.children) x.setAttribute("aria-pressed", String(x === b)); }); m.elegir(m.lista[k].clave); }; });
     if (m.ponModo) { for (const r of ver.querySelectorAll("input")) r.checked = r.value === m.modo; ver.addEventListener("change", (/** @type {any} */ e) => { m.ponModo?.(e.target.value); miniaturas(e.target.value); }); } else ver.remove();
     // primero se baja la nueva y luego se difumina: nunca queda un círculo vacío. Si no llega, se queda la que estaba
     let quiere = m.modo; function miniaturas(/** @type {string} */ modo) {
@@ -219,6 +221,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     if (f) { f.previousElementSibling.lastElementChild.textContent = cual?.nombre || ""; const foto = es?.foto || (cual && fotoDe(cual, es?.modo)); f.hidden = !foto; if (foto) f.src = foto; }
     pagina(nombre, menuEn, true); hojaMenu();
   }
+
+  /** la misma hoja de Muestras sin pasar por el menú: la abre la caja que se toca en la mesa (Gato, 1 ene) */
+  function abreMuestras() { pagina("Muestras", paginaMuestras(true), true, true); hojaMenu(); }
 
   /** @type {(() => void) | null} */ let regreso = null;
   esquina.onclick = () => (regreso ? regreso() : abreMenu());
@@ -692,5 +697,5 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   refleja();
   // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
   U.mide = () => ({ senala: delPaso().senala, mira: [...new Set([...(delPaso().mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: delPaso().frase, posiciones: numeros.filter((q) => q.c).map((q) => ({ es: q.es, lugar: enPantalla?.(q.es, corona?.control), numero: !q.nodo.hasAttribute("data-fuera") })), enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : lugarDe(que)), declara: !!enPantalla });
-  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: (/** @type {Parameters<typeof decideCon>} */ ...a) => { if (viva) terminaPregunta(); decideCon(a[0], a[1], a[2]); }, lista: ponLista, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
+  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: (/** @type {Parameters<typeof decideCon>} */ ...a) => { if (viva) terminaPregunta(); decideCon(a[0], a[1], a[2]); }, lista: ponLista, muestras: abreMuestras, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }

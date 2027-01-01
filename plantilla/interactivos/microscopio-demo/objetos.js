@@ -31,7 +31,7 @@ const VA_MS = 260;
 const NOMBRE = /** @type {Record<string, string>} */ ({ laminilla: "la laminilla", gotero: "el gotero", papel: "el papel para lentes" });
 
 /** @param {Record<string, any>} op */
-export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar, conOjos = false, alza = 0, listoGota = () => true, puntaObjetivo = null }) {
+export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar, alTocar = null, conOjos = false, alza = 0, listoGota = () => true, puntaObjetivo = null }) {
   const lm = nodos.micro_laminilla, gotero = nodos.micro_aceite_gotero, tapa = nodos.micro_aceite_tapa;
   // la hoja suelta del librito, un poco levantada de una orilla
   const papel = new THREE.Group(); papel.name = "hoja_papel";
@@ -273,6 +273,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
     alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
     alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },
+    alTocar: (/** @type {any} */ ev) => !!alTocar?.(ev),
     alEsperar: (/** @type {string | null} */ id) => { espera = id; cambio(); },
     alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
   });
