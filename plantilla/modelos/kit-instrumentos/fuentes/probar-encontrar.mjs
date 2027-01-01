@@ -60,6 +60,8 @@ assert.equal(nueva(1800, { ...grande, tope: [1233, 521], entrada: [-900, -150] }
 for (const [id, fovs] of Object.entries({ cebolla: [4500], sangre: [4500, 1800], maguey: [4500], hoja: [4500, 1800] })) for (const fov of fovs) assert.equal(M.fotoDe(M.muestra(id), fov), null, `${id} a ${fov} µm`);
 const dia = M.muestra("diatomeas"), orillaDia = (t) => revisarTopes("diatomeas", { ...dia, foto: { ...dia.foto, topes: { ...dia.foto.topes, 450: t } } }, M.fotoDe, false).join("\n");
 assert.equal(orillaDia([65, 65]), "");
+assert.ok(M.fotoDe(dia, 450).ve && !/estr[ií]a|rafe|rayita/i.test(M.fotoDe(dia, 450).ve), "diatomeas, Foto a 40×: solo la forma");
+for (const fov of [4500, 1800, 180]) assert.equal(M.fotoDe(dia, fov).ve, undefined, `diatomeas a ${fov} µm: vale el texto de la muestra`);
 assert.match(orillaDia([80, 65]), /a 40×: con ese tope se ve la orilla de la foto a los lados/);
 const falla = async (id, c) => (await revisar({ id, dir, C: c })).filter((r) => !r.sinDato).map((r) => r.dice).join("\n");
 assert.match(await falla("microscopio-demo", {}), /no declara/);

@@ -91,7 +91,8 @@
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
     "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },
-    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde de la superficie: no copia el color.", "sigue": "En Foto a 10×, los estomas se ven verdes." },
+    "foto_maguey_40x": { "cuando": "En «Foto», con el 40× (maguey)", "dice": "Es un molde: no copia el color.", "sigue": "En Foto a 10×, los estomas se ven verdes." },
+    "foto_sangre": { "cuando": "Al entrar a «Foto», con el 40× o el 100× (sangre)", "dice": "Esta sangre está teñida con Wright.", "sigue": "Es otro colorante." },
     "sin_foto": { "cuando": "En «Foto», con un lente que no tiene foto: se ve Realista", "dice": "A {lente} no hay foto. Esto es Realista." },
     "baja_sola": { "cuando": "La platina baja sola al cambiar de lente", "dice": "La platina bajó sola para que la lente no choque." }
   },

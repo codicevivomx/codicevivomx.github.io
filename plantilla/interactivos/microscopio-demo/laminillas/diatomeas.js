@@ -19,7 +19,7 @@ export default {
   ],
   guia: {
     que: "Algas de una sola célula que viven en el río, dentro de una «caja» de vidrio.",
-    buscar: "Formas de lanzadera, aguja, media luna y disco; a 40×, rayitas finas.",
+    buscar: "Formas de lanzadera, aguja, media luna y disco; a 40×, rayitas finas (en Foto, solo la forma).",
     truco: "Gira el micrométrico poco a poco: unas diatomeas están más arriba que otras.",
     error: "Confundir arena o restos con diatomeas: las diatomeas tienen forma regular.",
     reto: {
