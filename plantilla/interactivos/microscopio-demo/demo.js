@@ -228,7 +228,7 @@ const VALOR_DE = { macro: () => E.macroCrudo, micro: () => E.micro, revolver: ()
 function topeCarro(eje) {
   const F = topeFoto(); if (F) { const l = F.tope[eje === "carroX" ? 0 : 1] * 1e-6; return [-l, l]; }
   const d = TACTO.controles[eje], m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
-  const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };
+  const L = m.limite || TEJIDO;      // la muestra completa, hasta su orilla (Gato, 31 dic; antes, el 70 %)
   const enX = eje === "carroX", otro = -(enX ? E.carroY : E.carroX) * 1e6;        // µm, como en limitarCarro
   const a0 = enX ? cg : sg, a1 = enX ? -sg : cg, b0 = enX ? otro * sg : otro * cg, b1 = enX ? otro * cg : -otro * sg;
   const A = (a0 / L.rx) ** 2 + (a1 / L.ry) ** 2, B = 2 * (a0 * b0 / L.rx ** 2 + a1 * b1 / L.ry ** 2), C = (b0 / L.rx) ** 2 + (b1 / L.ry) ** 2 - 1;
@@ -863,7 +863,7 @@ function limitarCarro() {
   const m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
   const wx = -E.carroX * 1e6, wy = -E.carroY * 1e6;                 // punto de la muestra (girada) bajo el centro
   let qx = wx * cg + wy * sg, qy = -wx * sg + wy * cg;               // en el marco de la muestra
-  const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };   // muestras con foto: hasta la orilla de la foto
+  const L = m.limite || TEJIDO;   // muestras con foto: hasta la orilla de la foto
   const k = Math.hypot(qx / L.rx, qy / L.ry);
   if (k > 1) {
     qx /= k; qy /= k;
@@ -1849,7 +1849,7 @@ function toqueEn(ev) {
   const p = m && parteDe(m.object);
   if (m?.object.userData.cvObjeto) return { id: m.object.userData.cvObjeto, directo: true };       // la hoja de papel
   if (p === "micro_laminilla" && E.lamEn === "caja") return { id: "laminilla", directo: true };    // de canto en su ranura solo asoma la orilla
-  if (p === "micro_laminilla" && (laminillaMovible() || OJ?.conPasos())) {      // en la práctica, sujeta también cuenta como tocada: dice por qué se queda ahí
+  if (p === "micro_laminilla" && (laminillaMovible() || enPractica())) {      // en la práctica, sujeta también cuenta como tocada: dice por qué se queda ahí
     const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
     return { id: Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla", directo: true };
   }
@@ -1885,6 +1885,7 @@ function parteEn(ev) {
   return h ? parteDe(h.object) : null;
 }
 
+const TOCAR = { interruptor: 1, revolver: 1, pinza: 1 };
 function conectarToques() {
   const el = renderer.domElement;
   DEDOS = crearDedos(el);
@@ -1901,7 +1902,7 @@ function conectarToques() {
     if (gesto || DEDOS.otros(ev)) return;
     // 28 dic: primero la parte tocada; la mitad de la pantalla, solo en lo vacío. Y nada se queda quieto sin decir por qué
     const toque = E.conocer && E.modo === "normal" ? null : toqueEn(ev);      // «Conocer»: arrastrar solo gira la cámara
-    const paso = OJ?.conPasos() ? (OJ.paso() === "dentro" ? "platina" : OJ.paso()) : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: paso && toque?.id === "huella" ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
+    const paso = OJ?.conPasos() ? (OJ.paso() === "dentro" ? "platina" : OJ.paso()) : null, mitad = mitades ? OJ?.enMitad(ev.clientX) ?? [] : [], q = DEDO.quien({ toque: toque?.id === "huella" && (paso || (enPractica() && !laminillaMovible())) ? { ...toque, id: "laminilla" } : toque, vacio: mitad[0] ?? null, paso });
     const control = q.control, parece = paso && !q.dice && toque?.id !== control ? DEDO.parece(parteEn(ev), paso) : null; if (q.dice) OJ?.espera(q.dice); else if (parece && parece.control !== control) OJ?.espera(parece.dice);
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
       antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType, parece: parece?.control === control ? parece.dice : "", par: control && control === mitad[0] && toque?.id !== control ? mitad[1] : E.modo === "ocular" && control?.startsWith("carro") ? (control === "carroX" ? "carroY" : "carroX") : null, mano: null };      // par: esa mitad mueve dos (el carro, a los lados y arriba y abajo)
@@ -1921,7 +1922,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const ahora = performance.now(), dt = Math.max(1, ahora - gesto.tu);
     const dx = ev.clientX - gesto.ux, dy = ev.clientY - gesto.uy;
-    if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8) gesto.movio = true;
+    if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8 && !gesto.movio) { gesto.movio = true; if (gesto.control) OJ?.toco(gesto.control); }
     if (gesto.control && gesto.movio) {
       if (gesto.par) { gesto.mano ||= Math.abs(ev.clientX - gesto.x) >= Math.abs(ev.clientY - gesto.y) ? "carroX" : "carroY"; correMuestra(dx, dy); }
       else arrastrarControl(gesto.control, dx, dy);
@@ -1956,11 +1957,13 @@ function conectarToques() {
       else { $("ficha").hidden = true; quitarSeleccion(); }
       return;
     }
+    if (g.control && g.control in TOCAR) OJ?.toco(g.control);      // lo que responde a un toque sin arrastrar
     if (g.control === "interruptor") luz();
     else if (g.control === "aceite") { if (OBJETOS && E.modo === "normal") aviso("El gotero está fuera del frasco: tómalo de la mesa."); else if (CON_OJOS) aviso("La gota se pone con la mano: vuelve al microscopio y lleva el gotero sobre la laminilla."); else ponerAceite(); }
     else if (g.control === "laminilla" && OBJETOS && E.modo === "normal" && E.lamEn === "platina" && E.lam === 1 && !E.laminilla) OBJETOS.M.tomar("laminilla");
+    else if (g.control === "laminilla" && enPractica() && E.lamEn === "platina" && E.pinza < 0.5) aviso("Primero abre la pinza: arrástrala hasta su tope.");      // sujeta no se mueve, y se dice por qué
     else if (g.control === "revolver") siguienteObjetivo();
-    else if (!g.control && E.modo === "normal" && parteEn(ev) === "micro_ocular" && !enPractica()) abrirOcular();   // tocar el ocular: mirar por él
+    else if (!g.control && E.modo === "normal" && parteEn(ev) === "micro_ocular") { if (enPractica()) OJ?.mirar(); else abrirOcular(); }   // tocar el ocular: mirar por él
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
@@ -2281,6 +2284,7 @@ function conectarOjos() {
     // un toque de − o +. Sostenido repite cada 80 ms: es el mismo gesto, así que también hace alto en su lugar
     arrastrar: (c, dx, dy) => { const t = performance.now(), sigue = c === "macro" && t - tBoton < 450 ? altoHacia : 0; if (c === "macro") { E.macroCrudo = E.platina; tBoton = t; } tomarControl(c); if (sigue) altoHacia = sigue; arrastrarControl(c, dx, dy); soltarControl(c); },
     soltar: (casa = false) => OBJETOS?.soltar(!casa && enLaPlatina()), enSuLugar: enElRayo, centra: () => OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z), regresa: () => OBJETOS?.regresa() ?? null, llevarSola: () => { OBJETOS?.M.tomar("laminilla"); OBJETOS?.M.llevar(OJ_FRENTE().x, OJ_FRENTE().z); },
+    guardaLaminilla: () => { CAMBIO.id = null; CAMBIO.asienta = false; E.laminilla = false; E.aceite = false; E.lam = 1; E.pinza = 1; E.pinzaVuelve = true; OBJETOS?.regresar("laminilla"); cambio(); },
     dedo: DEDO, enEspera: () => OBJETOS?.espera() ?? null, frentePlatina: () => OJ_FRENTE(), punto: enPadre, giro: (c) => giros[c]?.() ?? 0, puntaPinza: () => puntoMano("pinza", E.pinza),
     claridad: () => estadoOptico().b, justo, corre,
     // el botón de sol pone el valor directo; la perilla y la palanca de la mesa giran con él

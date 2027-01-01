@@ -69,7 +69,7 @@
     "vacio": { "platina": "mitades", "enfocar": "mitades" },
     "mitades": { "platina": { "izquierda": "macro", "derecha": "macro" }, "enfocar": { "izquierda": "micro", "derecha": ["carroX", "carroY"] } },
     "imagen": { "mueve": ["carroX", "carroY"], "pasos": ["enfocar", "enfocar_nitida", "recorre", "enfocar_10", "centra", "enfocar_40", "nucleo"] },
-    "todavia_no": [ { "control": "laminilla", "pasos": ["luz", "laminilla", "objetivo", "platina", "enfocar", "dentro", "recorre", "objetivo_10", "enfocar_10", "centra", "objetivo_40", "enfocar_40"], "dice": "Déjala ahí: ya está sobre la luz." }, { "control": "micro", "pasos": ["platina"], "dice": "Ese es el chico. Toma el grande, por la orilla." } ],
+    "todavia_no": [],
     "en_la_mano": {
       "laminilla": "Sigue en tu mano. Llévala a la platina, a la izquierda.",
       "gotero": "Sigue en tu mano. Llévalo sobre la laminilla.",
@@ -88,6 +88,7 @@
     "pinza_cerrada": { "cuando": "Quiere sacar la laminilla con la pinza cerrada", "dice": "Primero abre la pinza, el brazo curvo sobre la platina." },
     "choque": { "cuando": "La lente choca con la laminilla", "dice": "La lente tocó el vidrio. Baja la platina con el grande.", "sigue": "Ahora regresa al 4× y vuelve a enfocar." },
     "pellizco": { "cuando": "Pellizca la imagen para acercarse", "dice": "Para acercarte más, cambia de lente." },
+    "es_el_chico": { "cuando": "Al subir la platina, mueve el tornillo chico", "dice": "Ese es el chico. Toma el grande, por la orilla." },
     "poca_luz": { "cuando": "Dentro del ocular, la imagen quedó muy oscura", "dice": "Se ve oscuro. Sube la luz con el botón de sol." },
     "foto_10x": { "cuando": "En «Foto», con el 10× (cebolla)", "dice": "Esta cebolla está teñida de rosa." },
     "foto_40x": { "cuando": "En «Foto», con el 40× (cebolla)", "dice": "Es otra cebolla, viva y sin teñir." },

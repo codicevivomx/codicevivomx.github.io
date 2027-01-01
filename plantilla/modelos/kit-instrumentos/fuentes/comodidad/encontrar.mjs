@@ -28,7 +28,7 @@ const mediana = (l) => l.slice().sort((a, b) => a - b)[l.length >> 1];
 /** qué tan lejos queda el punto del último lugar a donde llega el carro (0 = se puede centrar), en µm */
 export function lejosDelCarro([x, y], m, tejido, foto = null) {
   if (foto?.tope) return Math.hypot(Math.max(0, Math.abs(x) - foto.tope[0]), Math.max(0, Math.abs(y) - foto.tope[1]));   // la foto trae su propio tope
-  const L = m.limite || { rx: tejido.rx * 0.7, ry: tejido.ry * 0.7 }, [qx, qy] = girar(x, y, -(m.giro || 0));   // el mismo tope que limitarCarro (demo.js)
+  const L = m.limite || tejido, [qx, qy] = girar(x, y, -(m.giro || 0));   // el mismo tope que limitarCarro (demo.js)
   if (Math.hypot(qx / L.rx, qy / L.ry) <= 1) return 0;
   let d = Infinity;
   for (let a = 0; a < Math.PI * 2; a += 0.005) d = Math.min(d, Math.hypot(qx - L.rx * Math.cos(a), qy - L.ry * Math.sin(a)));
