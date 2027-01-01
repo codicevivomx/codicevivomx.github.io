@@ -52,11 +52,14 @@ export const ponAjuste = (A, clave, v) => A.evalua(`(() => { const k = "codice-a
 export async function ponLetra(A, si) { await ponAjuste(A, "letraGrande", si); await A.w(800); const d = await A.evalua("document.documentElement.dataset.letraGrande"); if (d !== (si ? "si" : "no")) throw new Error(`el ajuste «Letra grande» no llegó a la página (${d})`); }
 
 /** mide la pantalla que esté puesta, apagada y prendida; la deja apagada.
- * @param {any} A @param {{ foto?: string }} [o] @returns {Promise<{ n: number, mal: string[], yaEstaba: string[], iconos: string[], G: any[], faltan: string[] }>} */
-export async function medirLetra(A, { foto = "" } = {}) {
+ * @param {any} A @param {{ foto?: string }} [o] @param {number} [vez] @returns {Promise<{ n: number, mal: string[], yaEstaba: string[], iconos: string[], G: any[], faltan: string[] }>} */
+export async function medirLetra(A, { foto = "" } = {}, vez = 0) {
   if (!(await A.evalua("!!window.__letra"))) { await A.evalua(LUGAR + "; 0"); await A.evalua(DENTRO); }
   if (await A.evalua("document.documentElement.dataset.letraGrande") !== "no") await ponLetra(A, false); for (let t = 0; t < 6 && !(await A.evalua("__letra.normal()")); t++) await A.w(500);      // todavía no salía la letra
   await ponLetra(A, true);
-  const r = JSON.parse(await A.evalua("JSON.stringify(__letra.grande())")); if (foto) await A.foto(foto); await ponLetra(A, false);
+  const r = JSON.parse(await A.evalua("JSON.stringify(__letra.grande())"));
+  for (let t = 0; t < 3 && r.mal.length; t++) { await A.w(600); const sigue = JSON.parse(await A.evalua("JSON.stringify(__letra.encimes())")); r.mal = r.mal.filter((/** @type {string} */ m) => sigue.includes(m)); }      // el círculo y los letreros se acomodan al crecer la letra: cuenta lo que se queda encimado
+  if (foto) await A.foto(foto); await ponLetra(A, false);
+  if (!r.G.length && vez < 3) { await A.w(1000); return medirLetra(A, { foto }, vez + 1); }      // la frase iba cambiando: se mide otra vez; si nunca hay texto, n = 0 y es falla
   return { n: r.G.length, G: r.G, faltan: r.faltan, iconos: r.iconos, mal: [...r.G.filter((/** @type {any} */ x) => x.a < x.de * CRECE).map((/** @type {any} */ x) => `${x.tipo} «${x.que}» no crece (${x.de} → ${x.a} px)`), ...r.mal.filter((/** @type {string} */ m) => !r.antes.includes(m))], yaEstaba: r.mal.filter((/** @type {string} */ m) => r.antes.includes(m)) };
 }
