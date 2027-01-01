@@ -2,14 +2,18 @@
 
 Nada corriendo. Todo lo anterior (ramas, copias, decisiones, comandos, errores): `docs/relevo/archivo/B.md`, última parte; busca solo lo que necesites.
 
-## EMPIEZA AQUÍ · Miniaturas de Muestras (31 dic)
-Entregadas; falta que Gato las vea y que F las conecte (no se le ha avisado). Rama `arreglo/que-encontrar`, subida.
-- 26 archivos de 320 px (351 KB) en `microscopio-demo/miniaturas/`, con `miniaturas.json` (lista, aumento y créditos) y `LEEME.md` (nota para F). No toqué `interfaz.js` ni `demo.js`.
-- Salen del lienzo del ocular con `hacer-miniaturas.mjs` (pide turno, 1.2 min; `SOLO=morada` rehace una).
-- Sin foto en el ocular: **morada, mejilla, charco y yogur**; usan Realista. Mejilla, charco y yogur sí tienen foto real en `fotos/`, pero no se ve en el ocular.
-- Hoja para Gato: `amoxtli-reunion\comodidad\B-miniaturas-por-modo.webp`.
-- **Visto de paso, sin tocar:** en Foto a 40×, hoja y maguey se repiten en espejo (chica la foto); en maguey el doblez parte los estomas.
-- **Sin probar:** dentro del menú (falta conectarlas).
+## EMPIEZA AQUÍ · El espejo de las fotos (31 dic)
+Entregado en `arreglo/que-encontrar`; falta que Gato lo vea. Tabla de todas las laminillas, dato para A y propuesta: `docs/relevo/B-espejo-fotos.md`.
+- **Hoja y maguey a 40×:** su foto era más chica que el campo; un tope no bastaba. Cada una usa ahora la de 10×, con tope y entrada. La de antes se queda en 100×, también con tope.
+- **Comprobado** a 433, arrastrando hasta los topes: la imagen es idéntica, pixel por pixel, con y sin copias en espejo (28 vistas nítidas). Desenfocada en el tope cambia hasta 0.6 % en la orilla; no se ve doblez.
+- **Pendiente de Gato:** si sangre, maguey a 4× y 10× y hoja a 4× y 10× se arreglan igual (en algunos se pierde Foto), y si el molde gris del maguey a 40× se queda.
+- **Para E (sin avisar):** la guía del maguey a 40× dice «células oclusivas verdes, con sus cloroplastos» y el molde es gris. Moví dos puntos de hoja y agregué `poro-foto-100`, con textos suyos.
+- **Cambié una revisión:** `encontrar.mjs` admite `sombra` por foto; solo la usa el molde (4.1 % casi negro por su relieve).
+- **Sin probar:** 360, PC, proyector, con el dedo, cel de verdad y `captura-demo.mjs`. Guion: `docs/relevo/B-espejo-real.mjs <copia> <salida>`, con `TAREAS` y turno.
+- Imágenes: `amoxtli-reunion\comodidad\B-espejo-*.webp`.
+
+## Miniaturas de Muestras
+**Aprobadas por Gato (31 dic),** también que mejilla, charco y yogur usen Realista en Foto. Falta que F las conecte (sin avisarle). Están en `microscopio-demo/miniaturas/`, con `LEEME.md` para F; se rehacen con `hacer-miniaturas.mjs`. Sin probar dentro del menú.
 
 ## Laminilla «Cebolla morada»
 **Gato aprobó el Dibujo y Realista (31 dic).** Para cuando se conecte: el nucléolo de la célula abierta se aclara, pero no se quita.
