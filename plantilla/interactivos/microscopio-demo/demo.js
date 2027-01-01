@@ -1938,7 +1938,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const ahora = performance.now(), dt = Math.max(1, ahora - gesto.tu);
     const dx = ev.clientX - gesto.ux, dy = ev.clientY - gesto.uy;
-    if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8 && !gesto.movio) { gesto.movio = true; if (gesto.control) OJ?.toco(gesto.control); }
+    if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8 && !gesto.movio) { gesto.movio = true; if (gesto.control && gesto.control !== "pinza") OJ?.toco(gesto.control); }
     if (gesto.control && gesto.movio) {
       if (gesto.par) { gesto.mano ||= Math.abs(ev.clientX - gesto.x) >= Math.abs(ev.clientY - gesto.y) ? "carroX" : "carroY"; correMuestra(dx, dy); }
       else arrastrarControl(gesto.control, dx, dy);
@@ -1957,7 +1957,10 @@ function conectarToques() {
     cambio();
     soltarControl(g.control);                          // si sigue girando o se detiene lo dice su fricción (tacto.json)
     if (g.control === "revolver") { E.arrastrandoRev = false; if (g.movio) encajarRevolver(); }
-    if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
+    if (g.control === "pinza") {      // si no abrió nada, dice qué es y hacia dónde se abre; y si sí, cuenta como explorar
+      if (E.pinza < 0.05) { const { vx, vy } = vectorMano("pinza"); OJ?.pinza(Math.abs(vx) >= Math.abs(vy) ? (vx > 0 ? "a la derecha" : "a la izquierda") : vy > 0 ? "hacia abajo" : "hacia arriba"); }
+      else { OJ?.toco("pinza"); if (g.movio) soltarPinza(); else { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
+    }
     if (g.control === "laminilla" && g.movio && E.pinza >= 0.5) soltarLaminilla();
     window.__registro?.push({ control: g.control, ms: Math.round(performance.now() - g.t), desde_ultimo: Math.round(performance.now() - g.tu), v: +Math.hypot(g.vx, g.vy).toFixed(3), movio: g.movio });
     if (!g.movio && g.parece) OJ?.espera(g.parece);     // tocó la platina sin arrastrar: con qué se sube
@@ -1973,7 +1976,7 @@ function conectarToques() {
       else { $("ficha").hidden = true; quitarSeleccion(); }
       return;
     }
-    if (g.control && g.control in TOCAR) OJ?.toco(g.control);      // lo que responde a un toque sin arrastrar
+    if (g.control && g.control in TOCAR && g.control !== "pinza") OJ?.toco(g.control);      // lo que responde a un toque sin arrastrar
     if (g.control === "interruptor") luz();
     else if (g.control === "aceite") { if (OBJETOS && E.modo === "normal") aviso("El gotero está fuera del frasco: tómalo de la mesa."); else if (CON_OJOS) aviso("La gota se pone con la mano: vuelve al microscopio y lleva el gotero sobre la laminilla."); else ponerAceite(); }
     else if (g.control === "laminilla" && OBJETOS && E.modo === "normal" && E.lamEn === "platina" && E.lam === 1 && !E.laminilla) OBJETOS.M.tomar("laminilla");

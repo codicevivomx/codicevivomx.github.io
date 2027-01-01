@@ -257,7 +257,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     else if (!suyo && id === "gotero") aviso("El gotero acostado mancha la mesa: regrésalo a su frasco.");
     alGuardar?.(id, donde);
   }
-  let espera = /** @type {string | null} */ (null);      // lo que lleva 2 s en la mano sin un dedo
+  let espera = /** @type {string | null} */ (null);      // lo que lleva segundo y medio en la mano sin un dedo
   const M = crearMano({
     camara, lienzo, controles, escena, contenedor, boton, camaraKit: camaraKit && { conMano: (/** @type {any} */ m) => camaraKit.conMano(m) }, cambio, tacto,
     objetos: Object.keys(O).map((id) => ({ id, nodo: G[id], base: O[id].base, desde: () => {
@@ -289,7 +289,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     regresar(/** @type {string} */ id) { llego(id, CASA[id]); },
     /** Lo que va de regreso a su casa, o null. */
     regresa: () => Object.keys(CASA).find((id) => O[id].va && !O[id].va.deja && O[id].lugar === CASA[id]) ?? null,
-    /** Lo que sigue en la mano sin un dedo encima, desde hace 2 s, o null (Maitl). */
+    /** Lo que sigue en la mano sin un dedo encima, desde hace segundo y medio, o null (Maitl). */
     espera: () => (espera && enMano() === espera ? espera : null),
     /** ¿Está encima de la platina? */
     sobrePlatina: () => enMano() === "laminilla" && M.nucleo.mano?.zona === "platina",

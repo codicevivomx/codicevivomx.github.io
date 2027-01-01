@@ -31,7 +31,7 @@
 //     queToca: (ev) => id | null,  // opcional: la página dice qué objeto toca el dedo (si otra cosa lo tapa o un control
 //                                  // cercano manda); sin él, lo decide la mano con lo que se ve de cada objeto
 //     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir,
-//     alEsperar(id) });      // sigue en la mano y no hay dedo: a los 2 s, una vez por espera; alEsperar(null) cuando deja de esperar
+//     alEsperar(id) });      // sigue en la mano y no hay dedo: al segundo y medio, una vez por espera; alEsperar(null) cuando deja de esperar
 //   Encajado (23 dic): objetos: [{ …, desde: () => ({ x, y, z }) }] y M.encajar(id) para lo que queda puesto en algo que
 //   la página mueve (la laminilla en la platina): su nodo es de la página hasta que se vuelva a tomar.
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
@@ -587,7 +587,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function cuadro(dt) {
     const movio = N.paso(dt), dicho = ESP.dicho;
-    // algo sigue en la mano y no hay un dedo: a los 2 s se avisa, una vez por espera, y nunca se suelta (28 dic)
+    // algo sigue en la mano y no hay un dedo: al segundo y medio se avisa (ESPERA_S, maitl-dedo.js), una vez por espera, y nunca se suelta (28 dic)
     if (ESP.paso(performance.now() / 1000, N.mano?.id ?? null, !!g)) { vibrar(10); alEsperar?.(N.mano.id); } else if (dicho && !ESP.dicho) alEsperar?.(null);
     for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta || (n.tumbo.k > 0) !== o.tumbado; if (vivo || o.sucio || n.llevado) { n.llevado = false; colocarNodo(o); o.sucio = vivo; } }
     const luz = pintarAyudas(dt); pintarControles();

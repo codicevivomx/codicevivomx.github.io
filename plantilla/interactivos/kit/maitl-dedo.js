@@ -1,7 +1,7 @@
 // Kit · Maitl · de quién es el dedo (28 dic 2026; reglas 3, 4 y 6 de «Cómoda a la primera»). Solo decide: sin 3D ni DOM.
 //  · Primero manda la parte tocada; la mitad de la pantalla (o cualquier zona grande) solo cuenta en lo vacío.
 //  · Todo se mueve siempre. Lo que deba esperar lo declara la pieza con su razón, y la razón se dice.
-//  · Lo que sigue en la mano sin un dedo encima lo dice a los 2 s, una vez por espera. Nunca se suelta.
+//  · Lo que sigue en la mano sin un dedo encima lo dice al segundo y medio, una vez por espera. Nunca se suelta.
 //
 // La pieza declara `dedo` en su comodidad.json (el contrato de comodidad; el sentido de los datos lo revisa `leerDedo`):
 //   "dedo": { "vacio": { "platina": "mitades" },                        // qué hace el dedo donde no hay nada, por paso
@@ -16,7 +16,7 @@
 import { revisarDedo } from "./contrato.js";
 
 export const CERCA_PX = 24;       // una zona invisible cuenta como tocada solo así de cerca del centro del control
-export const ESPERA_S = 2;
+export const ESPERA_S = 1.5;
 export const ARRASTRE_MAX_PX = 200;      // un paso no pide más dedo que esto: cabe en un movimiento del pulgar
 
 /** @typedef {{ vacio: Record<string, string>, mitades: Record<string, { izquierda: string[], derecha: string[] }>, imagen: string[], todavia_no: { control: string, pasos: string[] | null, dice: string }[], parece: { nodo: string, control: string, dice: string, pasos?: string[] }[], arrastre_px: Record<string, number>, en_la_mano: Record<string, string>, en_la_mano_corto: Record<string, any> }} Dedo */
@@ -56,7 +56,7 @@ export function crearDedo(dato) {
   };
 }
 
-/** El reloj de la espera: `paso` regresa true una sola vez, a los 2 s de tener algo en la mano sin un dedo. */
+/** El reloj de la espera: `paso` regresa true una sola vez, al segundo y medio de tener algo en la mano sin un dedo. */
 export function crearEspera(espera_s = ESPERA_S) {
   /** @type {string | null} */ let quien = null; let desde = 0, dicho = false;
   return {

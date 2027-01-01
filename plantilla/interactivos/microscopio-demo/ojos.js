@@ -262,7 +262,7 @@ export function crearPractica(X) {
   /** al dejar de mirar: contesta la pregunta con la que se empezó */
   const cierre = () => { const t = leePaso(dato(P.otra ? "cierre_40" : "cierre")); return { frase: t.accion, donde: t.donde, largo: t.para, bien: true }; };
   function otraMas() { P.cierre = false; const n = U.nodo; n.querySelector(".om-esquina")?.click(); n.querySelector(".om-renglon[data-de=muestras]")?.click(); }
-  /** lo que sigue en la mano sin un dedo encima: Maitl avisa a los 2 s y aquí se dice, sin quitar la frase del paso */
+  /** lo que sigue en la mano sin un dedo encima: Maitl avisa al segundo y medio y aquí se dice, sin quitar la frase del paso */
   function sigueEnLaMano() { const id = P.modo === "pasos" || P.modo === "libre" ? X.enEspera() : null; return id ? X.dedo.enLaMano(id, id === "laminilla" ? X.enSuLugar() : id === "gotero" ? E.aceite : !E.mancha && !E.polvo) : ""; }
   /** lo que se lee en el paso, con su lugar y su seña. Lo que ya se logró va con su palomita */
   function deLoQueToca(/** @type {number} */ n) {
@@ -446,6 +446,7 @@ export function crearPractica(X) {
   /** @type {any} */ const R = { prueba: null, diafragmaAbajo: () => diafragmaAbajo, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
       if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "micro" && guia() && pasoDe().id === "platina") && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso(leeTope(CTRL[c], { alcanza: c !== "micro" || E.modo !== "ocular" || alcanza(), lente: X.lente() })); },      // si el chico ya no alcanza, dice con qué seguir; con 40× y 100× no se manda al grande
+    /** la tocaron y no se abrió: para qué sirve y hacia dónde se arrastra */ pinza: (/** @type {string} */ hacia) => U.aviso(DICE.pinza.dice.replace("{hacia}", hacia)),
     paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (guia() || enDentro()), toco, mirar, seguirPractica,
     mitades: () => P.activa && (enDentro() ? VISTAS[vistaD].id === "pinon" : guia() ? E.modo === "ocular" || X.dedo.mitades(pasoDe().id) : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
