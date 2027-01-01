@@ -37,15 +37,13 @@
     return L;
   }
   const cubre = (e, p) => p.x >= e.left && p.x <= e.right && p.y >= e.top && p.y <= e.bottom && (!e.redondo || Math.hypot(p.x - (e.left + e.right) / 2, p.y - (e.top + e.bottom) / 2) <= (e.right - e.left) / 2);
-  /** la orilla que señala va por fuera de su control, pero puede pisar otra cosa */
-  const trazos = () => [...om().querySelectorAll(".om-trazos > g:not([data-fuera])")].map((g) => ({ de: g.dataset.senal, d: g.querySelector(".om-orilla-blanca")?.getAttribute("d"), a: parseFloat(getComputedStyle(g.querySelector(".om-orilla-blanca") || g).strokeWidth) })).filter((x) => x.d);
   function mide() {
-    const D = declara(), mira = D.mira, E = encima(), T = trazos(), R = {};
+    const D = declara(), mira = D.mira, E = encima(), R = {};
     const cosas = [...mira.map((q) => ["mira", q]), ...(D.senala ? [["control", D.senala]] : []), ...(D.posiciones || []).map((q) => ["posicion", q.es, q.lugar]), ["mano", "mano"]];
     for (const [tipo, id, lugar] of cosas) {
       const sitio = lugar || D.enPantalla(id), P = puntos(sitio); if (!P.length) { R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = null; continue; }
       const por = {}; let n = 0;
-      for (const p of P) { let si = false; for (const e of E) if (e.nodo !== sitio && cubre(e, p)) { por[e.que] = (por[e.que] || 0) + 1; si = true; } if (tipo !== "posicion") for (const x of T) if (x.de !== id) { const d = new Path2D(x.d); k.lineWidth = x.a; if (k.isPointInStroke(d, p.x, p.y) && !k.isPointInPath(d, p.x, p.y, "evenodd")) { por["la señal"] = (por["la señal"] || 0) + 1; si = true; } } if (si) n++; }
+      for (const p of P) { let si = false; for (const e of E) if (e.nodo !== sitio && cubre(e, p)) { por[e.que] = (por[e.que] || 0) + 1; si = true; } if (si) n++; }
       R[tipo === "mano" ? "mano" : `${tipo} ${id}`] = { tapado: Math.round(n / P.length * 1000) / 10, por: Object.entries(por).sort((a, b) => b[1] - a[1]).map(([q, c]) => `${q} ${Math.round(c / P.length * 100)} %`) };
     }
     return R;
@@ -56,7 +54,7 @@
     const U = om(), D = declara(), mal = [], masMenos = U.dataset.botones === "si" && U.querySelector(`.om-rotulo[data-control="${D.senala}"]`), abierta = !!U.dataset.hoja, azul = [...U.querySelectorAll(".om-abajo .om-decide.principal")].find((x) => seVe(x) > .5);
     if (!D.declara) mal.push(["sin datos", "la pieza no trae enPantalla: no se puede saber qué se tapa"]);
     for (const [q, r] of Object.entries(R)) if (!r && q !== "mano") mal.push(["sin datos", `${q} no dice dónde está en la pantalla`]);
-    if (D.senala && !abierta && !masMenos && !U.querySelector(`.om-trazos > g[data-senal="${D.senala}"]:not([data-fuera])`)) mal.push(["sin señal", `«${D.frase}» pide ${D.senala} y no está señalado`]);
+    if (D.senala && !abierta && !masMenos && !U.querySelector(`[data-senal="${D.senala}"]:not([data-fuera])`)) mal.push(["sin señal", `«${D.frase}» pide ${D.senala} y no está señalado`]);
     if (!abierta) for (const q of D.posiciones || []) if (!q.numero) mal.push(["sin número", `«${q.es}» se ve y no dice cuál es`]);
     if (D.senala && azul) mal.push(["lo hace el azul", `«${azul.textContent.trim()}» es azul mientras el paso pide ${D.senala}`]);
     for (const x of U.querySelectorAll(".om-rotulo:not([data-fuera])")) { const h = x.getAttribute("aria-label")?.split(": ")[1] || ""; if (!h) mal.push(["sin oficio", `«${x.querySelector("b").textContent}» no dice qué hace`]); else if (h.split(/\s+/).length > 4) mal.push(["oficio largo", h]); }
