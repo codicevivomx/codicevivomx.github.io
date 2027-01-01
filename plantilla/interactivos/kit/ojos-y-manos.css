@@ -74,8 +74,10 @@
 .om-abajo > div::before { content: ""; position: absolute; z-index: -1; inset: -22px -18px calc(-18px - var(--om-inf)); background: linear-gradient(#0000, var(--tema-velo, #eef3f9) 62%); }
 :is(.om-abajo button, .om-hoja .om-decide) { min-height: calc(56px * var(--e)); padding: var(--s2) var(--s3); font-size: calc(18px * var(--e)); font-weight: 700; }
 .om-decide { width: 100%; }      /* el azul es una capa que se difumina sobre el vidrio */
-/* con un segundo camino: juntos si caben; si no, el principal se queda abajo, donde siempre. En PC el principal va primero */
+/* con un segundo camino: juntos. En PC el principal va primero */
 .om-abajo > div:has(> .om-otro:not([hidden])) { display: flex; flex-wrap: wrap; gap: calc(10px * var(--e)); } .om-otro[hidden] { display: none; } .om-otro { flex: 1 1 auto; order: -1; } .om-decide:has(+ .om-otro:not([hidden])) { flex: 1 1 auto; width: auto; }
+/* en celular siempre van en un renglón: uno arriba del otro entraría en la zona de las manos. Si la letra no cabe, parte en dos dentro de su botón */
+@media (max-width: 899.9px) { .om-abajo > div:has(> .om-otro:not([hidden])) { flex-wrap: nowrap; align-items: stretch; } .om .om-abajo > div:has(> .om-otro:not([hidden])) > button { min-width: 0; padding: 4px 8px; line-height: 1.2; text-wrap: balance; } }
 .om-decide > i { position: absolute; inset: 0; border-radius: inherit; background: var(--acento); opacity: 0; transition: opacity var(--om-va); }
 .om-decide > i::before { content: ""; position: absolute; inset: 0; border: 1.5px solid #0000; border-radius: inherit; background: var(--acento-luz) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
 .om-decide > span { position: relative; display: block; } .om .om-decide.principal { color: var(--acento-tinta); } .om-decide.principal > i { opacity: 1; }
