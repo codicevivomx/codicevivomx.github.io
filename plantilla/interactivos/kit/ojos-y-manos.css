@@ -37,13 +37,15 @@
 .om-esquina[data-modo="menu"] > [data-de="menu"], .om-esquina[data-modo="regresar"] > [data-de="regresar"] { opacity: 1; transition: opacity .3s .15s; }      /* uno se va y luego entra el otro */
 
 /* ---- la frase: sin tarjeta. El velo va detrás del instrumento */
-.om-frase { position: absolute; left: calc(var(--om-izq) + var(--toque) + 12px); right: calc(var(--om-der) + var(--toque) + 12px); top: calc(var(--om-sup) + 3px); transition: opacity var(--om-difumina), visibility var(--om-difumina); }
+.om-frase { position: absolute; left: calc(var(--om-izq) + var(--toque) + 12px); right: calc(var(--om-der) + var(--toque) + 12px); top: calc(var(--om-sup) + 3px); transition: opacity var(--om-difumina), visibility var(--om-difumina), left 0s .165s, top 0s .165s; }
 .om-frase[data-vacia], .om[data-hoja] :is(.om-trazos, .om-senal, .om-numero, .om-cerca, .om-rotulo, .om-ayuda, .om-brillo, .om-aro), .om[data-hoja]:not([data-hoja="luz"]) :is(.om-frase, .om-abajo, .om-sol) { opacity: 0; visibility: hidden; transition-duration: .16s; }      /* con una hoja abierta solo queda el instrumento; con la de Luz, también la frase */
 .om .om-frase > button { display: flex; flex-direction: column; width: 100%; min-height: var(--toque); border-radius: var(--r-chico); text-align: left; } .om .om-frase > button:disabled { cursor: default; }
 /* si la pieza cambia su ancho junto con la frase (de cerca va en renglones cortos), el ancho espera a que la frase esté apagada: 165 ms, como difumina() */
 .om-titulo { max-width: 100%; transition: max-width 0s .165s; display: flex; gap: var(--s2); font-size: min(var(--t-titulo), 6.4vw); font-weight: 750; line-height: 1.17; letter-spacing: -.012em; text-wrap: balance; }
 /* a 360 con «Letra grande» el título crece 5 %, con la letra un poco más junta y la frase 4 px más ancha por lado (quedan 8 a los botones), para seguir en los mismos renglones: con más se iría a tres */
 @media (max-width: 400px) { html[data-letra-grande="si"] .om-titulo { font-size: min(var(--t-titulo), 6.7vw); letter-spacing: -.02em; } html[data-letra-grande="si"] .om-frase { left: calc(var(--om-izq) + var(--toque) + 8px); right: calc(var(--om-der) + var(--toque) + 8px); } }
+/* de cerca (data-cerca) el tubo llega a 112 px del botón de menú: la frase baja junto a la orilla, y así cabe en dos renglones sin tocarlo */
+@media (min-width: 400px) and (max-width: 899.9px) { .om[data-cerca] .om-frase { left: var(--om-izq); top: calc(var(--om-sup) + var(--toque) + var(--s2)); } .om[data-cerca] .om-frase :is(.om-titulo, .om-texto) { max-width: 39vw; } .om[data-cerca] .om-titulo { font-size: min(var(--t-titulo), 6vw); } .om[data-cerca] .om-frase .om-largo { left: 0; } }
 .om-titulo > .om-ic { display: none; width: 1.17em; height: 1.17em; stroke-width: 2.4; color: var(--bien); } .om-frase[data-que="logro"] .om-titulo > .om-ic { display: block; }
 .om-texto { display: block; margin-top: var(--s2); font-weight: 500; line-height: 1.35; color: var(--om-explica); text-wrap: pretty; } .om-texto:empty { display: none; }
 .om-texto[data-chico] { margin-top: calc(6.5px * var(--e)); font-size: calc(15px * var(--e)); }      /* el dónde y el aviso */
