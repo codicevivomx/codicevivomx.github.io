@@ -981,7 +981,8 @@ export const MUESTRAS = {
     crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,
     capaDe: (c) => planoDe(c),               // cada diatomea quedó a su altura en el medio de montaje   // Dibujo y Realista generados; Foto: la real
     foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })),
-      ve: { 450: "diatomeas sueltas, sobre todo en forma de lanzadera: se reconocen por su contorno." },     // en la foto a 40× no se distinguen las estrías ni el rafe
+      ve: { 450: "diatomeas sueltas, sobre todo en forma de lanzadera: se reconocen por su contorno.",     // en la foto a 40× no se distinguen las estrías ni el rafe
+        180: "la «caja» de vidrio de cada diatomea, con sus estrías finísimas." },     // a 100×, las estrías sí; el rafe no (Gato, 1 ene)
       // 31 dic: a 40× y 100× el campo se detiene donde se acaba la foto (290 µm del centro), sin llegar a su orilla; a 4× y 10× no se distingue ninguna: sin foto
       clave: "diatomeas", topes: { 450: [65, 65], 180: [200, 200] }, entradas: { 450: [-5, -65], 180: [-5, -200] } },     // al entrar, el grupo de su miniatura: al centro a 100×; a 40×, arriba del centro, lo más que deja la orilla
     limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)

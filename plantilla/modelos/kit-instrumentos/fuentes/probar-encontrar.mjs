@@ -14,7 +14,6 @@ for (const [que, id, cambio, dice] of [
   ["fuera de la muestra", "burbuja-dibujo-4", { en: [9000, 0] }, /el carro no lo deja llegar/],
   ["fuera de la foto", "nucleo-foto-40", { en: [700, 0] }, /fuera de la foto/],
   ["en la foto, pero más allá de su tope", "pared-foto-40", { en: [600, 0] }, /el carro no lo deja llegar/],
-  ["orilla que el carro no alcanza", "orilla-dibujo-4", { aumento: 40 }, /el carro no lo deja llegar/],
   ["núcleo a 10×: es un punto", "nucleo-dibujo-40", { aumento: 10 }, /mide 2\.9 px/],
   ["burbuja donde no hay", "burbuja-dibujo-4", { en: [600, 600] }, /no hay eso en ese lugar/],
   ["burbuja de otro tamaño", "burbuja-dibujo-4", { mide_um: 400 }, /no mide eso/],
@@ -24,6 +23,7 @@ for (const [que, id, cambio, dice] of [
   ["cosa que no se sabe comprobar", "pared-foto-40", { es: "vacuola" }, /no está entre lo que se sabe comprobar/],
   ...(ffmpeg ? [["núcleo en un lugar liso de la foto", "nucleo-foto-40", { en: [-76, -8] }, /no se distingue/], ["pared en un lugar liso de la foto", "pared-foto-40", { en: [-72, -24] }, /no se distingue/]] : []),
 ]) assert.match(con(id, cambio), dice, que);
+assert.equal(con("orilla-dibujo-4", { aumento: 40 }), "", "la muestra se recorre hasta su orilla también a 40× (A, 31 dic)");
 for (const [x, que, id, cambio, dice] of [
   ["mejilla", "célula donde no hay", "celula-dibujo-10", { en: [2000, 0] }, /no hay eso en ese lugar/],
   ["mejilla", "célula de otro tamaño", "celula-dibujo-40", { mide_um: 40 }, /no mide eso/],
@@ -61,7 +61,8 @@ for (const [id, fovs] of Object.entries({ cebolla: [4500], sangre: [4500, 1800],
 const dia = M.muestra("diatomeas"), orillaDia = (t) => revisarTopes("diatomeas", { ...dia, foto: { ...dia.foto, topes: { ...dia.foto.topes, 450: t } } }, M.fotoDe, false).join("\n");
 assert.equal(orillaDia([65, 65]), "");
 assert.ok(M.fotoDe(dia, 450).ve && !/estr[ií]a|rafe|rayita/i.test(M.fotoDe(dia, 450).ve), "diatomeas, Foto a 40×: solo la forma");
-for (const fov of [4500, 1800, 180]) assert.equal(M.fotoDe(dia, fov).ve, undefined, `diatomeas a ${fov} µm: vale el texto de la muestra`);
+assert.doesNotMatch(M.fotoDe(dia, 180).ve, /rafe/i, "diatomeas a 100× en Foto: no nombra el rafe, que ahí no se distingue");
+for (const fov of [4500, 1800]) assert.equal(M.fotoDe(dia, fov), null, `diatomeas a ${fov} µm: sin foto, vale el texto de la muestra`);
 assert.match(orillaDia([80, 65]), /a 40×: con ese tope se ve la orilla de la foto a los lados/);
 // diatomeas: a 4× y a 10× no se distingue ninguna, no hay foto; a 40× y 100× cada uno entra donde está el grupo
 for (const fov of [4500, 1800]) assert.equal(M.fotoDe(dia, fov), null);
