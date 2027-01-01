@@ -420,9 +420,9 @@ if (va("muestras")) {
   for (const mt of ["raiz", "diatomeas"]) for (const k of [0, 1, 2]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${mt}&k=${k}`); await w(600);
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
-    const pasos = [await vistaR()]; const difs = [];
+    const pasos = [await vistaR()]; const difs = [], sinFoto = mt === "diatomeas" && k < 2, vistas = sinFoto ? ["dibujo", "realista", "dibujo"] : ["dibujo", "realista", "foto", "dibujo"];   // diatomeas: a 4× y 10× no se distingue ninguna, no hay foto
     const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
-    for (let i = 0; i < 3; i++) {
+    for (let i = 1; i < vistas.length; i++) {
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
       // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
       // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
@@ -434,16 +434,16 @@ if (va("muestras")) {
       const cr = JSON.parse(await evalua("JSON.stringify({ corto: document.getElementById(\"o-texturas\").textContent, ficha: document.querySelector(\"#cajon [data-muestra=diatomeas] .laminilla-credito\")?.textContent || \"\" })"));
       res.push({ prueba: "diatomeas: crédito corto «Kloster et al. (CC BY 4.0)» y completo en la ficha", ...cr, ok: cr.corto === "Foto: Kloster et al. (CC BY 4.0)" && /Burfeid-Castellanos/.test(cr.ficha) && /Beszteri/.test(cr.ficha) && /CC BY 4.0/.test(cr.ficha) });
     }
-    if (mt === "diatomeas") {                     // foto por niveles: solo baja el nivel que pide el aumento
+    if (mt === "diatomeas" && !sinFoto) {         // foto por niveles: solo baja el nivel que pide el aumento
       const bajados = JSON.parse(await evalua("JSON.stringify(performance.getEntriesByType(\"resource\").map((r) => r.name.match(/diat-([0-9.]+)\.webp/)?.[1]).filter(Boolean))"));
       // el nivel fino depende de la resolución del campo (§16: en «ligera» se dibuja a 1 px por px de CSS y el nivel 1 ya
       // llena cada píxel); con 1.5 o más, a 40× tiene que bajar el 0.5
       const dprCampo = await evalua("globalThis.__calidad?.dprCampo?.() ?? devicePixelRatio");
-      res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, dprCampo, ok: k === 2 ? bajados.includes("0.5") || bajados.includes("0.25") || (dprCampo < 1.5 && bajados.includes("1")) : !bajados.includes("0.25") });
+      res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, dprCampo, ok: bajados.includes("0.5") || bajados.includes("0.25") || (dprCampo < 1.5 && bajados.includes("1")) });
     }
     const errores = await evalua("(window.__errores || []).length");
-    res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > minimo) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
+    res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: ${vistas.join(" → ")}`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
+      ok: pasos.map((p) => p.v).join() === vistas.join() && pasos.map((p) => p.t.toLowerCase()).join() === vistas.join() && difs.every((d) => d > minimo) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
@@ -1124,12 +1124,12 @@ if (va("laminillas")) {
   res.push({ prueba: "señalar: entre dos planos no señala (pide enfocar) y otro toque lo apaga", des, apag, ok: des.n === 0 && /Enfoca/.test(des.plano || "") && apag.oculto && apag.pressed === "false" });
   // Foto real (raíz y diatomeas): puntos marcados sobre la foto
   for (const m of ["raiz", "diatomeas"]) {
-    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=1`);
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${m === "raiz" ? 1 : 2}`);
     await tocarSel("#o-estilo"); await w(700); await tocarSel("#o-estilo"); await w(1200);   // Dibujo → Realista → Foto
     const vista = await evalua("__demo.vistaEstilo()");
     await tocarSel("#o-senalar"); await w(400); await enfocarZ(0); await w(200);
     const s = await senales(), g = await geometria();
-    res.push({ prueba: `señalar ${m} 10× en la foto real`, vista, textos: s.textos, geo: g, ok: vista === "foto" && s.n >= 1 && g.choques === 0 && g.dentro });
+    res.push({ prueba: `señalar ${m} ${m === "raiz" ? 10 : 40}× en la foto real`, vista, textos: s.textos, geo: g, ok: vista === "foto" && s.n >= 1 && g.choques === 0 && g.dentro });
     if (m === "raiz") await foto("cel-senalar-raiz-foto-10x.png");
   }
   // «ojo en el ocular» (cel): las etiquetas no caen sobre la franja de enfoque ni fuera de la pantalla

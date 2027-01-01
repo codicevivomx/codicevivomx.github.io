@@ -884,11 +884,12 @@ export let versionFotos = 0;
 //   { mosaico, um, tapiz, clave }     mosaico multirresolución (kit/mosaico.js): se bajan solo los cuadros que caen en el
 //                                     campo; `tapiz`: más allá de la orilla la foto sigue en espejo (el tejido continúa) y se
 //                                     recorta con la orilla del trozo de muestra; `clave`: su crédito en fotos/creditos.json
-//   { niveles, topes: { 450: [x, y], … }, entrada, ve: { 450: … } }   la misma foto en todos los objetivos, con un tope para cada uno (diatomeas)
+//   { niveles, topes: { 450: [x, y], … }, entradas: { 450: [x, y], … }, ve: { 450: … } }   la misma foto en varios objetivos, con su tope y su entrada; donde no trae tope, no hay foto (diatomeas)
+//   «centro»: [x, y], µm: qué punto de la foto queda bajo el campo con el carro en 0 (si falta, el de en medio); «tope» y «entrada» se cuentan desde ahí
 //   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100×, si no trae la suya, la de 40×; null: no hay)
 //                                     `ve`: lo que se lee en «Foto» si no se ve lo mismo que en el dibujo (si falta, vale el `ve` de la muestra)
 // null a propósito: con ese objetivo no hay foto que llene el campo. Si el objetivo no está en la lista (100×), se usa la de 40×
-export function fotoDe(m, fov) { const f = m?.foto; if (f?.topes) return { ...f, tope: f.topes[fov], ve: f.ve?.[fov] }; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
+export function fotoDe(m, fov) { const f = m?.foto; if (f?.topes) return f.topes[fov] ? { ...f, clave: `${f.clave}-${fov}`, tope: f.topes[fov], entrada: f.entradas[fov], ve: f.ve?.[fov] } : null; return f?.porFov ? (fov in f.porFov ? f.porFov[fov] : f.porFov[450]) || null : f || null; }
 let pMosaico = null, avisoFoto = 0;
 function llegoFoto() {                       // varios cuadros llegan casi juntos: un solo aviso por cuadro de pantalla
   if (avisoFoto) return;
@@ -951,7 +952,7 @@ export const MUESTRAS = {
     // 31 dic: a 40× entra la foto de 10× de la misma planta; la de antes (341 × 288 µm) no llena ese campo y se queda en 100×
     foto: { fase: 2.1, porFov: {
       180: { mosaico: "fotos/mosaicos/hoja-40x-campo", um: 0.1, tapiz: true, clave: "hoja-40x-campo", tope: [78, 52], entrada: [44, 8] },     // al entrar, el estoma al centro
-      450: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x", tope: [600, 375], entrada: [-40, 330] },     // al entrar, cuatro estomas completos
+      450: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x", centro: [-160, 275], tope: [260, 100], entrada: [120, 55] },     // al entrar, cuatro estomas completos; el recorrido se queda en la franja nítida: a la derecha y arriba, la foto original está borrosa
       1800: null,                            // ni a 10× ni a 4× hay foto que llene el campo: quedan Dibujo y Realista
       4500: null,
     } },
@@ -981,8 +982,8 @@ export const MUESTRAS = {
     capaDe: (c) => planoDe(c),               // cada diatomea quedó a su altura en el medio de montaje   // Dibujo y Realista generados; Foto: la real
     foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })),
       ve: { 450: "diatomeas sueltas, sobre todo en forma de lanzadera: se reconocen por su contorno." },     // en la foto a 40× no se distinguen las estrías ni el rafe
-      // 31 dic: a 40× y 100× el campo se detiene donde se acaba la foto (290 µm del centro), sin llegar a su orilla; a 4× y 10× cabe entera
-      topes: { 4500: [260, 260], 1800: [260, 260], 450: [65, 65], 180: [200, 200] }, entrada: [30, 60] },     // al entrar, cuatro diatomeas
+      // 31 dic: a 40× y 100× el campo se detiene donde se acaba la foto (290 µm del centro), sin llegar a su orilla; a 4× y 10× no se distingue ninguna: sin foto
+      clave: "diatomeas", topes: { 450: [65, 65], 180: [200, 200] }, entradas: { 450: [-5, -65], 180: [-5, -200] } },     // al entrar, el grupo de su miniatura: al centro a 100×; a 40×, arriba del centro, lo más que deja la orilla
     limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)
     ve: ["Casi nada: puntitos y rayitas sueltos sobre el vidrio. Sube a 10×.", "Formas de lanzadera, agujas, medias lunas y discos: cada una es un alga de una sola célula.",
       "La «caja» de vidrio de cada diatomea, con sus estrías finísimas y la ranura del centro (rafe)."],
@@ -1405,7 +1406,7 @@ export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
   if (f.mosaico) {
     const M = f.M;
     if (M?.listo) {
-      const z = f.um * s, wp = M.w * z, hp = M.h * z, x0 = D / 2 - dx * s - wp / 2, y0 = D / 2 - dy * s - hp / 2;
+      const z = f.um * s, wp = M.w * z, hp = M.h * z, [cx, cy] = f.centro || [0, 0], x0 = D / 2 - (dx + cx) * s - wp / 2, y0 = D / 2 - (dy + cy) * s - hp / 2;
       if (f.tapiz) {
         // el trozo de muestra tiene orilla (la misma del Dibujo): fuera de ella, solo vidrio
         ctx.translate(D / 2, D / 2); ctx.scale(-s, -s); ctx.translate(dx, dy); ctx.rotate(m.giro || 0);
