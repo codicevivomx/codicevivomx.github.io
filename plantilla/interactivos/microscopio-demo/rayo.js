@@ -1,9 +1,9 @@
-// La luz que se ve en la práctica (27 y 28 dic): el foco encendido y el rayo en dos tramos. El de abajo nace en el foco, ancho y cálido, entra al
+// La luz que se ve en la práctica (27 y 28 dic): el foco encendido y el rayo en dos tramos. El de abajo nace en el foco, ancho y blanco (Gato, 31 dic: el LED es blanco), entra al
 // condensador y se cierra en la muestra; el de arriba sale angosto de la muestra y se abre hacia el objetivo. Es un dibujo: en aire limpio un rayo no se
 // ve de lado. Sigue a la física en lo que enseña: el condensador junta la luz, todo sube y baja con la platina, y su fuerza es la de la perilla y el diafragma.
 import * as THREE from "three";
 
-const COLOR = new THREE.Color(1, 0.996, 0.975), LARGO = 0.034, SUBE_MS = 220;
+const COLOR = new THREE.Color(1, 1, 1), LARGO = 0.034, SUBE_MS = 220;
 const VERT = `varying vec2 vUv; varying float vCara;
 void main() { vUv = uv; vec4 p = modelViewMatrix * vec4(position, 1.0); vCara = abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }`;
 // disco: parejo al centro y suave en la orilla · rayo: se difumina en las orillas y al llegar arriba, donde lo tapa el objetivo
@@ -13,7 +13,7 @@ const RAYO = `float a = pow(smoothstep(0.08, 1.0, vCara), 1.5) * mix(0.95, 0.6, 
 const VERT_HAZ = `uniform float uAlto, uBoca, uAncho; varying vec2 vUv; varying float vCara;
 void main() { float t = uv.y, b = uBoca / uAlto; float r = t < b ? mix(uAncho, uAncho * 0.8, t / b) : mix(uAncho * 0.8, 0.0019, (t - b) / max(1.0 - b, 0.001)); vUv = uv;
   vec4 p = modelViewMatrix * vec4(position.x * r, t * uAlto, position.z * r, 1.0); vCara = abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }`;
-const HAZ = `float a = smoothstep(0.06, 0.9, vCara) * mix(1.0, 0.74, smoothstep(0.0, 0.5, vUv.y)); vec3 tono = mix(vec3(1.0, 0.925, 0.68), vec3(1.0, 0.985, 0.92), smoothstep(0.1, 0.95, vCara));`;
+const HAZ = `float a = smoothstep(0.06, 0.9, vCara) * mix(1.0, 0.74, smoothstep(0.0, 0.5, vUv.y)); vec3 tono = mix(vec3(0.87, 0.92, 1.0), vec3(1.0), smoothstep(0.1, 0.8, vCara));`;
 const material = (/** @type {string} */ forma) => new THREE.ShaderMaterial({
   uniforms: { uF: { value: 0 }, uColor: { value: COLOR } }, vertexShader: VERT, transparent: true, depthWrite: false,
   fragmentShader: `uniform float uF; uniform vec3 uColor; varying vec2 vUv; varying float vCara;

@@ -7,14 +7,14 @@
 ## Encargo del 31 dic: microscopio en main el domingo 3 ene, antes de las 6 p.m. · rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos`
 Gato jugó `f06d7cb3` en su Moto: 59 cuadros en deluxe, «está muy bien». Siete puntos, un commit por punto, en este orden. Lo que cambie cómo se ve: antes y después, misma vista.
 - **1, hecho y subido (`68c67396`):** deluxe lleva la tinta de alta. Nueve piezas vistas a 433, solo al abrir. `fotos-deluxe.mjs` toma las fotos.
-- **2, tornillo grande:** la causa y la prueba están abajo, en «Punto 2».
+- **2, hecho y subido (`084919ea`):** tornillo grande. La causa y la prueba están abajo, en «Punto 2».
 - **3, sin empezar: explorar siempre.** Durante un paso se puede tocar cualquier cosa, también el aceite; la guía espera y ofrece «Seguir con la práctica». Al quedar nítida, la muestra se recorre sin límite. Lo que hoy lo impide:
   - `dedo.todavia_no` en `comodidad.json` traba la laminilla en casi todos los pasos y el chico en «platina» (lo aplica `DEDO.quien`, en `demo.js`).
   - En `cuadro()` de `ojos.js`, la práctica avanza sola (`hecho`) y regresa sola (`falta`): las dos deben esperar mientras se explora. `probar-dedo-toca` revisa ese regreso: hay que cambiarla.
   - Recorrido: `limitarCarro` y `topeCarro` (`demo.js`) paran al 70 % del tejido dibujado. Las fotos tienen `tope` de B porque más allá se repiten en espejo: ahí no se puede quitar sin otra foto.
 - **4, sin empezar: la mano y el gotero atraviesan el microscopio.** Se arregla en Maitl. En `objetos.js` (`colocar`), el gotero va en línea recta (`lerpVectors`); solo la laminilla rodea (`sigueCamino`). `solidos` ya trae las cajas de lo que estorba. Falta la lista de C: el 31 dic a las 17:49 no estaba en `comodidad/`.
 - **5, sin empezar: resaltado. Gato eligió la opción C, «luz por detrás»** (no la A, «luz encima»). Medidas en `amoxtli-reunion/comodidad/Diseno-secciones-19-y-20.md`, «Medidas para A»; se compara con `resaltado-C-platina.jpg`. La señal de hoy está en `kit/maitl.js` (`maitl_senal`, `pintarSenal`); `destino()` está en `ojos.js`. También hay que conectar la mano que señala en «Llévala a la platina».
-- **6, sin empezar: el rayo a blanco.** `HAZ` en `rayo.js`. La luz teñida por la muestra se queda.
+- **6, hecho y subido:** el rayo, blanco (`HAZ`, `rayo.js`), y el foco apagado que se ve por el hueco, gris claro frío (`LED_OFF`, `kit/npr.js`). Antes y después en `amoxtli-reunion/comodidad/A-cuadros/luz-blanca/`. El rayo de «Ver por dentro» (`RAYO`, `por-dentro.js`) sigue amarillo: es un esquema y decide Gato.
 - **7, sin empezar: el cable enchufado de C** («Quinta entrega», `comodidad/C.md`), con la caja en gris claro. Gato ya dijo que sí.
 
 ### Punto 2

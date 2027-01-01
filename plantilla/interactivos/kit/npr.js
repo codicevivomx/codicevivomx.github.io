@@ -374,7 +374,7 @@ export function vidrioSobreVacio(mat, renderer) {
 }
 export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
-export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
+export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#ccd3db");
 export const materiales = { led: null };
 
 const oscuro = () => new THREE.Color(suave() ? TINTA_SUAVE : TINTA_FRIA);      // un solo contorno para todos los instrumentos (antes, el color de cada pieza oscurecido)
