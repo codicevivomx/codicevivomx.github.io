@@ -3,26 +3,26 @@
 Lo anterior, completo: `docs/relevo/archivo/D.md`. Búscalo solo si hace falta.
 
 ## Dónde
-- **Rama:** `integracion/comodidad`. Ya contiene a `integracion/ronda-4`.
-- Se trabaja en una copia propia (`git worktree add` y `npm ci`), nunca en `biblioteca-infografias` ni en las de otros.
+- **Rama:** `integracion/comodidad`. Contiene a `integracion/ronda-4` y, desde el 1 ene, a A `d736c275`, F `c200f37b`, B `bfa547db` y E `de0e4c86`.
+- Se trabaja en una copia propia de esa rama (búscala con `git worktree list`), nunca en `biblioteca-infografias` ni en las de otros. `biblioteca-d` tiene otra rama.
 
-## Encargo vigente (Gato, 1 ene): el microscopio en main el domingo 3, antes de las 6 p. m.
-1. **Portada, texto y botón:** «¿De qué está hecha una cebolla?», «Vas a verla muy de cerca.» y un solo «Empezar». Medidas, velo, rueda y tiempos de `amoxtli-reunion\comodidad\Diseno-portada-d9147110\texto-y-tiempos.md`. Al tocarlo se llega a «Prende la luz» con el interruptor señalado. El cuadro 1, con su «Empezar», queda para quien entra directo.
-2. **La caja del contacto no está en la portada** y aparece poco a poco mientras la cabeza se levanta: `crearCaja` en `cable.js`, `tono` en `mesa.js`. En la mesa queda idéntica (diferencia 0 en ligera, alta y deluxe). Se repitieron solo `ocular-cel` y `ocular-pc`.
-3. **Otra muestra por enlace** (`?muestra=mejilla`): la pregunta es neutra y la laminilla espera en su caja. Antes ya venía puesta y se saltaba dos pasos. La pregunta es provisional: la decide Gato.
-4. **Entrar directo** (`?directo=1`): «Cargando el microscopio» se lee desde el primer cuadro, sin esperar al código. Si el modelo no carga, la frase queda debajo del aviso rojo.
-5. **Diafragma:** la postura nueva entra en la unión final con la condición de A. Las dos en la misma vista: `amoxtli-reunion\comodidad\D-diafragma-dos-posturas.png`.
-6. **Cinco fallas de A y F:** son condición para llegar a main. Están en `docs/para-main.md`, con dueño.
-7. **Unión final preparada, sin hacer.** Une Gato.
+## Encargo del 1 ene, la unión final: hecho, sin aprobar por Gato
+1. **Unión.** Dos cosas no quedaron como en el ensayo: `encontrar.mjs` es la de B, pero recorre hasta la orilla como la práctica de A; `comodidad/pantalla.mjs` lleva los arreglos de A y de D.
+2. **Textos.** «Arrastra la pinza {hacia}» y diatomeas a 100× en Foto sin rafe. Este último solo se lee en la guía de la interfaz anterior (`ojos=0`).
+3. **Cebolla morada en el cajón.** Piel morada y etiqueta «Cebolla» en 3D (`pintaMancha` en `demo.js`); la frase larga a 4× la armó D con textos aprobados. Nucléolo más claro en `entrar-celula/sombreadores.js`.
+4. **Fotos de la portada** con la platina en −19 mm.
+5. **Lo nuevo de F, listo para unir:** cómo resolver el choque está en `docs/para-main.md`.
 
-**Probado el 1 ene:** práctica completa 80 de 80 a 433 (ligera), 360 (deluxe) y 1920 (alta); entrada en 12 casos, sin fallas: cinco tamaños, directo, otra muestra, «Menos movimiento» y deluxe. Antes y después: `amoxtli-reunion\comodidad\D-portada-antes-y-despues-*.png`. Gato todavía no la juega.
+**Pruebas nuevas:** `probar-muestras.mjs` (las diez en Dibujo, Realista y Foto con los cuatro objetivos, el menú, el vidrio y los textos). Ella, `foto-entrada prueba`, `probar-explorar` y `probar-fotos-ocular` ya están en `suites-cambiadas.mjs`.
 
-**Visto y sin tocar:** en el viaje de la portada, unos cuadros muestran rayitas de tinta sueltas dentro del ocular (la tinta es de G). A 360 × 640, «Vas a verla muy de cerca.» queda sobre la cabeza del microscopio, ya aclarada por el velo; se lee.
+**Probado sobre el código final, 0 mal:** práctica completa 80 de 80 a 360, 433, 1920 (alta) y 433 en deluxe; zurdo, 63 de 63; explorar, 17 de 17 a 360, 433 y 1920; entrada, 176 comprobaciones en sus 12 casos, sin corrimiento entre la foto y el 3D; «Foto» en el ocular, 15 de 15; muestras, 25 de 25 a 360, 433 y 1920; interfaz a 360 y 1920: 44 y 36 comprobaciones.
 
-**Herramienta:** `foto-entrada.mjs fotos | prueba`. `SOLO=ocular` toma solo esas dos; `CASOS="433,433 directo,1920 deluxe"` elige. Si cambian la mesa, `llegas`, el modelo o la tinta, las fotos se repiten.
+**Sin comprobar:** celular real, Safari, proyector y cómo se oye. No se corrieron `revisar:comodidad` ni `revisar:lectura`, que piden Chrome, ni las pruebas viejas del microscopio (demo-1 a 4, micro-*).
 
 ## Siguiente paso
-Cuando A, B y F cierren y Gato lo pida: la unión final, en el orden de `docs/para-main.md`. Registrar en `suites-cambiadas.mjs` `foto-entrada prueba`, y `probar-explorar` y `probar-fotos-ocular` de A. Puede esperar: que el ocular de la portada siga al dedo.
+Cuando Gato diga: unir lo de F, armar, repetir la práctica a 360 y 433, y subir sin `[skip ci]`. A main une Gato. Lo que falta y quién lo tiene: `docs/para-main.md`.
+
+**Visto y sin tocar:** en el viaje de la portada, unos cuadros muestran rayitas de tinta sueltas dentro del ocular (la tinta es de G). Con diez laminillas, a 1920 «Cómo se ve» queda abajo en Muestras (F).
 
 ## Después, sin empezar
 - Regla 8 de Motor en `comodidad/pantalla.mjs`, y probar perillas girando alrededor de su centro.
@@ -36,6 +36,8 @@ Cuando A, B y F cierren y Gato lo pida: la unión final, en el orden de `docs/pa
 
 ## Errores que costaron tiempo
 - `suites-cambiadas.mjs` da la carpeta de capturas como primer dato: una prueba que espere ahí otra cosa falla solo en GitHub.
-- Una página armada trae su propia copia de `kit/ajustes.js`: cambiar un ajuste importando el archivo no la mueve. Se usa `ponAjuste` de `letra-grande.mjs`.
-- Los choques en `armado/` no se arreglan a mano: `git checkout --ours` y `npm run armar`.
-- Una prueba nueva debe fallar con el código viejo. Una ficha de turno por chat.
+- `__demo.ponerEstilo` no apaga «Foto»: el modo se elige en Menú → Muestras, como el alumno. Y un aviso de la pieza se borra si cambia la frase del paso.
+- Una página armada trae su propia copia de `kit/ajustes.js`: se usa `ponAjuste` de `letra-grande.mjs`.
+- Choques en `armado/`: `git checkout --ours` y `npm run armar`. Si armar no encuentra esbuild, falta `node_modules` en la copia.
+- Abrir el menú desde el ocular regresa a la mesa. La prueba de muestras dio todo en verde con 120 imágenes iguales: se descubrió al mirar la hoja, no por el verde.
+- `turno.mjs`: la marca debe salir en el comando, y es una ficha por chat.
