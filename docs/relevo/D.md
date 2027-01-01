@@ -7,15 +7,15 @@ Lo anterior, completo: `docs/relevo/archivo/D.md`. Búscalo solo si hace falta.
 - Se trabaja en una copia propia (`git worktree add` y `npm ci`), nunca en `biblioteca-infografias` ni en las de otros.
 
 ## Encargo vigente (Gato, 31 dic): el microscopio en main el domingo 3, antes de las 6 p. m.
-1. **Unido:** `motores/ver-por-dentro` hasta `7bae6c73` y `piezas/oficio-manos` hasta `b4a81fba`. El modelo del microscopio (`modelos/microscopio`) trae el cable enchufado; la práctica todavía no: lo pasa A.
-2. **CLAUDE.md:** regla 16 «Gasto» y cambio en «Antes de trabajar». Ojo: en `Documents\CLAUDE.md` la 16 es otra («mejorar el aspecto no es cambiar el diseño») y «Gasto» va sin número.
-3. **Pruebas de D corregidas:** comodidad (52 de 52 casos en Chrome), minijuego (29 de 29) y cuadro-vacio (las diez piezas).
-4. **Lista para main:** `docs/para-main.md`. No une D: une Gato.
-5. **Respaldo de Motor:** pesar-12 en `prototipos/motor-balanza`, `3b30506b`. Sin conectar.
-6. **«Letra grande»:** `letra-grande.mjs`, dentro de la prueba de todas las piezas del molde. Para otra pieza: `probar-letra-grande.mjs`. El molde queda en rojo a 360 a propósito: el título no crece (`kit/ojos-y-manos.css:45`, de F).
+1. **Unido:** A `99edccf3`, F `37948967`, C `f6e74778` (solo su medidor; la postura nueva del diafragma no se conecta).
+2. **Portada B y foto de carga:** `microscopio-demo/entrada.js` y el principio de `index.html`. La foto se queda hasta que el 3D está dibujado detrás, en el mismo lugar. Solo se pide la foto que toca. `portada.webp` (la crema) sigue para las unidades y la interfaz de antes. Las cuatro fotos se repitieron con el cable puesto; las de Diseño están en `amoxtli-reunion\comodidad\Diseno-portada-d9147110`. Foto «de pie»: sale con `?directo=1`, que ninguna página usa todavía. Velo, rueda y tiempos los puso D: no se encontró `portada-microscopio.md`.
+3. **Cable enchufado** (opción b, caja gris clara): los tres modelos, su sombra en `demo.js` y la regla `esCable` en `cable.js`. Visto de cerca: la caja asienta entera en la mesa.
+4. **Unión final preparada, sin hacer:** `docs/para-main.md` (orden, choques, renglones que tocó D, la morada y lo que falta). Une Gato.
+5. **Herramienta nueva:** `foto-entrada.mjs fotos | prueba`. Si cambian la mesa, `llegas`, el modelo o la tinta, las fotos se repiten.
+6. **Pruebas de D:** la de la crema medía `portada.webp` aunque nadie la pidiera; ya mide la foto que se ve.
 
 ## Siguiente paso
-Unir lo último de A y C cuando digan que cerraron, correr las 12 revisiones, subir sin `[skip ci]` y actualizar `docs/para-main.md`.
+Cuando A, F (miniaturas), B y E digan que cerraron y Gato lo pida: la unión final, en el orden de `docs/para-main.md`.
 
 ## Después, sin empezar
 - Regla 8 de Motor en `comodidad/pantalla.mjs`, y probar perillas girando alrededor de su centro.

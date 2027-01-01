@@ -7,17 +7,17 @@ Lo escribió D el 31 dic 2026. Meta de Gato: domingo 3 de enero, antes de las 6 
 - No entra solo el microscopio: son más de 1,100 archivos, con la célula, la página de F y las demás piezas. La portada pública (`index.html` de la raíz) no cambia. Solo se quitan 5 archivos `armado/` viejos.
 
 ## La unión final, preparada y sin hacer (31 dic, noche)
-Ya están dentro: A hasta `99edccf3`, C hasta `f6e74778` (solo el medidor), la portada B y el cable. Faltan cuatro entregas. Se ensayó en orden con `git merge-tree`, sin tocar ninguna rama.
+Ya están dentro: A hasta `99edccf3`, C hasta `f6e74778` (solo el medidor), F hasta `37948967`, la portada B y el cable. Con todo junto, la práctica completa da 80 de 80 a 360, 433 y 1920. Faltan: lo que siga de A, las miniaturas de F, B y E. Se ensayó en orden con `git merge-tree`, sin tocar ninguna rama.
 
 | Orden | Quién y rama | Último commit visto | Choques del ensayo |
 |---|---|---|---|
 | 1 | A · `motores/ver-por-dentro` | `99edccf3`; falta lo que sigue | Posibles en `demo.js` y `cable.js`: ver «Renglones que tocó D» |
-| 2 | F · `interfaz/ojos-y-manos` | `37948967` | Solo `armado/demo.js` |
+| 2 | F · `interfaz/ojos-y-manos` | `37948967` ya está dentro; faltan las miniaturas | Solo `armado/demo.js` |
 | 3 | B · `arreglo/que-encontrar` | `5fb04413` | Ya viene dentro de la de E: no se une aparte, salvo que B suba más |
 | 4 | E · `arreglo/textos-morada` | `a18addbd` | Solo `armado/demo.js` |
 | 5 | `main` | al día | Ninguno |
 
-- A va primero porque F cambió `destino()` en `ojos.js` y A debe partir de la versión de F: si los dos la cambian, **gana la de F, con el plano 3D de A encima**. Se revisa a mano aunque git no marque choque.
+- F cambió `destino()` en `ojos.js` y ya está aquí: A debe partir de esa versión. Si los dos la cambian, **gana la de F, con el plano 3D de A encima**. Se revisa a mano aunque git no marque choque.
 - Cada choque en `armado/`: `git checkout --ours`, y un solo `npm run armar` al final. Nunca a mano.
 - Después de unir a A hay que comparar `llegas`, la mesa, el modelo y la tinta. Si algo cambió, se repiten las cuatro fotos de la entrada: `foto-entrada.mjs fotos`, y luego `foto-entrada.mjs prueba`.
 
@@ -51,7 +51,9 @@ Ya están dentro: A hasta `99edccf3`, C hasta `f6e74778` (solo el medidor), la p
 | micro-revolver: a 360 × 640 el revólver queda a 11 px de la orilla (pide 24). Dos veces | Sin confirmar | A |
 | demo-1 (13) y demo-3 (5): enfocar a 10× con el tornillo chico, sonido por paso, cuidar las lentes, campo del ocular, señalar en yogur 40×, guía de cebolla y maguey | Sin confirmar: varias esperan la pantalla de antes | A |
 | f-salon: con el modelo de G al tope serían 120,626 triángulos; el tope es 120,000 | Pieza: se pasa por 626 | F, con A |
-| Si el dedo va muy rápido, la laminilla roza el lente de 40× (2 mm) | Pieza, de vez en cuando; despacio no toca | A |
+| Si el dedo va muy rápido, la laminilla roza el lente de 40× (2 mm) | Pieza, de vez en cuando; despacio no toca. El 31 dic salió a 360 y a 433 | A |
+| Al levantar el dedo con la laminilla, «Sigue en tu mano» sale justo a los 2 s y a veces la prueba no lo alcanza | Inestable, desde antes de esta unión. Conviene que salga un poco antes | A |
+| A 433, «Ya está sobre la luz» se parte en tres renglones y su segunda línea queda sobre el tubo | Pieza, visto en captura | F |
 
 ## Rojos de otras piezas, que entran juntas
 | Trabajo | Qué falla | Dueño |
