@@ -39,19 +39,40 @@ const laminilla = async (/** @type {any} */ V) => {
   await toma(V, "laminilla", "(() => { const v = __demo.tres().partes.micro_laminilla.getWorldPosition(new (__demo.tres().THREE.Vector3)()); return [v.x + 0.028, v.y, v.z]; })()", (await V.j(`${OBJ}.lugar("laminilla")`)) === "platina" ? "controlEn" : "objetoEn", "la quita");
   V.fase("el regreso"); await lleva(V, 0.12, 0.17, 0.01); await suelta(V, "laminilla", "caja"); await V.foto("3-de-regreso");
 };
+/** como de verdad empieza la práctica (1 ene): con el 10× puesto y la platina a la altura de inicio; en los demás guiones, el 4× dejaba más lugar del que hay.
+ *  rapido: el dedo cruza en tres saltos, sin esperar a la mano. PLATINA=-0.014 prueba otra altura */
+const empieza = (rapido = false) => async (/** @type {any} */ V) => {
+  await V.hasta('__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando', 20000);      // si el detalle cambia a media toma, lo que está quieto parece haberse movido
+  await V.ev(`(() => { const D = __demo; D.E.luz = true; ${process.env.PLATINA ? `D.E.platina = D.E.macroCrudo = ${+process.env.PLATINA};` : ""} D.ojos().irAPaso(2); D.cambio(); return 1; })()`); await V.corre(2500);
+  const m = await V.j("__demo.metaLaminilla()"), y = await V.j(`(() => { const { THREE, partes } = __demo.tres(), b = (n) => new THREE.Box3().setFromObject(partes[n]); return ["4x", "10x", "40x", "100x"].map((k) => { const c = b("micro_objetivo_" + k); return [k, +(c.min.y * 1000).toFixed(1), ...[c.min.x, c.max.x, c.min.z, c.max.z].map((v) => Math.round(v * 1000))]; }); })()`);
+  console.log(`  platina en ${(await V.j("__demo.E.platina") * 1000).toFixed(1)} mm, su cara en ${(m[1] * 1000).toFixed(1)}; objetivos [cuál, punta, x, x, z, z] ${JSON.stringify(y)}`);
+  await toma(V, "laminilla", "[0.12, 0.022, 0.1692]"); await V.foto("1-en-la-mano"); V.fase("la ida");
+  if (rapido) { const a = await V.j("__demo.pantallaDe([0.12, 0.05, 0.17])"), b = await V.j(`__demo.pantallaDe([${m}])`), l = [0, 0.35, 0.7, 1].map((k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })); await V.dedo(l); await V.corre(60); await V.foto("2-a-medio-camino"); await V.corre(1200); await V.alza(l[3]); } else await lleva(V, m[0], m[2], 0.01);
+  await V.corre(900); await V.foto("2-en-la-platina"); await deLado(V, "2-desde-la-derecha", "0.6, 0.2, 0.25", "0, 0.13, 0"); await deLado(V, "2-de-frente", "0.05, 0.17, 0.6", "0.03, 0.13, 0");
+  V.fase("la deja"); if ((await V.j(`${OBJ}.lugar("laminilla")`)) !== "platina") await suelta(V, "laminilla", "platina"); await V.corre(1500); await V.foto("3-puesta");
+};
+/** el dedo como sea (Gato, 1 ene: «lo que llevas nunca atraviesa nada, vaya como vaya el dedo»): cruza de un salto, se pasa por atrás de los objetivos, va y viene por los lados y regresa a la caja. Solo cuenta la laminilla y la mano. k y alto: con qué objetivo y a qué altura */
+const loco = (k = 1, alto = -0.019) => async (/** @type {any} */ V) => {
+  await V.hasta('__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando', 20000); await V.ev(`(() => { const D = __demo; D.E.luz = true; D.E.rev = D.E.revVis = ${k}; D.E.platina = D.E.macroCrudo = ${alto}; ${k === 1 ? "D.ojos().irAPaso(2)" : 'D.ojos().modo("libre")'}; D.cambio(); return 1; })()`); await V.corre(2500);
+  await toma(V, "laminilla", "[0.12, 0.022, 0.1692]"); V.fase("de un salto"); const y = 0.12 + alto + 0.03, en = async (/** @type {number} */ x, /** @type {number} */ z) => V.j(`(() => { const p = __demo.pantallaDe([${x}, ${y}, ${z}]); return { x: Math.max(4, Math.min(innerWidth - 4, p.x)), y: Math.max(130, Math.min(innerHeight - 110, p.y)) }; })()`);
+  const a = { x: 0.6, y: 0.75 }, va = async (/** @type {number[][]} */ L, /** @type {string} */ f, espera = 260) => { V.fase(f); const s = await V.j(`({ x: innerWidth * ${a.x}, y: innerHeight * ${a.y} })`); const l = [s]; for (const [x, z] of L) l.push(await en(x, z)); await V.dedo(l); await V.corre(espera); await V.alza(l[l.length - 1]); await V.corre(120); };
+  await va([[0, 0]], "de un salto", 500); await va([[0, -0.15]], "se pasa por atrás", 500); await va([[-0.15, -0.05], [0.15, -0.05], [-0.15, 0]], "de lado a lado", 350); await va([[0.15, -0.12], [0, 0.02], [0.03, -0.03]], "desde atrás", 400); await va([[0, 0.2], [0, -0.1], [0, 0.2], [0.02, 0]], "va y viene", 400);
+  await V.foto("1-despues-de-todo"); V.fase("a la caja"); await suelta(V, "laminilla", "caja").catch(async () => { await V.ev("(__demo.objetos().soltar(false), 1)"); await V.corre(1500); });
+};
 const ocular = async (/** @type {any} */ V) => {
   await lista(V, 0); V.fase("se asoma"); await V.ev("(__demo.abrirOcular(), 1)"); await V.hasta('__demo.modo() === "ocular"', 6000); await V.corre(1500); await V.foto("1-las-dos-manos");
   V.fase("mueve el chico"); await V.ev("(__demo.moverMicro(0.0002), 1)"); await V.corre(500); V.fase("sale"); await V.ev("(__demo.cerrarOcular(), 1)"); await V.hasta('__demo.modo() === "normal"', 6000); await V.corre(1200);
 };
+const PRACTICA = "microscopio-demo/index.html?captura=1&ojos=1&nivel=alta", PC = { ancho: 1920, alto: 1080 };
 const con = (/** @type {any} */ hace) => ({ hace }), zurdo = (/** @type {any} */ hace) => ({ q: "&zurdo=1", hace });
 export default {
   url: "microscopio-demo/index.html?captura=enfocado&ojos=1&nivel=alta", listo: "!!window.__demo && !!__demo.objetos() && !!__demo.ojos() && !!__demo.tres().partes.micro_aceite_gotero && !document.body.innerText.includes('Cargando')",
-  mesa: -0.0035,
-  sin: /^(luz_|maitl_|guia_|sin nombre$|gota_aceite|grabado|vernier|hoja_sombra|sombra|agua_|cristal_)/,      // luz, sombra y lo impreso: no son cuerpos
+  mesa: -0.0035, orilla: 0.37,      // el frente de la mesa (MESA.frente, mesa.js): de ahí hacia el alumno ya no hay mesa
+  sin: /^(luz_|maitl_|guia_|sin nombre$|gota_aceite|grabado|vernier|hoja_sombra|sombra|agua_|cristal_|cv_sombra)/,      // luz, sombra y lo impreso: no son cuerpos
   junta: ["micro_carro_perilla_x", "micro_carro_perilla_y", "micro_pinza", "micro_diafragma_palanca", "micro_condensador", "micro_carro", "micro_platina", "micro_revolver", "micro_tornillo_macro", "micro_tornillo_micro", "micro_interruptor", "micro_perilla_luz", "micro_ocular", "micro_luz_led", "micro_base", "micro_brazo", "micro_aceite", "micro_caja_laminillas", "micro_papel_seda"],
   lleva: { gotero: /^micro_aceite_(gotero|tapa)$/, laminilla: /^micro_laminilla$/, papel: /^hoja_papel$/ },      // lo que va en la mano
   casa: { gotero: ["micro_aceite"], laminilla: ["micro_caja_laminillas"], papel: ["micro_papel_seda"] }, gira: ["gotero"],      // de ahí sale y entra derecho; la tapa del gotero da su vuelta
   punta: { gotero: { punta: [-0.115, 0.0015, -0.165], arriba: [-0.115, 0.0635, -0.165] } },      // para rodea-mano.mjs: la punta de lo que lleva y por dónde se toma, cuando está en su casa (m, mundo)
   nombres: { micro_brazo: "la columna", micro_base: "la base", micro_platina: "la platina", micro_carro: "el carro", micro_pinza: "la pinza", micro_revolver: "el revólver y los objetivos", micro_ocular: "el ocular", micro_aceite: "el frasco", micro_caja_laminillas: "la caja", micro_papel_seda: "el librito", micro_tornillo_macro: "el tornillo grande", micro_tornillo_micro: "el tornillo chico", micro_condensador: "el condensador", micro_carro_perilla_x: "la perilla del carro (x)", micro_carro_perilla_y: "la perilla del carro (y)", gotero: "el gotero", laminilla: "la laminilla", papel: "el papel" },
-  guiones: { gota: con(gota("con el botón")), "gota-dedo": con(gota("con el dedo")), "gota-zurdo": zurdo(gota("con el botón")), "gota-dedo-zurdo": zurdo(gota("con el dedo")), papel: con(papel), "papel-zurdo": zurdo(papel), laminilla: con(laminilla), "laminilla-zurdo": zurdo(laminilla), ocular: con(ocular), "ocular-zurdo": zurdo(ocular) },
+  guiones: { gota: con(gota("con el botón")), "gota-dedo": con(gota("con el dedo")), "gota-zurdo": zurdo(gota("con el botón")), "gota-dedo-zurdo": zurdo(gota("con el dedo")), papel: con(papel), "papel-zurdo": zurdo(papel), laminilla: con(laminilla), "laminilla-zurdo": zurdo(laminilla), empieza: { url: PRACTICA, hace: empieza() }, "empieza-rapido": { url: PRACTICA, hace: empieza(true) }, "empieza-rapido-pc": { url: PRACTICA, pantalla: PC, hace: empieza(true) }, "empieza-zurdo": { url: PRACTICA, q: "&zurdo=1", hace: empieza() }, loco: { url: PRACTICA, hace: loco() }, "loco-pc": { url: PRACTICA, pantalla: PC, hace: loco() }, "loco-4x": { url: PRACTICA, hace: loco(0, 0) }, "loco-40x-pc": { url: PRACTICA, pantalla: PC, hace: loco(2, -0.008) }, ocular: con(ocular), "ocular-zurdo": zurdo(ocular) },
 };

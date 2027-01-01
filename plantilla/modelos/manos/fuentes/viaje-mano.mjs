@@ -63,7 +63,7 @@ async function graba(pieza, pide) {
     if (pide.length && !pide.includes(id)) continue; const t0 = Date.now(), cuadros = []; rmSync(join(dir, `${id}.json`), { force: true });      // si se atora, que no se mida lo de la vez pasada
     let fase = "", t = 0;
     try {
-      await A.abrir(F.url + (G.q || "") + (process.env.Q || ""), { ancho: 433, alto: 872, dpr: 1, listo: F.listo }); await A.evalua("__viaje.congela()");
+      await A.abrir((G.url || F.url) + (G.q || "") + (process.env.Q || ""), { ancho: 433, alto: 872, dpr: 1, listo: F.listo, ...G.pantalla }); await A.evalua("__viaje.congela()");
       const V = { A, ev: A.evalua, j: async (e) => JSON.parse(await A.evalua(`JSON.stringify(${e})`) ?? "null"), fase: (f) => { fase = f; },
         /** avanza ms del reloj de la página; graba si ya empezó una fase */
         async corre(ms) { for (let k = Math.max(1, Math.round(ms / PASO_MS)); k > 0; k -= 12) { const l = JSON.parse(await A.evalua(`(async () => { const l = []; for (let k = 0; k < ${Math.min(k, 12)}; k++) { __viaje.paso(${PASO_MS}); await 0; l.push(${fase ? "__viaje.cuadro()" : "'null'"}); } return "[" + l.join() + "]"; })()`)); for (const c of l) { t += PASO_MS; if (c) cuadros.push({ t: Math.round(t), fase, ...c }); } } },
@@ -132,7 +132,7 @@ const SEGMENTO = (/** @type {string} */ p) => (/^(mano|unas)/.test(p) ? "la mano
 /** Lo grabado, listo para medir. estado(i): los cuerpos de ese cuadro, en el mundo */
 export async function abre(pieza, guion) {
   const G = JSON.parse(readFileSync(join(SALIDA, pieza, `${guion}.json`), "utf8")), F = await ficha(pieza), sin = F.sin || /^$/, N = G.mallas, geos = new Map();
-  for (const m of N) { m.I = de64(m.indices, Uint32Array); if (!m.piel) { m.P = Float64Array.from(de64(m.puntos, Float32Array)); m.fuera = sin.test(m.parte) || sin.test(m.material) || geos.has(m.geo + m.parte); geos.set(m.geo + m.parte, 1); m.grupo = Object.keys(F.lleva || {}).find((k) => m.camino.some((c) => F.lleva[k].test(c))) || (F.junta || []).find((c) => m.camino.includes(c)) || m.parte; } }
+  for (const m of N) { m.I = de64(m.indices, Uint32Array); if (!m.piel) { m.P = Float64Array.from(de64(m.puntos, Float32Array)); m.fuera = (!m.camino.length && m.material === "MeshBasicMaterial") /* la silueta se dibuja con copias sin nombre de todo: no son otro cuerpo (1 ene) */ || m.camino.some((c) => sin.test(c)) || sin.test(m.parte) || sin.test(m.material) || geos.has(m.geo + m.parte); geos.set(m.geo + m.parte, 1); m.grupo = Object.keys(F.lleva || {}).find((k) => m.camino.some((c) => F.lleva[k].test(c))) || (F.junta || []).find((c) => m.camino.includes(c)) || m.parte; } }
   const M = N.map(() => null), porCuadro = G.cuadros.map((c) => { for (const [g, m] of c.mueve) M[g] = m; return { t: c.t, fase: c.fase, piel: c.piel, ve: new Set(c.ve), M: M.slice() }; }), cache = new Map();
   function rigidos(c) {      // un cuerpo por cada parte; se vuelve a armar solo si algo de ella se movió
     const l = new Map(); for (const g of c.ve) { const m = N[g]; if (m.fuera) continue; const x = l.get(m.grupo) || []; x.push(g); l.set(m.grupo, x); } const r = [];
@@ -171,7 +171,7 @@ async function mide(pieza, pide) {
   const F = await ficha(pieza); let mal = 0; const R0 = join(SALIDA, pieza, "resultado.json"), todo = existsSync(R0) ? JSON.parse(readFileSync(R0, "utf8")) : {};
   for (const guion of Object.keys(F.guiones)) {
     if (pide.length && !pide.includes(guion)) continue; if (!existsSync(join(SALIDA, pieza, `${guion}.json`))) { console.log(`FALLA ${guion}: no está grabado, no se midió`); mal++; continue; }
-    const n = JSON.parse(readFileSync(join(SALIDA, pieza, `${guion}.json`), "utf8")).cuadros.length, H = 6, R = /** @type {any[]} */ ([]), ya = new Set();
+    const n = JSON.parse(readFileSync(join(SALIDA, pieza, `${guion}.json`), "utf8")).cuadros.length, H = +(process.env.HILOS || 6), R = /** @type {any[]} */ ([]), ya = new Set();
     const pasada = async (/** @type {number[]} */ l) => { l = [...new Set(l)].filter((i) => i >= 0 && i < n && !ya.has(i)).sort((a, b) => a - b); for (const i of l) ya.add(i); const trozo = Math.ceil(l.length / H) || 1;
       R.push(...(await Promise.all(Array.from({ length: Math.ceil(l.length / trozo) }, (_, k) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { pieza, guion, lista: l.slice(k * trozo, (k + 1) * trozo) } }); w.on("message", ok); w.on("error", no); })))).flat()); R.sort((a, b) => a[0] - b[0]); };
     // primero uno de cada 4 cuadros (30 por segundo). Si algo se atraviesa, ya está en rojo y solo se afina alrededor de lo peor; si no, se miden todos: un «ok» siempre sale de todos los cuadros

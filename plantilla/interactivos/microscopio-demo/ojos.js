@@ -382,7 +382,8 @@ export function crearPractica(X) {
     pinza: () => { const p = X.puntaPinza(); return { oficio: "pinza", postura: "pellizcar", ladea: CANTO, punto: p, queda_s: 0.2, ve: [{ id: "pinza", x: p.x, y: p.y, z: p.z, radio: 0.009 }] }; },
     carroX: () => perilla("carroX"), carroY: () => perilla("carroY"),
     // la laminilla y el interruptor, siempre con la derecha, también para zurdos (Gato, 27 dic)
-    laminilla: () => ({ oficio: "lleva", saca: true, lado: "der", mide: true, postura: "laminilla", eje: new THREE.Vector3(1, 0, 0).applyQuaternion(partes.micro_laminilla.getWorldQuaternion(q)).toArray(), punto: nodo(partes.micro_laminilla, [0.0398, 0.0006, 0]), queda_s: 0.02, ve: [vidrio()] }),
+    // la toma por la pura orilla, 3 mm más afuera de donde se midió: así la mano libra la pinza y el de 40×. Al soltarla se va a lo largo del vidrio y un poco hacia arriba (1 ene)
+    laminilla: () => { const eje = new THREE.Vector3(1, 0, 0).applyQuaternion(partes.micro_laminilla.getWorldQuaternion(q)).toArray(); return { oficio: "lleva", saca: [eje[0], eje[1] + 0.15, eje[2]], lado: "der", mide: true, postura: "laminilla", eje, punto: nodo(partes.micro_laminilla, [0.0428, 0.0006, 0]), queda_s: 0.02, ve: [vidrio()] }; },
     gotero: () => { const a = nodo(partes.micro_aceite_gotero, [0, -0.05, 0]); return { ...deC("gotero", { queda_s: 0.15, ve: [{ id: "punta", x: a.x, y: a.y, z: a.z, radio: 0.01 }, vidrio()] }, "lleva"), saca: true }; },
     papel: () => { const d = deC("papel", { queda_s: 0.15, ve: [{ id: "lente", x: 0, y: 0.3258, z: 0.1022, radio: 0.012 }] }, "lleva"); return { ...d, saca: d.punto.y < 0.08 ? [0.4, 0.8, 0.45] : true, ...(d.punto.y < 0.08 ? { llega: [0, 0.7, 1] } : {}) }; },      // junto a la mesa, la muñeca llega de frente
   });

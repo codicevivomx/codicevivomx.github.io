@@ -51,10 +51,10 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
   // El camino de la laminilla (28 dic). El dedo va rápido y la seguía en línea recta: cortaba la platina, el carro y la pinza. Ahora hace lo que haría una mano:
   // sale de su caja hacia arriba, pasa sobre la orilla de la platina y entra por el frente, ya centrada, entre las mordazas y por debajo del objetivo. Nunca por abajo.
   const FRENTE = 0.032, ORILLA = [0.1055, 0.0875], SOBRE = 0.007, RAS = 0.0006, FINO_M = 0.0009, PASO_M = 0.002;      // z donde ya no hay mordazas ni objetivo · platina + media laminilla + 3 mm · lo que libra los tornillos y el vernier · entre las mordazas · tramo del cálculo
-  // Al dejarla (31 dic, medido por C): los dedos quedan 12 mm abajo del vidrio, así que la mano no baja hasta la platina. Se queda a ALZADA, abre, se va a lo largo del vidrio y la laminilla baja sola. En la caja, igual: la suelta al entrar en su ranura
-  const ALZADA = 0.017, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
-  /** lo que cabe debajo del objetivo que está puesto: con el de 10× y la platina a media altura no alcanzan los 17 mm, y el objetivo la detenía antes del hueco */
-  const alzada = () => Math.max(SOBRE, Math.min(ALZADA, (puntaObjetivo?.() ?? 1) - altoPlatina() - 0.004));
+  // Al dejarla (31 dic, medido por C): los dedos quedan 12 mm abajo del vidrio y la pinza mide 10, así que la mano no baja hasta la platina. Se queda a ALZADA, abre, se va a lo largo del vidrio y la laminilla baja sola. En la caja, igual: la suelta al entrar en su ranura
+  const ALZADA = 0.02, SUELTA_MS = 90, BAJA_MS = 360, CAE_M_S = 0.12, blando = (/** @type {number} */ x) => 1 - (1 - suaviza(x)) ** 1.4;
+  /** lo que cabe debajo del objetivo que está puesto: si la platina está más arriba de donde empieza la práctica, no alcanzan los 20 mm */
+  const alzada = () => Math.max(SOBRE, Math.min(ALZADA, (puntaObjetivo?.() ?? 1) - altoPlatina() - 0.003));
   const encima = (/** @type {number} */ x, /** @type {number} */ z) => Math.abs(x) < ORILLA[0] && Math.abs(z) < ORILLA[1], entrada = (/** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ d) => encima(x, z) && z < FRENTE && Math.abs(x - d.x) <= FINO_M;
   /** entre qué alturas puede ir en ese lugar */
   function rango(/** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ d, /** @type {boolean} */ llega) {

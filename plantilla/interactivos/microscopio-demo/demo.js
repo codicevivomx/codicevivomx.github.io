@@ -138,10 +138,12 @@ const OBJ = FICHA.optica.objetivos.map((_, k) => {     // se le pregunta a Ollin
 });
 OL.optico("micro", { objetivo: 0, platina_um: 0 }); OL.darPasos(1);
 const PLATINA_Y = 0.12, PLATINA_MIN = -0.02, MICRO = FINO.recorre, CARRO_X = 0.025, CARRO_Y = 0.015;
+// Dónde empieza la platina (Gato, 1 ene: más abajo). Es lo menos que deja pasar la mano con la laminilla entre la pinza y los objetivos de 10× y 40×, medido con viaje-mano.mjs: a −18.5 mm ya roza la pinza
+const INICIO = CON_OJOS ? -0.019 : -0.01;
 
 const E = {
-  luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, platina: -0.01, micro: 0, carroX: 0, carroY: 0,
-  modo: "normal", arrastrandoRev: false, muestra: "cebolla", macroCrudo: -0.01,
+  luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, platina: INICIO, micro: 0, carroX: 0, carroY: 0,
+  modo: "normal", arrastrandoRev: false, muestra: "cebolla", macroCrudo: INICIO,
   conocer: false,             // «Usar» (tocar mueve las piezas) o «Conocer» (tocar muestra la ficha)
   polvo: true,                // A3: motas de polvo en el ocular (modo Realista) hasta limpiarlo con papel para lentes
   laminilla: true,            // la laminilla está sobre la platina (Guíame la quita al final)
@@ -152,8 +154,8 @@ const E = {
   pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null,
   lamEn: "platina",           // dónde está la laminilla: «platina», «mano», «caja» o «mesa» (objetos.js)
 };
-const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
-  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
+const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: INICIO, micro: 0,
+  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: INICIO, revClic: true, laminilla: true, mancha: false,
   pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null };
 // con los ocho cuadros llega con el 10×, la luz apagada y la laminilla en su caja (el reto empieza como siempre: 4× y puesta)
 const LLEGA = CON_OJOS ? { rev: 1, revVis: 1, laminilla: false, lam: 1, intensidad: 0.85 } : {};      // 0.85: con el diafragma a la mitad, el fondo del campo sale blanco
@@ -241,7 +243,7 @@ const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], m
   carroX: () => topeCarro("carroX"), carroY: () => topeCarro("carroY") };                                                                             // y los de la muestra
 // en la práctica, el recorrido que pide el paso cabe en un movimiento del pulgar (dedo.arrastre_px): sin eso, el grande pide 250 px (1 cm) y el chico 300 (sus 0.6 mm)
 const rapidez = (c, px) => (OJ?.conPasos() && objActual() === 0 ? DEDO.rapidez(c, px) : 1);
-const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004 * rapidez("macro", 250),      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
+const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004 * rapidez("macro", -INICIO / 0.00004),      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
   // fino: 100 px ≈ 0.2 mm (una vuelta). En la práctica, despacio cerca del foco y rápido lejos: lo nítido nunca se brinca, tampoco a 40× (kit/maitl-fino.js)
   micro: (dx, dy) => (OJ?.conPasos() ? FINO.avanza(E.platina + E.micro - corre(), -dy, justo()) : -dy * 0.000002),
   revolver: (dx) => sentidoRevolver() * dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
