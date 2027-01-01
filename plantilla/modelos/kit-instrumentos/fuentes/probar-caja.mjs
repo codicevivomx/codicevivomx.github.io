@@ -1,6 +1,6 @@
 // Elegir la laminilla desde su caja (Gato, 1 ene): tocar la caja abre la lista de Muestras; se elige otra, se toma, se pone y se ve por el ocular. Con todas las del cajón. Con turno:
 //   CARRIL=A node turno.mjs "probar-caja" "ANCHO=433 node plantilla/modelos/kit-instrumentos/fuentes/probar-caja.mjs"
-//   ANCHO=360|433|1920 · QUE=toque|muestras (sin él, todo) · GRUPO=1|2|3 (tres muestras cada uno, cerca de un minuto) · ZURDO=1 · CALIDAD=ligera|alta|deluxe · FUENTE=1 (sin armar) · FOTOS=carpeta
+//   ANCHO=360|433|1920 · QUE=toque|muestras (sin él, todo) · GRUPO=1|2|3|4 (tres muestras cada uno, cerca de un minuto; los que hagan falta) · ZURDO=1 · CALIDAD=ligera|alta|deluxe · FUENTE=1 (sin armar) · FOTOS=carpeta
 import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +40,7 @@ try {
     // en la primera práctica: la caja abre la lista, y al cerrarla sigue pidiendo la de cebolla
     await A.evalua("(__demo.E.luz = true, __demo.cambio(), __demo.ojos().irAPaso(2), 1)"); await llega(); await A.w(500);
     const z = await zona(); ok(z.lado >= 44, "en la práctica, la caja tiene 44 px o más para el dedo", z); ok(z.laminilla >= 44 * 20, "y la laminilla conserva su toque", z.laminilla);
-    if (await abre("práctica")) { ok(await A.evalua("document.querySelector('dialog[open] h2').textContent") === "Muestras" && await A.evalua("document.querySelectorAll('dialog[open] .om-muestra img').length") === 9, "es la lista de siempre, con sus nueve miniaturas"); await foto("lista"); await A.toque(...(await rejilla("dialog[open] .om-cierra")), 700); }
+    if (await abre("práctica")) { ok(await A.evalua("document.querySelector('dialog[open] h2').textContent") === "Muestras" && await A.evalua("document.querySelectorAll('dialog[open] .om-muestra img').length === __demo.ojos().H.muestras().lista.length"), "es la lista de siempre, con una miniatura por muestra"); await foto("lista"); await A.toque(...(await rejilla("dialog[open] .om-cierra")), 700); }
     ok(await hasta(CERRADA, 2000) && await A.evalua("(() => { const o = __demo.ojos(); return o.paso() === 'laminilla' && !o.P.explora && __demo.E.muestra === 'cebolla' && o.toca().id === 'laminilla'; })()"), "al cerrarla, la práctica sigue y pide la de cebolla", await A.evalua("__demo.ojos().paso()"));
     ok(await luz("laminilla"), "y la laminilla sigue señalada");
     if (await abre("práctica, la misma")) { await elige("cebolla"); ok(await hasta(CERRADA, 2000) && await A.evalua("__demo.ojos().paso() === 'laminilla' && __demo.E.lamEn === 'caja'"), "elegir la que ya está: se cierra y nada se mueve"); }
@@ -58,7 +58,7 @@ try {
   if (QUE !== "toque") {
     const todas = await J("__demo.ojos().H.muestras().lista.map((x) => x.clave)"); const orden = [...todas.slice(1), todas[0]], g = +(process.env.GRUPO || 0); for (const id of g ? orden.slice(3 * g - 3, 3 * g) : orden) {
       if (!(await abre(id))) continue; await graba(); await elige(id); ok(await hasta(CERRADA, 2000), `${id}: la lista se cierra`); const v = await viaje();
-      ok(await hasta(`__demo.E.muestra === ${JSON.stringify(id)} && __demo.E.lamEn === 'caja' && !__demo.E.laminilla`, 4000), `${id}: está en la caja`, v); await llega(); ok(await luz("laminilla"), `${id}: señalada con la luz`); if (id === "mejilla" || id === "sangre") { await A.w(400); await foto(`senalada-${id}`); }
+      ok(await hasta(`__demo.E.muestra === ${JSON.stringify(id)} && __demo.E.lamEn === 'caja' && !__demo.E.laminilla`, 4000), `${id}: está en la caja`, v); await llega(); ok(await luz("laminilla"), `${id}: señalada con la luz`); ok(await A.evalua("document.querySelector('.om-velo').hasAttribute('data-fuera')"), `${id}: sin velo blanco, porque no hay frase`); if (id === "mejilla" || id === "sangre") { await A.w(400); await foto(`senalada-${id}`); }
       if (!ok(await pone(), `${id}: se toma y se pone`, await J("({ en: __demo.E.lamEn, mano: __demo.objetos().M.sostiene() })"))) continue;
       await A.evalua("(() => { const E = __demo.E; E.rev = E.revVis = 0; E.platina = -0.0001; E.micro = 0.0001; __demo.cambio(); return 1; })()"); await hasta(`!__demo.cambiando() && ${MIRAR}`, 5000); await llega(); await A.w(500); await A.toque(...(await rejilla(".om-decide.principal")), 300); ok(await hasta("__demo.modo() === 'ocular'", 8000) && await hasta("[...document.querySelectorAll('.om-decide')].some((b) => b.textContent === 'Guardar lo que veo')", 6000) && await A.evalua("__demo.E.muestra") === id, `${id}: se ve nítida por el ocular`); await A.w(900); await foto(`ocular-${id}`);
       await A.evalua("(__demo.cerrarOcular(), 1)"); await hasta("__demo.modo() === 'normal'", 7000); await llega(); await A.w(500);

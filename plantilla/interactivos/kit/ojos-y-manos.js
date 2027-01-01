@@ -168,7 +168,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     h.addEventListener("close", () => { delete U.dataset.hoja; velos(); if (aviso) { quitaReloj(); avisoDesde = performance.now(); dice(); } });
     return () => { cierraFrase(); abreLuz(false); h.scrollTop = 0; h.showModal(); U.dataset.hoja = cual; velos(); };
   }
-  const velos = () => fuera(velo, !dicho.textContent || !!U.dataset.hoja);
+  const velos = () => fuera(velo, !dicho.textContent || frase.hasAttribute("data-vacia") || !!U.dataset.hoja);      // la frase que se fue deja su texto: sin esto, al cerrar una hoja quedaba un velo blanco sin nada que leer (1 ene)
 
   // ------------------------------------------------------------ menú
   const RENGLONES = { partes: "Conocer las partes", dentro: "Ver por dentro", practicas: "Prácticas", muestras: "Muestras", prueba: "Ponte a prueba" };
