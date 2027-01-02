@@ -1,4 +1,4 @@
-// La meta de «Recorre la muestra» (Gato, 1 ene): buscar una burbuja de aire, «un círculo de borde negro», y dejarla cerca del centro.
+// La meta de «Recorre la muestra» (Gato, 1 ene): «Centra un círculo de borde negro». Es una burbuja de aire, y eso solo lo dice la respuesta.
 // Sin página ni 3D: entran datos, salen datos. Qué hay que encontrar y su pregunta vienen de `encontrar` en comodidad.json (los puntos de B).
 //   const B = crearBusca({ encontrar, muestra: () => id, campo: () => ({ aumento, fov, limite, foto, burbujas }), carro: () => [x, y] });      // µm
 //   B.cuadro(t, buscando)      en cada cuadro. buscando: se ve nítida y ya se le pidió
@@ -22,7 +22,8 @@ export function crearBusca({ encontrar, muestra, campo, carro }) {
     const c = campo(), k = `${muestra()} ${c.aumento} ${c.foto}`; if (k === clave) return; clave = k; dentro = 0; empezo = false;
     const L = c.foto ? [] : (encontrar[muestra()]?.puntos || []).filter((/** @type {Punto} */ q) => q.vista === "dibujo" && q.aumento === c.aumento), aire = L.filter((/** @type {Punto} */ q) => q.es === "burbuja");      // Dibujo y Realista son la misma muestra
     puntos = aire.length ? aire : L.filter((/** @type {Punto} */ q) => q.es === "orilla");
-    metas = [...puntos, ...(aire.length ? c.burbujas.filter((b) => b.R >= SE_VE && !aire.some((/** @type {Punto} */ q) => Math.hypot(q.en[0] + b.wx, q.en[1] + b.wy) < 5)).map((b, i) => ({ ...aire[0], id: `otra-${i}`, en: [-b.wx, -b.wy] })) : [])];
+    // la que encuentre primero, pequeña o grande, lleva la primera pregunta de B: la otra («¿Cómo llegó aire hasta aquí?») ya diría qué es
+    metas = [...puntos.map((q) => (aire.length ? { ...q, pregunta: aire[0].pregunta, respuesta: aire[0].respuesta } : q)), ...(aire.length ? c.burbujas.filter((b) => b.R >= SE_VE && !aire.some((/** @type {Punto} */ q) => Math.hypot(q.en[0] + b.wx, q.en[1] + b.wy) < 5)).map((b, i) => ({ ...aire[0], id: `otra-${i}`, en: [-b.wx, -b.wy] })) : [])];
     tercio = c.fov / 6; anda = Math.min(c.fov, c.limite);      // la raíz y las diatomeas son más chicas que el campo
   }
   const lejos = (/** @type {Punto} */ q, /** @type {number[]} */ c) => Math.hypot(q.en[0] - c[0], q.en[1] - c[1]);

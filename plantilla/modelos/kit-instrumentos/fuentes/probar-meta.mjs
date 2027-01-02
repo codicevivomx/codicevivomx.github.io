@@ -1,4 +1,4 @@
-// probar-meta.mjs — la meta de «Recorre» (Gato, 1 ene): «Busca un círculo de borde negro». Con el dedo, ya enfocada la muestra a 4×:
+// probar-meta.mjs — la meta de «Recorre» (Gato, 1 y 2 ene): «Centra un círculo de borde negro». Con el dedo, ya enfocada la muestra a 4×:
 //   imagen     arrastrando la imagen · perillas: con la mitad de la derecha · botones: con las cuatro flechas (y la seña en la flecha)
 //   sin        guardar sin encontrarla: el botón se puede tocar siempre, en blanco
 //   pista      20 s sin encontrarla: la mano dice hacia dónde, y siguiéndola se llega
@@ -16,6 +16,7 @@ let mal = 0, van = 0; const ok = (si, que, dato) => { van++; if (!si) mal++; con
 const VE = "(e) => e && !e.hidden && !e.closest('[data-fuera]') && e.getClientRects().length";
 const botones = () => J(`[...document.querySelectorAll('.om-abajo button')].filter(${VE}).map((b) => b.textContent.trim() + (b.classList.contains('principal') ? ' (azul)' : ' (blanco)')).filter((t) => t.length > 9)`);
 const frase = () => J("document.querySelector('.om-frase')?.innerText.replace(/\\s+/g, ' ').trim() || ''"), id = () => J("__demo.ojos().toca().id");
+/** todo lo que se lee en la pantalla y lo que dice el lector */ const todo = () => J(`[...document.querySelectorAll('.om-frase .om-titulo, .om-frase .om-texto, .om-largo, .om-abajo button, .om-rotulo, [aria-live]')].filter((e) => e.matches('[aria-live]') || (${VE})(e)).map((e) => e.textContent.trim()).join(' | ')`);
 const pulsa = async (/** @type {string} */ t) => { const r = await J(`(() => { const b = [...document.querySelectorAll('.om-abajo button, .om-rotulo button')].filter(${VE}).find((b) => (b.getAttribute('aria-label') || b.textContent).trim().startsWith(${JSON.stringify(t)}) || b.dataset.va === ${JSON.stringify(t)}); if (!b) return null; const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width, q.height]; })()`); if (!r) throw new Error(`no está «${t}»: ${JSON.stringify(await botones())}`); await A.toque(r[0], r[1], 120); return r; };
 /** nada de lo que se lee ni de los botones tapa la imagen, se sale de la pantalla o se corta; lo que se ve del campo es su círculo */
 const cabe = async () => { for (let k = 0; ; k++) { const m = await cabeYa(); if (!m.length || k > 23) return m; await A.w(250); } };      // ya quieto: a media transición las cosas van en camino
@@ -36,9 +37,9 @@ const metas = (muestra = V.MUESTRA || "cebolla") => ev(`fetch('comodidad.json').
 const foto = async (/** @type {string} */ n) => { if (V.FOTOS) await A.foto(`meta-${ANCHO}${V.ZURDO ? "-zurdo" : ""}${V.GRANDE ? "-grande" : ""}-${V.MUESTRA || "cebolla"}-${n}.png`); };
 async function encontrada(/** @type {string} */ como) {
   ok(await hasta("__demo.ojos().toca().id === 'encontrada'", 2500), `${como}: al quedar cerca del centro la da por encontrada`, [await id(), await falta()]); await A.w(700); const f = await frase(), b = await botones();
-  ok(f.startsWith("¡Lo encontraste!") && f.includes("Es una burbuja de aire."), `${como}: lo dice, con qué es`, f); ok(b.includes("Guardar lo que veo (azul)"), `${como}: «Guardar» en azul`, b);
+  ok(f.startsWith("¡Lo encontraste!") && !/aire|burbuja/i.test(await todo()), `${como}: lo dice, sin decir todavía qué es`, [f, await todo()]); ok(b.includes("Guardar lo que veo (azul)"), `${como}: «Guardar» en azul`, b);
   const c = await cabe(); ok(!c.length, `${como}: cabe y nada tapa la imagen`, c); await foto(`${como}-encontrada`);
-  ok(await hasta("!!__demo.ojos().busca.pregunta()", 7000), `${como}: después sale su pregunta`); await A.w(900); const p = await frase(), g = await botones(), d = await cabe(); ok(p.includes("?") && g.includes("Guardar lo que veo (azul)") && g.includes("Ver la respuesta (blanco)"), `${como}: la pregunta a la vista, con «Ver la respuesta»`, [p, g]); ok(!d.length, `${como}: la pregunta cabe y no tapa la imagen`, d); await foto(`${como}-pregunta`);
+  ok(await hasta("!!__demo.ojos().busca.pregunta()", 7000), `${como}: después sale su pregunta`); await A.w(900); const p = await frase(), g = await botones(), d = await cabe(); const q = (V.MUESTRA || "cebolla") === "cebolla"; ok((q ? p.startsWith("Fíjate en su borde: ¿esto es una célula?") && !/aire|burbuja/i.test(await todo()) : p.includes("?")) && g.includes("Guardar lo que veo (azul)") && g.includes("Ver la respuesta (blanco)"), `${como}: la pregunta a la vista, con «Ver la respuesta»`, [p, g]); ok(!d.length, `${como}: la pregunta cabe y no tapa la imagen`, d); await foto(`${como}-pregunta`);
 }
 try {
   for (const como of CASOS) {
@@ -47,7 +48,7 @@ try {
       const [x, y, w] = await CAMPO(); for (const d of [-1, 1]) await A.arrastrar(x - d * w * 0.3, y, d * w * 0.6, 0, 16, 20); await A.w(500); ok((await botones()).includes("Guardar lo que veo (azul)"), "sin burbuja: recorrido cerca de un campo, en azul", await botones()); await foto("ninguna"); continue;
     }
     await abre(como); await metas(); const t0 = Date.now(), [x, y, w] = await CAMPO(), f0 = await falta();
-    ok((await id()) === "busca" && (await frase()).startsWith("Busca un círculo de borde negro"), `${como}: pide buscarlo`, await frase()); ok((await botones()).includes("Guardar lo que veo (blanco)"), `${como}: «Guardar» se puede tocar, en blanco`, await botones()); ok(Math.hypot(...f0) > w / 6, `${como}: al entrar no está en el centro (a ${Math.round(Math.hypot(...f0))} px de ${Math.round(w / 2)})`, f0);
+    ok((await id()) === "busca" && (await frase()).startsWith("Centra un círculo de borde negro"), `${como}: pide buscarlo`, await frase()); ok((await botones()).includes("Guardar lo que veo (blanco)"), `${como}: «Guardar» se puede tocar, en blanco`, await botones()); ok(Math.hypot(...f0) > w / 6, `${como}: al entrar no está en el centro (a ${Math.round(Math.hypot(...f0))} px de ${Math.round(w / 2)})`, f0);
     const c = await cabe(); ok(!c.length, `${como}: cabe y nada tapa la imagen`, c); await foto(`${como}-busca`);
     if (como === "sin") { await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().P.guardada", 6000) && (await id()) === "guardado", "sin encontrarla también se guarda y sigue", await id()); await A.w(600); await pulsa("Dejar de mirar"); ok(await hasta("__demo.modo() === 'normal' && __demo.ojos().P.cierre", 8000), "y termina la práctica", await frase()); continue; }
     if (como === "imagen") { const q = f0; await A.arrastrar(x - q[0] / 2, y - q[1] / 2, q[0], q[1], 6, 10); }
@@ -64,7 +65,7 @@ try {
     }
     await encontrada(como);
     if (como === "imagen") {
-      await pulsa("Ver la respuesta"); await hasta(`(${VE})(document.querySelector('.om-largo')) && document.querySelector('.om-largo').innerText.trim() && [...document.querySelectorAll('.om-abajo button')].filter(${VE}).filter((b) => b.textContent.trim().length > 3).length === 1`, 3000); await A.w(300); const f = await frase(), b = await botones(), t = await cabe(); const l = await J(`((e) => (${VE})(e) ? e.innerText.trim() : '')(document.querySelector('.om-largo'))`); ok(f.includes("?") && l.length > 20 && b.length === 1 && b[0].endsWith("(azul)"), "la respuesta sale al pedirla, debajo de la imagen, y queda «Guardar»", [f, l, b]); ok(!t.length, "la respuesta cabe y no tapa la imagen", t); await foto("respuesta");
+      await pulsa("Ver la respuesta"); await hasta(`(${VE})(document.querySelector('.om-largo')) && document.querySelector('.om-largo').innerText.trim() && [...document.querySelectorAll('.om-abajo button')].filter(${VE}).filter((b) => b.textContent.trim().length > 3).length === 1`, 3000); await A.w(300); const f = await frase(), b = await botones(), t = await cabe(); const l = await J(`((e) => (${VE})(e) ? e.innerText.trim() : '')(document.querySelector('.om-largo'))`); ok(f.includes("?") && l.length > 20 && ((V.MUESTRA || "cebolla") !== "cebolla" || l === "No. Es aire atrapado: un círculo de borde negro y grueso.") && b.length === 1 && b[0].endsWith("(azul)"), "la respuesta sale al pedirla, debajo de la imagen, y queda «Guardar»", [f, l, b]); ok(!t.length, "la respuesta cabe y no tapa la imagen", t); await foto("respuesta");
       await pulsa("Guardar lo que veo"); ok(await hasta("__demo.ojos().P.guardada", 6000), "se guarda", await id());
     }
   }

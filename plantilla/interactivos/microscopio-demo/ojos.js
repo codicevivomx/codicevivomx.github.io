@@ -322,7 +322,7 @@ export function crearPractica(X) {
     if (aOscuras()) { const d = DICE.poca_luz.dice, i = d.indexOf(". "); return { frase: d.slice(0, i), donde: d.slice(i + 2), n, de: enSegunda() ? 5 : LISTA.length, senala: "sol", mira: ["imagen"] }; }
     const Q = t.id === "encontrada" ? BUSCA.halla() : null; if (Q && BUSCA.pregunta()) return { frase: Q.pregunta, largo: Q.respuesta, n, de: LISTA.length, mira: t.mira };
     const va = t.id === "busca" ? BUSCA.hacia() : "", hecha = t.id === "recorre" && BUSCA.hecha();
-    if (Q || va || hecha) return { frase: t.accion, donde: t.donde, largo: t.para, n, de: LISTA.length, senala: Q || hecha ? null : t.senala, mira: t.mira, ...(va ? { ayuda: { hacia: va } } : {}), ...(Q ? { bien: true } : {}) };
+    if (Q || va || hecha) return { frase: t.accion, donde: Q?.pregunta.startsWith(t.donde.slice(0, -1)) ? "" : t.donde, largo: t.para, n, de: LISTA.length, senala: Q || hecha ? null : t.senala, mira: t.mira, ...(va ? { ayuda: { hacia: va } } : {}), ...(Q ? { bien: true } : {}) };
     return { frase: t.accion, donde: junta ? "" : t.donde, largo: t.para, n, de: !pasoDe().n ? 0 : enSegunda() ? 5 : LISTA.length, senala: t.tipo === "accion" && !X.asentando() ? t.senala : null, mira: t.mira, ...(pasoDe().hacia ? { ayuda: { hacia: pasoDe().hacia() } } : {}), ...(t.tipo === "logro" && E.modo === "ocular" ? { bien: true } : {}) };
   }
   /** explorando, el ocular gris: la misma frase de la práctica dice con qué se arregla (Gato, 1 ene) */
