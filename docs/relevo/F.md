@@ -2,10 +2,13 @@
 
 1 ene 2027. Lo anterior (muestra, laboratorio, personajes, comandos y errores) está en `archivo/F.md`, al final; no se lee al empezar.
 
-**Trabajo:** `Documents\biblioteca-f-interfaz`, rama `interfaz/ojos-y-manos`, último commit `c16cd4c7`. Este relevo: `biblioteca-f`, rama `diseno/pagina`; ahí sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**.
+**Trabajo:** `Documents\biblioteca-f-interfaz`, rama `interfaz/ojos-y-manos`, último commit `2afdd68c` (ya trae `b9cae592` de `integracion/comodidad`). Este relevo: `biblioteca-f`, rama `diseno/pagina`; ahí sale sin seguimiento `plantilla/interactivos/laboratorio-oscuro/`: **no agregarla**.
 
 ## Hecho
 
+- **Dos acomodos** (1 ene, noche). Antes y después: `amoxtli-reunion/comodidad/F-5*.webp` y `F-6*.webp`; registro: `F-dos-acomodos.md`, ahí mismo.
+  1. `4341e3ca` y `2afdd68c` «Cómo se ve» siempre a la vista. En PC y proyector las muestras van de cuatro en cuatro (foto de 152 a 127 px a 1920); en pantalla baja se queda al pie de la hoja.
+  2. `efd99353` «Ya está sobre la luz» a 360: dos renglones y fuera del tubo; su letra baja de 23 a 19.8 px solo en ese momento. Con «Letra grande», tres renglones de 24 px, también fuera.
 - **Cuatro acomodos** (1 ene, tarde). Antes y después: `amoxtli-reunion/comodidad/F-1…F-4*.webp`; registro: `F-cuatro-acomodos.md`, ahí mismo.
   1. `7fac92e7` «Ya está sobre la luz», de 400 a 899 px: dos renglones y fuera del tubo. Junto al menú quedan 112 px y «sobre la luz» con su flecha pide 147, así que la frase baja a la orilla, solo en ese momento (`data-cerca`). El ancho de `ojos.js` no se tocó: lo gana una regla del kit.
   2. `68663ae9` Con «Luz y contraste» abierta, en celular, «Enfoca» y «Recorre» suben arriba de la hoja. Con − y + se usan sin cerrarla; al arrastrar se cierra y el control se mueve. En `demo.js`: el dedo sobre un letrero mueve lo que dice el letrero (a 360 se lo quitaba el interruptor, tapado por la platina).
@@ -24,20 +27,19 @@
 | Prueba | 360 | 433 | 1920 |
 |---|---|---|---|
 | Práctica completa, `probar-ocho-cuadros`, alta, sin `fuente` | 82/82 | 82/82 | 80/80 |
-| Kit, `probar-ojos-y-manos` | 5 fallas | 6 fallas | 8 fallas |
-| Interfaz del microscopio, `probar-interfaz-microscopio` | 1 falla | 1 falla | 1 falla |
-| «Letra grande» de D (`bf38a8c4`), con tarjeta, pasos y botones | 2 fallas, antes de los acomodos | 31 de 31, antes | no aplica |
+| Muestras, `probar-muestras` | 46/46 | 46/46 | 46/46 |
+| Interfaz, `probar-interfaz-microscopio`, `QUE=resto` | 45/45 | 1 falla | 37/37 |
+| Kit, `probar-ojos-y-manos` | 5 fallas | 6 fallas | 7 fallas |
 
-`tipos`, `lint`, `revisar:reglas` y `armar:revisar`: sin errores. Las tres primeras corrieron con `c16cd4c7`. En calidad ligera, la última vez fue con `c200f37b`. `probar-interfaz-microscopio` ya revisa las miniaturas y la explicación; `revisar-lugar.js` cuenta solo lo que se ve de un texto que se recorre.
+Todo con `2afdd68c`. `tipos`, `lint`, `revisar:reglas` y `armar:revisar`: sin errores. No se repitió la calidad ligera ni `QUE=partes`. `probar-interfaz-microscopio` ya revisa que las diez y «Cómo se ve» queden a la vista sin deslizar.
 
 ## Fallas que siguen
 
-Ninguna es nueva. Las 8 de 1920 salen idénticas con `c200f37b` (el relevo anterior contaba 7).
+Ninguna es nueva.
 
-- **Kit:** foco y Escape con teclado en esa hoja; Tab no deja ver los controles alternativos; contraste de Ajustes (puede ser foto a media entrada); orilla del botón «Luz y contraste» y aviso de la platina (1920); respuestas largas con la luz del salón (433).
+- **Kit:** foco y Escape con teclado en esa hoja; Tab no deja ver los controles alternativos; contraste de Ajustes (puede ser foto a media entrada); orilla del botón «Luz y contraste» (1920); respuestas largas con la luz del salón (433).
 - **Con «Letra grande», en el ejemplo del kit:** «Poner la laminilla» tapa la caja 61 % a 360 y 31 % a 433.
-- **Microscopio, a 360:** «Ya está sobre la luz» sigue en tres renglones; el encargo era a 433. Con la frase en la orilla la flecha quedaría pegada al tubo.
-- **Interfaz:** la prueba espera «va en el 2» en Prácticas y la página dice 1.
+- **Interfaz, a 433 con «Letra grande»:** la explicación de «llegas» mide 56 px y la prueba pide 72; ahora es un solo renglón. Sale igual con `b9cae592`.
 
 ## Falta
 
@@ -48,6 +50,8 @@ Ninguna es nueva. Las 8 de 1920 salen idénticas con `c200f37b` (el relevo anter
 
 ## Lecciones
 
+- Las variables nuevas del kit llevan `--om-`: `--pie` chocó con la de la página de ejemplo. Y todo cambio en `ojos-y-manos.css` se prueba también con `probar-ojos-y-manos`.
+- Una sola ficha de Chrome por chat: juntar las corridas en un comando.
 - Todo cambio en un `.js` del kit o del microscopio lleva `npm run armar` en el mismo commit, y se prueba **sin** `fuente`.
 - `npm run armar` necesita `node_modules`: enlace a `biblioteca-f\node_modules`, y al acabar quitar solo el enlace con `(Get-Item node_modules).Delete()`.
 - Sin tarjeta de video un cuadro tarda más que las esperas y salen fallas falsas. `probar-ojos-y-manos` ya la usa.
