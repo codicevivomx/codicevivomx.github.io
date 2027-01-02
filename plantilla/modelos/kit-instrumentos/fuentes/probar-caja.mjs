@@ -53,6 +53,12 @@ try {
     for (const m of ["pasos", "libre"]) { if (m === "libre") { await A.evalua("(__demo.ojos().modo('libre'), 1)"); await llega(); await A.w(700); } ok(await hasta("(() => { const b = document.querySelector('.om-otro'); return b && !b.hidden && b.textContent === 'Ver otra muestra'; })()", 3000), `con «Mover con botones», ${m}: sale «Ver otra muestra»`); await foto(`botones-${m}`); const r = await rejilla(".om-otro"); await A.toque(...r, 700); ok(await hasta(ABIERTA, 2000), "y abre la lista"); await A.evalua("(document.querySelector('dialog[open]')?.close(), 1)"); await hasta(CERRADA); }
     await abrePagina();
   }
+  // cualquier parte de la caja que no sea una laminilla abre la lista, no solo su mejor punto (2 ene); y arrastrar desde su frente la toma
+  if (QUE !== "muestras") {
+    await abrePagina(); await A.evalua("(__demo.E.luz = true, __demo.cambio(), __demo.ojos().modo('libre'), 1)"); const salio = [];
+    for (let n = 0; n < 7; n++) { await llega(); await A.w(500); const P = await J("(() => { const l = __demo.tres().renderer.domElement, P = []; for (let y = 300; y < innerHeight; y += 7) for (let x = 100; x < innerWidth - 2; x += 7) if (document.elementFromPoint(x, y) === l && __demo.enCajaLam(x, y)) P.push([x, y]); return P; })()"), c = P[Math.floor((n + 0.5) * P.length / 7)]; await A.toque(...c, 300); const si = await hasta(ABIERTA, 1800); salio.push([...c, si]); await A.evalua("(document.querySelector('dialog[open]')?.close(), __demo.objetos().soltar(false), 1)"); await hasta(CERRADA); }
+    ok(salio.every((s) => s[2]), "tocar cualquier parte de la caja abre la lista", salio); await abrePagina();
+  }
   // explorar: la caja se nota; y con cada muestra, de la caja al ocular
   await A.evalua("(__demo.E.luz = true, __demo.cambio(), __demo.ojos().modo('libre'), 1)"); await llega(); ok(await luz("micro_caja_laminillas"), "al explorar, la caja se ilumina"); await A.w(500); await foto("explorar"); { const z = await zona(); ok(z.lado >= 44, "al explorar, la caja tiene 44 px o más", z); }
   if (QUE !== "toque") {

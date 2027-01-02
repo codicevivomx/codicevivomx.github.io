@@ -285,7 +285,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     alSalir: (o, z) => { if (z === "gota" && !conOjos) { gota = 0; goteo = false; } },
     alTocar: (/** @type {any} */ ev) => !!alTocar?.(ev),
     alEsperar: (/** @type {string | null} */ id) => { espera = id; cambio(); },
-    alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
+    alNegar: (o, m) => m !== "caja" && aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
   });
   for (const id of Object.keys(O)) M.encajar(id);          // cada cosa empieza en su casa
   // 27 dic, mirando desde los ojos: solo suelta el botón de la interfaz (soltar, abajo). Dos toques o apoyar la cosa en algo no la sueltan (como en el molde)

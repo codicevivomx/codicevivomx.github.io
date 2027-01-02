@@ -1966,7 +1966,16 @@ function parteEn(ev) {
   return h ? parteDe(h.object) : null;
 }
 
-for (const s of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) addEventListener(s, (ev) => OJ?.oye(/** @type {PointerEvent} */ (ev)), true);      // qué cosa de la mesa se tocó, para decir qué es: antes de que la cámara y Maitl se repartan el dedo
+for (const s of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) addEventListener(s, (ev) => { OJ?.oye(/** @type {PointerEvent} */ (ev)); oyeCaja(/** @type {PointerEvent} */ (ev)); }, true);      // qué cosa de la mesa se tocó, para decir qué es: antes de que la cámara y Maitl se repartan el dedo
+// un toque que empezó en la caja abre la lista (2 ene): la cámara acerca el dedo a lo que se agarra a 20 px, y al tocar el frente de la caja se tomaba la laminilla. Arrastrar desde ahí la sigue tomando
+let dedoCaja = /** @type {{ id: number, x: number, y: number } | null} */ (null), abreYa = false;
+function oyeCaja(/** @type {PointerEvent} */ ev) {
+  if (!ev.isTrusted) return; const d = dedoCaja;
+  if (ev.type === "pointerdown") { dedoCaja = ev.isPrimary && ev.target === renderer.domElement && enPractica() && E.modo === "normal" && !E.conocer && !OBJETOS?.M.sostiene() && !toqueEn(ev) && cajaEn(ev) ? { id: ev.pointerId, x: ev.clientX, y: ev.clientY } : null; return; }
+  if (!d || d.id !== ev.pointerId) return; if (ev.type === "pointermove") { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 8) dedoCaja = null; return; }
+  dedoCaja = null; if (ev.type !== "pointerup") return;
+  abreYa = true; setTimeout(() => { abreYa = false; OJ?.abreCaja(ev); }, 0);      // cuando todos acabaron con ese dedo
+}
 const TOCAR = { interruptor: 1, revolver: 1, pinza: 1 };
 function conectarToques() {
   const el = renderer.domElement;
@@ -2042,6 +2051,7 @@ function conectarToques() {
       else { $("ficha").hidden = true; quitarSeleccion(); }
       return;
     }
+    if (abreYa) return;
     if (g.caja && enPractica()) { OJ?.abreCaja(ev); return; }      // tocar la caja: la misma lista de Muestras; arrastrar desde ella gira la vista, como siempre
     if (g.control && g.control in TOCAR && g.control !== "pinza") OJ?.toco(g.control);      // lo que responde a un toque sin arrastrar
     if (g.control === "interruptor") luz();
@@ -2353,7 +2363,7 @@ function conectarObjetos() {
     activo: () => E.modo === "normal" && !E.conocer && !OJ?.enDentro() && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
     conOjos: CON_OJOS, alza: CON_OJOS ? 72 : 0, listoGota: () => !OJ || !OJ.O.viajando(),      // si la vista se está acercando, cae cuando llega: así se ve
     alTocar: (/** @type {any} */ ev) => { if (!enPractica() || !cajaEn(ev)) return false; OJ?.abreCaja(ev); return true; },      // con una en la mano, tocar la caja también abre la lista; arrastrar la sigue llevando
-    puedeTomar: () => true, gotear: ponerAceite, limpiar: limpiarOcular,
+    puedeTomar: () => (abreYa ? "caja" : true), gotear: ponerAceite, limpiar: limpiarOcular,
     alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
     alGuardar: (id, donde) => { verMesa = ""; window.__registro?.push({ deja: id, donde });
       if (CON_OJOS && id === "laminilla" && donde === "caja") laminillaAfuera(true);
