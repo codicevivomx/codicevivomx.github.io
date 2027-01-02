@@ -1,28 +1,26 @@
-# Relevo del carril C (31 dic 2026, noche)
+# Relevo del carril C (1 ene 2027, noche)
 
 Soy el chat C de Amoxtli: objetos 3D y manos. Responder en español de México, corto. Lo anterior, completo, al final de `archivo/C.md` (buscar solo lo que pida el encargo).
 
-## Lo último: que lo que se lleva no atraviese los dedos (ENTREGADO, falta Gato)
-- **Rama** `piezas/oficio-manos` = `f6e74778`, carpeta `biblioteca-C-pin`. Hoja para A: `amoxtli-reunion\comodidad\C-posturas-para-A.md`. Medidas y fotos: `comodidad\c\dos-sentidos\`.
-- **Los 9.4 mm de la laminilla no existían.** La grabadora de `viaje-mano.mjs` redondeaba las matrices a 6 decimales y corría los objetos hasta 8 mm. Corregida (`3c7b986e`), con prueba. La lista vieja de `C-viaje-de-la-mano.md` no vale; lleva aviso arriba.
-- **Postura `laminilla`: sin cambios.** 0.00 mm en el vidrio, por las orillas, muestra a la vista. Izquierda: punto `[-0.0398, 0.0006, 0]`.
-- **Medidores en los dos sentidos:** `medir-oficios.mjs` (`OTRA=1`, `NIVEL=`, `LADO=`, `DETALLE=1`) y `medir-recorrido.mjs`. 27 medidas por malla, ninguna falla.
-- **Única postura que cambió:** diafragma (la caja entraba 5.6 mm en la palma; ahora 0.62). Tapa más la platina: espera el sí de Gato.
+## Lo último: piezas de «Ver por dentro» del microscopio (ENTREGADO, falta Gato)
+- **Rama** `piezas/ver-por-dentro` = `c52e864d`, carpeta `biblioteca-C-dentro`, desde `integracion/comodidad`. Cinco commits, uno por grupo; solo archivos nuevos.
+- **Hoja para A, con la tabla y los cambios:** `amoxtli-reunion\ver-por-dentro\c\C-para-A.md`. Las fotos, en la misma carpeta.
+- **Las piezas salen por código, sin Blender:** en `plantilla/modelos/microscopio/fuentes/`, `dentro.mjs` las genera, `medir-dentro.mjs` busca cruces y `foto-dentro.mjs` saca las fotos (con turno). El movimiento vive en `microscopio-demo/por-dentro-mueve.js`.
+- **Medido:** cero cruces en los tres niveles, 423 posiciones. Ligera 21 142 triángulos y 160 KB; alta 53 624 y 284 KB; deluxe 98 500 y 428 KB.
 
 ## Falta
-- **De A:** la laminilla al dejarla (mano → platina 14.4 mm): soltar a 17 mm de alto y salir hacia +x; gotero y papel; entrada y salida en el ocular.
-- **De C:** el guion `papel` de `viajes/microscopio-demo.mjs` ya no encuentra el papel en la versión nueva de A (`341b2b2b`): ajustarlo y volver a grabar cuando A corrija.
-- **Después del domingo:** volver a medir las posturas de probeta, pH, balanza, mechero y separación. Lista al final de la hoja de A.
+- **De Gato:** ver las fotos y decidir el clic (el anillo bajó unos 27 mm y es más delgado, porque se salía del brazo).
+- **De A, después del domingo:** conectarlas: vidrio, rayo y movimiento.
+- **De antes, de Gato:** el sí a la postura del diafragma (rama `piezas/oficio-manos`, `f6e74778`) y decirle a A que ponga el cable enchufado (`b4a81fba`).
+- **De antes, de A:** la laminilla al dejarla, gotero, papel, y entrada y salida en el ocular. Hoja: `comodidad\C-posturas-para-A.md`.
+- **De antes, de C:** ajustar el guion `papel` de `viajes/microscopio-demo.mjs` cuando A corrija; volver a medir las posturas de probeta, pH, balanza, mechero y separación.
 
 ## Sin comprobar
-- La práctica de A con el diafragma nuevo. Deluxe. El cambio de tornillo en el ocular con la malla alta y el medidor nuevo (en ligera, 0.23 mm). La Moto real. `gota-dedo-zurdo` se grabó, pero no se midió.
+- Las piezas dentro de la práctica y en un celular real. `revisar:lectura` no se corrió: pide Chrome y no cambió ninguna página.
+- Si `tope_platina` entra en la perilla grande cuando la platina baja 20 mm.
 
-## Errores de hoy que no hay que repetir
+## Lo que no hay que repetir
+- Subí los cinco grupos juntos al final; el encargo pedía subir cada uno en cuanto pasara.
+- Un dibujo aprobado puede no caber en la carcasa: medir cada pieza en su lugar antes de afinar la forma.
 - Una medida rara se comprueba por otro camino antes de dársela a otro chat.
-- Las mallas se miden por parte entera, nunca por material: quedan abiertas y exageran.
-- Una postura que mide bien puede verse mal: siempre foto desde los ojos del alumno.
 - Un turno dura 15 minutos como máximo: fotos en tandas.
-
-## Pendiente de antes
-- Cable enchufado (`b4a81fba`): falta que Gato le diga a A que lo ponga; no copiar mis `.glb`.
-- Pintura suave, noche del 27 dic, botella, fallas conocidas, ramas y comandos: en `archivo/C.md`.
