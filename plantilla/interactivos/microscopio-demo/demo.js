@@ -1938,12 +1938,12 @@ function toqueEn(ev) {
   }
   return ordenarToques(cands, GUIA.activa ? guiaActual.control : null);
 }
-/** ¿el dedo está en la caja de laminillas? (Gato, 1 ene) Cuenta lo que se ve de ella y, donde no haya otra cosa, 8 px más a cada lado; nunca menos de 44 */
+/** ¿el dedo está en la caja de laminillas? (Gato, 1 ene) Cuenta lo que se ve de ella y, donde no haya otra cosa, 12 px más a cada lado: con 8, a 360 y con la lente sucia quedaba en 40; nunca menos de 44 */
 function cajaEn(ev) {
   rayo(ev); const h = queToca(ray, tocables).find((x) => seVe(x.object)); if (h) return bajo(h.object, CAJA_LAM);
   const c = new THREE.Box3(), p = new THREE.Vector3(), el = renderer.domElement, X = [], Y = []; for (const o of tocables) if (bajo(o, CAJA_LAM)) c.expandByObject(o); if (c.isEmpty()) return false;
   for (let i = 0; i < 8; i++) { const q = aPantalla(camara, el, p.set(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z)); if (!q) return false; X.push(q.x); Y.push(q.y); }
-  const r = el.getBoundingClientRect(), cerca = (/** @type {number[]} */ l, /** @type {number} */ v, /** @type {number} */ de, /** @type {number} */ a) => { const m = Math.max(de, Math.min(...l)), M = Math.min(a, Math.max(...l)); return M > m && Math.abs(v - (m + M) / 2) <= Math.max(22, (M - m) / 2 + 8); };      // la caja puede quedar cortada por la orilla: cuenta lo que se ve
+  const r = el.getBoundingClientRect(), cerca = (/** @type {number[]} */ l, /** @type {number} */ v, /** @type {number} */ de, /** @type {number} */ a) => { const m = Math.max(de, Math.min(...l)), M = Math.min(a, Math.max(...l)); return M > m && Math.abs(v - (m + M) / 2) <= Math.max(22, (M - m) / 2 + 12); };      // la caja puede quedar cortada por la orilla: cuenta lo que se ve
   return cerca(X, ev.clientX, r.left, r.right) && cerca(Y, ev.clientY, r.top, r.bottom);
 }
 // qué objeto de la mesa toca el dedo (Maitl). La laminilla puesta en la platina no: ahí se desliza, y un toque la levanta

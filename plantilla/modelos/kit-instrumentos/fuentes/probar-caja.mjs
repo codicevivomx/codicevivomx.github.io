@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANCHO = +(process.env.ANCHO || 433), ALTO = { 360: 740, 433: 872, 1920: 1080 }[ANCHO] || 872, PC = ANCHO >= 900, QUE = process.env.QUE || "", FOTOS = resolve(process.env.FOTOS || join(AQUI, "capturas-caja")); mkdirSync(FOTOS, { recursive: true });
-const A = await arrancar({ raiz: resolve(AQUI, "../../../interactivos"), salida: FOTOS, puerto: 8465, gpu: !process.env.SIN_GPU });
+const A = await arrancar({ raiz: resolve(process.env.RAIZ || join(AQUI, "../../../interactivos")), salida: FOTOS, puerto: 8465, gpu: !process.env.SIN_GPU });
 let mal = 0, van = 0; const ok = (b, t, d = "") => { van++; if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${typeof d === "string" ? d : JSON.stringify(d)}` : ""}`); return b; };
 const J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null")), foto = async (n) => { await A.w(150); await A.foto(`caja-${ANCHO}-${n}.png`); };
 const hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(50); } return false; }, llega = () => hasta("!__demo.viajando() && __demo.modo() !== 'viaje' && !__demo.objetos().regresa()", 9000);

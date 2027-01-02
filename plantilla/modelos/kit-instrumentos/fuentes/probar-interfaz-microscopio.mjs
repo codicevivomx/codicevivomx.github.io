@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANCHO = +(process.env.ANCHO || 360), QUE = process.env.QUE || "", ALTO = { 360: 740, 433: 872, 1366: 768, 1920: 1080 }[ANCHO] || 872, PC = ANCHO >= 900, FOTOS = resolve(process.env.FOTOS || join(AQUI, "capturas-ojos")); mkdirSync(FOTOS, { recursive: true });
-const A = await arrancar({ raiz: resolve(AQUI, "../../../interactivos"), salida: FOTOS, puerto: 8462, gpu: !process.env.SIN_GPU });
+const A = await arrancar({ raiz: resolve(process.env.RAIZ || join(AQUI, "../../../interactivos")), salida: FOTOS, puerto: 8462, gpu: !process.env.SIN_GPU });
 let mal = 0; const ok = (b, t, d = "") => { if (!b) mal++; console.log(`${b ? "  ok " : "  MAL"} ${t}${d !== "" ? ` · ${JSON.stringify(d)}` : ""}`); return b; };
 const J = (e) => A.evalua(`JSON.stringify(${e})`).then((s) => JSON.parse(s ?? "null")), foto = async (n) => { await A.w(120); await A.foto(`i-${ANCHO}-${n}.png`); }, hasta = async (e, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await A.evalua(`!!(${e})`)) return true; await A.w(70); } return false; };
 const quieta = () => hasta("!__demo.viajando() && __demo.modo() !== 'viaje'"), toca = async (sel, dice = "") => { const q = await J(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.offsetParent !== undefined && getComputedStyle(x).visibility !== "hidden" && (x.textContent + (x.getAttribute("aria-label") || "")).includes(${JSON.stringify(dice)})); if (!e) return null; e.scrollIntoView({ block: "nearest" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); if (!q) { ok(false, `se puede tocar «${dice || sel}»`); return; } await A.toque(...q, 90); await A.w(520); };
@@ -26,7 +26,7 @@ try {
     await toca(".om-esquina"); await quieta(); ok(await A.evalua("__demo.ojos().P.modo") === "pasos" && await A.evalua("__demo.ojos().paso()") === "llegas", "Regresar vuelve a la práctica");
   }
   if (QUE !== "partes") {
-    await A.evalua("__demo.ojos().irAPaso(2); __demo.luzYa?.()"); await quieta(); await A.w(300);
+    await A.evalua("(__demo.E.luz = true, __demo.cambio(), __demo.ojos().irAPaso(2), 1)"); await quieta(); await A.w(300);
     // soltar en el camino: regresa a su caja, el botón se va y se vuelve a tomar
     await A.evalua("(() => { const M = __demo.objetos().M; M.tomar('laminilla'); M.llevar(0.05, 0.2); return 1; })()"); await A.w(700); await foto("camino"); ok(await A.evalua("!document.querySelector('.om-decide').classList.contains('principal')"), "en el camino, Soltar es de vidrio");
     await toca(".om-decide", "Soltar"); ok(await hasta("__demo.objetos().lugar('laminilla') === 'caja' && !__demo.objetos().regresa()", 2500), "soltarla fuera de lugar la regresa a su caja"); await A.w(300); ok(await A.evalua("!document.querySelector('.om-abajo > :not([data-fuera])')"), "y el botón se va"); ok(!(await A.evalua("__demo.ojos().U.nodo.querySelector('.om-frase').dataset.que")).includes("error"), "no se toma como error");
