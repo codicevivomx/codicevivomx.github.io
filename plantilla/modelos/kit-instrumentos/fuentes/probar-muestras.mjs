@@ -1,6 +1,6 @@
-// probar-muestras.mjs — cada laminilla del cajón, abierta en Dibujo, Realista y Foto con los cuatro objetivos (D, 1 ene). Con turno, cerca de dos minutos:
+// probar-muestras.mjs — cada laminilla del cajón, abierta en Dibujo, Realista y Foto con los cuatro objetivos, y su vidrio en 3D (D, 1 ene). Con turno, cerca de dos minutos:
 //   CARRIL=D node turno.mjs "probar-muestras" "ANCHO=433 node plantilla/modelos/kit-instrumentos/fuentes/probar-muestras.mjs"
-//   ANCHO=360|433|1920 · CALIDAD=ligera|alta|deluxe · SOLO=morada,hoja · QUE=textos (solo las frases de la pinza y el menú) · FUENTE=1 (sin armar) · FOTOS=carpeta
+//   ANCHO=360|433|1920 · CALIDAD=ligera|alta|deluxe · SOLO=morada,hoja · QUE=textos (las frases de la pinza, el menú y los vidrios) · FUENTE=1 (sin armar) · FOTOS=carpeta
 // Falla si el campo sale vacío, si dos casillas que deben ser distintas salen iguales, si el botón no dice lo que se ve, si el vidrio del 3D va sin muestra o con la etiqueta de otra, o si la página da un error.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -53,13 +53,23 @@ try {
   for (const m of ids) ok(corto[m].length === 12, `${m}: se abre en Dibujo, Realista y Foto, con los cuatro objetivos`, corto[m].join(" "));
   writeFileSync(join(FOTOS, `muestras-${ANCHO}-hoja.webp`), Buffer.from((await A.evalua("window.__hoja.toDataURL('image/webp', .9)")).split(",")[1], "base64"));
   }
-  // el vidrio en 3D: la cebolla morada lleva su mancha, morada, y su etiqueta no dice «lugol»
+  // el vidrio en 3D: cada laminilla lleva su pedacito, de su color, y a lápiz su propio nombre; ninguna dice «lugol» si no lo lleva. Al volver a la cebolla, la etiqueta del modelo
   await A.evalua("(__demo.cerrarOcular(), 1)").catch(() => 0); await A.w(300); await pone(2); await llega();
-  for (const [m, morada] of [["cebolla", false], ["morada", true], ["cebolla", false]]) {
+  const VIDRIO = "(() => { const l = []; __demo.tres().partes.micro_laminilla.traverse((o) => { if (!o.isMesh || !o.userData.cvMuestra) return; let v = true; for (let p = o; p; p = p.parent) v &&= p.visible; if (!v) return; const L = o.userData.letreros; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; l.push({ de: o.userData.cvMuestra, letra: /_etiqueta$/.test(o.material.name), dice: L ? Object.keys(L).find((k) => L[k] === o.geometry) : o.userData.cvMuestra, c: o.material.uniforms?.uColor ? '#' + o.material.uniforms.uColor.value.getHexString() : '', mm: ((s) => [(b.max.x - b.min.x) * s.x, (b.max.z - b.min.z) * s.z])(o.getWorldScale(new (__demo.tres().THREE.Vector3)())).map((x) => +(x * 1000).toFixed(1)), tri: (o.geometry.index?.count || 0) / 3 }); }); return l; })()";
+  const colores = /** @type {Record<string, string>} */ ({});
+  await A.evalua("(window.__vidrio = Object.assign(document.createElement('canvas'), { width: 1500, height: 1800 }), window.__vidrio.getContext('2d').fillRect(0, 0, 1500, 1800), 1)");
+  const orden = [...ids, ...(ids.includes("cebolla") ? ["cebolla"] : [])];
+  for (const [n, m] of orden.entries()) {
     await A.evalua(`(__demo.ponerMuestra("${m}"), __demo.cambio(), 1)`); await A.w(700);
-    const r = await J("(() => { const l = []; __demo.tres().escena.traverse((o) => { if (o.isMesh && o.userData.cvMuestra) { let v = true; for (let p = o; p; p = p.parent) v &&= p.visible; if (v) l.push({ n: o.material.name || '', de: o.userData.cvMuestra, c: o.material.uniforms?.uColor ? '#' + o.material.uniforms.uColor.value.getHexString() : '', tri: (o.geometry.index?.count || 0) / 3, renglones: o.userData.renglones?.map((g) => g.index.count / 3) }); } }); return l; })()");
-    const piel = r.find((/** @type {any} */ x) => x.c), letra = r.find((/** @type {any} */ x) => !x.c);
-    ok(piel && (piel.c === "#c680d4") === morada && letra && (letra.tri < letra.renglones[0]) === morada, `${m}: el vidrio trae su pedacito de piel${morada ? ", morado, y la etiqueta sin «lugol»" : " de siempre"}`, r); await foto(`vidrio-${m}`); }
+    const r = await J(VIDRIO), piel = r.filter((/** @type {any} */ x) => !x.letra), letra = r.filter((/** @type {any} */ x) => x.letra), otra = Object.entries(colores).find(([k, c]) => k !== m && piel[0] && c === piel[0].c);
+    if (piel[0]) colores[m] = piel[0].c;
+    ok(piel.length && !otra && letra.length === 1 && letra[0].dice === m && letra[0].mm[0] < 17 && letra[0].mm[1] < 20, `${m}: el vidrio trae su pedacito, de su color, y dice su nombre${n >= ids.length ? " (al volver a ella)" : ""}`, r);
+    // de cerca y solo la laminilla, para mirarlas juntas
+    await A.evalua(`(() => { const { THREE, renderer, escena, partes } = __demo.tres(), L = partes.micro_laminilla, e = renderer.domElement, k = e.width / e.height, h = [], c = new THREE.PerspectiveCamera(2 * Math.atan(.27 / k) * 180 / Math.PI, k, .005, 2), p = L.getWorldPosition(new THREE.Vector3()); c.position.set(p.x, p.y + .145, p.z + .05); c.lookAt(p.x, p.y, p.z);
+      escena.traverse((o) => { if ((o.isMesh || o.isPoints || o.isSprite) && o.visible) { let d = false; for (let q = o; q; q = q.parent) d ||= q === L; if (!d) { o.visible = false; h.push(o); } } }); renderer.render(escena, c);
+      const s = e.width * .38; window.__vidrio.getContext('2d').drawImage(e, 0, (e.height - s) / 2, e.width, s, ${(n % 2) * 750}, ${Math.floor(n / 2) * 290}, 740, 280); for (const o of h) o.visible = true; __demo.cambio(); return 1; })()`); }
+  writeFileSync(join(FOTOS, `vidrios-${ANCHO}.png`), Buffer.from((await A.evalua("window.__vidrio.toDataURL()")).split(",")[1], "base64"));
+  await A.evalua('(__demo.ponerMuestra("sangre"), __demo.cambio(), 1)').catch(() => 0); await A.w(700); await foto("vidrio-sangre");
   // lo que dice la guía de la interfaz anterior (ojos=0) de las diatomeas a 100×, en Foto: sin rafe, y cabe
   if (process.env.QUE === "textos" || !process.env.SOLO) {
     await A.abrir("microscopio-demo/index.html?captura=1&ojos=0&calidad=ligera", { ancho: ANCHO, alto: ALTO, movil: !PC, dpr: PC ? 1 : 2, listo: "!!window.__demo?.ponerMuestra" }); await A.w(800);

@@ -601,20 +601,34 @@ function topeGiro() {
   const a = OBJ[((Math.floor(E.revVis) % 4) + 4) % 4].max, b = OBJ[((Math.ceil(E.revVis) % 4) + 4) % 4].max, m = Math.min(a, b);
   return f < 0.1 ? a + (m - a) * (f / 0.1) : f > 0.9 ? m + (b - m) * ((f - 0.9) / 0.1) : m;
 }
-// La cebolla morada es el mismo pedacito de piel que la de lugol, con su color propio (celulas.js, MORADA: lo que deja pasar una célula común)
-// y, en la etiqueta a lápiz, solo el renglón «Cebolla»: no lleva lugol
-const PIEL_MORADA = new THREE.Color().setRGB(198 / 255, 128 / 255, 212 / 255, THREE.SRGBColorSpace);
+// El modelo trae dos muestras: cebolla con lugol y mejilla. Las demás usan el mismo pedacito, con el color que se ve en su propio dibujo del ocular
+// (miniaturas, Realista; la morada, lo que deja pasar una célula común), y a lápiz solo su nombre: la tinción no se escribe
+/** @type {Record<string, { color: string, letrero: string[] }>} */
+const MANCHAS = { morada: { color: "C680D4", letrero: ["Cebolla"] }, hoja: { color: "7FA67C", letrero: ["Hoja"] }, raiz: { color: "4FA9C0", letrero: ["Raíz"] }, diatomeas: { color: "A3A59C", letrero: ["Diatomeas"] },
+  charco: { color: "8FB873", letrero: ["Charco"] }, sangre: { color: "CF7F8B", letrero: ["Sangre"] }, yogur: { color: "93AEDD", letrero: ["Yogur"] }, maguey: { color: "B58AA9", letrero: ["Maguey", "morado"] } };
+/** @type {null | ((renglones: string[]) => { puntos: number[], indices: number[], faltan: string })} */
+let escribe = null, pedidas = "";
+function pedirLetras(/** @type {string} */ id) {      // las letras solo se bajan si la laminilla puesta las necesita; si fallan, se piden otra vez con la siguiente
+  if (pedidas === id) return; pedidas = id;
+  import("./etiquetas.js").then((m) => { escribe = m.escribeEtiqueta; sucio3d = true; cambio(); }).catch((err) => { reportar(err, "etiquetas de las laminillas"); });
+}
+/** Lo escrito a lápiz, en la misma malla y con el mismo material que la etiqueta del modelo. @param {any} o @param {string} id */
+function letreroDe(o, id) {
+  const G = (o.userData.letreros ||= { cebolla: o.geometry }); if (G[id] || !escribe) return G[id];
+  const e = escribe(MANCHAS[id].letrero), m = new THREE.Matrix4(); if (e.faltan) console.error("etiquetas de las laminillas: faltan letras:", e.faltan);
+  for (let p = o; p && p !== partes.micro_laminilla; p = p.parent) { p.updateMatrix(); m.premultiply(p.matrix); }
+  G.cebolla.computeBoundingBox(); const v = new THREE.Vector3(), alto = G.cebolla.boundingBox.max.y, g = new THREE.BufferGeometry(), P = new Float32Array(e.puntos.length), N = new Float32Array(e.puntos.length); m.invert();
+  for (let i = 0; i < P.length; i += 3) { v.set(e.puntos[i], 0, e.puntos[i + 2]).applyMatrix4(m); P[i] = v.x; P[i + 1] = alto; P[i + 2] = v.z; N[i + 1] = 1; }
+  g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setIndex(e.indices); return (G[id] = g);
+}
 /** @param {any[]} mallas @param {string} id */
 function pintaMancha(mallas, id) {
-  const morada = id === "morada";
+  const M = MANCHAS[id]; if (M && !escribe) pedirLetras(id);
   for (const o of mallas) {
     if (o.userData.cvMuestra !== "cebolla") continue;
-    if (/_etiqueta$/.test(o.material.name || "")) {
-      if (!o.userData.renglones) { const g = o.geometry, p = g.attributes.position, i = g.index, c = [], m = (g.computeBoundingBox(), (g.boundingBox.min.z + g.boundingBox.max.z) / 2); for (let k = 0; k < i.count; k += 3) { const t = [i.getX(k), i.getX(k + 1), i.getX(k + 2)]; if (t.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + p.getZ(v), 0) / 3 < m) c.push(...t); } const uno = g.clone(); uno.setIndex(c); o.userData.renglones = [g, uno]; }
-      o.geometry = o.userData.renglones[morada ? 1 : 0]; continue;
-    }
+    if (/_etiqueta$/.test(o.material.name || "")) { const g = letreroDe(o, M ? id : "cebolla"); if (g) o.geometry = g; else o.visible = false; continue; }      // sin letras todavía: en blanco, nunca el nombre de otra
     const u = o.material.uniforms?.uColor; if (!u) continue;
-    o.userData.propio ||= u.value.clone(); u.value.copy(morada ? PIEL_MORADA : o.userData.propio);
+    o.userData.propio ||= u.value.clone(); if (M) u.value.set("#" + M.color); else u.value.copy(o.userData.propio);
   }
 }
 function actualizarModelo() {
