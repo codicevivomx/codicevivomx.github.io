@@ -171,27 +171,29 @@ export function crearPractica(X) {
     // el mismo toque manda después su «click», que caería en la hoja recién abierta: ese no cuenta
     const t = performance.now(), come = (/** @type {MouseEvent} */ e) => { if (performance.now() - t < 500 && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 12) { e.stopPropagation(); e.preventDefault(); } }; addEventListener("click", come, true); setTimeout(() => removeEventListener("click", come, true), 500);
   }
-  // Por su cuenta, cada cosa de la mesa dice qué es y para qué sirve (Gato, 1 ene: el papel para lentes parecía un pañuelo): la primera vez que se toca o se toma y, después, al tocarla sin arrastrar
-  const QUE_ES = /** @type {Record<string, any>} */ (COMODIDAD.objetos), DE_MANO = /** @type {Record<string, string>} */ ({ papel: "papel", gotero: "frasco" }), NOMBRE_MS = 6000, yaDichos = new Set();
-  let nombre = /** @type {{ id: string, hasta: number } | null} */ (null), dedoEn = /** @type {{ id: string, x: number, y: number, de: number } | null} */ (null), tenia = "", conPolvo = false;
-  const porSuCuenta = () => P.activa && P.modo === "libre" && E.modo === "normal" && !enDentro();
+  // cada cosa de la mesa dice qué es y para qué sirve (Gato, 1 ene: el papel para lentes parecía un pañuelo): la primera vez que se toca o se toma y, después, al tocarla sin arrastrar.
+  // En la práctica guiada sale siempre que se toca o se toma, sin avanzar ni sacar del paso; al soltarla o quitarse, regresa la frase del paso (Gato, 2 ene)
+  const QUE_ES = /** @type {Record<string, any>} */ (COMODIDAD.objetos), DE_MANO = /** @type {Record<string, string>} */ ({ papel: "papel", gotero: "frasco" }), NOMBRE_MS = 6000, MINIMO_MS = 2000, yaDichos = new Set();
+  let nombre = /** @type {{ id: string, de: number, hasta: number } | null} */ (null), dedoEn = /** @type {{ id: string, x: number, y: number, de: number } | null} */ (null), tenia = "", conPolvo = false;
+  const enLaMesa = () => P.activa && (P.modo === "libre" || P.modo === "pasos") && E.modo === "normal" && !enDentro();
   function nombra(/** @type {string} */ id, otraVez = false) {
-    if (!QUE_ES[id] || !porSuCuenta() || (P.cierre && id === "caja") || (!otraVez && yaDichos.has(id))) return;
-    yaDichos.add(id); nombre = { id, hasta: performance.now() + NOMBRE_MS }; U.aviso(""); X.cambio(); setTimeout(() => X.cambio(), NOMBRE_MS + 50);
+    if (!QUE_ES[id] || !enLaMesa() || (P.cierre && id === "caja") || (!otraVez && !guia() && yaDichos.has(id))) return;
+    yaDichos.add(id); nombre = { id, de: performance.now(), hasta: performance.now() + NOMBRE_MS }; U.aviso(""); X.cambio(); setTimeout(() => X.cambio(), NOMBRE_MS + 50);
   }
   /** lo llama la página antes que nadie: la cámara y Maitl detienen el toque para repartirlo. Aquí solo se escucha */
   function oye(/** @type {PointerEvent} */ ev) {
     if (ev.type === "pointermove") { if (dedoEn?.de === ev.pointerId && Math.hypot(ev.clientX - dedoEn.x, ev.clientY - dedoEn.y) > 8) dedoEn = null; return; }
     if (ev.type !== "pointerdown") { const d = dedoEn; dedoEn = null; if (ev.type === "pointerup" && d?.de === ev.pointerId) nombra(d.id, true); return; }
-    dedoEn = null; if (ev.target !== lienzo || !ev.isPrimary || !porSuCuenta()) return; const id = X.queObjeto(ev), lleva = X.lleva(); if (!id || (lleva && DE_MANO[lleva] !== id)) return;
+    dedoEn = null; if (ev.target !== lienzo || !ev.isPrimary || !enLaMesa()) return; const id = X.queObjeto(ev), lleva = X.lleva(); if (!id || (lleva && DE_MANO[lleva] !== id)) return;
     dedoEn = { id, x: ev.clientX, y: ev.clientY, de: ev.pointerId }; nombra(id);
   }
   /** lo que se lee ahora de esa cosa. Mientras la lleva se queda, hasta que Maitl avisa que sigue en la mano; con la lista de Muestras abierta, espera */
   function queEs() {
-    const l = X.lleva() || "", suya = !!nombre && DE_MANO[l] === nombre.id, t = performance.now(), polvo = !!(E.polvo || E.mancha); if (l !== tenia) { tenia = l; if (DE_MANO[l]) { nombra(DE_MANO[l]); return queEs(); } }
-    if (conPolvo && !polvo && nombre?.id === "papel") nombre = null; conPolvo = polvo; if (!nombre) return null; if (hoja) nombre.hasta = Math.max(nombre.hasta, t + LEE_MS);
-    if (!porSuCuenta() || (l && !suya) || (t > nombre.hasta && (!suya || sigueEnLaMano()))) { nombre = null; return null; }
-    return { frase: QUE_ES[nombre.id].nombre, donde: QUE_ES[nombre.id].para };
+    const l = X.lleva() || "", suya = !!nombre && DE_MANO[l] === nombre.id, t = performance.now(), polvo = !!(E.polvo || E.mancha); if (l !== tenia) { if (!l && guia() && nombre && DE_MANO[tenia] === nombre.id) nombre.hasta = Math.min(nombre.hasta, Math.max(t, nombre.de + MINIMO_MS)); tenia = l; if (DE_MANO[l]) { nombra(DE_MANO[l]); return queEs(); } }
+    if (conPolvo && !polvo && nombre?.id === "papel" && !guia()) nombre = null; conPolvo = polvo; if (!nombre) return null; if (hoja) nombre.hasta = Math.max(nombre.hasta, t + LEE_MS);
+    const lleva = suya && guia(), sigue = suya ? sigueEnLaMano() : "";      // en la práctica se queda mientras la trae: «Sigue en tu mano» no se mezcla con lo que pide el paso
+    if (!enLaMesa() || (l && !suya) || (guia() && X.controlEnGesto()) || (t > nombre.hasta && !lleva && (!suya || sigue))) { nombre = null; return null; }
+    return { frase: QUE_ES[nombre.id].nombre, donde: (lleva && t > nombre.hasta && sigue) || QUE_ES[nombre.id].para };
   }
   /** con teclado: no se ve; al llegar a él, la luz rodea la caja, y Enter la abre */
   const tecla = document.createElement("button"); tecla.type = "button"; tecla.className = "om-oculto"; tecla.setAttribute("aria-label", "Caja de laminillas"); tecla.setAttribute("aria-haspopup", "dialog"); tecla.onclick = () => abreCaja();
@@ -200,7 +202,7 @@ export function crearPractica(X) {
   const luzDeCaja = () => (!puedeCaja() || X.lleva() ? undefined : elegida && E.lamEn === "caja" ? "laminilla" : conTecla || (suelto() && !P.cierre && !yaAbrio) ? CAJA : undefined);
   const pasoDe = () => PASOS[P.paso], valor = (/** @type {any} */ x) => (typeof x === "function" ? x() : x);
   function irAPaso(/** @type {number} */ k, dur = undefined) {
-    P.modo = "pasos"; P.cierre = P.explora = false; P.paso = k; P.desde = performance.now(); P.hechoDesde = 0; P.demo = P.faltaDesde = 0; if (k <= ENF) P.otra = false; P.vista = 0; if (pasoDe().ocular) { yaNitida = false; P.micro = 0; } O.alejarse(); D.quitarTodas();
+    P.modo = "pasos"; P.cierre = P.explora = false; if (k !== P.paso && !DE_MANO[X.lleva() || ""]) nombre = null; P.paso = k; P.desde = performance.now(); P.hechoDesde = 0; P.demo = P.faltaDesde = 0; if (k <= ENF) P.otra = false; P.vista = 0; if (pasoDe().ocular) { yaNitida = false; P.micro = 0; } O.alejarse(); D.quitarTodas();
     if (E.modo === "normal" && !pasoDe().ocular) O.ir(pasoDe().cuadro, dur === undefined ? {} : { dur }); pintar(); X.cambio();
   }
   /** al siguiente que falte: lo que ya está hecho no se pide */
@@ -497,7 +499,7 @@ export function crearPractica(X) {
     if (P.activa) {
       if (E.modo === "normal" && !X.lleva() && !X.regresa() && !X.dedoAbajo() && !O.viajando() && !hoja) { const ya = P.modo === "libre" && (E.mancha || E.polvo); if (ya !== sucia) { sucia = ya; if (P.modo === "libre") O.verTodo(); } }
       if (X.dedoAbajo() || X.lleva() || X.asentando() || O.viajando() || hoja || E.modo === "viaje") { if (X.controlEnGesto() || X.lleva()) P.cierre = false; }
-      const lleva = X.lleva(); if (lleva) toco(lleva);
+      const lleva = X.lleva(); if (lleva && !DE_MANO[lleva]) toco(lleva); if (E.aceite) toco("gotero");      // tomar el papel o el gotero no saca del paso; poner la gota sí: con ella el de 40× ya no enfoca
       if (E.modo === "ocular") { if (guia() && !pasoDe().ocular && P.paso < ENF) irAPaso(ENF); if (X.controlEnGesto() === "micro") P.micro = 1; if (!yaNitida && !X.dedoAbajo() && X.nitidez() < NITIDO) yaNitida = true; else if (yaNitida && !(P.guardada && !enSegunda()) && !P.otra && X.nitidez() > NITIDO * 1.6) yaNitida = false; }
       // primero se lee qué se está viendo y luego se invita a recorrer; si ya la está moviendo, de una vez
       if (!nitida()) P.vista = Math.min(P.vista, 0); else if (P.vista >= 0) { P.vista ||= t; if (t - P.vista > LEE_MS || String(X.controlEnGesto()).startsWith("carro")) P.vista = -1; }
@@ -505,7 +507,7 @@ export function crearPractica(X) {
         const p = pasoDe(), hecho = !X.dedoAbajo() && !hoja && !!p.hecho?.() && E.modo === "normal"; if (!hecho) P.hechoDesde = 0; else { P.hechoDesde ||= t; if (t - P.hechoDesde > (p.espera || 0)) siguiente(); }
         // todo se mueve, así que algo puede deshacerse (se apagó la luz, se giró a otro objetivo): la práctica regresa a pedirlo, no se atora
         const falta = X.dedoAbajo() || hoja || E.modo !== "normal" || O.viajando() || X.girando() || X.asentando() || (P.guardada && !enSegunda()) ? -1 : PASOS.findIndex((x, k) => k < (enSegunda() ? 3 : P.paso) && x.hecho && !x.hecho()); if (falta < 0) P.faltaDesde = 0; else { P.faltaDesde ||= t; if (t - P.faltaDesde > 600) irAPaso(falta); }
-        const que = toca(), r = RI.paso(t, { clave: `${P.paso} ${que.id}`, gesto: que.senala || "", llego: !O.viajando(), dedo: X.dedoAbajo(), hecho: !!p.hecho?.(), ocupado: que.tipo !== "accion" || !p.pista || !!hoja || !!X.lleva() || X.asentando() || !!X.regresa() || E.modo === "viaje" }); P.demo = r.ensena && !ayudante() ? P.demo || t : 0;
+        const que = toca(), r = RI.paso(t, { clave: `${P.paso} ${que.id}`, gesto: que.senala || "", llego: !O.viajando(), dedo: X.dedoAbajo(), hecho: !!p.hecho?.(), ocupado: !!nombre || que.tipo !== "accion" || !p.pista || !!hoja || !!X.lleva() || X.asentando() || !!X.regresa() || E.modo === "viaje" }); P.demo = r.ensena && !ayudante() ? P.demo || t : 0;
       }
       BUSCA.cuadro(t, guia() && E.modo === "ocular" && !hoja && nitida() && P.vista < 0 && !P.guardada && pasoDe().id === "enfocar");
       pintar(); senalaFlecha(); deCerca(); H.cuadro();

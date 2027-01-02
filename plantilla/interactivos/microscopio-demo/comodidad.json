@@ -83,7 +83,7 @@
     "arrastre_px": { "macro": 130, "micro": 150 }
   },
   "objetos": {
-    "nota": "Qué es y para qué sirve cada cosa de la mesa, por su cuenta. Palabras de Gato, 1 ene: el papel para lentes le pareció un pañuelo.",
+    "nota": "Qué es y para qué sirve cada cosa de la mesa. Palabras de Gato, 1 ene: el papel para lentes le pareció un pañuelo. Por su cuenta, la primera vez y al tocarla; en la práctica guiada, siempre que se toca o se toma, sin salir del paso (Gato, 2 ene).",
     "papel": { "nombre": "Papel para lentes", "para": "Frota la lente del ocular para limpiarla." },
     "frasco": { "nombre": "Aceite de inmersión", "para": "Se usa con el objetivo de 100×." },
     "caja": { "nombre": "Caja de laminillas", "para": "Toca para elegir una muestra." }
