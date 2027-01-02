@@ -1963,6 +1963,7 @@ function parteEn(ev) {
   return h ? parteDe(h.object) : null;
 }
 
+for (const s of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) addEventListener(s, (ev) => OJ?.oye(/** @type {PointerEvent} */ (ev)), true);      // qué cosa de la mesa se tocó, para decir qué es: antes de que la cámara y Maitl se repartan el dedo
 const TOCAR = { interruptor: 1, revolver: 1, pinza: 1 };
 function conectarToques() {
   const el = renderer.domElement;
@@ -2377,6 +2378,8 @@ function conectarOjos() {
     // hacia qué lado de la pantalla se arrastra el disco para llegar a esa lente, por el camino corto
     haciaObjetivo: (/** @type {number} */ k) => { const d = ((k - objActual()) % 4 + 4) % 4; return (d === 3 ? -1 : 1) * sentidoRevolver() > 0 ? "derecha" : "izquierda"; },
     diafragma: (/** @type {number} */ d) => { E.diafragma = Math.max(0, Math.min(1, E.diafragma + d)); ajustar(); cambio(); },
+    /** qué cosa de la mesa toca el dedo: el papel, el frasco con su gotero o la caja */
+    queObjeto: (/** @type {any} */ ev) => { const o = objetoEn(ev); return o === "papel" ? "papel" : o === "gotero" ? "frasco" : !o && !toqueEn(ev) && cajaEn(ev) ? "caja" : null; },
     porDentro: () => crearPorDentro({ sombras: (/** @type {boolean} */ sin) => { pisadas(sin); TLA.sombra(); }, brillos: () => { const l = /** @type {any[]} */ ([]); escena.traverse((/** @type {any} */ o) => { if ((o.isMesh || o.isSprite) && o.material.blending === THREE.AdditiveBlending) l.push(o); }); return l; }, escena, lienzo: renderer.domElement, camara, renderer, partes, E, rayo: RAYO, cambio, dibuja: () => TLA.dibujar(escena, camara), girando: () => animandoRev() || E.arrastrandoRev, objetivo: () => partes[`micro_objetivo_${["4x", "10x", "40x", "100x"][objActual()]}`],
       mallas: () => { const V = TLA.vestidos[TLA.nivel], l = /** @type {any[]} */ ([]); for (const p of V?.perchas.values() || []) p.traverseVisible((/** @type {any} */ o) => { if (o.isMesh) l.push(o); }); return l; },
       // qué se vuelve vidrio: el instrumento. La laminilla, el foco y lo que está en la mesa siguen igual

@@ -24,6 +24,7 @@ const CAJA = { x: 0.12, y: 0.0265, z: 0.17 }, RANURA = [0.12, 0.011, 0.1692];   
 const FRASCO = { x: -0.115, y: 0.0405, z: -0.165 }, PUNTA = 0.05, TAPA = -0.0115;     // boca del frasco · de la punta de la pipeta al origen del gotero · y de ahí a la tapa
 const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
 const LENTE = { x: 0, y: 0.3258, z: 0.1022 }, EN_LENTE = new THREE.Vector3(0, 0.3258, 0.1022);             // la lente del ocular, donde se apoya el papel
+const ARO_LENTE = { x: 0, y: 0.323, z: 0.0993, radio: 0.0166, giro: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.807) };      // el borde de hule del ocular, 4 mm atrás de la lente: de ahí sale la luz, por detrás
 const GOTA_Z = 0.012;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
 const GOTEA_S = 0.5, GOTEA_OJOS_S = 0.8, GOTA_M = 0.014, QUIETA_M = 0.005, LENTE_M = 0.03, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar (viéndola de cerca, con el dedo puesto: 0.8 s) · camino o tiempo de frotar la lente
 const VA_MS = 260;
@@ -245,7 +246,7 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     const id = enMano() ?? pide; if (!id) return [];
     if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: conOjos ? 0.085 : 0.034, ...(conOjos ? { forma: { ancho: 0.075, fondo: 0.025 } } : {}), tol: conOjos ? 0.009 : 0.003, cerca: conOjos ? alzada() : 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: conOjos ? false : 0.007 }]; }      // desde los ojos se guarda con el botón: si la caja bajaba la mano al salir de ella, el dedo rápido la mandaba 8 cm a la izquierda
     const casa = id === "gotero" ? { id: "frasco", ...FRASCO, radio: 0.018, tol: 0.003, cerca: 0.007 } : { id: "librito", ...LIBRITO, radio: 0.034, tol: 0.003, cerca: 0.007 };
-    if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002 }, casa];
+    if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002, ...(conOjos ? { luz: ARO_LENTE, apagada: limpio } : {}) }, casa];
     lm.getWorldPosition(w);
     return O.laminilla.lugar === "platina" && E.laminilla ? [{ id: "gota", x: w.x, y: gotaY(), z: w.z + GOTA_Z, radio: 0.012, tol: 0.006, cerca: 0.001 }, casa] : [casa];
   }

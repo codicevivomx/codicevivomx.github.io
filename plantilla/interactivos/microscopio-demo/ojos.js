@@ -171,6 +171,28 @@ export function crearPractica(X) {
     // el mismo toque manda después su «click», que caería en la hoja recién abierta: ese no cuenta
     const t = performance.now(), come = (/** @type {MouseEvent} */ e) => { if (performance.now() - t < 500 && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 12) { e.stopPropagation(); e.preventDefault(); } }; addEventListener("click", come, true); setTimeout(() => removeEventListener("click", come, true), 500);
   }
+  // Por su cuenta, cada cosa de la mesa dice qué es y para qué sirve (Gato, 1 ene: el papel para lentes parecía un pañuelo): la primera vez que se toca o se toma y, después, al tocarla sin arrastrar
+  const QUE_ES = /** @type {Record<string, any>} */ (COMODIDAD.objetos), DE_MANO = /** @type {Record<string, string>} */ ({ papel: "papel", gotero: "frasco" }), NOMBRE_MS = 6000, yaDichos = new Set();
+  let nombre = /** @type {{ id: string, hasta: number } | null} */ (null), dedoEn = /** @type {{ id: string, x: number, y: number, de: number } | null} */ (null), tenia = "", conPolvo = false;
+  const porSuCuenta = () => P.activa && P.modo === "libre" && E.modo === "normal" && !enDentro();
+  function nombra(/** @type {string} */ id, otraVez = false) {
+    if (!QUE_ES[id] || !porSuCuenta() || (P.cierre && id === "caja") || (!otraVez && yaDichos.has(id))) return;
+    yaDichos.add(id); nombre = { id, hasta: performance.now() + NOMBRE_MS }; U.aviso(""); X.cambio(); setTimeout(() => X.cambio(), NOMBRE_MS + 50);
+  }
+  /** lo llama la página antes que nadie: la cámara y Maitl detienen el toque para repartirlo. Aquí solo se escucha */
+  function oye(/** @type {PointerEvent} */ ev) {
+    if (ev.type === "pointermove") { if (dedoEn?.de === ev.pointerId && Math.hypot(ev.clientX - dedoEn.x, ev.clientY - dedoEn.y) > 8) dedoEn = null; return; }
+    if (ev.type !== "pointerdown") { const d = dedoEn; dedoEn = null; if (ev.type === "pointerup" && d?.de === ev.pointerId) nombra(d.id, true); return; }
+    dedoEn = null; if (ev.target !== lienzo || !ev.isPrimary || !porSuCuenta()) return; const id = X.queObjeto(ev), lleva = X.lleva(); if (!id || (lleva && DE_MANO[lleva] !== id)) return;
+    dedoEn = { id, x: ev.clientX, y: ev.clientY, de: ev.pointerId }; nombra(id);
+  }
+  /** lo que se lee ahora de esa cosa. Mientras la lleva se queda, hasta que Maitl avisa que sigue en la mano; con la lista de Muestras abierta, espera */
+  function queEs() {
+    const l = X.lleva() || "", suya = !!nombre && DE_MANO[l] === nombre.id, t = performance.now(), polvo = !!(E.polvo || E.mancha); if (l !== tenia) { tenia = l; if (DE_MANO[l]) { nombra(DE_MANO[l]); return queEs(); } }
+    if (conPolvo && !polvo && nombre?.id === "papel") nombre = null; conPolvo = polvo; if (!nombre) return null; if (hoja) nombre.hasta = Math.max(nombre.hasta, t + LEE_MS);
+    if (!porSuCuenta() || (l && !suya) || (t > nombre.hasta && (!suya || sigueEnLaMano()))) { nombre = null; return null; }
+    return { frase: QUE_ES[nombre.id].nombre, donde: QUE_ES[nombre.id].para };
+  }
   /** con teclado: no se ve; al llegar a él, la luz rodea la caja, y Enter la abre */
   const tecla = document.createElement("button"); tecla.type = "button"; tecla.className = "om-oculto"; tecla.setAttribute("aria-label", "Caja de laminillas"); tecla.setAttribute("aria-haspopup", "dialog"); tecla.onclick = () => abreCaja();
   tecla.onfocus = () => { conTecla = true; elegida = false; X.cambio(); }; tecla.onblur = () => { conTecla = false; X.cambio(); };
@@ -308,7 +330,7 @@ export function crearPractica(X) {
   function pintar() {
     if (!P.activa || P.modo === "partes" || P.modo === "prueba") return; if (enDentro()) { pintaDentro(); return; } const enOcular = E.modo === "ocular", viaje = E.modo === "viaje", p = pasoDe(), libre = suelto(); venia = P.modo; U.nodo.toggleAttribute("data-libre", libre); U.nodo.toggleAttribute("data-cerca", !libre && p.id === "laminilla" && enLaLuz());
     const cruza = O.viajando() && (p.id === "laminilla" || p.id === "objetivo");      // mientras la cabeza va y viene de la platina, el ocular pasa por atrás de la frase: se apaga y al llegar sale la nueva
-    const n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : libre && enOcular && grisPorque() ? /** @type {any} */ (grisPorque()) : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, i < 0 ? { frase: mano.replace(/\.$/, "") } : { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const luz = viaje || cruza ? undefined : luzDeCaja(); if (luz && (libre || luz === CAJA)) que.senala = luz; tecla.hidden = !puedeCaja(); if (X.lleva()) elegida = false; const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
+    const es = queEs(), n = valor(p.n), que = libre && P.cierre && !viaje && !X.lleva() ? cierre() : es ? /** @type {any} */ (es) : libre && enOcular && grisPorque() ? /** @type {any} */ (grisPorque()) : viaje || libre || cruza ? { frase: "" } : deLoQueToca(n), mano = es ? "" : sigueEnLaMano(); if (mano && que.frase) que.donde = mano; else if (mano) { const i = mano.indexOf(". "); Object.assign(que, i < 0 ? { frase: mano.replace(/\.$/, "") } : { frase: mano.slice(0, i), texto: mano.slice(i + 2) }); } const luz = viaje || cruza ? undefined : luzDeCaja(); if (luz && (libre || luz === CAJA)) que.senala = luz; tecla.hidden = !puedeCaja(); if (X.lleva()) elegida = false; const k = JSON.stringify(que); if (k !== pintado) { pintado = k; U.paso(que); }
     // «La tienes»: mientras la lleva, lo que se señala es a dónde va, y la mano que señala sale junto a ella
     const lleva = !libre && !viaje && !cruza && p.id === "laminilla" && X.lleva() === "laminilla" && !enLaLuz() ? JSON.stringify(que) : ""; if (lleva !== tenida) { tenida = lleva; U.tienes(lleva ? { frase: que.frase, donde: que.donde, largo: que.largo, senala: "destino", ayuda: { junto: "mano", hacia: "izquierda" } } : null); }
     const o = opcion(), t = o ? o[0] + (o[4] ? ` | ${o[4].dice}` : "") : ""; if (t !== decidido) { decidido = t; lista = !o?.[2]; U.decide(o ? o[0] : null, () => { const hoy = opcion(); if (hoy?.[0] === o?.[0]) hoy[1](); pintar(); X.cambio(); }, { lista, alterno: !!o?.[3], ...(o?.[4] ? { otro: o[4] } : {}) }); } else if (o && lista !== !o[2]) { lista = !o[2]; U.lista(lista); }
@@ -490,14 +512,14 @@ export function crearPractica(X) {
     }
     if (salta) { sinMover += dt; return false; } const de = Math.min(120, dt + sinMover); sinMover = 0; return manos(t, de / 1000);
   }
-  /** @type {any} */ const R = { busca: BUSCA, prueba: null, diafragmaAbajo: () => diafragmaAbajo, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
+  /** @type {any} */ const R = { oye, busca: BUSCA, prueba: null, diafragmaAbajo: () => diafragmaAbajo, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir
       if ((P.modo === "pasos" || P.modo === "libre") && CTRL[c]?.tope && X.controlEnGesto() && !(c === "micro" && guia() && pasoDe().id === "platina") && !(c === "macro" && P.modo === "pasos" && cercaDelFoco())) U.aviso(leeTope(CTRL[c], { alcanza: c !== "micro" || E.modo !== "ocular" || alcanza(), lente: X.lente() })); },      // si el chico ya no alcanza, dice con qué seguir; con 40× y 100× no se manda al grande
     /** la tocaron y no se abrió: para qué sirve y hacia dónde se arrastra */ pinza: (/** @type {string} */ hacia) => U.aviso(DICE.pinza.dice.replace("{hacia}", hacia)),
     paso: () => (enDentro() ? "dentro" : P.cierre ? (P.otra ? "cierre_40" : "cierre") : pasoDe().id), toca, espera: (/** @type {string} */ dice) => U.aviso(dice), tocaParte: H.toca, verDentro, dentro: { reviste: () => VID?.reviste(), de: () => VID, vista: () => VISTAS[vistaD].id, ir: irAVista }, enDentro, conPasos: () => P.activa && (guia() || enDentro()), toco, mirar, seguirPractica,
     mitades: () => P.activa && (enDentro() ? VISTAS[vistaD].id === "pinon" : guia() ? E.modo === "ocular" || X.dedo.mitades(pasoDe().id) : E.modo === "ocular"),
     /** se eligió otra laminilla en Muestras: la de antes va a su caja y se vuelve a tomar */
-    abreCaja, otraMuestra: () => { elegida = true; P.guardada = false; BUSCA.olvida(); if (P.modo === "pasos" && P.paso > 2) irAPaso(2); else if (P.modo !== "pasos") modo("libre"); pintar(); },
+    abreCaja, otraMuestra: () => { elegida = true; nombre = null; P.guardada = false; BUSCA.olvida(); if (P.modo === "pasos" && P.paso > 2) irAPaso(2); else if (P.modo !== "pasos") modo("libre"); pintar(); },
     /** qué mueve un dedo en lo vacío, según su mitad de la pantalla: uno o dos controles. Lo dice comodidad.json: en el ocular, el chico y el carro, igual para zurdos; en la platina, el grande @returns {string[]} */
     enMitad: (/** @type {number} */ x) => { const izq = x < (innerWidth + columna()) / 2; if (izq && E.modo === "ocular" && acerca()) return ["macro"]; return X.dedo.mitad(E.modo === "ocular" ? "enfocar" : "platina", izq) || [izq !== zurdo() ? "macro" : "micro"]; } };
   return R;
