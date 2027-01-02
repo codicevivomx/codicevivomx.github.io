@@ -21,6 +21,7 @@ Ya están dentro: A `d736c275`, F `c200f37b`, B `bfa547db` y E `de0e4c86`. `main
 
 ### También el 1 ene, después de la unión
 - **Diez laminillas con su nombre (`47e63602`):** hoja, raíz, diatomeas, charco, sangre, yogur y maguey morado ya no dicen «Cebolla lugol». A lápiz va solo el nombre; el pedacito lleva el color que se ve en su propio dibujo del ocular. El vidrio no cambió.
+- **Cuatro laminillas con su figura:** sangre y yogur llevan una capa delgada, y charco y diatomeas, una gota de agua casi transparente bajo el cubreobjetos. Las cuatro usan mallas que el modelo ya traía. No cambian el ocular, el vidrio ni los nombres.
 - **Medidor de `pantalla.mjs` (`d504582c`):** causa encontrada. Sin portada, la prueba parte de una pestaña vacía; con la PC ocupada, ese vacío duraba más de 0.3 s y se contaba como una escena de la pieza.
 - **Burbuja al centro a 40× y 100×, en cebolla y morada: solo sale en la prueba.** La burbuja (82 µm de radio) está a 84 µm del centro exacto, donde la prueba pone la laminilla. El alumno siempre entra a 1,030 µm de ella. No se cambió nada.
 

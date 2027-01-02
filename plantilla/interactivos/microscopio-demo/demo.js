@@ -542,6 +542,7 @@ function crearPintor() {
       V.datos.muestras = []; V.datos.guardada = V.mallas.filter((o) => bajo(o, "caja_laminilla_guardada"));    // en esa ranura va la laminilla de la práctica
       for (const o of V.mallas) {
         if (/^muestra_/.test(o.material.name || "")) { o.userData.cvMuestra = (o.material.name.match(/^muestra_([a-z]+)/) || [])[1]; V.datos.muestras.push(o); }
+        if (o.material.name === "agua_laminilla") V.datos.agua = o;      // su forma es la de las gotas (pintaMancha)
         if (o.morphTargetInfluences?.length && bajo(o, "micro_iris")) V.datos.iris = o;      // laminillas del iris (morph «cerrado»)
         // la cremallera cromada asomaba detrás del rayo como un cuadrito blanco flotando: va del mismo negro mate que el carro de la platina
         if (/^cromo/.test(o.material.name || "") && bajo(o, "micro_cremallera") && !bajo(o, "micro_pinon")) { const g = V.mallas.find((q) => bajo(q, "micro_platina") && q.material.name === "negro_mate"); if (g) o.material = g.material; }
@@ -602,10 +603,12 @@ function topeGiro() {
   return f < 0.1 ? a + (m - a) * (f / 0.1) : f > 0.9 ? m + (b - m) * ((f - 0.9) / 0.1) : m;
 }
 // El modelo trae dos muestras: cebolla con lugol y mejilla. Las demás usan el mismo pedacito, con el color que se ve en su propio dibujo del ocular
-// (miniaturas, Realista; la morada, lo que deja pasar una célula común), y a lápiz solo su nombre: la tinción no se escribe
-/** @type {Record<string, { color: string, letrero: string[] }>} */
-const MANCHAS = { morada: { color: "C680D4", letrero: ["Cebolla"] }, hoja: { color: "7FA67C", letrero: ["Hoja"] }, raiz: { color: "4FA9C0", letrero: ["Raíz"] }, diatomeas: { color: "A3A59C", letrero: ["Diatomeas"] },
-  charco: { color: "8FB873", letrero: ["Charco"] }, sangre: { color: "CF7F8B", letrero: ["Sangre"] }, yogur: { color: "93AEDD", letrero: ["Yogur"] }, maguey: { color: "B58AA9", letrero: ["Maguey", "morado"] } };
+// (miniaturas, Realista; la morada, lo que deja pasar una célula común), y a lápiz solo su nombre: la tinción no se escribe.
+// «figura»: lo que no es un pedacito de tejido usa otra malla del modelo (Gato, 1 ene). «capa»: la extendida de la mejilla, sin sus puntitos, para lo que se
+// unta (sangre y yogur). «gota»: la del agua, que llena el cubreobjetos, para lo que va en agua (charco y diatomeas). «deja»: cuánto tapa, de 0 a 1
+/** @type {Record<string, { color: string, letrero: string[], figura?: "capa" | "gota", deja?: number }>} */
+const MANCHAS = { morada: { color: "C680D4", letrero: ["Cebolla"] }, hoja: { color: "7FA67C", letrero: ["Hoja"] }, raiz: { color: "4FA9C0", letrero: ["Raíz"] }, diatomeas: { color: "9A8F6A", letrero: ["Diatomeas"], figura: "gota", deja: 0.07 },
+  charco: { color: "7FA85F", letrero: ["Charco"], figura: "gota", deja: 0.1 }, sangre: { color: "DB6F80", letrero: ["Sangre"], figura: "capa", deja: 0.3 }, yogur: { color: "7FA4E4", letrero: ["Yogur"], figura: "capa", deja: 0.3 }, maguey: { color: "B58AA9", letrero: ["Maguey", "morado"] } };
 /** @type {null | ((renglones: string[]) => { puntos: number[], indices: number[], faltan: string })} */
 let escribe = null, pedidas = "";
 function pedirLetras(/** @type {string} */ id) {      // las letras solo se bajan si la laminilla puesta las necesita; si fallan, se piden otra vez con la siguiente
@@ -621,14 +624,19 @@ function letreroDe(o, id) {
   for (let i = 0; i < P.length; i += 3) { v.set(e.puntos[i], 0, e.puntos[i + 2]).applyMatrix4(m); P[i] = v.x; P[i + 1] = alto; P[i + 2] = v.z; N[i + 1] = 1; }
   g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setIndex(e.indices); return (G[id] = g);
 }
-/** @param {any[]} mallas @param {string} id */
-function pintaMancha(mallas, id) {
-  const M = MANCHAS[id]; if (M && !escribe) pedirLetras(id);
-  for (const o of mallas) {
-    if (o.userData.cvMuestra !== "cebolla") continue;
-    if (/_etiqueta$/.test(o.material.name || "")) { const g = letreroDe(o, M ? id : "cebolla"); if (g) o.geometry = g; else o.visible = false; continue; }      // sin letras todavía: en blanco, nunca el nombre de otra
-    const u = o.material.uniforms?.uColor; if (!u) continue;
-    o.userData.propio ||= u.value.clone(); if (M) u.value.set("#" + M.color); else u.value.copy(o.userData.propio);
+/** Prende la muestra puesta, con su figura, su color y su nombre. @param {{ muestras: any[], agua?: any }} D @param {string} id */
+function pintaMancha(D, id) {
+  const M = MANCHAS[id], de = M || !D.muestras.some((o) => o.userData.cvMuestra === id) ? "cebolla" : id; if (M && !escribe) pedirLetras(id);
+  for (const o of D.muestras) {
+    const suya = o.userData.cvMuestra, nombre = o.material.name || "";
+    if (/_etiqueta$/.test(nombre)) {      // a lápiz; en la incógnita, nada. Sin letras todavía: en blanco, nunca el nombre de otra
+      const g = suya === "cebolla" ? letreroDe(o, M ? id : "cebolla") : o.geometry; if (g) o.geometry = g; o.visible = suya === de && !!g && !INCOGNITA; continue;
+    }
+    o.visible = M?.figura ? nombre === "muestra_mejilla" : suya === de;
+    const u = o.material.uniforms; if (!u?.uColor || nombre === "muestra_mejilla_puntos") continue;
+    const P = (o.userData.propio ||= { color: u.uColor.value.clone(), tapa: u.uOpacidad.value, malla: o.geometry }), mia = !!M && o.visible;
+    if (mia) u.uColor.value.set("#" + M.color); else u.uColor.value.copy(P.color);
+    if (suya === "mejilla") { u.uOpacidad.value = mia ? M.deja ?? P.tapa : P.tapa; o.geometry = mia && M.figura === "gota" && D.agua ? D.agua.geometry : P.malla; }
   }
 }
 function actualizarModelo() {
@@ -639,9 +647,7 @@ function actualizarModelo() {
   if (gotaAceite) gotaAceite.visible = E.aceite;
   const D = TLA?.vestidos[TLA.nivel]?.datos;          // lo que solo trae el nivel que se ve: muestras e iris del modelo
   if (D) {
-    const hay = D.muestras.some((o) => o.userData.cvMuestra === E.muestra);
-    for (const o of D.muestras) o.visible = (hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla") && !(INCOGNITA && /_etiqueta$/.test(o.material.name || ""));   // incógnita: sin lo escrito a lápiz
-    pintaMancha(D.muestras, E.muestra);
+    pintaMancha(D, E.muestra);
     for (const o of D.guardada) o.visible = false;
     if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
   }
