@@ -66,9 +66,15 @@ export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, con
     return [caja && !ranura ? CAJA.y + 0.014 : MESA, 1];
   }
   const enRanura = (/** @type {any} */ p) => O.laminilla.lugar === "caja" && Math.abs(p.x - RANURA[0]) < 0.001 && Math.abs(p.z - RANURA[2]) < 0.001;
+  // la mano la toma por su orilla derecha: pegada a la orilla de la pantalla, la laminilla se veía sola (Gato, 1 ene). Aquí se detiene para que quepan los dedos
+  const DEDOS_M = 0.0428 + 0.026, AIRE_PX = 6;
+  function hastaDonde(/** @type {number} */ y, /** @type {number} */ z) {
+    const px = (/** @type {number} */ x) => { v.set(x, y, z).project(camara); return v.z > 1 ? NaN : (v.x + 1) / 2 * lienzo.clientWidth; }; let a = -0.2, b = 0.3; const tope = lienzo.clientWidth - AIRE_PX;
+    if (!(px(b) > tope) || !(px(a) < tope)) return 1; for (let n = 0; n < 12; n++) { const m = (a + b) / 2; if (px(m) > tope) b = m; else a = m; } return a - DEDOS_M;
+  }
   /** un cuadro: `p` se acerca a `g` por ese camino. Regresa true al llegar */
   function sigueCamino(/** @type {any} */ p, /** @type {any} */ g, /** @type {number} */ dt, /** @type {number} */ rapidez, /** @type {boolean} */ llega) {
-    const d = enPlatina(), mano = O.laminilla.lugar === "mano", gy = mano ? Math.min(g.y, d.y + LLEVA) : g.y; let gx = g.x, gz = g.z, queda = rapidez * dt, sube = (enRanura(p) && !llega ? CAE_M_S : mano ? SALE_M_S + (0.75 - SALE_M_S) * suaviza((p.y - CAJA.y - 0.02) / (d.y - CAJA.y - 0.02)) : 0.75) * dt;      // sale despacio de su caja: la mano tarda un tercio de segundo en llegar y la laminilla subía sola (1 ene)
+    const d = enPlatina(), mano = O.laminilla.lugar === "mano", gy = mano ? Math.min(g.y, d.y + LLEVA) : g.y; let gx = mano && conOjos ? Math.min(g.x, Math.max(0, hastaDonde(p.y, p.z))) : g.x, gz = g.z, queda = rapidez * dt, sube = (enRanura(p) && !llega ? CAE_M_S : mano ? SALE_M_S + (0.75 - SALE_M_S) * suaviza((p.y - CAJA.y - 0.02) / (d.y - CAJA.y - 0.02)) : 0.75) * dt;      // sale despacio de su caja: la mano tarda un tercio de segundo en llegar y la laminilla subía sola (1 ene)
     if (encima(gx, gz) && gz < FRENTE) { if (Math.abs(gx - d.x) < 0.035) { gx = d.x; gz = Math.max(gz, d.z); } else gz = FRENTE; if (noCabe()) gz = FRENTE; }
     if (mano) gx = Math.max(gx, d.x - Math.max(0, gz - FRENTE));      // a la izquierda del hueco, la mano que la trae queda bajo el revólver: solo se pasa por enfrente
     if (mano && gz < FRENTE && !encima(gx, gz)) gz = FRENTE;      // atrás y a los lados tampoco se pasa: la mano cruzaba los objetivos y la columna (1 ene)

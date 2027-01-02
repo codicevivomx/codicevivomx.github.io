@@ -593,12 +593,12 @@ export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Obj
       if (ya && !CE.vio) { CE.vio = true; CE.hecho = 0; }
       if (O.actual !== `cerca_${CE.en}`) { CE.ya = CE.en; CE.en = ""; CE.hecho = 0; return ""; }      // la página u otro botón movió la vista: ya no es de aquí
       if (ya || !o) { CE.hecho ||= t; if (t - CE.hecho > OJOS.resultado_ms) { const fue = !o; regresa(); if (fue) CE.id = CE.ya = ""; } }
-      else { CE.hecho = 0; if (z && lejos(z, o) > (z.sale ?? OJOS.sale_m)) regresa(); }
+      else { CE.hecho = 0; if (z && lejos(z, o) > (z.sale ?? OJOS.sale_m)) { if (!CE.vista || !(viaje || espera || funde || z.seVe(o))) regresa(); } else CE.vista = false; }
       return CE.en;
     }
     if (!o) { CE.id = CE.ya = ""; return ""; }
     if (CE.ya && !listaDe(o.id).some((q) => q.id === CE.ya && lejos(q, o) < (q.sale ?? OJOS.sale_m))) CE.ya = "";
-    const z = listaDe(o.id).find((q) => q.id !== CE.ya && lejos(q, o) < (q.entra ?? OJOS.entra_m) && !q.hecho?.()); if (!z) return "";
+    const z = listaDe(o.id).find((q) => q.id !== CE.ya && (lejos(q, o) < (q.entra ?? OJOS.entra_m) || q.seVe?.(o)) && !q.hecho?.()); if (!z) return ""; CE.vista = lejos(z, o) >= (z.entra ?? OJOS.entra_m);      // `seVe(o)`, opcional: en la pantalla ya está encima, aunque en metros le falte
     const p = vec(z.punto), d = new THREE.Vector3(...z.direccion).normalize();
     if (!CE.antes || O.actual) CE.antes = O.actual || dePie; CE.en = z.id; CE.hecho = 0; CE.vio = false; ir({ id: `cerca_${z.id}`, p: p.clone().addScaledVector(d, z.distancia), t: p, corre: z.corre }, { dur: OJOS.cerca_ms });
     return CE.en;

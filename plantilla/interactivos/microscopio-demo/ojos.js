@@ -85,7 +85,7 @@ export function crearPractica(X) {
       llegas: () => (sucia ? CUADROS.limpia : CUADROS.llegas), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
     cerca: {
-      laminilla: [{ id: "platina", punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.095, sale: 0.125, hecho: () => E.laminilla && !X.asentando() }],      // a la caja no se acerca: la platina quedaba detrás de la frase (F, 28 dic)
+      laminilla: [{ id: "platina", seVe: () => yaEncima(), punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.095, sale: 0.125, hecho: () => E.laminilla && !X.asentando() }],      // a la caja no se acerca: la platina quedaba detrás de la frase (F, 28 dic)
       gotero: [{ id: "gota", punto: () => laminillaEn().add(w.set(0, 0.02, 0)), direccion: [0.2, 0.5, 1], distancia: 0.21, hecho: () => E.aceite }],
       papel: [{ id: "ocular", punto: () => partes.micro_ocular.getWorldPosition(new THREE.Vector3()).add(w.set(0, 0.02, 0)), lugar: () => [0, 0.3258, 0.1022], direccion: [0.75, 0.35, 0.8], distancia: 0.24, hecho: () => !E.mancha && !E.polvo }],
     } });
@@ -259,6 +259,12 @@ export function crearPractica(X) {
   let poseDestino = -1, trazoDestino = "";
   const aPantalla = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const r = lienzo.getBoundingClientRect(); v.set(x, y, z).project(camara); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
   function destino() { if (E.modo !== "normal" || X.lleva() !== "laminilla" || !vistaQuieta()) return null; if (vez !== poseDestino) { poseDestino = vez; const l = laminillaEn(), p = aPantalla(l.x, l.y, l.z); trazoDestino = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; } return trazoDestino; }
+  /** en la pantalla, ¿la laminilla ya se ve encima de la platina? Cuenta si una quinta parte de ella la tapa, con todo y el canto de enfrente (Gato, 1 ene: un poco adelante se veía puesta y la vista no se acercaba) */
+  function yaEncima() {
+    const caja = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ a, /** @type {number} */ b) => { const P = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, k]) => aPantalla(x + i * a, y, z + k * b)), X = P.map((p) => p.x), Y = P.map((p) => p.y); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; };
+    const p = laminillaEn(), l = caja(p.x, p.y, p.z, 0.0375, 0.0125), s = partes.micro_platina.position.y, m = caja(0, s, 0, 0.065, 0.072), canto = caja(0, s - 0.012, 0, 0.065, 0.072); m[3] = Math.max(m[3], canto[3]); const ancho = Math.min(l[2], m[2]) - Math.max(l[0], m[0]), alto = Math.min(l[3], m[3]) - Math.max(l[1], m[1]);
+    return ancho > 0 && alto > 0 && ancho * alto > 0.2 * (l[2] - l[0]) * (l[3] - l[1]);
+  }
   /** las cuatro esquinas de la laminilla que trae: junto a ella sale la mano que señala. Ya sobre la platina no: no cabía a la izquierda, brincaba al otro lado y quedaba encima del guante (1 ene) */
   function laLlevada() { const l = X.llevado(); return l && !X.OBJETOS().sobrePlatina() && E.modo === "normal" && !O.viajando() ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, k]) => aPantalla(l.x + i * 0.0375, l.y, l.z + k * 0.0125)) : null; }
   const MIRA = "Mirar por el ocular", GUARDA = "Guardar lo que veo", guardaLibre = async () => { if (await X.guardar()) U.logro("Guardado en tu cuaderno"); };
