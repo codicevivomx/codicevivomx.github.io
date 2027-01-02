@@ -13,7 +13,9 @@ const DEDOS = ["pulgar", "indice", "medio", "anular", "menique"];
 /** @param {{ lienzo: HTMLCanvasElement, camara: () => any, zonas?: boolean, lado?: string, escala?: number, piso?: number | null }} o camara: la que dibuja (la de Tlahcuilo) · lado: "izq" o "der", como en crearManos */
 export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der", escala = 1, piso = null }) {
   const HACIA = lado === "izq" ? -1 : 1, MANGA = MANGA_M * escala;
-  const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas }); if (suave()) YO.uniformes.uSol = { value: LUZ_SUAVE };
+  // el ancho del lienzo se guarda y se renueva solo cuando cambia: preguntarlo en cada cuadro obligaba a acomodar toda la página (1 ene)
+  let ancho = 0; if (typeof ResizeObserver !== "undefined") { addEventListener("resize", () => { ancho = 0; }); new ResizeObserver(() => { ancho = lienzo.clientWidth; }).observe(lienzo); }
+  const YO = crearPersonaje({ renderer: { getDrawingBufferSize: (/** @type {any} */ v) => v.set(lienzo.width, lienzo.height), getPixelRatio: () => lienzo.width / (ancho || lienzo.clientWidth || 1) }, prenda: "bata", estilo: "azul", zonas }); if (suave()) YO.uniformes.uSol = { value: LUZ_SUAVE };
   const Z = crearZonas(), hombro = new THREE.Vector3(), punto = new THREE.Vector3(), desde = new THREE.Vector3(), eje = new THREE.Vector3(), derecha = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
   let kit = /** @type {any} */ (null), cadaT = 0, tapas = /** @type {Record<string, number>} */ ({}), ultimas = /** @type {any[]} */ ([]), va = false;
   const px = (/** @type {any} */ v) => { p3.copy(v).project(camara()); return [(p3.x + 1) / 2 * lienzo.width, (p3.y + 1) / 2 * lienzo.height]; };
@@ -81,6 +83,7 @@ export function crearManoPersonaje({ lienzo, camara, zonas = true, lado = "der",
 
 // ---- las dos manos del personaje (27 dic, Gato: «usar sus manos»). Entran y salen por abajo, del lado del alumno, y miden 17.6 cm en todas las piezas.
 //   const D = crearDosManos({ escena, lienzo, camara, cargador, calidad, zurdo: () => false });   D.cargar()
+//   en ratos libres, antes de que salgan:  D.preparar(renderer, dibuja, sigue) → true si hizo algo (vuelve a llamarla)
 //   en cada cuadro:  D.poner("grande", { postura: "girar", punto, … })   la mano que toca eso; al dejar de ponerla, se va
 //                    D.paso(dt) → true si hay que dibujar
 //   Los oficios («grande», «chico» y lo demás) no saben de izquierda o derecha: la izquierda hace lo «grande» y la derecha todo lo demás; «Soy zurdo» las cambia.
@@ -113,9 +116,9 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
     const MANO = crearManos({ escena, renderer: { domElement: lienzo }, cargador, calidad, modelo: "personaje", lado, escala, particulas: 1, vestir }), U = P.YO.uniformes;
     U.uSol = { value: suave() ? LUZ_SUAVE : LUZ };      // su propia luz, de lado: con la de la mesa, que cae de arriba, el dorso salía de un solo tono y no se distinguían los dedos
     for (const [k, x] of Object.entries(suave() ? PINTA_SUAVE : PINTA)) U[k].value = x; U.uTinte.value.set("#4fb0ff"); U.uTintaClara.value.set(CONTORNO); U.uLineaClara.value.set(1, 1);
-    return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };
+    return { lado, P, MANO, pide: /** @type {any} */ (null), D: /** @type {any} */ (null), k: 0, resta: 0, ensayada: false, q: new THREE.Quaternion(), tuerce: new THREE.Quaternion(), donde: new THREE.Vector3() };
   };
-  const H = { izq: una("izq"), der: una("der") }, todas = [H.izq, H.der]; let cargando = /** @type {Promise<any> | null} */ (null);
+  const H = { izq: una("izq"), der: una("der") }, todas = [H.izq, H.der]; let cargando = /** @type {Promise<any> | null} */ (null), compila = 0;      // compila: 0, falta · 1, en camino · 2, ya
   const deOficio = (/** @type {string} */ oficio) => ((oficio === "grande") !== zurdo() ? H.izq : H.der);
 
   /** la palma mira la cara de la perilla y los dedos la rodean; la muñeca, lo más hacia el hombro. `cara`: hacia dónde sale esa cara */
@@ -136,6 +139,16 @@ export function crearDosManos({ escena, lienzo, camara, cargador, crearManos, ca
   }
   return {
     H, deOficio, cargar: () => (cargando ||= Promise.all(todas.map((h) => h.MANO.cargar()))), get lista() { return todas.every((h) => h.MANO.lista); },
+    /** Deja listas las manos antes de que salgan: la primera vez, three les mide el contorno y compila sus materiales, y eso trababa medio segundo a un celular sencillo (Gato, 1 ene).
+     * Hace una cosa por llamada, para ratos libres, y dice si hizo algo. @param {any} renderer @param {() => void} dibuja dibuja la escena como siempre @param {() => void} sigue avisa que ya se puede llamar otra vez */
+    preparar(renderer, dibuja, sigue) {
+      if (!todas.every((h) => h.MANO.lista)) return false;
+      for (const h of todas) { const ya = new Map(); let falta = /** @type {any} */ (null); h.MANO.raiz.traverse((/** @type {any} */ m) => { if (!m.isSkinnedMesh || !m.visible) return; if (m.boundingSphere) ya.set(m.geometry.attributes.position, m.boundingSphere); else falta ||= m; }); if (falta) { const e = ya.get(falta.geometry.attributes.position); if (e) falta.boundingSphere = e.clone(); else falta.computeBoundingSphere(); return true; } }      // el contorno de una malla mide lo mismo que ella
+      if (!compila) { compila = 1; const ya = () => { compila = 2; sigue(); }; Promise.all(todas.map((h) => renderer.compileAsync?.(h.MANO.raiz, camara(), escena))).then(ya, ya); return true; }
+      // la tarjeta de video termina de armar un material hasta que lo dibuja: cada mano se dibuja una vez, 50 m abajo de la mesa, donde no se ve
+      if (compila === 2) for (const h of todas) if (!h.ensayada) { h.ensayada = true; const r = h.MANO.raiz; if (r.visible) continue; const y = r.position.y; r.visible = true; r.position.y = -50; r.updateMatrixWorld(true); dibuja(); r.visible = false; r.position.y = y; r.updateMatrixWorld(true); return true; }
+      return false;
+    },
     /** @param {string} oficio @param {any} d */
     poner(oficio, d) { const h = d.lado ? H[/** @type {"izq" | "der"} */ (d.lado)] : deOficio(oficio); h.pide = { ...d, oficio }; h.resta = d.queda_s ?? 0.3; },
     quitarTodas() { for (const h of todas) { h.pide = null; h.resta = 0; } },

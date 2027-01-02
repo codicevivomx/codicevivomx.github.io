@@ -154,8 +154,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const esquina = $(".om-esquina"), frase = $(".om-frase"), toca = $(".om-frase > button"), dicho = $(".om-dicho"), cuenta = toca.querySelector(".om-oculto"), rayas = $(".om-rayas"), texto = $(".om-texto"), otros = $(".om-aviso"),
     largo = $(".om-largo"), decide = $(".om-decide"), otro = $(".om-otro"), voz = U.lastElementChild, noche = $(".om-noche"), campo = $(".om-campo"), trazos = $(".om-trazos"), fichas = $(".om-fichas");
   const fuera = (/** @type {Element} */ e, /** @type {boolean} */ si) => e.toggleAttribute("data-fuera", si);
-  const nace = (/** @type {Element} */ e) => { e.getBoundingClientRect(); fuera(e, false); };      // entra difuminado
-  const seVa = (/** @type {Element[]} */ ...L) => { for (const e of L) fuera(e, true); setTimeout(() => { for (const e of L) e.remove(); }, 500); };
+  // entra difuminado. Los que nacen juntos se miden una sola vez: cada medida acomoda toda la página
+  const porNacer = /** @type {Set<Element>} */ (new Set()), nace = (/** @type {Element} */ e) => { if (!porNacer.size) queueMicrotask(() => { const L = [...porNacer]; porNacer.clear(); L[0]?.getBoundingClientRect(); for (const x of L) fuera(x, false); }); porNacer.add(e); };
+  const seVa = (/** @type {Element[]} */ ...L) => { for (const e of L) porNacer.delete(e); for (const e of L) fuera(e, true); setTimeout(() => { for (const e of L) e.remove(); }, 500); };
   if (cuaderno) $(".om-cuaderno").onclick = cuaderno;
 
   // ------------------------------------------------------------ las hojas: de arriba a abajo desde la orilla donde se tocó
@@ -427,8 +428,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   }
   /** En PC las respuestas apiladas llegan hasta la pregunta si son largas: entonces ella sube lo que haga falta. */
   function sube() {
-    const g = ABAJO.respuestas, aire = parseFloat(getComputedStyle(g).rowGap) * 2.4;
-    if (abajo === "respuestas" && !g.hasAttribute("data-fila")) frase.style.setProperty("--om-top", `${Math.round(g.getBoundingClientRect().top - U.getBoundingClientRect().top - aire - frase.offsetHeight / 2)}px`); else frase.style.removeProperty("--om-top");
+    const g = ABAJO.respuestas;      // se mide solo si hace falta: medir obliga a acomodar toda la página
+    if (abajo === "respuestas" && !g.hasAttribute("data-fila")) frase.style.setProperty("--om-top", `${Math.round(g.getBoundingClientRect().top - U.getBoundingClientRect().top - parseFloat(getComputedStyle(g).rowGap) * 2.4 - frase.offsetHeight / 2)}px`); else frase.style.removeProperty("--om-top");
   }
   new ResizeObserver(acomoda).observe(ABAJO.respuestas); document.fonts?.ready.then(acomoda);
 
@@ -642,7 +643,8 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   }
   /** En PC y proyector va junto a su control, del lado que toca; en celular y por el ocular, en su lugar de siempre. @param {string} de @param {HTMLElement} r */
   function acercaLetrero(de, r) {
-    if (innerWidth < 900 || !campo.hasAttribute("data-fuera")) { r.removeAttribute("data-junto"); return; }
+    if (!campo.hasAttribute("data-fuera") || innerWidth < 900) {      // primero lo que no mide
+      r.removeAttribute("data-junto"); return; }
     const c = cajaDe(enPantalla?.(de)); if (!c) return; const e = r.offsetHeight / 50, u = U.getBoundingClientRect(), ancho = r.offsetWidth, izq = c.left - 17 * e - ancho, der = c.right + 17 * e, izquierda = (r.dataset.lado === "izquierda") !== (U.dataset.zurdo === "si" && !r.hasAttribute("data-fijo"));
     const x = (izquierda ? izq > frase.offsetLeft + frase.offsetWidth : der + ancho > u.width - 8) ? izq : der; r.style.setProperty("--x", `${x - u.left}px`); r.style.setProperty("--y", `${(c.top + c.bottom) / 2 - 16 * e - r.offsetHeight / 2 - u.top}px`); r.setAttribute("data-junto", "");
   }

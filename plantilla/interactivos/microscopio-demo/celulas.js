@@ -998,7 +998,7 @@ export const MUESTRAS = {
   // fase 2 (7 dic): cómo se dibujan, en celulas2.js (se baja al elegirlas: cargarDibujo)
   charco: {
     nombre: "Agua de charco", corto: "Charco", tincion: "Sin tinción (en vivo)", fondo: ["#f8f8ef", "#e6e8da"], fondoR: "#f1f0e8",
-    dibujo2: true, sinComunes: true,
+    dibujo2: true, sinComunes: true, unTrazo: true,      // sus algas son un solo trazo: con menos algas cambia su suavizado (y completa es barata)
     capaDe: (c) => c.plano,
     ve: ["Puntitos y unos hilos verdes sobre el agua. Sube a 10×.", "Paramecios como suelitas y algas en hilo, con su espiral verde.",
       "Cilios, núcleo y vacuolas del paramecio; el cloroplasto en espiral del alga."],
@@ -1431,13 +1431,14 @@ export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
 }
 // plano: null = todas las células; 0 = el plano de la laminilla con el fondo y todo lo demás; 1 o 2 = solo esas
 // células, sobre transparente (campo.js las pone encima con su propio desenfoque)
-export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo", plano = null } = {}) {
+export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo", plano = null, franja = null } = {}) {
   if (m.soloFoto) return dibujarFoto(ctx, D, m, fov, dx, dy);
   if (plano > 0) return dibujarPlano(ctx, D, m, fov, dx, dy, plano, estilo);
   const s = D / fov;                        // px por µm
   const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (franja) { ctx.beginPath(); ctx.rect(0, franja[0], D, franja[1] - franja[0]); ctx.clip(); }      // solo esos renglones (campo.js la hace por partes): mismas células, mismo orden. El tercer dato, para la prueba: sin escoger las cercanas
   ctx.clearRect(0, 0, D, D);
   let fondo = real ? m.fondoR : m.fondo[0]; // baldosas (campo.js): fondo parejo; la caída de luz se pone al componer
   if (!fondoPlano && !real) {
@@ -1455,7 +1456,8 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   ctx.save();
   ctx.rotate(m.giro);
   const vis = m.celulas.filter((c) => cerca(c) && (plano === null || capaDe(m, c, estilo) === plano));
-  pinta(ctx, s, vis, m, lim, dx, dy);
+  const alto = franja ? (franja[1] - franja[0]) / (2 * s) + 260 : 0, medio = franja ? (D - franja[0] - franja[1]) / (2 * s) : 0;
+  pinta(ctx, s, franja && !franja[2] && !m.unTrazo ? vis.filter((c) => Math.abs(c.wy + dy - medio) < alto) : vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
   // con planos (plano 0), la capa de abajo y los granos van en su propio plano si la laminilla los pone ahí
   if (cerca10 && !m.sinComunes && !m.limpia && !(plano === 0 && m.planos)) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);   // otra capa abajo, fuera de foco

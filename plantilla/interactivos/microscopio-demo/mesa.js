@@ -71,8 +71,10 @@ export function crearMesa({ lienzo, camara, piso = 0, cambio, nitido }) {
   /** la fuerza de la sombra de una cosa: 0, no está; 1, como siempre */
   M.tono = (id, k) => { TONOS[id] = k; de.forEach((q, i) => { if (q === id) tono[i] = k; }); vista = ""; };
   /** se dibuja solo si la vista cambió; dice si todavía falta (el cuarto entra en 0.4 s, nunca de golpe) */
+  // lo que mide el lienzo se guarda; se vuelve a preguntar solo cuando cambia (preguntarlo en cada cuadro acomodaba toda la página)
+  let ancho = 0, largo = 0; addEventListener("resize", () => { ancho = 0; }); if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (lienzo.clientWidth !== ancho || lienzo.clientHeight !== largo) { ancho = 0; M.cuadro(); } }).observe(lienzo);
   M.cuadro = () => {
-    if (gl.isContextLost()) return false; const f = nitido(), w = Math.max(1, Math.round(lienzo.clientWidth * f)), h = Math.max(1, Math.round(lienzo.clientHeight * f)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; vista = ""; }
+    if (gl.isContextLost()) return false; if (!ancho) { ancho = lienzo.clientWidth; largo = lienzo.clientHeight; } const f = nitido(), w = Math.max(1, Math.round(ancho * f)), h = Math.max(1, Math.round(largo * f)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; vista = ""; }
     if (img && hay < 1) { hay = Math.min(1, (performance.now() - desde) / 400); vista = ""; }
     camara.updateMatrixWorld(); inv.multiplyMatrices(camara.matrixWorld, camara.projectionMatrixInverse); const v = inv.elements.map((/** @type {number} */ n) => n.toFixed(6)).join(); if (v === vista) return false; vista = v; M.dibujos++;
     gl.viewport(0, 0, w, h); gl.uniformMatrix4fv(U.uInv, false, inv.elements); const o = camara.matrixWorld.elements; gl.uniform3f(U.uOjo, o[12], o[13], o[14]); gl.uniform1f(U.uHay, hay); gl.uniform1f(U.uPiso, piso); gl.uniform1f(U.uPx, (2 * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2))) / h); gl.uniform4fv(U.uPie, pie); gl.uniform1fv(U.uAlto, alto); gl.uniform1fv(U.uTono, tono); gl.drawArrays(gl.TRIANGLES, 0, 3);

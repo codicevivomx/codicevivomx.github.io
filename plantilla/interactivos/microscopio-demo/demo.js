@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
+import { crearQueToca } from "../kit/rayo.js";
 import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 import { leeTope } from "../kit/frases.js";
 import { crearDedo, crearUnDedo, leerDedo } from "../kit/maitl-dedo.js";
@@ -321,13 +322,16 @@ function arrastrarControl(c, dx, dy) {   // dx, dy: px desde el último movimien
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y de los oculares, las
 // texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
+let nivelCampo = "";
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  const otro = nivelCampo !== Q.nivel; nivelCampo = Q.nivel;      // si solo baja la nitidez del 3D, el campo del ocular no cambia: no se vuelve a pintar
   renderer.setPixelRatio(dprLienzo());
-  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); for (const oc of OCULARES) oc.clave = null; cambio(); }
+  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); if (otro) for (const oc of OCULARES) oc.clave = null; cambio(); }
   TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // Tlahcuilo cambia de malla y de material, sin recargar
 } });
 /** @type {any} Tlahcuilo: el dueño de cómo se ve el modelo (se crea abajo, con el esqueleto) */
 let TLA = null;
+nivelCampo = CAL.nivel; CAL.ahoraNo = () => E.modo === "viaje" || !!OJ?.O.viajando();
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
@@ -823,19 +827,21 @@ function salirRecorrido(volver = true) {
   quitarSeleccion();
   if (volver) irA("completa");
 }
+// lo que ya dice lo mismo no se vuelve a escribir: aunque quede igual, el navegador rehace ese texto, y esto pasa en cada cuadro de un arrastre (1 ene)
+const escribe = (/** @type {HTMLElement} */ e, /** @type {string} */ t) => { if (e.textContent !== t) e.textContent = t; }, atributo = (/** @type {HTMLElement} */ e, /** @type {string} */ n, /** @type {string} */ v) => { if (e.getAttribute(n) !== v) e.setAttribute(n, v); };
 function sincronizarUI() {
   const o = OBJ[objActual()];
-  $("estado").textContent = `Objetivo ${o.aum}× · ${E.luz ? "luz prendida" : "luz apagada"}`;
+  escribe($("estado"), `Objetivo ${o.aum}× · ${E.luz ? "luz prendida" : "luz apagada"}`);
   for (const id of ["b-luz", "o-luz"]) {
-    $(id).textContent = E.luz ? "Apagar luz" : "Prender luz";
-    $(id).setAttribute("aria-pressed", String(E.luz));
+    escribe($(id), E.luz ? "Apagar luz" : "Prender luz");
+    atributo($(id), "aria-pressed", String(E.luz));
   }
-  $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
-  $("o-revolver").textContent = `Girar revólver (ahora ${o.aum}×)`;
-  $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${INCOGNITA ? "sin etiqueta" : MUESTRAS[E.muestra].corto}` : "Sin laminilla";
-  $("o-laminilla-txt").textContent = E.laminilla ? (INCOGNITA ? "Sin etiqueta" : MUESTRAS[E.muestra].corto) : "Ninguna";
-  $("o-lam-mano").textContent = E.laminilla ? "Quitar la laminilla" : "Poner la laminilla";
-  for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", INCOGNITA ? "Laminilla sin etiqueta" : `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
+  escribe($("ocular-info"), `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`);
+  escribe($("o-revolver"), `Girar revólver (ahora ${o.aum}×)`);
+  escribe($("b-laminilla"), E.laminilla ? `Laminilla: ${INCOGNITA ? "sin etiqueta" : MUESTRAS[E.muestra].corto}` : "Sin laminilla");
+  escribe($("o-laminilla-txt"), E.laminilla ? (INCOGNITA ? "Sin etiqueta" : MUESTRAS[E.muestra].corto) : "Ninguna");
+  escribe($("o-lam-mano"), E.laminilla ? "Quitar la laminilla" : "Poner la laminilla");
+  for (const id of ["b-laminilla", "o-laminilla"]) atributo($(id), "aria-label", INCOGNITA ? "Laminilla sin etiqueta" : `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
   sincronizarOjo();
   sincronizarPerillas();
   actualizarTexturas();
@@ -877,7 +883,12 @@ function limitarCarro() {
     E.carroY = -(qx * sg + qy * cg) * 1e-6;
   }
 }
-function centrarMuestra() {                // al centro del tejido (en la mejilla: la célula más cercana al centro)
+/** dónde queda la muestra al asomarse, sin moverla todavía: la imagen se prepara para ese lugar */
+function centroAlMirar() {
+  const x = E.carroX, y = E.carroY; alCentro(); deLaBurbuja(); const r = { x: E.carroX, y: E.carroY }; E.carroX = x; E.carroY = y; return r;
+}
+function centrarMuestra() { alCentro(); cambio(); }
+function alCentro() {                // al centro del tejido (en la mejilla: la célula más cercana al centro)
   const m = muestra(E.muestra);
   let x = 0, y = 0;
   if (m.id === "mejilla") {
@@ -886,13 +897,13 @@ function centrarMuestra() {                // al centro del tejido (en la mejill
   }
   E.carroX = x ? -x * 1e-6 : 0;            // sin «−0»
   E.carroY = y ? -y * 1e-6 : 0;
-  cambio();
 }
 
 // la primera vista no empieza con una burbuja al centro: se confunde con una célula. Sigue ahí, a un lado (28 dic)
-function correrDeLaBurbuja() {
-  if (!(muestra(E.muestra).burbujas || []).some((b) => Math.hypot(b.wx + E.carroX * 1e6, b.wy + E.carroY * 1e6) < 500)) return;
-  E.carroX += 900e-6; E.carroY -= 300e-6; limitarCarro(); cambio();
+function correrDeLaBurbuja() { if (deLaBurbuja()) cambio(); }
+function deLaBurbuja() {
+  if (!(muestra(E.muestra).burbujas || []).some((b) => Math.hypot(b.wx + E.carroX * 1e6, b.wy + E.carroY * 1e6) < 500)) return false;
+  E.carroX += 900e-6; E.carroY -= 300e-6; limitarCarro(); return true;
 }
 
 // datos de cada laminilla (planos de enfoque, señales y guía): un módulo por laminilla, laminillas/<id>.js. Se importa
@@ -1718,43 +1729,80 @@ function fotoAlCuaderno() {
 $("o-cuaderno").addEventListener("click", () => fotoAlCuaderno());
 $("b-cuaderno").addEventListener("click", () => CUAD.abrir());
 let guiaActual = { control: null };
+// Lo que se ve en un ocular con este estado: la clave (si no cambia, no se repinta) y los datos para pintarlo
+function loDelCampo(/** @type {any} */ oc, /** @type {any} */ s, carroX = E.carroX, carroY = E.carroY, puesta = E.laminilla) {
+  const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
+  const m = muestra(E.muestra), dx = carroX * 1e6, dy = carroY * 1e6;
+  const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
+    s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, versionPlanos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), puesta, E.mancha, E.aceite].join("|");
+  return { m, dx, dy, clave, pide: { m: puesta ? m : VACIA, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v,
+    foto: esFoto() || !puesta, mancha: E.mancha, polvo: E.polvo, foco: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof } };
+}
+// 1 ene (Gato: la entrada al ocular se trababa en un celular sencillo): la imagen de la muestra se hace aquí, en la mesa, con la laminilla
+// ya puesta. De una en una, en ratos libres y solo si nada se mueve ni hay un dedo en la pantalla. Al asomarse ya está pintada.
+let adelanta = false, tDedo = 0;
+for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) addEventListener(t, () => { tDedo = performance.now(); }, { capture: true, passive: true });
+const mesaQuieta = () => E.modo === "normal" && performance.now() - tDedo > 350 && !gesto && !viaje && !CAMBIO.id && !animandoRev() && !OJ?.O.viajando() && !OBJETOS?.M.gesto() && !OBJETOS?.regresa();
+CampoRapido.ocupada = () => E.modo === "viaje" || (E.modo === "normal" && enPractica() && !mesaQuieta());
+// Con todo quieto nadie ve un cuadro largo; lo que cuenta es contestar pronto al dedo: por eso van pedazos chicos, casi sin esperar entre uno y otro.
+const ADELANTA_MS = 25, ocioso = (/** @type {() => void} */ f) => { setTimeout(f, 12); };
+function adelantarCampo() {
+  if (adelanta || !enPractica() || E.modo !== "normal") return;
+  adelanta = true;
+  ocioso(() => {
+    adelanta = false; if (E.modo !== "normal") return;
+    if (!mesaQuieta() || performance.now() - tInicio < 2500) { adelanta = true; setTimeout(() => { adelanta = false; adelantarCampo(); }, 150); return; }
+    const t = performance.now(); while (unPaso()) if (performance.now() - t > ADELANTA_MS) { adelantarCampo(); return; }
+  });
+}
+/** hace una sola cosa de las que trababan la entrada y dice si falta otra: una imagen de la muestra, el campo completo, su revisión o algo de las manos */
+function unPaso() {
+  const oc = OCULARES[1], ancho = /** @type {HTMLElement | null} */ (document.querySelector(".om-campo"))?.offsetWidth; if (!ancho) return false;
+  oc.campo ||= new CampoRapido(oc.lienzo); oc.campo.tamano(ladoDelCampo(ancho));
+  const s = estadoOptico(), c = centroAlMirar(), q = loDelCampo(oc, s, c.x, c.y, true);      // con la laminilla todavía en su caja, las imágenes de la que sigue
+  if (oc.clave !== q.clave && oc.campo.adelantar(q.pide)) return true;
+  if (oc.clave !== q.clave && E.laminilla && E.luz && s.desalineado < 1) { oc.vistas = oc.campo.pintar(q.pide); oc.clave = q.clave; oc.porRevisar = true; return true; }
+  if (oc.porRevisar) { oc.porRevisar = false; vigiaDe(oc, 1).ahora(); return true; }
+  return !!OJ?.D.preparar(renderer, () => TLA.dibujar(escena, camara), adelantarCampo);      // y las manos que salen al asomarse
+}
+// vigía: con luz suficiente el campo no puede quedar negro; si pasa, avisa (una vez) y cambia a modo seguro
+function vigiaDe(/** @type {any} */ oc, /** @type {number} */ i) {
+  return (oc.vigia ||= vigilarNegro({
+    nombre: i === 0 ? "el ocular chico del microscopio" : "el campo del microscopio",
+    lienzo: () => oc.lienzo,
+    debeVerse: () => { const q = estadoOptico(), enMesa = i === 1 && E.modo === "normal"; return E.luz && q.desalineado < 0.05 && !animandoRev() && q.b >= 0.5 && oc.clave !== null && (enMesa ? enPractica() && E.laminilla : oc.lienzo.getBoundingClientRect().width > 0); },
+    detalle: () => `${E.laminilla ? E.muestra : "sin laminilla"} ${objActual()}, ${esFoto() ? "foto" : `estilo ${ESTILO.v}`}, lado ${oc.campo.D}${seguro.activo ? ", seguro" : ""}`,
+    alFallar: () => { prenderSeguro(); for (const o of OCULARES) { o.campo?.asegurar(); o.clave = null; } setTimeout(cambio, 60); },
+  }));
+}
+// mientras se mira no cambia de tamaño aunque baje la calidad: volver a hacer todas sus imágenes lo congelaba. Entra al salir, en la mesa y por partes
+let dprMira = 0;
+const ladoDelCampo = (/** @type {number} */ css, k = 1) => { if (!dprMira || E.modo === "normal" || !enPractica()) dprMira = CAL.dprCampo(); return Math.max(48, Math.min(900, Math.round(css * dprMira * k))); };      // en cel, máximo 2 px por px de CSS (1 en calidad ligera)
 function pintarOculares() {
   acomodarFoto();
   aOllin();                                                // el mundo al día con lo que hizo la mano, antes de dibujar y de evaluar los pasos
   const s = estadoOptico();
   let vistas = 0;
-  const dpr = CAL.dprCampo();                              // en cel, máximo 2 px por px de CSS (1 en calidad ligera)
   const prendido = E.luz && s.desalineado < 1;             // a oscuras (velo negro encima) no hace falta pintar
   for (const [i, oc] of OCULARES.entries()) {
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
-    if (i === 1 && E.modo === "normal") continue;
+    if (i === 1 && E.modo === "normal") { adelantarCampo(); continue; }
     const css = enPractica() ? oc.lienzo.offsetWidth : oc.lienzo.getBoundingClientRect().width;      // el círculo crece con «transform»: su tamaño de verdad no cambia
     if (!css) continue;
     oc.campo ||= new CampoRapido(oc.lienzo);
     // mini ocular: a la mitad. Con «ojo en el ocular» se queda la resolución de antes y el CSS lo amplía: entrar y salir
     // no vuelve a hornear baldosas y cada cuadro cuesta lo mismo
-    if (!(i === 1 && E.ojo && oc.campo.D)) oc.campo.tamano(Math.max(48, Math.min(900, Math.round(css * dpr * (i === 0 ? 0.5 : 1)))));
-    const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
-    const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
-    const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, versionPlanos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha, E.aceite].join("|");
+    if (!(i === 1 && E.ojo && oc.campo.D)) oc.campo.tamano(ladoDelCampo(css, i === 0 ? 0.5 : 1));
+    const { m, dx, dy, clave, pide } = loDelCampo(oc, s);
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
     }
     if (prendido && oc.clave !== clave) {
-      oc.vistas = oc.campo.pintar({ m: E.laminilla ? m : VACIA, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v,
-        foto: esFoto() || !E.laminilla, mancha: E.mancha, polvo: E.polvo, foco: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof });
+      oc.vistas = oc.campo.pintar(pide);
       oc.clave = clave;
-      // vigía: con luz suficiente el campo no puede quedar negro; si pasa, avisa (una vez) y cambia a modo seguro
-      oc.vigia ||= vigilarNegro({
-        nombre: i === 0 ? "el ocular chico del microscopio" : "el campo del microscopio",
-        lienzo: () => oc.lienzo,
-        debeVerse: () => { const q = estadoOptico(); return E.luz && q.desalineado < 0.05 && !animandoRev() && q.b >= 0.5 && oc.clave !== null && oc.lienzo.getBoundingClientRect().width > 0 && (i === 0 || E.modo !== "normal"); },
-        detalle: () => `${E.laminilla ? E.muestra : "sin laminilla"} ${objActual()}, ${esFoto() ? "foto" : `estilo ${ESTILO.v}`}, lado ${oc.campo.D}${seguro.activo ? ", seguro" : ""}`,
-        alFallar: () => { prenderSeguro(); for (const o of OCULARES) { o.campo?.asegurar(); o.clave = null; } setTimeout(cambio, 60); },
-      });
-      oc.vigia();
+      oc.porRevisar = false; vigiaDe(oc, i)();
+    } else if (i === 1 && oc.porRevisar && E.modo === "ocular") { oc.porRevisar = false; vigiaDe(oc, i)();      // se pintó en la mesa y no dio tiempo de revisarlo ahí
     } else if (!prendido) { oc.vistas = E.laminilla ? contarVisibles(m, s.o.fov, dx, dy) : 0; oc.clave = null; }
     vistas = oc.vistas;
   }
@@ -1766,12 +1814,12 @@ function pintarOculares() {
   evaluarPasos(s);
   guiaActual = GUIA.activa && !VOLVER.ocular ? guiaDelPaso(s) : guia(vistas);   // salió del ocular a cambiar la laminilla: la guía va a la pinza
   encuadrarPaso();
-  $("o-pista-guia").textContent = guiaActual.texto;
+  escribe($("o-pista-guia"), guiaActual.texto);
   const sinLam = E.modo === "ocular" && !E.laminilla && !CAMBIO.id;      // §12: en el ocular sin laminilla, un botón la pone
   if ($("o-poner-lam").hidden === sinLam) { $("o-poner-lam").hidden = !sinLam; $("ocular-pista").classList.toggle("con-boton", sinLam); }
   PISTA.base ??= $("pista").textContent;
-  $("pista").textContent = (!E.laminilla || E.pendiente) && !GUIA.activa ? guiaActual.texto : PISTA.base;   // sin laminilla: la pista dice qué hacer
-  $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
+  escribe($("pista"), (!E.laminilla || E.pendiente) && !GUIA.activa ? guiaActual.texto : PISTA.base);   // sin laminilla: la pista dice qué hacer
+  atributo($("mini"), "aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
     const ver = !enPractica() && (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla || !!E.pendiente))) && c === guiaActual.control;   // «!!»: con null, three sí dibuja la malla (anillos rojos en reposo)
     for (const m of r.mallas) m.visible = ver;
@@ -1848,10 +1896,12 @@ function soltarPorDosDedos(el) {
   DEDOS.pasarAOrbita({ id: g.id, x: g.ux, y: g.uy }, g.tipo);
 }
 
+let rayoAlDia = false; const queToca = crearQueToca();
 function rayo(ev) {
   const r = renderer.domElement.getBoundingClientRect();
   puntero.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  escena.updateMatrixWorld();
+  // un toque busca hasta 48 puntos alrededor del dedo (kit/camara.js, «cerca»): la escena se pone al día una vez, no en cada punto (1 ene: 200 ms en un celular sencillo)
+  if (!rayoAlDia) { rayoAlDia = true; queueMicrotask(() => { rayoAlDia = false; }); escena.updateMatrixWorld(); }
   camara.updateMatrixWorld();
   ray.setFromCamera(puntero, camara);
 }
@@ -1865,7 +1915,7 @@ const seVe = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible)
 /** @returns {{ id: string, directo: boolean, distPx?: number } | null} */
 function toqueEn(ev) {
   rayo(ev);
-  const m = ray.intersectObjects(tocables, false).find((h) => seVe(h.object));
+  const m = queToca(ray, tocables).find((h) => seVe(h.object));
   const p = m && parteDe(m.object);
   if (m?.object.userData.cvObjeto) return { id: m.object.userData.cvObjeto, directo: true };       // la hoja de papel
   if (p === "micro_laminilla" && E.lamEn === "caja") return { id: "laminilla", directo: true };    // de canto en su ranura solo asoma la orilla
@@ -1890,7 +1940,7 @@ function toqueEn(ev) {
 }
 /** ¿el dedo está en la caja de laminillas? (Gato, 1 ene) Cuenta lo que se ve de ella y, donde no haya otra cosa, 8 px más a cada lado; nunca menos de 44 */
 function cajaEn(ev) {
-  rayo(ev); const h = ray.intersectObjects(tocables, false).find((x) => seVe(x.object)); if (h) return bajo(h.object, CAJA_LAM);
+  rayo(ev); const h = queToca(ray, tocables).find((x) => seVe(x.object)); if (h) return bajo(h.object, CAJA_LAM);
   const c = new THREE.Box3(), p = new THREE.Vector3(), el = renderer.domElement, X = [], Y = []; for (const o of tocables) if (bajo(o, CAJA_LAM)) c.expandByObject(o); if (c.isEmpty()) return false;
   for (let i = 0; i < 8; i++) { const q = aPantalla(camara, el, p.set(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z)); if (!q) return false; X.push(q.x); Y.push(q.y); }
   const r = el.getBoundingClientRect(), cerca = (/** @type {number[]} */ l, /** @type {number} */ v, /** @type {number} */ de, /** @type {number} */ a) => { const m = Math.max(de, Math.min(...l)), M = Math.min(a, Math.max(...l)); return M > m && Math.abs(v - (m + M) / 2) <= Math.max(22, (M - m) / 2 + 8); };      // la caja puede quedar cortada por la orilla: cuenta lo que se ve
@@ -1904,12 +1954,12 @@ function objetoEn(ev) {
   if (c === "laminilla") return E.lamEn !== "platina" ? "laminilla" : null;
   if (c !== "aceite") return null;
   if (OBJETOS.lugar("gotero") === "frasco") return "gotero";
-  const h = ray.intersectObjects(tocables, false)[0];     // el gotero anda fuera: solo cuenta tocarlo a él, no al frasco
+  const h = queToca(ray, tocables)[0];     // el gotero anda fuera: solo cuenta tocarlo a él, no al frasco
   return h && OBJETOS.esGotero(h.object) ? "gotero" : null;
 }
 function parteEn(ev) {
   rayo(ev);
-  const h = ray.intersectObjects(tocables, false).find((x) => seVe(x.object));
+  const h = queToca(ray, tocables).find((x) => seVe(x.object));
   return h ? parteDe(h.object) : null;
 }
 
@@ -2218,9 +2268,9 @@ function marcoMeta() {
   return f.alto < cabe ? { a: 0, b: r.height } : { a: f.a, b: f.b };
 }
 function proyectar() {
+  if (enPractica()) { OJ?.O.proyectar(OJ.columna()); return; }      // antes de preguntar el tamaño: a medio viaje, preguntarlo acomoda toda la página
   const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
   if (!W || !H) return;
-  if (enPractica()) { OJ?.O.proyectar(OJ.columna()); return; }
   if (MARCO.a <= 0.5 && Math.abs(MARCO.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; }
   else { const hf = Math.max(1, MARCO.b - MARCO.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -MARCO.a, W, H); }
   camara.updateProjectionMatrix();
@@ -2313,7 +2363,7 @@ function conectarOjos() {
   const giros = { macro: () => partes.micro_tornillo_macro.rotation.x, micro: () => partes.micro_tornillo_micro.rotation.x, intensidad: () => partes.micro_perilla_luz.rotation.x, revolver: () => E.revVis * Math.PI / 2,
     carroX: () => partes.micro_carro_perilla_x.rotation.y, carroY: () => partes.micro_carro_perilla_y.rotation.y };
   camara.fov = 46;
-  OJ = crearPractica({ E, camara, controles, lienzo: renderer.domElement, escena, partes, $, cambio, animar, proyectar, ajustar, aviso, calidad: () => CAL.nivel, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+  OJ = crearPractica({ E, camara, controles, lienzo: renderer.domElement, escena, partes, $, cambio, mueve: () => { sucio3d = true; }, animar, proyectar, ajustar, aviso, calidad: () => CAL.nivel, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     OBJETOS: () => OBJETOS, lleva: () => OBJETOS?.M.sostiene() ?? null, llevado: () => OBJETOS?.llevado() ?? null, dedoAbajo: () => dedosAbajo > 0 || !!viaje, dedoEnObjeto: () => !!gesto?.control || !!OBJETOS?.M.gesto(),
     controlEnGesto: () => gesto?.mano || gesto?.control || null, correMuestra, asentando: () => !!CAMBIO.id && CAMBIO.asienta, objetivo: objActual, lente: () => `${OBJ[objActual()].aum}×`, girando: () => animandoRev() || E.arrastrandoRev, siguienteObjetivo, luz, nitidez: () => estadoOptico().blur,
     // un toque de − o +. Sostenido repite cada 80 ms: es el mismo gesto, así que también hace alto en su lugar
@@ -2439,6 +2489,11 @@ function iniciar() {
   function cuadro(t) {
     const dt = Math.min(50, t - tAnt);
     tAnt = t;
+    const atras = E.modo === "ocular" && enPractica(), D3 = dibujo3d; if (!atras) D3.lentos = 0;
+    if (D3.hace) { const ms = Math.min(120, t - D3.t); D3.ms += (ms - D3.ms) * 0.2; D3.hace = false; if (atras && D3.lentos < LENTOS) D3.lentos = D3.ms > LENTO_3D_MS ? D3.lentos + 1 : 0; }
+    // mirando, la mesa queda atrás y se mueve décimas de milímetro. Si el aparato no alcanza, primero va la imagen: la mesa y las manos se dibujan de 20 a 10 veces por segundo, según lo que cuesten (y siempre al terminar).
+    // Un cuadro acomoda las manos y el siguiente dibuja: las dos cosas juntas no cabían en uno
+    const despacio = atras && !RENDER3D_SIEMPRE && D3.lentos >= LENTOS, toca3d = !despacio || t - D3.t >= Math.min(90, Math.max(40, D3.ms * 2)), posa = !despacio || (toca3d && !D3.posadas), salta = despacio && (!toca3d || posa); if (despacio && posa) D3.posadas = true;
     if (viaje) {                                     // la cámara viaja suave (zonas y ocular)
       const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
       camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -2490,7 +2545,7 @@ function iniciar() {
       if (verMesa && !OBJETOS.M.gesto() && !viaje) { verMesa = ""; if (!enPractica() && OBJETOS.M.sostiene() && vistaNormal !== "mesa") irA("mesa"); }
     }
     campoAlDia();
-    if (OJ?.cuadro(t, dt)) sucio3d = true;
+    if (OJ?.cuadro(t, dt, !posa)) sucio3d = true;
     if (viaje) sucio3d = true;
     if (TLA.cuadro(t)) { sucio3d = true; actualizarModelo(); if (!TLA.cambiando) marcarNivel(); }      // (a media transición Tlahcuilo vuelve a prender las calcas del nivel que entra: se apagan las etiquetas de las laminillas que no tocan)
     //      // cambio de nivel: entra en un cuadro sin dedo
@@ -2506,8 +2561,10 @@ function iniciar() {
     colocarEtiqueta();
     colocarFlecha();
     // en el ocular el 3D (los controles) solo se dibuja cuando algo cambió; en la vista normal, siempre (cámara orbital)
+    if (salta) { if (sucio3d) CAL.cuadro(t); return; }
     if ((E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) && !E.ojo) {   // con «ojo en el ocular» el 3D no se ve
-      sucio3d = false;
+      sucio3d = false; dibujo3d.hace = true; dibujo3d.posadas = false; dibujo3d.t = t; dibujo3d.n++; const media = atras && medioCubierto(); if (media !== dibujo3d.media) { dibujo3d.media = media; renderer.setScissorTest(media); }
+      if (media) { const q = renderer.getSize(tam3d); renderer.setScissor(0, 0, q.x, Math.ceil(q.y * (1 - CUBRE))); }
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
       if (CUARTO?.cuadro()) sucio3d = true; OJ?.antesDeDibujar(t, dt); TLA.dibujar(escena, camara); OJ?.O.dibujado();                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
@@ -2516,6 +2573,9 @@ function iniciar() {
     }
   }
 }
+// en vertical, la noche del ocular (kit/ojos-y-manos.css, .om-noche) es opaca de arriba al 45 % de la pantalla: lo que queda detrás no se dibuja
+const CUBRE = 0.44, LENTO_3D_MS = 21, LENTOS = 8, dibujo3d = { t: 0, ms: 16, lentos: 0, posadas: false, hace: false, media: false, n: 0 }, tam3d = new THREE.Vector2();
+const medioCubierto = () => !E.ojo && OJ?.columna() === 0 && !OJ.U.nodo.dataset.hoja;
 let contextoPerdido = false;
 const vista3d = vigilarVista3d({ nombre: "la vista 3D del microscopio", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden && !contextoPerdido });
 function registrarError(err) {       // a la consola una vez por mensaje, y a window.__errores (pruebas)
@@ -2595,6 +2655,9 @@ if (captura) {
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
     precargadas: () => OCULARES.map((oc) => oc.campo?.precargadas ?? 0),
+    adelantando: () => adelanta,
+    dibujos3d: () => dibujo3d.n,
+    planosHechos: () => OCULARES[1].campo?.dibujadasP ?? 0,
     pendientes: () => OCULARES.reduce((n, oc) => n + (oc.campo?.pendientes() ?? 0), 0),
     pantallaControl(control, i = 0) {          // centro en pantalla de la zona de toque de un control
       const z = zonas.filter((x) => x.userData.control === control)[i];

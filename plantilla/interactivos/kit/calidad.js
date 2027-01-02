@@ -77,13 +77,14 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     nivel: forzada || det.nivel, forzada: !!forzada, deteccion: det,
     fija: !!delEnlace, escala: 1, bajo: false,      // fija: la pidió el enlace (pruebas y soporte) y no se mueve · bajo: ya aflojó una vez, no vuelve a subir sola
     /** @type {null | ((razon: string) => boolean)} */ antesDeBajar: null,      // Tlahcuilo: de deluxe a alta es un paso aparte
+    /** @type {null | (() => boolean)} */ ahoraNo: null,      // la pieza dice «ahora no»: el cambio espera a que termine lo que se está viendo (el viaje al ocular)
     historia: [{ nivel: forzada || det.nivel, razon: forzada ? (new URLSearchParams(buscar).get("calidad") ? "?calidad= en el enlace" : "ajustes del aparato") : det.razon, t: 0 }],
     get p() { return PARAMETROS[Q.nivel]; },
     dpr(base = globalThis.devicePixelRatio || 1) { const d = Math.min(base, PARAMETROS[Q.nivel].dpr); return Math.max(Math.min(d, 1), d * Q.escala); },
     dprCampo(base = globalThis.devicePixelRatio || 1) { return Math.min(base, PARAMETROS[Q.nivel].dprCampo); },
     poner, bajar, cuadro, aflojar, muestra, cps: 0, dibujados: 0,
   };
-  let espera = false, ultimo = 0, suma = 0, cuantos = 0, largos = 0, acomodo = ACOMODO_MS;
+  let espera = false, ultimo = 0, suma = 0, cuantos = 0, largos = 0, acomodo = ACOMODO_MS, enCola = false;
   // al crearse solo ajusta el kit (la pieza lee Q.dpr() y Q.p al armarse); alCambiar llega solo cuando el nivel cambia
   function aplicar(inicial = false) {
     const p = PARAMETROS[Q.nivel];
@@ -135,10 +136,12 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     suma += dt; cuantos++;
     if (suma < VENTANA_MS) return;
     const cps = Q.cps = Math.round(1000 * cuantos / suma); suma = cuantos = 0;
-    if (Q.fija || cps >= MINIMO_CPS) return;
-    acomodo = ACOMODO_MS;
+    if (Q.fija || enCola || cps >= MINIMO_CPS) return;
+    acomodo = ACOMODO_MS; enCola = true;
     const razon = `${cps} cuadros por segundo`;
-    entreCuadros(() => { if (cps < MUY_LENTO_CPS && Q.nivel !== "ligera") { Q.bajo = true; poner("ligera", razon); } else aflojar(razon); });
+    // 1 ene (Gato: al entrar al ocular se trababa, varias veces): los 2 s lentos se juntaban durante la entrada y el escalón caía a medio viaje
+    const aplica = () => { if (Q.ahoraNo?.()) { setTimeout(() => entreCuadros(aplica), 200); return; } enCola = false; acomodo = ACOMODO_MS; if (cps < MUY_LENTO_CPS && Q.nivel !== "ligera") { Q.bajo = true; poner("ligera", razon); } else aflojar(razon); };
+    entreCuadros(aplica);
   }
   aplicar(true);
   globalThis.__calidad = Q;                      // para las pruebas (medir-arranque.mjs)

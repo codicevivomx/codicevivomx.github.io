@@ -21,6 +21,8 @@ const activas = (m, fov) => capasDe(m, fov).length > 0;
 import { version as versionTexturas, pedir as pedirTexturas, listasDe as texturasListas, ocio as ocioPermitido } from "./texturas.js";
 
 const MAX_BALDOSAS = 24;          // ≈ 24 × D² × 4 B (con D = 600: 35 MB): las de la vista (≤ 9) y las vecinas a medio campo (≤ 16 en total)
+const PARTE_MS = 16;              // hasta cuánto puede durar un pedazo para hacerlo sin esperar a que la muestra se quede quieta
+const FRANJAS = 6;                // una baldosa se hace en estas partes cuando no corre prisa
 const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 60);
 const NIVELES = 7;                // 0 nítido; n: 1/2ⁿ de resolución
 const SIGMAS = [0, 1.9, 3.8, 7.6, 15.2, 30.4, 60.8];   // desenfoque equivalente (px) de cada nivel al ampliarlo (medido a ojo contra el filtro CSS)
@@ -157,6 +159,8 @@ function brilloContraste(g, D, b, c) {
 }
 
 export class CampoRapido {
+  /** ¿la página está en medio de algo (un viaje, un dedo)? Entonces las vecinas esperan. Lo pone la página */
+  static ocupada = () => false;
   constructor(visible) {
     this.c = visible;
     this.gv = contexto2d(visible);                      // (en modo seguro desde el arranque ya es blando)
@@ -187,7 +191,7 @@ export class CampoRapido {
     if (this.blando) { this.sal = lienzo(D); this.g = contexto2d(this.sal); }
     this.max = D > 760 ? 14 : MAX_BALDOSAS;             // campo grande («ojo en el ocular»): menos baldosas, misma memoria
     this.P = Math.ceil(D / 10);                         // margen alrededor del campo
-    this.baldosas.clear(); this.vinetas.clear(); this.tmp = []; this.planos.clear();
+    this.obra = null; this.baldosas.clear(); this.vinetas.clear(); this.tmp = []; this.planos.clear();
     this.F = lienzo(D + 2 * this.P); this.claveF = null; this.nivelesF = [];
     const Wm = Math.ceil((D + 2 * this.P) / 2);         // planos 1 y 2: completo (cerca del foco) y a la mitad (borroso)
     this.Fp = [null, lienzo(D + 2 * this.P), lienzo(D + 2 * this.P)]; this.FpM = [null, lienzo(Wm), lienzo(Wm)]; this.nivelesP = [null, [], []];
@@ -200,6 +204,7 @@ export class CampoRapido {
   lienzoTmp(n, w) { let c = this.tmp[n]; if (!c || c.width !== w) c = this.tmp[n] = lienzo(w); return c; }
   baldosa(m, fov, i, j, estilo = "dibujo") {
     const k = `${m.id}|${fov}|${i}|${j}|${estilo}`;
+    if (this.obra?.k === k && this.obra.D === this.D) while (!this.porPartes(m, fov, i, j, estilo));      // ya iba por partes: se termina, no se empieza otra vez
     let b = this.baldosas.get(k);
     if (b) { this.baldosas.delete(k); this.baldosas.set(k, b); return b; }       // la más usada al final (LRU)
     if (this.baldosas.size >= this.max) {                                       // se recicla el canvas más viejo
@@ -209,16 +214,32 @@ export class CampoRapido {
     if (estilo === "foto") dibujarFoto(b.getContext("2d"), this.D, m, fov, i * fov, j * fov);
     else if (estilo === "realista") this.hornearRealista(b, m, fov, i * fov, j * fov);
     else dibujarCampo(b.getContext("2d"), this.D, m, fov, i * fov, j * fov, { fondoPlano: true, plano: activas(m, fov) ? 0 : null });
-    this.dibujadas++;
+    this.obra = null; this.dibujadas++;      // (los lienzos de trabajo se comparten: la que iba por partes vuelve a empezar)
     this.baldosas.set(k, b);
     return b;
   }
+  /** La misma baldosa, por franjas: cada llamada hace una y dice si ya quedó completa. Una de la hoja cuesta ~130 ms en la PC y más de medio segundo en un
+   * celular sencillo; de un jalón, en la mesa, se sentía (1 ene) */
+  porPartes(m, fov, i, j, estilo, todas = false) {
+    const t = performance.now(), ya = this.unaParte(m, fov, i, j, estilo, todas); this.msParte = Math.max(performance.now() - t, (this.msParte ?? 99) * 0.8); return ya;
+  }
+  unaParte(m, fov, i, j, estilo, todas) {
+    const k = `${m.id}|${fov}|${i}|${j}|${estilo}`, D = this.D; if (this.baldosas.has(k)) return true;
+    if (estilo === "foto" || m.soloFoto) { this.baldosa(m, fov, i, j, estilo); return true; }
+    const q = estilo === "realista" ? Math.ceil(D * 0.05) : 0, W = D + 2 * q;
+    if (this.obra?.k !== k || this.obra.D !== D) this.obra = { k, D, n: 0, c: q ? this.lienzoTmp(0, W) : lienzo(D) };
+    const O = this.obra, y = (n) => Math.round(W * n / FRANJAS);
+    if (O.n < FRANJAS) { dibujarCampo(O.c.getContext("2d"), W, m, fov * W / D, i * fov, j * fov, { fondoPlano: true, estilo, plano: activas(m, fov) ? 0 : null, franja: [y(O.n), y(O.n + 1), todas] }); O.n++; if (q || O.n < FRANJAS) return false; }
+    let b = O.c; if (q) { b = lienzo(D); this.hornearRealista(b, m, fov, i * fov, j * fov, true); }
+    this.obra = null; if (this.baldosas.size >= this.max) { const viejo = this.baldosas.keys().next().value; soltar(this.baldosas.get(viejo)); this.baldosas.delete(viejo); }
+    this.dibujadas++; this.precargadas = (this.precargadas || 0) + 1; this.baldosas.set(k, b); return true;
+  }
   // baldosa realista: se pinta con margen (para que el desenfoque no deje orillas), se desenfoca suave, se mezcla con una
   // copia más borrosa donde caen las manchas de «fuera de foco», se le da intensidad desigual y al final el grano
-  hornearRealista(b, m, fov, dx, dy) {
+  hornearRealista(b, m, fov, dx, dy, pintada = false) {
     const D = this.D, q = Math.ceil(D * 0.05), W = D + 2 * q, s = D / fov, u = D / 600;
     const A = this.lienzoTmp(0, W), B = this.lienzoTmp(1, W), C = this.lienzoTmp(2, Math.ceil(W / 2)), M = this.lienzoTmp(3, W);
-    dibujarCampo(A.getContext("2d"), W, m, fov * W / D, dx, dy, { fondoPlano: true, estilo: "realista", plano: activas(m, fov) ? 0 : null });
+    if (!pintada) dibujarCampo(A.getContext("2d"), W, m, fov * W / D, dx, dy, { fondoPlano: true, estilo: "realista", plano: activas(m, fov) ? 0 : null });
     desenfocar(B, A, 0.7 * u);                                       // bordes y núcleos suaves (no hay contorno nítido)
     desenfocar(C, A, 1.4 * u);                                       // mitad de resolución: ampliado, ≈ 3 px de desenfoque
     const gm = M.getContext("2d");                                   // dónde está un poco fuera de foco
@@ -287,33 +308,51 @@ export class CampoRapido {
     gp.globalAlpha = 1;
     return L;
   }
-  componer(m, fov, dx, dy, real = 0, foto = false) {
-    const D = this.D, P = this.P, W = D + 2 * P, s = D / fov;
-    const bx = Math.round(-dx * s + P), by = Math.round(-dy * s + P);           // desplazamiento entero: sin costuras
-    const r = Math.round(real * 100) / 100;
+  alDia() {
     if (this.texturas !== versionTexturas) {            // llegaron las texturas reales: las baldosas realistas se rehacen
-      this.texturas = versionTexturas;
+      this.texturas = versionTexturas; this.obra = null;
       for (const k of [...this.baldosas.keys()]) if (k.endsWith("|realista")) this.baldosas.delete(k);
       for (const k of [...this.planos.keys()]) if (k.endsWith("|realista")) this.planos.delete(k);
       this.claveF = null;
     }
     if (this.vPlanos !== versionPlanos) {               // llegaron los planos de una laminilla: todo se rehace por planos
-      this.vPlanos = versionPlanos;
+      this.vPlanos = versionPlanos; this.obra = null;
       this.baldosas.clear(); this.planos.clear(); this.claveF = null;
     }
     if (this.fotos !== versionFotos) {                  // llegó una foto: sus baldosas (hechas sin ella) se rehacen
-      this.fotos = versionFotos;
+      this.fotos = versionFotos; this.obra = null;
       for (const k of [...this.baldosas.keys()]) if (k.endsWith("|foto")) this.baldosas.delete(k);
       this.claveF = null;
     }
+  }
+  // qué baldosas (i, j) tocan el campo; la (i, j) cae en x = bx + i·D, y = by + j·D
+  rango(fov, dx, dy) {
+    const D = this.D, P = this.P, W = D + 2 * P, s = D / fov;
+    const bx = Math.round(-dx * s + P), by = Math.round(-dy * s + P);           // desplazamiento entero: sin costuras
+    return { bx, by, i0: Math.floor(-bx / D), i1: Math.floor((W - 1 - bx) / D), j0: Math.floor(-by / D), j1: Math.floor((W - 1 - by) / D) };
+  }
+  /** Hace UNA de las imágenes que va a pedir `pintar(o)` y dice si la hizo; con todas hechas, regresa falso. La mesa la llama en ratos libres con la
+   * laminilla ya puesta: así, al asomarse al ocular no queda nada por dibujar (Gato, 1 ene: en un celular sencillo la entrada se trababa medio segundo) */
+  adelantar({ m, fov, dx, dy, real = 0, foto = false }) {
+    this.alDia(); this.tUrge = performance.now();      // mientras tanto las vecinas de la muestra anterior esperan: las dos usan la misma obra, y en un aparato lento cada una le tiraba lo hecho a la otra y ninguna acababa (1 ene)
+    const { i0, i1, j0, j1 } = this.rango(fov, dx, dy), r = Math.round(real * 100) / 100, estilos = foto ? ["foto"] : [...(r < 1 ? ["dibujo"] : []), ...(r > 0 ? ["realista"] : [])], ks = foto ? [] : capasDe(m, fov).map((p) => p.capa);
+    for (const e of estilos) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      if (!this.baldosas.has(`${m.id}|${fov}|${i}|${j}|${e}`)) { this.porPartes(m, fov, i, j, e); return true; }
+      for (const k of ks) if (!this.planos.has(`${m.id}|${fov}|${i}|${j}|p${k}|${e}`)) { this.baldosaPlano(m, fov, i, j, k, e); return true; }
+    }
+    this.tUrge = 0; return false;
+  }
+  componer(m, fov, dx, dy, real = 0, foto = false) {
+    const D = this.D, P = this.P, W = D + 2 * P, { bx, by, i0, i1, j0, j1 } = this.rango(fov, dx, dy);
+    const r = Math.round(real * 100) / 100;
+    this.alDia();
     const clave = `${m.id}|${fov}|${bx}|${by}|${foto ? "foto" : r}`;
     if (clave === this.claveF) return;
+    if (this.ultimo && this.ultimo[2] === fov) { const x = this.ultimo[0] - bx, y = this.ultimo[1] - by, n = Math.hypot(x, y); if (n) this.hacia = [x / n, y / n]; } this.ultimo = [bx, by, fov];
     this.claveF = clave; this.piramideLista = false; this.capaHecha = [null, {}, {}]; this.bordesListos = false;
     this.tMov = performance.now();                      // la precarga espera a que el campo se quede quieto
     const g = this.F.getContext("2d");
     g.setTransform(1, 0, 0, 1, 0, 0);
-    // la baldosa (i, j) cae en x = bx + i·D, y = by + j·D
-    const i0 = Math.floor(-bx / D), i1 = Math.floor((W - 1 - bx) / D), j0 = Math.floor(-by / D), j1 = Math.floor((W - 1 - by) / D);
     const M = D / 2;                                    // vecinas: las que entran si el carro se mueve medio campo
     this.vista = { m, fov, i0, i1, j0, j1, estilo: foto ? "foto" : r === 0 ? "dibujo" : r === 1 ? "realista" : null,
       a0: Math.floor((-bx - M) / D), a1: Math.floor((W - 1 - bx + M) / D), b0: Math.floor((-by - M) / D), b1: Math.floor((W - 1 - by + M) / D) };
@@ -336,15 +375,16 @@ export class CampoRapido {
     ocioso(() => {
       this.esperando = false;
       const quieto = performance.now() - (this.tMov || 0);
-      if (quieto < 400) { this.esperando = true; setTimeout(() => { this.esperando = false; this.precargar(); }, 420 - quieto); return; }   // hornear (~0.1 s) a media marcha daría tirones
+      // moviéndose también, si sus pedazos son chicos: a 40× un recorrido largo acababa las vecinas y cada nueva se hacía completa con el dedo puesto (1 ene)
+      if ((quieto < 400 && !(this.msParte < PARTE_MS)) || CampoRapido.ocupada() || (this.tUrge && performance.now() - this.tUrge < 1500)) { this.esperando = true; setTimeout(() => { this.esperando = false; this.precargar(); }, Math.max(150, 420 - quieto)); return; }   // hornear (~0.1 s) a media marcha daría tirones
       const v = this.vista;
       if (!v || !v.estilo) return;                            // mezclando los dos estilos no caben
       if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) > this.max - 2) return;
-      for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) {
+      const lista = []; for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) lista.push([i, j]);
+      const hacia = this.hacia || [0, 0], empezada = `${v.m.id}|${v.fov}|`, orden = ([i, j]) => (this.obra?.k === `${empezada}${i}|${j}|${v.estilo}` ? -99 : -(i * hacia[0] + j * hacia[1])); lista.sort((p, q) => orden(p) - orden(q));      // la empezada se termina; luego, hacia donde se mueve
+      for (const [i, j] of lista) {
         if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${v.estilo}`)) continue;
-        const k = this.dibujadas;
-        this.baldosa(v.m, v.fov, i, j, v.estilo);
-        this.precargadas = (this.precargadas || 0) + (this.dibujadas - k);
+        if (!this.porPartes(v.m, v.fov, i, j, v.estilo)) { this.precargar(); return; }
         // las de la vista vuelven al final de la cola (que la precarga no las saque de la caché)
         for (let a = v.i0; a <= v.i1; a++) for (let b = v.j0; b <= v.j1; b++) this.baldosa(v.m, v.fov, a, b, v.estilo);
         this.precargar();                                     // una por rato libre
@@ -371,9 +411,7 @@ export class CampoRapido {
       if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) + nv > this.max - 2) return;
       for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) {
         if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${otro}`)) continue;
-        const k = this.dibujadas;
-        this.baldosa(v.m, v.fov, i, j, otro);
-        this.precargadas = (this.precargadas || 0) + (this.dibujadas - k);
+        this.porPartes(v.m, v.fov, i, j, otro);
         this.precargar();
         return;
       }

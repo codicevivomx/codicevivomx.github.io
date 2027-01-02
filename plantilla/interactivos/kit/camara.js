@@ -520,13 +520,17 @@ export function encuadrar(camara, objetos, dir, margen = 0.9) {
 //   O.llevar(t, { id, x, z } o null, dedo) en cada cuadro: al levantar el dedo donde se usa, los ojos se acercan y la cosa SIGUE en la mano;
 //   O.enCerca() → "gota" cuando ya se ve de cerca (Soltar se pone azul). Lo importante pasa después, y la vista regresa sola a los 1.5 s.
 //   Opcionales de cada lugar: `lugar` (dónde se usa, si no es el punto que se mira), `corre`, `entra`/`sale` (m), `hecho()` (si no se suelta: el gotero).
+//   mueve(): en cada cuadro del viaje, en vez de cambio() (sin ella, la misma). Solo se mueve la cámara: basta con volver a dibujar. cambio() llega al salir
+//   y al llegar. 1 ene: en el microscopio, cambio() pone al día toda la interfaz; repetirlo en cada cuadro trababa todos los viajes en un celular sencillo.
 export const OJOS = { grados: 46, viaje_ms: 500, funde_ms: 250, cerca_ms: 700, resultado_ms: 1500, entra_m: 0.045, sale_m: 0.085 };
 
 /** @param {Record<string, any>} o */
-export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Object.keys(cuadros)[0], ocupado = () => false, reducido = () => false, cerca = {}, regresaA = null, proyecta = null, cambio = () => {} }) {
+export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Object.keys(cuadros)[0], ocupado = () => false, reducido = () => false, cerca = {}, regresaA = null, proyecta = null, cambio = () => {}, mueve = cambio }) {
   const vec = (/** @type {any} */ q) => { const r = typeof q === "function" ? q() : q; return Array.isArray(r) ? new THREE.Vector3(...r) : r.clone(); };
   const pose = (/** @type {any} */ que) => { let c = typeof que === "string" ? cuadros[que] : que; if (typeof c === "function") c = c(); if (!c) throw new Error(`ojos: no hay cuadro «${que}»`); return { id: typeof que === "string" ? que : c.id || "", p: vec(c.p), t: vec(c.t), corre: [...(c.corre || [0, 0])] }; };
   let viaje = /** @type {any} */ (null), espera = /** @type {any} */ (null), funde = /** @type {any} */ (null), velo = /** @type {HTMLCanvasElement | null} */ (null), lado = 0;
+  // el tamaño del lienzo se guarda: preguntarlo a medio viaje obliga al navegador a acomodar la página en cada cuadro
+  const mide = { w: 0, h: 0 }, olvida = () => { mide.w = 0; }; globalThis.addEventListener?.("resize", olvida); if (typeof ResizeObserver !== "undefined" && lienzo instanceof Element) new ResizeObserver(olvida).observe(lienzo);
   const corre = [0, 0], CE = { en: "", ya: "", id: "", antes: "", hecho: 0, vio: false };
   const O = { actual: "", girado: false, viajes: 0, detenidos: 0, corre, ir, paso, dibujado, proyectar, poner, detener, verTodo, llevar, viajando: () => !!viaje || !!espera || !!funde, pendiente: () => espera?.P.id ?? null,
     enCerca: () => (CE.en && !viaje && !espera && !funde ? CE.en : ""), cerca: CE, alejarse };
@@ -535,10 +539,10 @@ export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Obj
   function aplicar(/** @type {any} */ p, /** @type {any} */ t, /** @type {number[]} */ c) { camara.position.copy(p); controles.target.copy(t); camara.up.set(0, 1, 0); camara.lookAt(t); if (c[0] !== corre[0] || c[1] !== corre[1]) { corre[0] = c[0]; corre[1] = c[1]; (proyecta || proyectar)(); } }
   /** el ángulo es siempre el mismo, a lo alto de la pantalla. `px`: lo que ocupa a la izquierda la columna que se lee, en PC */
   function proyectar(px = lado) {
-    lado = px; const W = lienzo.clientWidth, H = lienzo.clientHeight; if (!W || !H) return;
+    lado = px; if (!mide.w || !mide.h) { mide.w = lienzo.clientWidth; mide.h = lienzo.clientHeight; } const W = mide.w, H = mide.h; if (!W || !H) return;
     camara.fov = OJOS.grados; camara.aspect = W / H; const x = -corre[0] * W - lado / 2, y = -corre[1] * H;
     if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) camara.clearViewOffset(); else camara.setViewOffset(W, H, x, y, W, H);
-    camara.updateProjectionMatrix(); cambio();
+    camara.updateProjectionMatrix(); (viaje ? mueve : cambio)();
   }
   /** @param {any} que @param {{ dur?: number, al?: () => void }} [o] */
   function ir(que, { dur = OJOS.viaje_ms, al } = {}) {
@@ -560,8 +564,8 @@ export function crearOjos({ camara, controles, lienzo, cuadros = {}, dePie = Obj
     if (viaje.inicio === null) viaje.inicio = t;
     const V = viaje, k = Math.min(1, (t - V.inicio) / V.dur), e = k * k * k * (k * (6 * k - 15) + 10);
     aplicar(vp.lerpVectors(V.p0, V.P.p, e), vt.lerpVectors(V.t0, V.P.t, e), [V.c0[0] + (V.P.corre[0] - V.c0[0]) * e, V.c0[1] + (V.P.corre[1] - V.c0[1]) * e]);
-    if (k >= 1) { viaje = null; quitarInercia(controles); camara.position.copy(V.P.p); controles.target.copy(V.P.t); camara.lookAt(V.P.t); V.al?.(); }
-    cambio(); return true;
+    if (k >= 1) { viaje = null; quitarInercia(controles); camara.position.copy(V.P.p); controles.target.copy(V.P.t); camara.lookAt(V.P.t); V.al?.(); cambio(); } else mueve();
+    return true;
   }
   /** «menos movimiento»: lo que se veía se queda encima y se va en 0.25 s; la cámara ya está en su lugar. Va justo después de dibujar, cuando el lienzo todavía tiene la imagen */
   function dibujado() {

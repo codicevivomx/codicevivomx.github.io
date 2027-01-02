@@ -82,7 +82,7 @@ export function crearPractica(X) {
   const O = crearOjos({ camara, controles, lienzo, cuadros: { ...CUADROS, platina: () => { const c = zurdo() ? espejo(CUADROS.platina) : CUADROS.platina; return innerWidth < 400 ? { ...c, corre: [Math.sign(c.corre[0]) * 0.05, 0.02] } : c; },      // en celular angosto, el botón de Ajustes tocaba el ocular
       pega: () => { const r = lienzo.getBoundingClientRect(), c = /** @type {HTMLElement} */ (document.querySelector(".om-campo")), d = c.offsetWidth, z = 0.011 * r.height / (2 * Math.tan(camara.fov * Math.PI / 360)) / (d / 2), n = [0, 0.6916, 0.7224]; return { p: [0, 0.3258 + n[1] * z, 0.1022 + n[2] * z], t: [0, 0.3258, 0.1022], corre: [0, (c.offsetTop + d / 2) / r.height - 0.5] }; },
       enfocas: () => (innerWidth >= 900 ? { ...CUADROS.enfocas, corre: [0, 0.3] } : CUADROS.enfocas),      // en PC el campo tapaba el objetivo y media laminilla
-      llegas: () => (sucia ? CUADROS.limpia : CUADROS.llegas), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
+      llegas: () => (sucia ? CUADROS.limpia : CUADROS.llegas), mesa: () => X.poseMesa() }, dePie: "llegas", ocupado: () => X.dedoEnObjeto(), reducido: movimientoReducido, cambio: X.cambio, mueve: X.mueve, proyecta: X.proyectar, regresaA: () => (P.modo === "pasos" ? PASOS[P.paso].cuadro : "llegas"),
     // cada cosa que se lleva: a dónde, desde dónde se mira y a qué distancia. Lo demás lo hace el kit
     cerca: {
       laminilla: [{ id: "platina", seVe: () => yaEncima(), punto: CUADROS.pones.t, lugar: () => X.frentePlatina(), direccion: [0, 0.13, 0.36], distancia: Math.hypot(0.13, 0.36), corre: CUADROS.pones.corre, entra: 0.095, sale: 0.125, hecho: () => E.laminilla && !X.asentando() }],      // a la caja no se acerca: la platina quedaba detrás de la frase (F, 28 dic)
@@ -330,21 +330,24 @@ export function crearPractica(X) {
   async function salirDelOcular() { if (E.modo !== "ocular") return; const fin = guia() && P.guardada && (!enSegunda() || P.otra); await X.cerrarOcular(); if (fin) { modo("libre"); P.cierre = true; pintar(); } else if (!guia()) O.verTodo(); else if (enSegunda() && alcanza()) irAPaso(P.paso - 1); else { P.guardada = false; irAPaso(ENF - 1); } }
 
   // ---- entrar y salir del ocular: la cabeza baja y el campo crece desde el brillo de la lente (el campo y la noche son de F)
-  const campo = /** @type {HTMLElement} */ (document.querySelector("#ocular .campo")), columna = () => (innerWidth >= 900 ? innerWidth * 0.25 : 0);      // en PC, lo que se lee va a la izquierda: la escena se centra al 62.5 %, como la de F
+  const campo = /** @type {HTMLElement} */ (document.querySelector("#ocular .campo")), ancho = { w: innerWidth }, columna = () => (ancho.w >= 900 ? ancho.w * 0.25 : 0); addEventListener("resize", () => { ancho.w = innerWidth; }, true);      // en PC, lo que se lee va a la izquierda: la escena se centra al 62.5 %, como la de F
   /** la lente del ocular en la pantalla: centro y radio, en px */
-  function lente() { const r = lienzo.getBoundingClientRect(); camara.updateMatrixWorld(); v.set(0, 0.3258, 0.1022).project(camara); w.setFromMatrixColumn(camara.matrixWorld, 0).multiplyScalar(0.011).add(new THREE.Vector3(0, 0.3258, 0.1022)).project(camara); const x = r.left + (v.x + 1) / 2 * r.width; return { x, y: r.top + (1 - v.y) / 2 * r.height, r: Math.max(6, Math.abs(r.left + (w.x + 1) / 2 * r.width - x)) }; }
+  // al asomarse, la pantalla se mide una vez y no en cada cuadro (si cambia de tamaño, otra vez): medirla después de mover algo obliga a acomodar toda la página
+  let fijo = /** @type {{ r: DOMRect, c?: { a: number, x: number, y: number, de: string } | null } | null} */ (null); addEventListener("resize", () => { if (fijo) fijo = { r: lienzo.getBoundingClientRect() }; });
+  function lente() { const r = fijo?.r || lienzo.getBoundingClientRect(); camara.updateMatrixWorld(); v.set(0, 0.3258, 0.1022).project(camara); w.setFromMatrixColumn(camara.matrixWorld, 0).multiplyScalar(0.011).add(new THREE.Vector3(0, 0.3258, 0.1022)).project(camara); const x = r.left + (v.x + 1) / 2 * r.width; return { x, y: r.top + (1 - v.y) / 2 * r.height, r: Math.max(6, Math.abs(r.left + (w.x + 1) / 2 * r.width - x)) }; }
   const va = (/** @type {string} */ cual, /** @type {number} */ dur) => new Promise((r) => { O.ir(cual, { dur, al: () => r(0) }); });
   const oscurece = (/** @type {number} */ k) => { const l = lente(); orilla.style.setProperty("--ox", `${l.x}px`); orilla.style.setProperty("--oy", `${l.y}px`); orilla.style.opacity = String(k); };
   // la luz que ya se asoma en la lente: crece al acercarse, y el campo nace de ella
   function lucero(/** @type {number} */ k) { if (!k) { brillo.style.opacity = "0"; return; } const l = lente(), d = 2.5 * l.r; brillo.style.width = brillo.style.height = `${d}px`; brillo.style.transform = `translate(${l.x - d / 2}px, ${l.y - d / 2}px)`; brillo.style.opacity = String(E.luz && E.laminilla ? k : 0); }
   let asoma = false; const OC = /** @type {any} */ (globalThis).__ocular || "manos"; if (OC === "real") document.documentElement.classList.add("ocular-real");
   async function asomarse(/** @type {boolean} */ entra) {
-    if (!entra) D.quitarTodas(); asoma = entra; U.nodo.toggleAttribute("data-asoma", true); pintar();
-    if (OC !== "antes" && innerWidth < 900) {      // PRUEBA (28 dic, Gato): la cabeza entra en la lente; el campo es la lente misma y nunca se despega de ella
+    const cel = innerWidth < 900;      // se pregunta antes de mover nada: después, obliga a acomodar la página
+    fijo = { r: lienzo.getBoundingClientRect() }; if (!entra) D.quitarTodas(); asoma = entra; U.nodo.toggleAttribute("data-asoma", true); pintar();
+    if (OC !== "antes" && cel) {      // PRUEBA (28 dic, Gato): la cabeza entra en la lente; el campo es la lente misma y nunca se despega de ella
       const negro = (/** @type {number} */ k) => { const l = lente(); orilla.style.opacity = "1"; orilla.style.background = `radial-gradient(circle at ${l.x}px ${l.y}px, transparent ${l.r}px, rgb(5 7 11 / ${(0.94 * k).toFixed(3)}) ${l.r * 1.12}px, rgb(5 7 11 / ${k.toFixed(3)}) ${l.r * 1.9}px)`; };
       const F = /** @type {HTMLElement} */ (document.querySelector(".om-campo")), N = /** @type {HTMLElement} */ (document.querySelector(".om-noche"));
       // el campo va pegado a la lente en cada cuadro: se ve ADENTRO de ella desde lejos y crece con ella
-      const pegado = (/** @type {number} */ o) => { const l = lente(), a = F.offsetWidth, r = U.nodo.getBoundingClientRect(); F.style.transform = `translate(${l.x - r.left - F.offsetLeft - a / 2}px, ${l.y - r.top - F.offsetTop - a / 2}px) scale(${2 * l.r / a})`; F.style.opacity = String(o); };
+      const pegado = (/** @type {number} */ o) => { fijo ||= { r: lienzo.getBoundingClientRect() }; const de = U.nodo.style.getPropertyValue("--om-libre"); if (fijo.c?.de !== de) { const r = U.nodo.getBoundingClientRect(), a = F.offsetWidth; fijo.c = { a, x: r.left + F.offsetLeft + a / 2, y: r.top + F.offsetTop + a / 2, de }; } const l = lente(), c = fijo.c; F.style.transform = `translate(${l.x - c.x}px, ${l.y - c.y}px) scale(${2 * l.r / c.a})`; F.style.opacity = String(o); };
       const suelto = () => { F.style.transition = F.style.transform = F.style.opacity = ""; };
       if (entra) {
         await Promise.all([va("asomas", 520), X.animar(520, (/** @type {number} */ k) => { lucero(k); })]);
@@ -360,7 +363,7 @@ export function crearPractica(X) {
         U.ocular(null); suelto(); N.style.transition = N.style.opacity = "";
         await Promise.all([va("llegas", 480), X.animar(480, (/** @type {number} */ k) => { lucero(Math.max(0.001, 1 - k)); })]); lucero(0); orilla.style.opacity = "0"; orilla.style.background = "";
       }
-      asoma = false; U.nodo.removeAttribute("data-asoma"); return;
+      fijo = null; asoma = false; U.nodo.removeAttribute("data-asoma"); return;
     }
     if (entra) {
       await Promise.all([va("asomas", 620), X.animar(620, (/** @type {number} */ k) => { oscurece(k); lucero(Math.max(0, (k - 0.35) / 0.65)); })]);
@@ -369,7 +372,7 @@ export function crearPractica(X) {
       await Promise.all([va("enfocas", 540), X.animar(540, (/** @type {number} */ k) => { orilla.style.opacity = String(1 - k); brillo.style.opacity = String(Math.max(0, 1 - 4 * k)); })]); lucero(0); P.micro = 0; yaNitida = false;
     }
     else { U.ocular(null); await Promise.all([va("asomas", 400), X.animar(400, oscurece)]); await Promise.all([va("llegas", 300), X.animar(300, (/** @type {number} */ k) => oscurece(1 - k))]); }
-    asoma = false; U.nodo.removeAttribute("data-asoma");
+    fijo = null; asoma = false; U.nodo.removeAttribute("data-asoma");
   }
 
   // ---- las manos: qué toca cada una, por dónde y qué no debe tapar
@@ -449,7 +452,8 @@ export function crearPractica(X) {
   }
 
   // ---- cada cuadro
-  function cuadro(/** @type {number} */ t, /** @type {number} */ dt) {
+  let sinMover = 0;      // ms que las manos no se movieron porque ese cuadro no las dibuja (`salta`)
+  function cuadro(/** @type {number} */ t, /** @type {number} */ dt, salta = false) {
     if (X.OBJETOS()) O.llevar(t, X.llevado(), X.dedoAbajo());
     if (quiereMirar) { if (X.dedoEnObjeto() || X.lleva() || hoja || E.modo !== "normal" || t - quiereMirar > 5000) quiereMirar = 0; else if (!porLlegar()) mirar(); }      // si mientras tanto toma otra cosa, ya no
     // ya cerca y sin el dedo, la mano termina de llevarla al hueco: «Justo en la luz» solo sale cuando la muestra está en el rayo
@@ -469,7 +473,7 @@ export function crearPractica(X) {
       }
       pintar(); deCerca(); H.cuadro();
     }
-    return manos(t, dt / 1000);
+    if (salta) { sinMover += dt; return false; } const de = Math.min(120, dt + sinMover); sinMover = 0; return manos(t, de / 1000);
   }
   /** @type {any} */ const R = { prueba: null, diafragmaAbajo: () => diafragmaAbajo, O, D, P, CUADROS, PASOS, LISTA, U, H, entrar, modo, regresar, cuadro, vistaQuieta, antesDeDibujar, lupa: () => marco && lupa, aviso, asomarse, columna, irAPaso, lente, ALZA_PX, /** un tornillo llegó al final de su recorrido: si todavía no se ve nítida, se dice hacia dónde seguir */
     tope: (/** @type {string} */ c) => { if (E.modo === "ocular" && (c === "macro" || c === "micro") && X.nitidez() < NITIDO) return;      // si ya se ve nítida, no hay nada que corregir

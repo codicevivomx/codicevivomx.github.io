@@ -221,7 +221,8 @@ export function crearTlahcuilo(op) {
   // (ligera y alta) solo asoma por fuera. Lleva contorno el vidrio al que la pieza le da grosor (frasco, gotero, funda).
   const centroV = new THREE.Vector3();
   // por las dos caras: por la boca del frasco se ve su pared de atrás, y sin su profundidad ahí asomaba el casco
-  const matFondoVidrio = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, side: THREE.DoubleSide });
+  // forceSinglePass: sin él, three dibuja dos veces lo transparente de dos caras y vuelve a buscar su programa en cada cuadro (1 ene); aquí solo escribe profundidad: da lo mismo
+  const matFondoVidrio = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, side: THREE.DoubleSide, forceSinglePass: true });
   matFondoVidrio.userData.tipo = "vidrio";
   function vestirVidrio(V, o, grosor, calca, nodo) {
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
@@ -282,7 +283,7 @@ export function crearTlahcuilo(op) {
     // calcas de deluxe (y las juntas de grabados planos): sin profundidad y al final, de atrás hacia adelante; así la
     // pasada de tinta no las ve y no emborrona letras ni rodea cada célula de la muestra
     if (V.perfil.tintaPantalla) for (const p of V.perchas.values()) p.traverse((o) => {
-      if (o.isMesh && (o.userData.cvCalca || (o.userData.cvJunta && o.material.isMeshBasicMaterial)) && !o.material.transparent) { o.material.transparent = true; o.material.depthWrite = false; o.material.needsUpdate = true; }
+      if (o.isMesh && (o.userData.cvCalca || (o.userData.cvJunta && o.material.isMeshBasicMaterial)) && !o.material.transparent) { o.material.transparent = o.material.forceSinglePass = true; o.material.depthWrite = false; o.material.needsUpdate = true; }
       // lo escrito va encima de la calca que lo lleva (el rótulo de la laminilla quedaba a veces debajo de su papel)
       if (o.isMesh && o.material.isMeshBasicMaterial && (o.userData.cvCalca || o.userData.cvJunta) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 1);
       // y la calca pintada (el papel esmerilado) va después del vidrio que la lleva: si no, según el ángulo el vidrio
