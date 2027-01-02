@@ -148,9 +148,12 @@ export function crearPractica(X) {
     if (E.aceite) { X.guardaLaminilla(); irAPaso(2); await X.animar(1200, () => {}); if (P.paso === 2) U.aviso("Con aceite solo se usa el de 100×."); return; }
     if (enSegunda()) irAPaso(pasoDe().ocular ? P.paso - 1 : P.paso); else siguiente(0);
   }
+  let quiereMirar = 0; const porLlegar = () => !!X.regresa() || X.asentando() || O.viajando();
   /** tocar el ocular: lo mismo que su botón, en cualquier momento */
   function mirar() {
-    if (!P.activa || E.modo !== "normal" || enDentro() || P.modo === "partes" || P.modo === "prueba" || X.lleva() || X.regresa() || X.asentando() || O.viajando()) return;
+    if (!P.activa || E.modo !== "normal" || enDentro() || P.modo === "partes" || P.modo === "prueba" || X.lleva()) return;
+    if (porLlegar()) { quiereMirar ||= performance.now(); X.cambio(); return; }      // el toque no se pierde: entra en cuanto la vista llega (Gato, 1 ene)
+    quiereMirar = 0;
     if (!E.luz) { aviso("prende la luz"); return; } if (!E.laminilla) { aviso("primero pon una laminilla"); return; }
     const d = guia() ? pasoDe().decide?.() : null; if (d && d[0] === DATO.platina_cerca.boton.dice) { d[1](); return; }
     if (P.modo === "pasos") P.explora = true; X.abrirOcular();
@@ -446,6 +449,7 @@ export function crearPractica(X) {
   // ---- cada cuadro
   function cuadro(/** @type {number} */ t, /** @type {number} */ dt) {
     if (X.OBJETOS()) O.llevar(t, X.llevado(), X.dedoAbajo());
+    if (quiereMirar) { if (X.dedoEnObjeto() || X.lleva() || hoja || E.modo !== "normal" || t - quiereMirar > 5000) quiereMirar = 0; else if (!porLlegar()) mirar(); }      // si mientras tanto toma otra cosa, ya no
     // ya cerca y sin el dedo, la mano termina de llevarla al hueco: «Justo en la luz» solo sale cuando la muestra está en el rayo
     if (X.lleva() === "laminilla" && O.enCerca() === "platina" && !X.dedoEnObjeto()) { if (!centrada) { centrada = true; X.centra(); } } else centrada = false;
     if (P.activa) {
