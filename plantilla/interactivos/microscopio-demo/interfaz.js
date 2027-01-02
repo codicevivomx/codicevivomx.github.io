@@ -2,6 +2,7 @@
 // Aquí no se dibuja ningún botón: F los fabrica y esta hoja les da los datos de la pieza. Los pasos y las manos están en ojos.js.
 import * as THREE from "three";
 import { OJOS } from "../kit/camara.js";
+import { crearLuz3d } from "../kit/luz-3d.js";
 
 const NOMBRES = { cebolla: "Cebolla", morada: "Cebolla morada", mejilla: "Mejilla", hoja: "Hoja", raiz: "Raíz", diatomeas: "Diatomeas", charco: "Charco", sangre: "Sangre", yogur: "Yogur", maguey: "Maguey" };
 const VISTA_PX = 52;
@@ -90,25 +91,35 @@ export function crearHojas(X, ojos) {
 
   // ---- el contorno: la silueta de verdad, dibujada aparte en blanco y negro con la misma cámara
   const claro = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false }), negro = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide, toneMapped: false });
-  function silueta(/** @type {string} */ n) {
+  const suya = (/** @type {any} */ o, /** @type {string} */ n) => { const q = X.parteDe(o); return q === n || (n === "micro_tornillo_macro" && q === "micro_tornillo_micro"); };      // el chico va montado en el grande: la luz rodea la perilla completa
+  /** @param {string} n @param {boolean} [ve] solo lo que se ve: lo tapado lo pone la luz en 3D */
+  function silueta(n, ve = false) {
     const R = X.renderer, r = lienzo.getBoundingClientRect(), esc = r.width > 900 ? 1.5 : 0.75, w = Math.round(r.width / esc), h = Math.round(r.height / esc), T = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), S = new THREE.Scene();
     const se = (/** @type {any} */ o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-    const suya = (/** @type {any} */ o) => { const q = X.parteDe(o); return q === n || (n === "micro_tornillo_macro" && q === "micro_tornillo_micro"); };      // el chico va montado en el grande: la luz rodea la perilla completa
     X.escena.updateMatrixWorld(true); camara.updateMatrixWorld();
-    for (const o of X.tocables()) { if (!se(o) && !suya(o)) continue; const m = new THREE.Mesh(o.geometry, suya(o) ? claro : negro); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.frustumCulled = false; S.add(m); }
+    for (const o of X.tocables()) { if (!se(o) && !suya(o, n)) continue; const m = new THREE.Mesh(o.geometry, suya(o, n) ? claro : negro); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.frustumCulled = false; S.add(m); }
     const antes = R.getRenderTarget(), color = R.getClearColor(new THREE.Color()), alfa = R.getClearAlpha(), auto = R.autoClear, px = new Uint8Array(w * h * 4), cuenta = () => { let s = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 127) s++; return s; };
     const pinta = () => { R.setRenderTarget(T); R.setClearColor(0x000000, 1); R.autoClear = true; R.render(S, camara); R.readRenderTargetPixels(T, 0, 0, w, h, px); };
     // lo que se ve; si casi todo queda tapado (la cremallera), la parte entera
     for (const m of [...S.children]) if (/** @type {any} */ (m).material === negro) m.visible = false; pinta(); const toda = cuenta(); let d = orillaDe(px, w, h, esc, r);
-    for (const m of S.children) m.visible = true; pinta(); if (cuenta() > toda * 0.35) d = orillaDe(px, w, h, esc, r);
+    for (const m of S.children) m.visible = true; pinta(); if (ve || cuenta() > toda * 0.35) d = orillaDe(px, w, h, esc, r);
     R.setRenderTarget(antes); R.setClearColor(color, alfa); R.autoClear = auto; T.dispose(); return d;
   }
-  const quita = () => { marca?.quitar(); marca = null; marcada = ""; };
-  function senala(/** @type {string} */ n) { quita(); parte = n; X.cambio(); }
-  /** cada cuadro: el contorno sale cuando la vista se queda quieta y se va en cuanto se mueve */
+  // mientras la vista se mueve, la luz la sigue en 3D (kit/luz-3d.js); quieta, el contorno la releva. Se dibuja justo después de la mesa
+  /** @type {any} */ let luz = null; let pose = 0;
+  const suelta = () => { marca?.quitar(true); marca = null; marcada = ""; }, quita = () => { suelta(); luz?.quita(); U?.centrar(null); };
+  function senala(/** @type {string} */ n) {
+    quita(); parte = n; X.cambio();
+    if (!luz) { const O = ojos().O, d = O.dibujado; luz = crearLuz3d({ renderer: X.renderer, camara, lienzo, escala: U.escala }); O.dibujado = () => { if (parte && E.modo === "normal" && !U.nodo.dataset.hoja) luz.dibuja(marca ? +getComputedStyle(marca.nodo).opacity : 0); d(); }; }
+    luz.pon(X.tocables().map((/** @type {any} */ o) => ({ malla: o, suya: suya(o, n) })), aireDe(n));
+  }
+  const aireDe = (/** @type {string} */ n) => (n === "micro_interruptor" ? 5 : 0);
+  /** cada cuadro: el contorno sale cuando la vista se queda quieta; en cuanto se mueve, sigue la luz en 3D */
   function cuadro() {
-    if (!parte) return; if (!ojos().vistaQuieta() || ojos().O.viajando()) { quita(); return; }
-    if (marcada === parte) return; marcada = parte; const d = silueta(parte); if (d) marca = U.contorno(d, { aire: parte === "micro_interruptor" ? 5 : 0 });
+    if (!parte) return; U.centrar(luz.fuera() && !ojos().O.viajando() ? () => ojos().O.ir({ ...poseDe(parte), id: "respuesta" }, { dur: 700 }) : null);
+    if (!ojos().vistaQuieta() || X.dedoAbajo() || ojos().O.viajando()) { suelta(); return; }
+    const h = luz.huella(); if (h !== pose) { pose = h; suelta(); return; }
+    if (marcada === parte) return; marcada = parte; luz.alDia(); const d = silueta(parte, true); if (d) marca = U.contorno(d, { aire: aireDe(parte) });
   }
 
   // ---- Conocer las partes
@@ -158,7 +169,7 @@ export function crearHojas(X, ojos) {
 
   return {
     partes, toca, prueba, cuadro, poseAjustes, mallasDe, silueta, poseDe, quita: () => { quita(); parte = ""; U.nodo.removeAttribute("data-junto"); U.conocer(null); U.respuestas(null); },
-    parte: () => parte, conecta: (/** @type {any} */ u) => { U = u; },
+    parte: () => parte, luz: () => luz, conecta: (/** @type {any} */ u) => { U = u; },
     /** lo que se eligió dentro de una hoja y se dice al cerrarla, cuando la frase ya se ve */
     alCerrar() { if (pendiente) { U.aviso(pendiente); pendiente = ""; } },
     menu: { partes: () => partes(0), dentro: () => ojos().verDentro(), prueba, trata, salir: X.salir },

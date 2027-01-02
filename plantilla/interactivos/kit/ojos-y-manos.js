@@ -34,6 +34,7 @@
 //   U.decide("Acercarme más", alTocar, { otro: { dice: "Ver otra muestra", hace: verOtra } })      // un segundo camino, de vidrio, junto al principal. Solo donde hay dos caminos de verdad, como al terminar
 //   U.decide("Prender la luz", alTocar, { alterno: true })     // un botón que hace el paso: de vidrio, y solo sale con «Mover con botones». El azul empieza, confirma o sigue; nunca hace el paso
 //   U.conocer({ anterior, mas, siguiente }) · U.conocer(null)
+//   U.centrar(alTocar) · U.centrar(null)       // la parte se salió de la pantalla: «Ver todo» en lugar de las flechas, o junto a «Seguir»
 //   U.respuestas(["El grande", "El chico", "Los dos"], (k) => {}) · U.respuestas(null)
 //   U.resultado({ tuya: "El grande", buena: "El chico", porque: "Es el chico: el grande puede romper el vidrio." }, alSeguir)   // no era: «Todavía no»
 //   U.resultado({ tuya: "El chico", bien: "¡Bien! Solo el chico", porque: "El grande puede romper el vidrio." }, alSeguir)      // sin «buena», acertó
@@ -44,6 +45,7 @@
 //   Para señalar, en px de la pantalla. Lo que regresan trae mueve(…), para cuando se mueve la cámara, y quitar():
 //   U.contorno("M10 20L30 40…Z")               // la silueta de la parte la da la pieza; el kit le pone luz por detrás, solo por fuera. Si la silueta cambia, la luz se quita y regresa ya quieta. Una luz a la vez: la nueva apaga la anterior
 //     // { aire: 5 }: la luz empieza 5 px más allá, para una parte con marco negro
+//     // mientras la vista se mueve, la sigue kit/luz-3d.js, con U.escala; L.quitar(true) la quita sin difuminar
 //   U.senala("Prisma (esquema)", { x, y }, { x, y })    // de qué punto sale la línea y dónde va el rótulo; nunca se sale de la pantalla
 //   U.cerca("Piñón y cremallera", nodo, { x, y })       // el círculo «de cerca»: lo de adentro lo dibuja la pieza y su lugar lo pone el kit
 //   const G = U.rotulo({ control: "macro", lado: "izquierda", espeja: true, hace: "Acerca", que: "tornillo grande" }, (hacia) => mover(hacia));  G.quitar();      // tal como viene en `letreros` de comodidad.json
@@ -406,6 +408,14 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     const [a, m, s] = ABAJO.conocer.children; a.onclick = f.anterior; m.onclick = f.mas; s.onclick = f.siguiente; ponAbajo("conocer");
   }
 
+  let centra = "";      // qué había abajo cuando salió
+  /** @param {(() => void) | null} fn */
+  function centrar(fn) {
+    if (!!fn === !!centra || (fn && !abajo)) return;
+    if (!fn) { const a = centra; centra = ""; if (a === "decide") difumina(otro, () => { otro.hidden = true; }); else if (abajo === "decide") ponAbajo(a); return; }
+    centra = abajo; if (abajo === "decide") { alOtro = fn; difumina(otro, () => { otro.hidden = false; otro.textContent = "Ver todo"; }); } else decideCon("Ver todo", fn, { lista: false });
+  }
+
   /** Tres en un renglón si caben enteras; si no, apiladas. shortcut: caben hasta cuatro de 85 letras a 360 con letra grande; con más habría que recorrerlas.
    * @param {string[] | null} textos @param {(k: number) => void} [alElegir] */
   function respuestas(textos, alElegir) {
@@ -472,7 +482,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   function prende(nodo, pinta) {
     prendida?.quitar(); let ya = "", t = 0;
     const mueve = (/** @type {any} */ s) => { const k = s ? JSON.stringify(s) : ""; if (k === ya) return; ya = k; clearTimeout(t); fuera(nodo, true); if (s) t = window.setTimeout(() => { pinta(s); nace(nodo); }, QUIETO_MS); };
-    return prendida = { nodo, mueve, quitar() { clearTimeout(t); seVa(nodo); } };
+    return prendida = { nodo, mueve, quitar(ya = false) { clearTimeout(t); if (ya) nodo.remove(); else seVa(nodo); } };      // ya: sin difuminar, cuando otra luz toma su lugar (kit/luz-3d.js)
   }
   const difuso = (/** @type {string} */ c) => `<filter id="${c}" filterUnits="userSpaceOnUse"><feGaussianBlur/></filter>`, sinCentro = (/** @type {string} */ c, /** @type {string} */ hueco) => `<mask id="${c}m" maskUnits="userSpaceOnUse"><rect fill="#fff"/>${hueco}</mask>`;
   /** hasta dónde se pinta y cuánto se difumina cada filtro de una luz @param {any} g @param {number[]} caja @param {number[]} L */
@@ -692,5 +702,5 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   refleja();
   // para interfaz/pruebas/revisar-tapado.js: qué se usa, qué se mira y dónde está. El campo del ocular lo pone el kit
   U.mide = () => ({ senala: delPaso().senala, mira: [...new Set([...(delPaso().mira || []), ...(campo.hasAttribute("data-fuera") ? [] : ["campo"])])], frase: delPaso().frase, posiciones: numeros.filter((q) => q.c).map((q) => ({ es: q.es, lugar: enPantalla?.(q.es, corona?.control), numero: !q.nodo.hasAttribute("data-fuera") })), enPantalla: (/** @type {string} */ que) => (que === "campo" ? campo : lugarDe(que)), declara: !!enPantalla });
-  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: (/** @type {Parameters<typeof decideCon>} */ ...a) => { if (viva) terminaPregunta(); decideCon(a[0], a[1], a[2]); }, lista: ponLista, conocer, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
+  return { nodo: U, paso, tienes, sol: ponSol, aviso: ponNota, error, logro, decide: (/** @type {Parameters<typeof decideCon>} */ ...a) => { if (viva) terminaPregunta(); decideCon(a[0], a[1], a[2]); }, lista: ponLista, conocer, centrar, escala, respuestas, resultado, pregunta, posiciones: ponPosiciones, adentro, reloj: ponReloj, ocular, contorno, senala, cerca, rotulo };
 }
