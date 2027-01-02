@@ -8,7 +8,8 @@
 //     nombre: "Microscopio",                   // el título del menú
 //     menu: { partes, dentro, prueba, trata, salir },   // funciones: el renglón que no trae la suya no sale
 //     practica: () => ({ nombre: "Observar una cebolla", pasos: ["Prende la luz", …], n: 3, seguir, otraVez, porMiCuenta }),   // la lista de Prácticas. n: en qué paso va; 0, sin empezar
-//     muestras: () => ({ lista: [{ clave, nombre, foto }], puesta: "cebolla", elegir: (clave) => {}, foto: "campo.webp",      // la rejilla de Muestras; foto: la del renglón del menú
+//     muestras: () => ({ lista: [{ clave, nombre, foto }], puesta: "cebolla", enSuLugar: true,      // false: está elegida, pero no dice «Puesta»
+//       elegir: (clave) => {}, foto: "campo.webp",      // la rejilla de Muestras; foto: la del renglón del menú
 //       modo: "dibujo", ponModo: (modo) => {}, nombres: false, ponNombres: (si) => {}, creditos: () => {} }),                 // modo: dibujo, realista o foto. Lo que no trae su función no sale
 //       // en lugar de foto, fotos: { dibujo, realista, foto }: la miniatura sigue al modo y solo se baja la que se ve. Sin foto (null), en Foto sale la realista y lo dice
 //     cuaderno: () => {},                      // Mi cuaderno. Sin él, el botón no sale
@@ -124,7 +125,7 @@ const cambia = (/** @type {HTMLElement} */ e, /** @type {string} */ texto) => { 
 /** @typedef {{ nombre: string, pasos: string[], n?: number, seguir: () => void, otraVez: () => void, porMiCuenta?: () => void }} Practica */
 /** @typedef {{ clave: string, nombre: string, foto?: string, fotos?: { dibujo: string, realista: string, foto?: string | null } }} Muestra */
 /** @typedef {{ lista: Muestra[], puesta: string, elegir: (clave: string) => void, foto?: string, modo?: string, ponModo?: (modo: string) => void,
- *   nombres?: boolean, ponNombres?: (si: boolean) => void, creditos?: () => void }} Muestras */
+ *   enSuLugar?: boolean, nombres?: boolean, ponNombres?: (si: boolean) => void, creditos?: () => void }} Muestras */
 /**
  * @param {{ raiz: HTMLElement, lienzo?: HTMLElement | null, nombre?: string, menu?: Record<string, (() => void) | undefined>, practica?: () => Practica, muestras?: () => Muestras,
  *   cuaderno?: () => void, calidad?: any, enPantalla?: (id: string, control?: string) => any, alCambiar?: (clave: string, valor: any) => void }} op
@@ -202,9 +203,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
   const fotoDe = (x, modo) => x.foto || x.fotos?.[/** @type {"dibujo"} */ (modo)] || x.fotos?.realista || "", sinFoto = (/** @type {Muestra} */ x, /** @type {string} */ modo = "") => modo === "foto" && !!x.fotos && !x.fotos.foto;
   /** @param {boolean} [deUna] se abrió desde la caja de la mesa: al elegir se cierra */
   function paginaMuestras(deUna = false) {
-    const m = /** @type {() => Muestras} */ (muestras)(), p = crea(`<div class="om-muestras"><div class="om-rejilla" role="group" aria-label="Muestras">${m.lista.map((x) => `<button type="button" class="om-muestra" aria-pressed="${x.clave === m.puesta}"><img src="${fotoDe(x, m.modo)}" alt=""><b>${letra(x.nombre)}</b><i${sinFoto(x, m.modo) ? "" : " data-fuera"}>Realista</i><small>Puesta</small></button>`).join("")}</div>
+    const m = /** @type {() => Muestras} */ (muestras)(), p = crea(`<div class="om-muestras"><div class="om-rejilla" role="group" aria-label="Muestras">${m.lista.map((x) => `<button type="button" class="om-muestra" aria-pressed="${x.clave === m.puesta}"><img src="${fotoDe(x, m.modo)}" alt=""><b>${letra(x.nombre)}</b><i${sinFoto(x, m.modo) ? "" : " data-fuera"}>Realista</i><small${m.enSuLugar === false ? " hidden" : ""}>Puesta</small></button>`).join("")}</div>
       <fieldset><legend>Cómo se ve</legend>${segmentos("modo", { dibujo: "Dibujo", realista: "Realista", foto: "Foto" })}</fieldset><button type="button" class="om-creditos"><span>Créditos de las fotos</span></button></div>`), [rejilla, ver, creditos] = p.children;
-    [...rejilla.children].forEach((b, k) => { b.onclick = () => { if (deUna) { cierraY(() => m.elegir(m.lista[k].clave))(); return; } if (b.getAttribute("aria-pressed") === "true") return; difumina(rejilla, () => { for (const x of rejilla.children) x.setAttribute("aria-pressed", String(x === b)); }); m.elegir(m.lista[k].clave); }; });
+    [...rejilla.children].forEach((b, k) => { b.onclick = () => { if (deUna) { cierraY(() => m.elegir(m.lista[k].clave))(); return; } if (b.getAttribute("aria-pressed") === "true") return; difumina(rejilla, () => { for (const x of rejilla.children) { x.setAttribute("aria-pressed", String(x === b)); if (m.enSuLugar !== undefined) x.querySelector("small").hidden = true; } }); m.elegir(m.lista[k].clave); }; });
     if (m.ponModo) { for (const r of ver.querySelectorAll("input")) r.checked = r.value === m.modo; ver.addEventListener("change", (/** @type {any} */ e) => { m.ponModo?.(e.target.value); miniaturas(e.target.value); }); } else ver.remove();
     // primero se baja la nueva y luego se difumina: nunca queda un círculo vacío. Si no llega, se queda la que estaba
     let quiere = m.modo; function miniaturas(/** @type {string} */ modo) {

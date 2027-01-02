@@ -196,7 +196,7 @@
 .om-muestra > :is(img, i) { grid-column: 1; grid-row: 1; } .om-muestra b { grid-row: 2; max-width: calc(100% + 12px); margin-inline: -6px; }
 /* en Foto, la que no tiene foto lo dice pegado a su nombre, sobre la orilla del círculo: así no suma un renglón y la lista no brinca */
 .om-muestra i { align-self: end; margin-bottom: calc(4px * var(--e)); z-index: 1; padding: 0 calc(7px * var(--e)); border-radius: 99px; background: var(--hoja); box-shadow: 0 0 0 calc(1.2px * var(--e)) #a3b6c9; font-size: calc(13.5px * var(--e)); font-style: normal; font-weight: 600; line-height: calc(20px * var(--e)); color: var(--tinta-2); transition: opacity .25s, visibility .25s; }
- .om-muestra small { display: none; font-size: calc(14.6px * var(--e)); font-weight: 500; line-height: calc(18px * var(--e)); color: var(--tinta-2); } .om-muestra[aria-pressed="true"] small { display: block; }
+ .om-muestra small { display: none; font-size: calc(14.6px * var(--e)); font-weight: 500; line-height: calc(18px * var(--e)); color: var(--tinta-2); } .om-muestra[aria-pressed="true"] small:not([hidden]) { display: block; }
 .om-muestras > :is(fieldset, .om-inter) { margin-inline: var(--om-orilla); } .om-muestras fieldset { flex: none; margin-top: 3px; } .om .om-creditos { min-height: var(--toque); margin: auto auto var(--om-inf); padding-inline: var(--s3); font-size: var(--t-chica); color: var(--tinta-2); } .om-creditos > span { border-bottom: calc(1.2px * var(--e)) solid; }
 
 /* ---- ajustes */

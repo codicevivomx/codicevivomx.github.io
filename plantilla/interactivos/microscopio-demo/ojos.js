@@ -184,7 +184,7 @@ export function crearPractica(X) {
   // ---- la interfaz: los pasos y «por mi cuenta» se pintan aquí; Conocer y Ponte a prueba, en interfaz.js
   /** @type {any} */ let pintado = null, decidido = null, rotulado = null, dentro = null, tenida = "", lista = true, rotulos = /** @type {any[]} */ ([]), yaDicha = false, hoja = "", venia = "pasos";
   const H = crearHojas(X, () => R);
-  const U = ojosYManos({ raiz: $("app"), lienzo: $("lienzo"), nombre: "Microscopio", menu: H.menu, muestras: () => { const m = H.muestras(); return { ...m, elegir: (/** @type {string} */ id) => { if (id !== X.muestraElegida()) m.elegir(id); else { elegida = true; pintar(); X.cambio(); } } }; }, cuaderno: X.cuaderno, calidad: X.calidadDeVer, enPantalla,
+  const U = ojosYManos({ raiz: $("app"), lienzo: $("lienzo"), nombre: "Microscopio", menu: H.menu, muestras: () => { const m = H.muestras(); return { ...m, enSuLugar: E.laminilla && X.muestraElegida() === E.muestra, elegir: (/** @type {string} */ id) => { if (id !== X.muestraElegida()) m.elegir(id); else { elegida = true; pintar(); X.cambio(); } } }; }, cuaderno: X.cuaderno, calidad: X.calidadDeVer, enPantalla,
     practica: () => ({ nombre: cebolla() ? "Observar una cebolla" : `Observar: ${X.MUESTRAS[X.muestraElegida()].corto.toLowerCase()}`, pasos: LISTA, n: P.guardada || enSegunda() ? 0 : pasoDe().va || valor(pasoDe().n), seguir, otraVez, porMiCuenta: () => modo("libre") }),
     alCambiar: (clave) => { if (["zurdo", "botones", "verManos"].includes(clave)) tocado.add(clave); D.quitarTodas(); pintar(); X.cambio(); } });
   U.nodo.append(tecla);
