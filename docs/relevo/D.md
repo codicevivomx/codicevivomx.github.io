@@ -3,26 +3,25 @@
 Lo anterior, completo: `docs/relevo/archivo/D.md`. Búscalo solo si hace falta.
 
 ## Dónde
-- **Rama:** `integracion/comodidad`. Contiene a `integracion/ronda-4` y, desde el 1 ene, a A `d736c275`, F `c200f37b`, B `bfa547db` y E `de0e4c86`.
-- Se trabaja en una copia propia de esa rama (búscala con `git worktree list`), nunca en `biblioteca-infografias` ni en las de otros. `biblioteca-d` tiene otra rama.
+- **Copia:** `C:\Users\Gato\Documents\biblioteca-d-union`, rama `integracion/comodidad`. La vieja estaba en una carpeta temporal de Windows: no tenía nada sin subir, quedó suelta en `149e96e7` y no se borró.
+- La rama contiene a `integracion/ronda-4` y a A `d736c275`, F `c16cd4c7`, B `bfa547db` y E `de0e4c86`.
 
-## Encargo del 1 ene, la unión final: hecho, sin aprobar por Gato
-1. **Unión.** Dos cosas no quedaron como en el ensayo: `encontrar.mjs` es la de B, pero recorre hasta la orilla como la práctica de A; `comodidad/pantalla.mjs` lleva los arreglos de A y de D.
-2. **Textos.** «Arrastra la pinza {hacia}» y diatomeas a 100× en Foto sin rafe. Este último solo se lee en la guía de la interfaz anterior (`ojos=0`).
-3. **Cebolla morada en el cajón.** Piel morada y etiqueta «Cebolla» en 3D (`pintaMancha` en `demo.js`); la frase larga a 4× la armó D con textos aprobados. Nucléolo más claro en `entrar-celula/sombreadores.js`.
-4. **Fotos de la portada** con la platina en −19 mm.
-5. **Lo nuevo de F, listo para unir:** cómo resolver el choque está en `docs/para-main.md`.
+## Encargo del 1 ene, segunda parte: hecho, sin aprobar por Gato
+1. **F unido** (`c599ceeb`), con el choque de `demo.js` resuelto como pidió Coordinación.
+2. **Diez laminillas con su nombre** (`47e63602`). Colores y nombres: `MANCHAS` en `demo.js`. Letras: `etiquetas.js`, que escribe `modelos/microscopio/fuentes/hacer-etiquetas.mjs`; si un nombre nuevo pide otra letra, se agrega ahí y se vuelve a correr.
+3. **Burbuja a 40× y 100×:** solo sale en la prueba, que pone la laminilla en el centro exacto. El alumno entra a 1,030 µm de ella. Sin cambios.
+4. **Medidor de `pantalla.mjs`** (`d504582c`): contaba la pestaña vacía de antes de que la pieza pintara. Con la PC cargada, la pieza buena fallaba 6 de 10; ahora 0 de 10, y la falla puesta a propósito se detecta 3 de 3. Límite: con la PC muy cargada, Chrome avisa tarde que ya pintó (hasta 0.7 s), y algo que se asome menos que eso podría no verse.
 
-**Pruebas nuevas:** `probar-muestras.mjs` (las diez en Dibujo, Realista y Foto con los cuatro objetivos, el menú, el vidrio y los textos). Ella, `foto-entrada prueba`, `probar-explorar` y `probar-fotos-ocular` ya están en `suites-cambiadas.mjs`.
+**Pruebas finales:** práctica completa 82 de 82 a 360 y 433, y 80 de 80 a 1920; explorar 17 de 17 y muestras 33 de 33 en los tres tamaños; los vidrios, también en Ligera y Deluxe a 433. `revisar:comodidad` a 360, 433 y 1920: una falla, la ya conocida de `revolver.gira` (A); por ver, el revólver no respondió al arrastre «por su cuenta» (A); sin dato, las reglas 5, 7 (falta `portada.json`) y 9 (seis muestras sin mapa).
 
-**Probado sobre el código final, 0 mal:** práctica completa 80 de 80 a 360, 433, 1920 (alta) y 433 en deluxe; zurdo, 63 de 63; explorar, 17 de 17 a 360, 433 y 1920; entrada, 176 comprobaciones en sus 12 casos, sin corrimiento entre la foto y el 3D; «Foto» en el ocular, 15 de 15; muestras, 25 de 25 a 360, 433 y 1920; interfaz a 360 y 1920: 44 y 36 comprobaciones.
-
-**Sin comprobar:** celular real, Safari, proyector y cómo se oye. No se corrieron `revisar:comodidad` ni `revisar:lectura`, que piden Chrome, ni las pruebas viejas del microscopio (demo-1 a 4, micro-*).
+**Sin comprobar:** celular real, Safari, proyector y cómo se oye; ni las pruebas viejas del microscopio (demo-1 a 4, micro-*).
 
 ## Siguiente paso
-Cuando Gato diga: unir lo de F, armar, repetir la práctica a 360 y 433, y subir sin `[skip ci]`. A main une Gato. Lo que falta y quién lo tiene: `docs/para-main.md`.
+Unir `motores/ver-por-dentro` de A cuando lo entregue (caja, gota y fallas de modo libre), armar, repetir la práctica y subir sin `[skip ci]`. A main une Gato. Lo que falta: `docs/para-main.md`.
 
-**Visto y sin tocar:** en el viaje de la portada, unos cuadros muestran rayitas de tinta sueltas dentro del ocular (la tinta es de G). Con diez laminillas, a 1920 «Cómo se ve» queda abajo en Muestras (F).
+**Decisión pendiente de Gato:** sangre, yogur, charco y diatomeas llevan un pedacito recortado, como de piel. Podrían llevar la capa extendida que el modelo ya trae para la mejilla; comparación en `amoxtli-reunion\laminillas-1ene\`. Si dice que sí, falta aclararle el color.
+
+**Visto y sin tocar:** en el viaje de la portada, unos cuadros muestran rayitas de tinta sueltas dentro del ocular (G). Con diez laminillas, a 1920 «Cómo se ve» queda abajo en Muestras (F).
 
 ## Después, sin empezar
 - Regla 8 de Motor en `comodidad/pantalla.mjs`, y probar perillas girando alrededor de su centro.

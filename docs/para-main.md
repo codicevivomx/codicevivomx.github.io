@@ -16,16 +16,19 @@ Ya están dentro: A `d736c275`, F `c200f37b`, B `bfa547db` y E `de0e4c86`. `main
 
 - **Pruebas de la unión, 0 mal:** práctica completa a 360, 433, 1920, deluxe y zurdo; explorar y las diez muestras a 360, 433 y 1920; la entrada en sus 12 casos.
 
-### Lo nuevo de F, listo para unir
-`interfaz/ojos-y-manos` hasta `c16cd4c7` (cuatro commits del 1 ene). Ensayado con `git merge-tree`: un solo choque que no es de `armado/`, en `demo.js`, función `conectarToques`. Se resuelve con las dos partes:
-- de F, `enLetrero` y `const toque = enLetrero || (E.conocer && E.modo === "normal") ? null : toqueEn(ev)`;
-- de A, el renglón de `const paso = …` con `(paso || (enPractica() && !laminillaMovible()))`.
+### Lo nuevo de F: unido el 1 ene (`c599ceeb`)
+`interfaz/ojos-y-manos` hasta `c16cd4c7`. En `conectarToques` (`demo.js`) quedaron las dos partes: `enLetrero` y su línea de «toque», de F, y la línea de «paso» de A. No cambia la escena: las fotos de la portada sirven.
 
-Después: `git checkout --ours` en `armado/`, `npm run armar` y repetir la práctica a 360 y 433. No cambia la escena: las fotos de la portada sirven.
+### También el 1 ene, después de la unión
+- **Diez laminillas con su nombre (`47e63602`):** hoja, raíz, diatomeas, charco, sangre, yogur y maguey morado ya no dicen «Cebolla lugol». A lápiz va solo el nombre; el pedacito lleva el color que se ve en su propio dibujo del ocular. El vidrio no cambió.
+- **Medidor de `pantalla.mjs` (`d504582c`):** causa encontrada. Sin portada, la prueba parte de una pestaña vacía; con la PC ocupada, ese vacío duraba más de 0.3 s y se contaba como una escena de la pieza.
+- **Burbuja al centro a 40× y 100×, en cebolla y morada: solo sale en la prueba.** La burbuja (82 µm de radio) está a 84 µm del centro exacto, donde la prueba pone la laminilla. El alumno siempre entra a 1,030 µm de ella. No se cambió nada.
+
+**Falta unir:** `motores/ver-por-dentro` de A (caja, gota y fallas de modo libre), cuando lo entregue.
 
 **No entran:** `piezas/quimica-completa`, `unidades/entrar-celula`, `conectar/ph`, `diseno/pagina`, `piezas/la-sal` ni los respaldos.
 
-**Lo que falta para main, en orden:** unir lo nuevo de F (D, cuando Gato diga) → subir sin `[skip ci]` y esperar a GitHub, cerca de 70 minutos (D) → Gato la juega en su celular → Gato acepta o no los rojos de otras piezas → Gato une.
+**Lo que falta para main, en orden:** unir lo último de A (D) → repetir la práctica → subir sin `[skip ci]` y esperar a GitHub, cerca de 70 minutos (D) → Gato la juega en su celular → Gato acepta o no los rojos de otras piezas → Gato une.
 
 ## Condición para llegar a main: cinco fallas con dueño (Gato, 1 ene)
 | # | Falla | Dueño | Cómo va |
@@ -34,13 +37,15 @@ Después: `git checkout --ours` en `armado/`, `npm run armar` y repetir la prác
 | 2 | A 1920, igual y peor: 40× y revólver | A | Arreglada y ya unida; misma medición |
 | 3 | A 1920, la pinza no se mueve y nada dice por qué | A | Arreglada y ya unida: dice para qué sirve y cuál se arrastra |
 | 4 | «Sigue en tu mano» sale justo a los 2 s | A | Arreglada y ya unida: sale a 1.5 s |
-| 5 | A 433, «Ya está sobre la luz» en tres renglones, sobre el tubo | F | Arreglada en su rama (`7fac92e7`); falta unirla |
+| 5 | A 433, «Ya está sobre la luz» en tres renglones, sobre el tubo | F | Arreglada y ya unida |
 
 ## Rojos del microscopio
 | Qué falla | ¿De la pieza o de la prueba? | Dueño |
 |---|---|---|
-| A 360, «Letra grande» no agrandaba los botones de Calidad, Tus manos y Dibujo, Realista o Foto | Pieza. F los arregló en `c16cd4c7`, sin unir; el título del paso (23 px) está por confirmar | F |
+| A 360, «Letra grande» no agrandaba los botones de Calidad, Tus manos y Dibujo, Realista o Foto | Pieza. Arreglado por F y ya unido; el título del paso (23 px) está por confirmar | F |
 | A 360 con letra grande: la pregunta inicial ocupa 3 renglones; el círculo de cerca tapa el «+» de «Sube la platina»; a 40× la explicación tapa «Enfoca» y «Recorre» | Pieza | F, con A |
+| A 360, sin letra grande, «Ya está sobre la luz» queda en tres renglones y «Toca «Soltar»…» cae sobre el tubo. El arreglo de F es para 400 px o más | Pieza, visto en captura el 1 ene | F |
+| `revisar:comodidad`: por su cuenta, sin pasos, el revólver no respondió al arrastre de la prueba, a 360, 433 y 1920. Puede que pida otro gesto | Sin confirmar | A |
 | La portada tenía 28 % de color crema | Ya no se ve en la práctica: entra la portada B. La crema sigue en las unidades y el catálogo | Cerrado en la práctica |
 | `revolver.gira` suena con la grabación del collarín del mechero. Pone en rojo el trabajo «armado, dueños, tipos y linter»; sus otros pasos salen bien | Pieza: falta su grabación | A |
 | micro-seis: con 40×, llegar al vidrio no cuenta choque ni avisa | Inestable: en GitHub falló a la primera y pasó al repetir | A |
@@ -49,8 +54,6 @@ Después: `git checkout --ours` en `armado/`, `npm run armar` y repetir la prác
 | micro-revolver: a 360 × 640 el revólver queda a 11 px de la orilla (pide 24). Dos veces | Sin confirmar | A |
 | demo-1 (13) y demo-3 (5): enfocar a 10× con el tornillo chico, sonido por paso, cuidar las lentes, campo del ocular, señalar en yogur 40×, guía de cebolla y maguey | Sin confirmar: varias esperan la pantalla de antes | A |
 | Muestras, con diez laminillas: Maguey queda sola en su renglón. A 1920, «Cómo se ve» (Dibujo, Realista, Foto) queda abajo y hay que deslizar para verlo | Acomodo, visto en captura el 1 ene. Nada se corta ni se encima | F |
-| Medidor de comodidad: «al abrir se asoma 0.4 a 0.5 s una escena» en la pieza de juguete | Prueba, de vez en cuando: falló 2 de 3 veces con la unión; después, alternada con la versión anterior, pasó 5 de 5 en las dos. Sin causa confirmada | D |
-| Las otras siete laminillas llevan en 3D el pedacito y la etiqueta «Cebolla lugol»: el modelo solo trae cebolla y mejilla | Pieza, desde antes de la unión | A |
 | f-salon: con el modelo de G al tope serían 120,626 triángulos; el tope es 120,000 | Pieza: se pasa por 626 | F, con A |
 
 ## Rojos de otras piezas, que entran juntas
