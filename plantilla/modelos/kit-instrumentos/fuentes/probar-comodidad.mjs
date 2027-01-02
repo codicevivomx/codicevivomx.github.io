@@ -66,6 +66,10 @@ ok(estadoDe([{ regla: 3, estado: "bien" }, { regla: 3, estado: "sin" }], 3) === 
 // ---- un aviso partido en renglones es el mismo aviso; medio aviso, no
 { const { seDijo } = await import("./comodidad/pantalla.mjs"), F = "Ese es el chico. Toma el grande."; ok(seDijo(["Ver todo", "Ese es el chico.", "Toma el grande."], F) && seDijo([F], F), "un aviso en dos renglones cuenta como dicho"); ok(!seDijo(["Ese es el chico."], F) && !seDijo([], F), "la mitad de un aviso, no"); }
 
+// ---- la pestaña vacía de antes de que la pieza pinte no es una escena suya; lo que la pieza sí pinta y luego quita, sí
+{ const { desdeQuePinta, vistasDePaso } = await import("./comodidad/pantalla.mjs"), v = (/** @type {number} */ t, /** @type {number} */ gris) => ({ t, png: Buffer.alloc(0), g: new Float64Array(24 * 48).fill(gris) }), n = (/** @type {any[]} */ V, /** @type {number} */ pinta) => vistasDePaso(desdeQuePinta(V, pinta), false).length;
+  ok(n([v(-818, 18), v(611, 48)], 600) === 0 && n([v(9, 18), v(353, 48)], 340) === 0, "el vacío de antes de abrir no cuenta como escena, por lento que abra"); ok(n([v(-142, 18), v(183, 192), v(1867, 48)], 180) === 1, "una vista que la pieza pinta y quita, sí cuenta"); ok(n([v(100, 18), v(1100, 48)], 100) === 1, "y si la pieza misma abre oscura un segundo, también"); }
+
 // ---- cada objeto, su sonido
 { const banco = [{ archivo: "a", origen: "microscopio/macro" }, { archivo: "b", origen: "mechero/collarin" }], E = { "microscopio/macro.gira": "metal · girar" };
   ok(ajenos(E, banco, { "microscopio/macro.gira": { archivo: "b" } }).mal.length === 1, "si el tornillo tiene su grabación y suena la del mechero, falla"); ok(!ajenos(E, banco, { "microscopio/macro.gira": { archivo: "a" } }).mal.length, "con la suya, pasa"); const p = ajenos(E, banco.slice(1), { "microscopio/macro.gira": { archivo: "b" } }); ok(!p.mal.length && p.presta.length === 1, "sin grabación propia no falla: avisa que es prestada"); }
