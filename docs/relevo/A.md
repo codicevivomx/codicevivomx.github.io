@@ -1,30 +1,34 @@
-# Relevo · carril A (1 ene 2027)
-Lo anterior, completo: [archivo/A-historia.md](archivo/A-historia.md). Ábrelo solo para buscar algo concreto.
+# Relevo · carril A (2 ene 2027)
+
 ## Quién soy
 - Chat A: motores (Maitl, Tlahcuilo, Caquiztli, Yollotl) y microscopio. Rama `motores/ver-por-dentro`, carpeta `biblioteca-a-ojos`. En `biblioteca-infografias` no se trabaja.
 - Manda `Documents/CLAUDE.md` y el último mensaje de Gato. Asunto de cada commit con `[skip ci]`. Sin main, sin forzar y sin PR. El microscopio va a main el domingo 3 ene, antes de las 6 p.m.
 - La portada, la carga y el cable son de D. No mover «llegas», la mesa, la caja ni la tinta. El sonido del revólver espera las grabaciones del 4 al 10 de enero.
-## Encargo del 1 ene, elegir la laminilla desde la caja: hecho, sin aprobar por Gato
-Base: `integracion/comodidad` en `7975bbc3`, ya unida (`fb513f3d`). Lo de la mañana (platina, caminos de la mano, pinza), en la historia.
-- **Tocar la caja** abre la hoja de Muestras de siempre: `U.muestras()` en `kit/ojos-y-manos.js`. Al elegir se cierra; elegir la que ya está también la cierra y no mueve nada.
-- **Qué cuenta como caja:** `cajaEn` en `demo.js`: lo que se ve de ella y 8 px más, mínimo 44. Antes mandan la laminilla y cualquier otro objeto. Arrastrar desde la caja sigue girando la vista.
-- **Con algo en la mano** también abre: `alTocar` en `kit/maitl.js` (2.8.2). Arrastrar la sigue llevando.
-- **Luz:** `luzDeCaja` en `ojos.js`. Al explorar se ilumina la caja hasta que se abre una vez; después de elegir, la laminilla, hasta que se toma.
-- **Botones y teclado:** «Ver otra muestra» (texto ya aprobado) junto a «Tomar la laminilla»; con Tab se llega a un botón que no se ve, «Caja de laminillas», y Enter la abre.
-- **Sin cambiar, espera a Gato:** al elegir otra con una puesta, `muestraDesdeElMenu` pone `E.lam = 1` de golpe y la laminilla brinca unos 36 mm al frente en un cuadro antes de viajar a la caja. Si venía en la mano, cambia de muestra a 38 mm de su ranura, todavía en el aire (el cambio va a 700 ms fijos). Ya pasaba desde el menú; ahí la hoja abierta lo tapa.
+## Hecho el 1 ene, sin aprobar por Gato
+- **Caja de laminillas** (`fa560c05`): tocarla abre la hoja de Muestras; la elegida se señala con luz y se toma con la mano.
+- **Gota y papel** (`4db334c3`): cuenta la punta o la hoja que se ve, no la guía del dedo. La gota cae sola al dejar la punta quieta 0.8 s sobre la muestra. Con la lente sucia, la vista `limpia` enseña el librito completo.
+- **Laminilla en la mano** (`c6f10ff0`): junto a la orilla se detiene donde caben los dedos (`hastaDonde`, `objetos.js`). Si ya monta sobre la platina en la pantalla, la vista se acerca (`yaEncima`, `ojos.js`; `seVe` en `kit/camara.js`).
+- **«Mirar por el ocular»** (`3ca2930e`): el toque espera a que la vista llegue y entra. **Ocular gris** (`7521abf5`): frases ya aprobadas. **«Puesta»** (`c2d5e50f`): solo en la platina.
+- **Entrar al ocular y recorrer sin trabones** (`a1d15d62`): en la mesa quieta, `adelantarCampo` (`demo.js`) hace por partes las imágenes, el campo y las manos. La calidad no cambia a medio viaje (`ahoraNo`, `kit/calidad.js`). `adelantar` y `precargar` (`campo.js`) comparten la obra: uno espera al otro (`tUrge`). Mirando, solo se dibuja la parte visible de la mesa y, en un aparato lento, cada 40–90 ms. El toque se busca con `kit/rayo.js`.
+- **Meta de «Recorre»** (`6d1634d2`): `busca.js`. Los puntos salen de `encontrar` en `comodidad.json`; también cuentan las otras burbujas de 60 µm de radio o más. `palabras_gato` deja pasar la frase que él dictó, de 12 palabras. Si los dos botones de abajo se apilan, los letreros suben (`data-dos-pisos`, `kit/ojos-y-manos.js`).
+- **Qué es cada cosa** (`b8b46f3b`): por su cuenta (`P.modo === "libre"`), `nombra`, `oye` y `queEs` en `ojos.js`; textos en `objetos` de `comodidad.json`. `oye` se llama desde `demo.js` antes que la cámara y Maitl, que detienen el toque. La luz de la lente es `luz: { x, y, z, radio, giro }` en la zona (`kit/maitl.js`).
+- **Revólver** (`bf6c5750`): un cuarto de vuelta pide el arco que se ve, de 48 a 110 px (`pxPorLente`, `demo.js`). **Caja a 360** (`03ff60b6`): margen de toque de 12 px; un toque en cualquier parte abre la lista (`29e669ae`, `oyeCaja`) y arrastrar desde ahí toma la laminilla.
+## Espera a Gato
+- Palabra para la muestra elegida que no está puesta: «Elegida». Nombre «Caja de laminillas» para lector de pantalla.
+- Al elegir otra con una puesta, la laminilla brinca unos 36 mm al frente en un cuadro (`E.lam = 1` en `muestraDesdeElMenu`). Si venía en la mano, cambia de muestra en el aire, a 38 mm de su ranura.
 ## Pruebas
-- `probar-caja.mjs`, nueva: `QUE=toque` y `QUE=muestras GRUPO=1|2|3`, cerca de un minuto cada tramo. Resultados: RESULTADOS
-- Falla conocida: el sonido `revolver.gira` espera grabaciones. Sin repetir hoy: `revisar:comodidad` en pantalla.
+- `probar-para-que.mjs` (`QUE=papel|mesa|practica`), `probar-revolver.mjs` (`DONDE=libre|paso`), `probar-libre.mjs` (`QUE=gota LENTE=4|10|40`, `papel`, `mano`, `mirar`, `gris`, `puesta`), `probar-meta.mjs` (`COMO=imagen|perillas|botones|sin|pista|ninguna`), `probar-franjas.mjs`, `probar-rayo.mjs`, `probar-caja.mjs`, `medir-entrada.mjs` (`QUE=abre|muestras|estilos|repite`) y `medir-recorre.mjs` (`AUM=4|10|40`). En las dos `medir-`: `REVISA=1` falla si regresa, `RAIZ` compara con otra copia.
+- **Versión final (2 ene):** práctica completa a 433 (81), caja (104), interfaz a 433 (44), dedo a 360 (32) y nombres (17), sin fallas. A 360, 1920, zurdo y con botones, la práctica completa pasó antes de los nombres y del revólver; no se repitió.
+- «Comodidad» a 360, 433 y 1920: solo falla el sonido `revolver.gira`. Le falta `portada.json` (D) y el mapa de seis muestras viejas.
+- Fallas que ya estaban: el sonido `revolver.gira`; y en `viaje-mano`, `loco-papel` (la mano se mete 6.5 mm en su propia hoja al regresar) y `loco-gotero` (1.9 mm en un cuadro).
 - Sin comprobar: celular real, Safari, lector de pantalla y proyector.
 ## Lo que sigue
-- **D:** repetir las fotos de la portada (la platina está más abajo) y registrar `probar-caja`, `probar-explorar` y `probar-fotos-ocular` en `suites-cambiadas.mjs`.
-- **E:** revisar el texto nuevo `avisos.pinza` en `microscopio-demo/comodidad.json`.
+- **D:** registrar `probar-caja`, `probar-libre`, `probar-meta`, `probar-franjas`, `probar-rayo`, `medir-entrada`, `medir-recorre`, `probar-explorar` y `probar-fotos-ocular`, `probar-para-que`, `probar-revolver` en `suites-cambiadas.mjs`; repetir las fotos de la portada. En `mesa.js` solo guardé el tamaño del lienzo.
+- **Al unir con F (`c16cd4c7`):** choca un lugar de `demo.js`, en el `pointerdown` de `conectarToques`: se quedan `enLetrero` y `toque` de F y el renglón `const paso` de A. `armado/` se rehace.
+- **E:** revisar los textos nuevos `avisos.pinza`, `busca` y `encontrada` en `microscopio-demo/comodidad.json`.
 - **Línea punteada de la platina:** después del domingo 3 ene.
-- **Papel a 433:** en «libre», el botón de abajo tapa casi todo el librito; se asoman unos 2 cm y de ahí sí se toma.
-## Al unir ramas
-- El conflicto de `armado/` se resuelve armando de nuevo. Nunca `git add -A` si `git diff --name-only --diff-filter=U` todavía enseña algo.
-- `kit-instrumentos/fuentes/capturas-dedo/` son fotos de prueba sin subir: no se borran sin permiso.
 ## Comandos
-- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila. Tope de 15 min por turno: parte las corridas.
-- Grabar y medir: `viaje-mano.mjs graba microscopio-demo <guiones>` (con turno) y `mide` (sin Chrome). Guiones en `manos/fuentes/viajes/microscopio-demo.mjs`; `cuadros` y `cuadros-pc` toman la bajada foto por foto.
-- Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`.
+- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<nombre de la prueba>" "<comando>"`; `--estado` enseña la fila. Tope de 15 min por turno.
+- `viaje-mano.mjs graba microscopio-demo <guiones>` (con turno) y `mide` (sin Chrome).
+- Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`. El conflicto de `armado/` se resuelve armando de nuevo.
+- `kit-instrumentos/fuentes/capturas-dedo/` son fotos de prueba sin subir: no se borran ni se suben sin permiso.
