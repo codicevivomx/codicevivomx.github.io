@@ -19,7 +19,7 @@ try {
     const d = await disco(); if (!ok(!!d, `${donde}: el disco se puede tocar`, d)) continue; await A.foto(`revolver-${ANCHO}-${donde === "en el paso" ? "paso" : "libre"}.png`);
     for (const px of [20, -20, 40, -40, 60, -60, 110, -110]) {
       await pon(); const q = d, a = await J("({ r: __demo.E.rev, c: __demo.camara() })"); await A.puntero("abajo", q.x, q.y); let va = 0; for (let k = 1; k <= 8; k++) { await A.puntero("mover", q.x + px * k / 8, q.y); await A.w(20); } va = await A.evalua("__demo.E.rev") - a.r; await A.puntero("arriba", q.x + px, q.y); await A.w(900); const b = await J("({ r: __demo.E.rev, c: __demo.camara() })"), giro = +(b.r - a.r).toFixed(2);
-      const pide = Math.abs(px) >= (donde === "en el paso" || PC ? 60 : 40);      // de cerca y en PC el disco se ve más grande: el mismo cuarto de vuelta pide más dedo
+      const pide = Math.abs(px) >= (donde === "en el paso" ? (PC ? 70 : 60) : PC ? 60 : 40);      // de cerca y en PC el disco se ve más grande: el mismo cuarto de vuelta pide más dedo. En PC y de cerca son 110 px: con 60 no llega a la mitad y regresa
       (pide ? (t, x) => ok(Math.abs(giro) >= 1 && Math.abs(giro) <= 2, t, x) : (t, x) => console.log("  ver ", t, JSON.stringify(x)))(`${donde}, arrastrar ${px} px: cambia de lente`, { disco: d.ancho, conElDedo: +va.toFixed(2), queda: giro });
     }
   }

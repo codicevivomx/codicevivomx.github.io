@@ -45,11 +45,11 @@ try {
   }
   if (QUE.includes("practica")) {
   // 4. en la práctica guiada también sale, sin avanzar ni sacar del paso; al soltarla regresa la frase completa (Gato, 2 ene). PASO=luz,laminilla,objetivo,platina
-  const PASOS = { luz: [1, "E.luz = false"], laminilla: [2, "E.luz = true"], objetivo: [3, PUESTA + "E.rev = E.revVis = 1"], platina: [4, PUESTA + "E.platina = -0.008"] };
+  const PASOS = { luz: [1, "E.luz = false"], laminilla: [2, "E.luz = true"], objetivo: [3, PUESTA + "E.rev = E.revVis = 1"], platina: [4, PUESTA + "E.rev = E.revVis = 0; E.platina = -0.008"] };
   const como = () => J("(() => { const O = __demo.ojos(), f = document.querySelector('.om-frase'), q = __demo.pantallaDe([0, 0.3258, 0.1022]), b = [...document.querySelectorAll('.om-abajo button')].filter((x) => x.getClientRects().length && !x.closest('[data-fuera]')).map((x) => x.textContent.trim()).filter(Boolean); return { paso: O.toca().id, explora: O.P.explora, dice: [...f.querySelectorAll('.om-dicho, .om-texto')].map((e) => e.textContent).filter(Boolean).join(' · '), largo: f.querySelector('.om-largo').textContent, rayas: [...f.querySelectorAll('.om-rayas i')].map((e) => e.dataset.es).join(), abajo: b, vista: [Math.round(q.x), Math.round(q.y)] }; })()");
   const igual = (a, b) => JSON.stringify({ ...a, vista: 0 }) === JSON.stringify({ ...b, vista: 0 }) && Math.hypot(a.vista[0] - b.vista[0], a.vista[1] - b.vista[1]) < 3, regresa = async (a, ms) => { const t = Date.now(); let b = await como(); while (!igual(a, b) && Date.now() - t < ms) { await A.w(80); b = await como(); } return [igual(a, b), { ms: Date.now() - t, antes: a, ahora: b }]; };
   for (const q of (process.env.PASO || "luz,laminilla,objetivo,platina").split(",")) {
-    await abre(); await ev(`(() => { const D = __demo, E = D.E; ${PASOS[q][1]}; D.cambio(); D.ojos().irAPaso(${PASOS[q][0]}); return 1; })()`); await llega(); await A.w(1200); const a = await como(); ok(a.dice.includes(" · ") && a.rayas.length > 0, `${q}: la frase del paso, completa`, a);
+    await abre(); await ev(`(() => { const D = __demo, E = D.E; ${PASOS[q][1]}; D.cambio(); D.ojos().irAPaso(${PASOS[q][0]}); return 1; })()`); await llega(); await A.w(1200); const a = await como(); ok(a.paso.startsWith(q) && a.dice.includes(" · ") && a.rayas.length > 0, `${q}: la frase del paso, completa`, a);
     for (const id of ["papel", "gotero", "caja"]) {
       const c = await donde(id), di = DI[id === "gotero" ? "frasco" : id]; if (!c) { console.log("  ver ", q, id, "no está a la vista en este paso"); continue; }
       for (const vez of id === "caja" ? ["toque"] : ["toque", "arrastre"]) {

@@ -42,7 +42,7 @@ try {
     const z = await zona(); ok(z.lado >= 44, "en la práctica, la caja tiene 44 px o más para el dedo", z); ok(z.laminilla >= 44 * 20, "y la laminilla conserva su toque", z.laminilla);
     if (await abre("práctica")) { ok(await A.evalua("document.querySelector('dialog[open] h2').textContent") === "Muestras" && await A.evalua("document.querySelectorAll('dialog[open] .om-muestra img').length === __demo.ojos().H.muestras().lista.length"), "es la lista de siempre, con una miniatura por muestra"); await foto("lista"); await A.toque(...(await rejilla("dialog[open] .om-cierra")), 700); }
     ok(await hasta(CERRADA, 2000) && await A.evalua("(() => { const o = __demo.ojos(); return o.paso() === 'laminilla' && !o.P.explora && __demo.E.muestra === 'cebolla' && o.toca().id === 'laminilla'; })()"), "al cerrarla, la práctica sigue y pide la de cebolla", await A.evalua("__demo.ojos().paso()"));
-    ok(await luz("laminilla"), "y la laminilla sigue señalada");
+    ok(await luz("laminilla"), "y la laminilla sigue señalada, aunque todavía se lea qué es la caja");
     if (await abre("práctica, la misma")) { await elige("cebolla"); ok(await hasta(CERRADA, 2000) && await A.evalua("__demo.ojos().paso() === 'laminilla' && __demo.E.lamEn === 'caja'"), "elegir la que ya está: se cierra y nada se mueve"); }
     await A.w(600); { const c = await orilla(); await A.toque(...c, 500); ok(await A.evalua("__demo.objetos().M.sostiene() === 'laminilla'") && await A.evalua(CERRADA), "tocar la laminilla la toma y no abre la lista"); }
     // con una en la mano

@@ -193,7 +193,8 @@ export function crearPractica(X) {
     if (conPolvo && !polvo && nombre?.id === "papel" && !guia()) nombre = null; conPolvo = polvo; if (!nombre) return null; if (hoja) nombre.hasta = Math.max(nombre.hasta, t + LEE_MS);
     const lleva = suya && guia(), sigue = suya ? sigueEnLaMano() : "";      // en la práctica se queda mientras la trae: «Sigue en tu mano» no se mezcla con lo que pide el paso
     if (!enLaMesa() || (l && !suya) || (guia() && X.controlEnGesto()) || (t > nombre.hasta && !lleva && (!suya || sigue))) { nombre = null; return null; }
-    return { frase: QUE_ES[nombre.id].nombre, donde: (lleva && t > nombre.hasta && sigue) || QUE_ES[nombre.id].para };
+    const p = guia() && !l ? deLoQueToca(0) : null;      // mientras se lee, lo del paso sigue con su luz
+    return { ...(p ? { senala: p.senala, mira: p.mira } : {}), frase: QUE_ES[nombre.id].nombre, donde: (lleva && t > nombre.hasta && sigue) || QUE_ES[nombre.id].para };
   }
   /** con teclado: no se ve; al llegar a él, la luz rodea la caja, y Enter la abre */
   const tecla = document.createElement("button"); tecla.type = "button"; tecla.className = "om-oculto"; tecla.setAttribute("aria-label", "Caja de laminillas"); tecla.setAttribute("aria-haspopup", "dialog"); tecla.onclick = () => abreCaja();
