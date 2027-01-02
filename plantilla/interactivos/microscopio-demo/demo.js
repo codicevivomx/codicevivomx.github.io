@@ -248,7 +248,10 @@ const rapidez = (c, px) => (OJ?.conPasos() && objActual() === 0 ? DEDO.rapidez(c
 const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004 * rapidez("macro", -INICIO / 0.00004),      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
   // fino: 100 px ≈ 0.2 mm (una vuelta). En la práctica, despacio cerca del foco y rápido lejos: lo nítido nunca se brinca, tampoco a 40× (kit/maitl-fino.js)
   micro: (dx, dy) => (OJ?.conPasos() ? FINO.avanza(E.platina + E.micro - corre(), -dy, justo()) : -dy * 0.000002),
-  revolver: (dx) => sentidoRevolver() * dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
+  revolver: (dx) => sentidoRevolver() * dx / pxPorLente(), carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
+// el disco sigue al dedo: un cuarto de vuelta pide el mismo arco que se ve en la pantalla. Con 110 px fijos, por su cuenta se ve chico (72 px) y un arrastre de 40 lo giraba un poco y lo regresaba (D, 1 ene)
+const DISCO_M = 0.034, LENTE_PX = [48, 110];
+function pxPorLente() { const r = DISCO_M * pxPorMetro(camara, renderer.domElement, partes.micro_revolver.getWorldPosition(new THREE.Vector3())); return r ? limitar(r * Math.PI / 2, LENTE_PX[0], LENTE_PX[1]) : LENTE_PX[1]; }
 // los objetivos van hacia donde va el dedo (28 dic, G): se mira hacia qué lado de la pantalla corre el que está más cerca de la cámara
 function sentidoRevolver() {
   const c = partes.micro_revolver.getWorldPosition(new THREE.Vector3()), e = new THREE.Vector3(0, 1, 0).applyQuaternion(partes.revolver0).applyQuaternion(partes.micro_revolver.parent.getWorldQuaternion(new THREE.Quaternion()));
