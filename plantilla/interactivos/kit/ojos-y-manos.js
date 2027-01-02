@@ -31,7 +31,7 @@
 //   U.error("Baja la platina antes de girar.") · U.logro("¡Ya se ven las células!")                // toman el lugar de la frase y se van solos
 //   Abajo solo hay una cosa a la vez, y null la quita:
 //   U.decide("Empezar", alTocar) · U.decide("Soltar", alTocar, { lista: false }) · U.lista(true) · U.decide(null)
-//   U.decide("Acercarme más", alTocar, { otro: { dice: "Ver otra muestra", hace: verOtra } })      // un segundo camino, de vidrio, junto al principal; si no cabe, arriba de él. Solo donde hay dos caminos de verdad, como al terminar
+//   U.decide("Acercarme más", alTocar, { otro: { dice: "Ver otra muestra", hace: verOtra } })      // un segundo camino, de vidrio, junto al principal. Solo donde hay dos caminos de verdad, como al terminar
 //   U.decide("Prender la luz", alTocar, { alterno: true })     // un botón que hace el paso: de vidrio, y solo sale con «Mover con botones». El azul empieza, confirma o sigue; nunca hace el paso
 //   U.conocer({ anterior, mas, siguiente }) · U.conocer(null)
 //   U.respuestas(["El grande", "El chico", "Los dos"], (k) => {}) · U.respuestas(null)
@@ -458,7 +458,7 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     if (si === conLuz) return; if (si && abajo === "respuesta") abreRespuesta(false); conLuz = si; sol.setAttribute("aria-expanded", String(si)); if (si) { cierraFrase(); for (const i of luz.querySelectorAll("input")) { i.value = String(Math.round((luces?.[/** @type {"luz"} */ (i.dataset.de)]?.lee() ?? 0) * 100)); pintaLuz(i); } U.dataset.hoja = "luz"; } else delete U.dataset.hoja; ponAbajo(abajo);
   }
   sol.onclick = (/** @type {MouseEvent} */ e) => { abreLuz(!conLuz); if (conLuz && !e.detail) luz.querySelector("input")?.focus(); };      // con teclado, directo a la primera
-  addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target); if (conLuz && !luz.contains(t) && !sol.contains(t)) abreLuz(false); }, true);      // tocar fuera la cierra
+  addEventListener("pointerdown", (e) => { const t = /** @type {Node} */ (e.target); if (conLuz && !luz.contains(t) && !sol.contains(t) && !(t instanceof Element && t.closest(".om-rotulo"))) abreLuz(false); }, true);      // tocar fuera la cierra; en los letreros, que siguen a la vista, no
   addEventListener("keydown", (e) => { if (conLuz && e.key === "Escape") { abreLuz(false); sol.focus(); } });
   // pegado a la orilla de la pantalla si el campo casi la llena; si no, en diagonal
   new ResizeObserver(() => { const r = campo.offsetWidth / 2 + sol.offsetWidth * 34 / 48, tope = U.clientWidth - campo.offsetLeft - campo.offsetWidth / 2 - sol.offsetWidth / 2 - $(".om-lado").offsetTop, x = tope < r ? tope : r * Math.SQRT1_2; U.style.setProperty("--om-sol-x", `${x}px`); U.style.setProperty("--om-sol-y", `${Math.sqrt(r * r - x * x)}px`); }).observe(campo);
