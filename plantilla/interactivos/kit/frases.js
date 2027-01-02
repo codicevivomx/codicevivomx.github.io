@@ -36,7 +36,7 @@ export function revisaPaso(p) {
   if (!TIPOS_PASO.includes(p.tipo)) mal.push(`el tipo «${p.tipo}» no existe`);
   if (!t.accion) mal.push("no dice nada");
   if (pide && !LUGAR.test(`${t.accion} ${t.donde}`)) mal.push("no dice dónde");
-  if (n > L.palabras) mal.push(`muy larga: ${n} palabras a la vista, y en 5 s se leen ${L.palabras}`);
+  const tope = p.palabras_gato || L.palabras; if (n > tope) mal.push(`muy larga: ${n} palabras a la vista, y en 5 s se leen ${tope}`);      // palabras_gato: la frase la dictó él, con ese número de palabras
   if (palabras(t.accion) > L.accion) mal.push(`muy larga: la acción lleva ${palabras(t.accion)} palabras, máximo ${L.accion}`);
   if (t.accion.length > L.letras_accion) mal.push(`muy larga: la acción no cabe en dos renglones a 360 (${t.accion.length} letras de ${L.letras_accion})`);
   if (t.donde.length > L.letras_donde) mal.push(`muy larga: el dónde no cabe en dos renglones a 360 (${t.donde.length} letras de ${L.letras_donde})`);

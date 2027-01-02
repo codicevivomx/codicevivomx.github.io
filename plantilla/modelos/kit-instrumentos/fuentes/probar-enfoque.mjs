@@ -32,7 +32,7 @@ try {
     }
     const L = await J("window.__lam"), abajo = L.filter(([x, y, z]) => y < -0.002 && Math.abs(x) < 0.065 + 0.0375 && Math.abs(z) < 0.072 + 0.0125); ok(L.length > 60 && !abajo.length, "la laminilla nunca pasa por debajo de la platina", { cuadros: L.length, abajo: abajo.slice(0, 3) });
   }
-  if (!PARTE || PARTE === "lentes") for (const [nombre, rev, paso, listo] of [["4×", 0, 5, "enfocar_nitida|recorre"], ["10×", 1, 8, "centra"], ["40×", 2, 10, "nucleo"]]) for (const pl of [-0.00015, 0.00015]) {
+  if (!PARTE || PARTE === "lentes") for (const [nombre, rev, paso, listo] of [["4×", 0, 5, "enfocar_nitida|busca|recorre"], ["10×", 1, 8, "centra"], ["40×", 2, 10, "nucleo"]]) for (const pl of [-0.00015, 0.00015]) {
     const de = `${nombre}, platina ${pl < 0 ? "abajo" : "arriba"}`; await pon(rev, pl, -0.0003, paso);
     const a = await J(VE); ok(a.blur > 0.4, `${de}: al llegar se ve borrosa`, +a.blur.toFixed(2)); if (pl > 0) await foto(`${rev}-llega`);
     const r = await enfoca(); ok(r.v.blur <= 0.25 && !/topó/i.test(r.v.dice), `${de}: enfoca`, { px: r.px, arrastres: r.n, micro_mm: +(r.v.mi * 1000).toFixed(3) }); ok(await hasta(`/^(${listo})$/.test(__demo.ojos().toca().id)`, 1500), `${de}: y la guía lo sabe`, await A.evalua("__demo.ojos().toca().id")); if (pl > 0) await foto(`${rev}-nitida`);

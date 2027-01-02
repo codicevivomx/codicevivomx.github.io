@@ -378,6 +378,9 @@ export function ojosYManos({ raiz, lienzo = null, nombre = "Menú", menu = {}, p
     ponLista(s); ponAbajo("decide");
   }
 
+  // si los dos botones no caben en un renglón, el segundo va arriba y los letreros del oficio le dejan su lugar (1 ene: a 360 quedaban debajo de él)
+  new ResizeObserver(() => { const dos = !otro.hidden && otro.offsetTop !== decide.offsetTop; if (U.hasAttribute("data-dos-pisos") !== dos) U.toggleAttribute("data-dos-pisos", dos); }).observe(ABAJO.decide);
+
   // ---- algo que encontrar. La respuesta se abre desde su botón y se cierra con la ✕: nunca sale ni se va sola
   /** @typedef {{ pregunta: string, respuesta: string }} Pregunta */
   /** @type {Pregunta | null} */ let viva = null; /** @type {any} */ let aro = null; /** @type {(() => void) | null} */ let porHacer = null;

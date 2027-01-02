@@ -2385,6 +2385,8 @@ function conectarOjos() {
     // lo que abren el menú y Ajustes (interfaz.js)
     FICHAS: Object.entries(FICHAS), DIR_PARTE, PREGUNTAS, MUESTRAS, sesion, renderer, parteDe: (/** @type {any} */ o) => parteDe(o) ?? (bajo(o, CAJA_LAM) ? CAJA_LAM : null), tocables: () => tocables, creditos: pedirCreditos, cuaderno: () => CUAD.abrir(),
     calidadDeVer: { elegir: (n) => TLA.elegir(n).then(marcarNivel), get eleccion() { return TLA.eleccion; } },
+    /** lo que se recorre ahora: el ancho del campo, hasta dónde llega la muestra y sus burbujas, en µm */
+    campoDe: () => { const m = muestra(E.muestra), L = m.limite || TEJIDO; return { aumento: OBJ[objActual()].aum, fov: OBJ[objActual()].fov, limite: 2 * Math.min(L.rx, L.ry), foto: !!ESTILO.foto, burbujas: m.burbujas || [] }; },
     muestraElegida: () => E.pendiente || E.muestra, ponMuestra: muestraDesdeElMenu, modoDeVer: () => (ESTILO.foto ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"),
     ponModoDeVer(m) { ESTILO.foto = m === "foto"; ponerEstilo(m === "dibujo" ? 0 : 1); cambio(); return m === "foto" ? avisoDeFoto() : esFoto() ? "Esta laminilla solo se ve en foto." : ""; },
     conNombres: () => SEN.on, ponNombres: (si) => { if (SEN.on !== si) $("o-senalar").click(); },
